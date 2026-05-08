@@ -84,6 +84,27 @@ export type Invoice = {
 
 export type Photo = { id: string; jobId: string; kind: "before" | "after"; dataUrl: string; createdAt: number };
 
+export type PortalStage =
+  | "Enquiry received"
+  | "Inspection scheduled"
+  | "Quoted"
+  | "Materials ordered"
+  | "Work in progress"
+  | "Awaiting weather"
+  | "Completed"
+  | "Warranty active";
+
+export const PORTAL_STAGES: PortalStage[] = [
+  "Enquiry received",
+  "Inspection scheduled",
+  "Quoted",
+  "Materials ordered",
+  "Work in progress",
+  "Awaiting weather",
+  "Completed",
+  "Warranty active",
+];
+
 export type Job = {
   id: string;
   customerId: string;
@@ -91,10 +112,51 @@ export type Job = {
   category: ServiceCategory;
   title: string;
   status: JobStatus;
-  scheduledFor: number; // ms
+  portalStage?: PortalStage;
+  scheduledFor: number;
   depositRequired: number;
   depositReceived: number;
   notes?: string;
+};
+
+export type PortalMessage = {
+  id: string;
+  customerId: string;
+  jobId?: string;
+  from: "trade" | "customer";
+  body: string;
+  createdAt: number;
+  read?: boolean;
+};
+
+export type PortalDocument = {
+  id: string;
+  customerId: string;
+  jobId?: string;
+  kind: "warranty" | "manual" | "inspection" | "paint" | "guide";
+  title: string;
+  detail?: string;
+  expiresAt?: number;
+  createdAt: number;
+};
+
+export type MaintenanceRecord = {
+  id: string;
+  customerId: string;
+  category: ServiceCategory;
+  title: string;
+  detail?: string;
+  servicedAt: number;
+};
+
+export type InspirationRequest = {
+  id: string;
+  customerId: string;
+  area: string;
+  notes: string;
+  imageDataUrl?: string;
+  suggestions: string[];
+  createdAt: number;
 };
 
 type State = {
@@ -104,6 +166,10 @@ type State = {
   invoices: Invoice[];
   jobs: Job[];
   photos: Photo[];
+  messages: PortalMessage[];
+  documents: PortalDocument[];
+  maintenance: MaintenanceRecord[];
+  inspirations: InspirationRequest[];
 };
 
 const KEY = "htc-crm-v1";
