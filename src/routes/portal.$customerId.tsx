@@ -11,7 +11,8 @@ export const Route = createFileRoute("/portal/$customerId")({
   },
 });
 
-const tabs = [
+type Tab = { to: any; label: string; icon: any; end?: boolean };
+const tabs: Tab[] = [
   { to: "/portal/$customerId", label: "Home", icon: Home, end: true },
   { to: "/portal/$customerId/jobs", label: "Jobs", icon: Hammer },
   { to: "/portal/$customerId/quotes", label: "Quotes", icon: FileText },
@@ -21,7 +22,7 @@ const tabs = [
   { to: "/portal/$customerId/documents", label: "Docs", icon: ShieldCheck },
   { to: "/portal/$customerId/history", label: "History", icon: History },
   { to: "/portal/$customerId/inspiration", label: "Ideas", icon: Sparkles },
-] as const;
+];
 
 function PortalLayout() {
   const { customerId } = Route.useParams();
