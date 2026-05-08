@@ -107,3 +107,28 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 function Empty({ msg }: { msg: string }) {
   return <div className="text-xs text-muted-foreground px-1">{msg}</div>;
 }
+
+function PortalLinkCard({ customerId }: { customerId: string }) {
+  const [copied, setCopied] = useState(false);
+  const url = typeof window !== "undefined" ? `${window.location.origin}/portal/${customerId}` : "";
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
+  };
+  return (
+    <div className="surface rounded-2xl p-4 border border-border shadow-card">
+      <div className="flex items-center gap-2 mb-2">
+        <Link2 className="h-4 w-4 text-primary" />
+        <p className="text-sm font-semibold">Customer portal</p>
+      </div>
+      <p className="text-[11px] text-muted-foreground mb-3">Share this private link — no login needed. They'll see jobs, quotes, photos, messages and warranties.</p>
+      <div className="flex gap-2">
+        <button onClick={copy} className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">
+          {copied ? "Copied!" : "Copy portal link"}
+        </button>
+        <Link to="/portal/$customerId" params={{ customerId } as any} target="_blank" className="px-3 py-2.5 rounded-xl bg-secondary border border-border text-sm font-medium inline-flex items-center gap-1">
+          Open <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    </div>
+  );
+}
