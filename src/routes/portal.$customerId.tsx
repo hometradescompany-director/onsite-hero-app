@@ -1,14 +1,11 @@
-import { createFileRoute, Link, Outlet, notFound, useRouterState } from "@tanstack/react-router";
-import { store, useStore } from "@/lib/store";
+import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useStore } from "@/lib/store";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { Home, Hammer, FileText, Receipt, Image, MessageSquare, ShieldCheck, History, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/portal/$customerId")({
   component: PortalLayout,
-  loader: ({ params }) => {
-    const c = store.get().customers.find((x) => x.id === params.customerId);
-    if (!c) throw notFound();
-    return c;
-  },
 });
 
 type Tab = { to: any; label: string; icon: any; end?: boolean };
