@@ -233,7 +233,16 @@ let state: State = (() => {
   if (typeof window === "undefined") return seed();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<State>;
+      const base = seed();
+      return { ...base, ...parsed,
+        messages: parsed.messages ?? base.messages,
+        documents: parsed.documents ?? base.documents,
+        maintenance: parsed.maintenance ?? base.maintenance,
+        inspirations: parsed.inspirations ?? base.inspirations,
+      } as State;
+    }
   } catch {}
   const s = seed();
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
