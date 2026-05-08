@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as PortalCustomerIdRouteImport } from './routes/portal.$customerId'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as PortalCustomerIdIndexRouteImport } from './routes/portal.$customerId.index'
@@ -66,6 +67,11 @@ const AppRoute = AppRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalIndexRoute = PortalIndexRouteImport.update({
+  id: '/portal/',
+  path: '/portal/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalCustomerIdRoute = PortalCustomerIdRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AppDashboardRoute
   '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
+  '/portal/': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AppDashboardRoute
+  '/portal': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
+  '/portal/': typeof PortalIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard'
     | '/portal/$customerId'
+    | '/portal/'
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/invoices'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
+    | '/portal'
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/invoices'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_app/dashboard'
     | '/portal/$customerId'
+    | '/portal/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
     | '/_app/more/invoices'
@@ -380,6 +392,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   PortalCustomerIdRoute: typeof PortalCustomerIdRouteWithChildren
+  PortalIndexRoute: typeof PortalIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/': {
+      id: '/portal/'
+      path: '/portal'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/$customerId': {
@@ -659,7 +679,18 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   PortalCustomerIdRoute: PortalCustomerIdRouteWithChildren,
+  PortalIndexRoute: PortalIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
