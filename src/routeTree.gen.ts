@@ -9,61 +9,331 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
+import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
+import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
+import { Route as AppCustomersIndexRouteImport } from './routes/_app.customers.index'
+import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
+import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
+import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
+import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
+import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
+import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
+import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
+import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
+  id: '/quotes/',
+  path: '/quotes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
+  id: '/more/',
+  path: '/more/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesNewRoute = AppQuotesNewRouteImport.update({
+  id: '/quotes/new',
+  path: '/quotes/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesIdRoute = AppQuotesIdRouteImport.update({
+  id: '/quotes/$id',
+  path: '/quotes/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
+  id: '/more/templates',
+  path: '/more/templates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
+  id: '/more/messages',
+  path: '/more/messages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
+  id: '/more/leads',
+  path: '/more/leads',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
+  id: '/more/invoices',
+  path: '/more/invoices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJobsIdRoute = AppJobsIdRouteImport.update({
+  id: '/jobs/$id',
+  path: '/jobs/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
+  id: '/customers/$id',
+  path: '/customers/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/customers/$id': typeof AppCustomersIdRoute
+  '/jobs/$id': typeof AppJobsIdRoute
+  '/more/invoices': typeof AppMoreInvoicesRoute
+  '/more/leads': typeof AppMoreLeadsRoute
+  '/more/messages': typeof AppMoreMessagesRoute
+  '/more/templates': typeof AppMoreTemplatesRoute
+  '/quotes/$id': typeof AppQuotesIdRoute
+  '/quotes/new': typeof AppQuotesNewRoute
+  '/customers/': typeof AppCustomersIndexRoute
+  '/jobs/': typeof AppJobsIndexRoute
+  '/more/': typeof AppMoreIndexRoute
+  '/quotes/': typeof AppQuotesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/customers/$id': typeof AppCustomersIdRoute
+  '/jobs/$id': typeof AppJobsIdRoute
+  '/more/invoices': typeof AppMoreInvoicesRoute
+  '/more/leads': typeof AppMoreLeadsRoute
+  '/more/messages': typeof AppMoreMessagesRoute
+  '/more/templates': typeof AppMoreTemplatesRoute
+  '/quotes/$id': typeof AppQuotesIdRoute
+  '/quotes/new': typeof AppQuotesNewRoute
+  '/customers': typeof AppCustomersIndexRoute
+  '/jobs': typeof AppJobsIndexRoute
+  '/more': typeof AppMoreIndexRoute
+  '/quotes': typeof AppQuotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/': typeof AppIndexRoute
+  '/_app/customers/$id': typeof AppCustomersIdRoute
+  '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/invoices': typeof AppMoreInvoicesRoute
+  '/_app/more/leads': typeof AppMoreLeadsRoute
+  '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/templates': typeof AppMoreTemplatesRoute
+  '/_app/quotes/$id': typeof AppQuotesIdRoute
+  '/_app/quotes/new': typeof AppQuotesNewRoute
+  '/_app/customers/': typeof AppCustomersIndexRoute
+  '/_app/jobs/': typeof AppJobsIndexRoute
+  '/_app/more/': typeof AppMoreIndexRoute
+  '/_app/quotes/': typeof AppQuotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/customers/$id'
+    | '/jobs/$id'
+    | '/more/invoices'
+    | '/more/leads'
+    | '/more/messages'
+    | '/more/templates'
+    | '/quotes/$id'
+    | '/quotes/new'
+    | '/customers/'
+    | '/jobs/'
+    | '/more/'
+    | '/quotes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/customers/$id'
+    | '/jobs/$id'
+    | '/more/invoices'
+    | '/more/leads'
+    | '/more/messages'
+    | '/more/templates'
+    | '/quotes/$id'
+    | '/quotes/new'
+    | '/customers'
+    | '/jobs'
+    | '/more'
+    | '/quotes'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/'
+    | '/_app/customers/$id'
+    | '/_app/jobs/$id'
+    | '/_app/more/invoices'
+    | '/_app/more/leads'
+    | '/_app/more/messages'
+    | '/_app/more/templates'
+    | '/_app/quotes/$id'
+    | '/_app/quotes/new'
+    | '/_app/customers/'
+    | '/_app/jobs/'
+    | '/_app/more/'
+    | '/_app/quotes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/': {
+      id: '/_app/quotes/'
+      path: '/quotes'
+      fullPath: '/quotes/'
+      preLoaderRoute: typeof AppQuotesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/': {
+      id: '/_app/more/'
+      path: '/more'
+      fullPath: '/more/'
+      preLoaderRoute: typeof AppMoreIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jobs/': {
+      id: '/_app/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof AppJobsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customers/': {
+      id: '/_app/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof AppCustomersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/new': {
+      id: '/_app/quotes/new'
+      path: '/quotes/new'
+      fullPath: '/quotes/new'
+      preLoaderRoute: typeof AppQuotesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/$id': {
+      id: '/_app/quotes/$id'
+      path: '/quotes/$id'
+      fullPath: '/quotes/$id'
+      preLoaderRoute: typeof AppQuotesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/templates': {
+      id: '/_app/more/templates'
+      path: '/more/templates'
+      fullPath: '/more/templates'
+      preLoaderRoute: typeof AppMoreTemplatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/messages': {
+      id: '/_app/more/messages'
+      path: '/more/messages'
+      fullPath: '/more/messages'
+      preLoaderRoute: typeof AppMoreMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/leads': {
+      id: '/_app/more/leads'
+      path: '/more/leads'
+      fullPath: '/more/leads'
+      preLoaderRoute: typeof AppMoreLeadsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/invoices': {
+      id: '/_app/more/invoices'
+      path: '/more/invoices'
+      fullPath: '/more/invoices'
+      preLoaderRoute: typeof AppMoreInvoicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jobs/$id': {
+      id: '/_app/jobs/$id'
+      path: '/jobs/$id'
+      fullPath: '/jobs/$id'
+      preLoaderRoute: typeof AppJobsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customers/$id': {
+      id: '/_app/customers/$id'
+      path: '/customers/$id'
+      fullPath: '/customers/$id'
+      preLoaderRoute: typeof AppCustomersIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppIndexRoute: typeof AppIndexRoute
+  AppCustomersIdRoute: typeof AppCustomersIdRoute
+  AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
+  AppMoreLeadsRoute: typeof AppMoreLeadsRoute
+  AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
+  AppQuotesIdRoute: typeof AppQuotesIdRoute
+  AppQuotesNewRoute: typeof AppQuotesNewRoute
+  AppCustomersIndexRoute: typeof AppCustomersIndexRoute
+  AppJobsIndexRoute: typeof AppJobsIndexRoute
+  AppMoreIndexRoute: typeof AppMoreIndexRoute
+  AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppIndexRoute: AppIndexRoute,
+  AppCustomersIdRoute: AppCustomersIdRoute,
+  AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreInvoicesRoute: AppMoreInvoicesRoute,
+  AppMoreLeadsRoute: AppMoreLeadsRoute,
+  AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMoreTemplatesRoute: AppMoreTemplatesRoute,
+  AppQuotesIdRoute: AppQuotesIdRoute,
+  AppQuotesNewRoute: AppQuotesNewRoute,
+  AppCustomersIndexRoute: AppCustomersIndexRoute,
+  AppJobsIndexRoute: AppJobsIndexRoute,
+  AppMoreIndexRoute: AppMoreIndexRoute,
+  AppQuotesIndexRoute: AppQuotesIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

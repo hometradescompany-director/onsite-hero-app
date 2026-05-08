@@ -1,0 +1,106 @@
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
+import { PageHeader } from "@/components/PageHeader";
+import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
+import { Mail, MapPin, Phone, Trash2 } from "lucide-react";
+
+export const Route = createFileRoute("/_app/customers/$id")({
+  component: CustomerDetail,
+  loader: ({ params }) => {
+    const c = store.get().customers.find((x) => x.id === params.id);
+    if (!c) throw notFound();
+    return c;
+  },
+});
+
+function CustomerDetail() {
+  const { id } = Route.useParams();
+  const router = useRouter();
+  const c = useStore((s) => s.customers.find((x) => x.id === id))!;
+  const jobs = useStore((s) => s.jobs.filter((j) => j.customerId === id));
+  const leads = useStore((s) => s.leads.filter((l) => l.customerId === id));
+  const quotes = useStore((s) => s.quotes.filter((q) => q.customerId === id));
+
+  return (
+    <div>
+      <PageHeader title={c.name} subtitle={c.address} back="/customers" />
+      <div className="px-4 pt-4 space-y-4">
+        <div className="surface rounded-2xl p-4 border border-border shadow-card space-y-2">
+          <Row icon={Phone} label={c.phone} href={`tel:${c.phone}`} />
+          {c.email ? <Row icon={Mail} label={c.email} href={`mailto:${c.email}`} /> : null}
+          <Row icon={MapPin} label={c.address} />
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            <a href={`tel:${c.phone}`} className="text-center py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">Call</a>
+            <a href={`sms:${c.phone}`} className="text-center py-2.5 rounded-xl bg-secondary border border-border text-sm font-medium">Message</a>
+          </div>
+        </div>
+
+        <Block title="Jobs">
+          {jobs.length === 0 ? <Empty msg="No jobs yet." /> : jobs.map((j) => (
+            <Link to="/jobs/$id" params={{ id: j.id }} key={j.id} className="flex items-center justify-between surface rounded-2xl p-3 border border-border">
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate">{j.title}</p>
+                <p className="text-[11px] text-muted-foreground">{fmtDate(j.scheduledFor)}</p>
+              </div>
+              <StatusBadge tone={toneForJob(j.status)}>{j.status}</StatusBadge>
+            </Link>
+          ))}
+        </Block>
+
+        <Block title="Leads">
+          {leads.length === 0 ? <Empty msg="No leads." /> : leads.map((l) => (
+            <div key={l.id} className="flex items-center justify-between surface rounded-2xl p-3 border border-border">
+              <div>
+                <p className="text-sm font-medium">{l.category} · {fmtMoney(l.value)}</p>
+                {l.notes ? <p className="text-[11px] text-muted-foreground">{l.notes}</p> : null}
+              </div>
+              <StatusBadge tone={toneForLead(l.stage)}>{l.stage}</StatusBadge>
+            </div>
+          ))}
+        </Block>
+
+        <Block title="Quotes">
+          {quotes.length === 0 ? <Empty msg="No quotes." /> : quotes.map((q) => (
+            <Link to="/quotes/$id" params={{ id: q.id }} key={q.id} className="flex items-center justify-between surface rounded-2xl p-3 border border-border">
+              <div>
+                <p className="text-sm font-medium">{q.number} · {q.category}</p>
+                <p className="text-[11px] text-muted-foreground">{fmtMoney(q.lines.reduce((a, x) => a + x.qty * x.price, 0))}</p>
+              </div>
+              <StatusBadge tone={q.status === "Accepted" ? "success" : q.status === "Sent" ? "info" : "muted"}>{q.status}</StatusBadge>
+            </Link>
+          ))}
+        </Block>
+
+        <button
+          onClick={() => { if (confirm("Delete customer?")) { store.set((s) => ({ ...s, customers: s.customers.filter((x) => x.id !== id) })); router.navigate({ to: "/customers" }); } }}
+          className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"
+        >
+          <Trash2 className="h-4 w-4" /> Delete customer
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Row({ icon: Icon, label, href }: any) {
+  const inner = (
+    <div className="flex items-center gap-3 text-sm">
+      <Icon className="h-4 w-4 text-muted-foreground" />
+      <span className="truncate">{label}</span>
+    </div>
+  );
+  return href ? <a href={href}>{inner}</a> : inner;
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-xs uppercase tracking-wider text-muted-foreground mb-2 px-1">{title}</h2>
+      <div className="space-y-2">{children}</div>
+    </section>
+  );
+}
+
+function Empty({ msg }: { msg: string }) {
+  return <div className="text-xs text-muted-foreground px-1">{msg}</div>;
+}
