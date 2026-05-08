@@ -2,7 +2,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Home, Users, FileText, Hammer, Sparkles } from "lucide-react";
 
 const tabs = [
-  { to: "/", label: "Today", icon: Home },
+  { to: "/dashboard", label: "Today", icon: Home },
   { to: "/jobs", label: "Jobs", icon: Hammer },
   { to: "/customers", label: "People", icon: Users },
   { to: "/quotes", label: "Quotes", icon: FileText },
@@ -11,7 +11,7 @@ const tabs = [
 
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
+  const isActive = (to: string) => (to === "/dashboard" ? path === "/dashboard" : path.startsWith(to));
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
