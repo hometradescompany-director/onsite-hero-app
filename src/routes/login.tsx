@@ -1,0 +1,62 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/login")({
+  head: () => ({ meta: [{ title: "Sign in — Home Trades Co CRM" }] }),
+  component: LoginPage,
+});
+
+function LoginPage() {
+  const nav = useNavigate();
+  const { user, isStaff, loading } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!loading && user) {
+      nav({ to: isStaff ? "/dashboard" : "/portal" });
+    }
+  }, [user, isStaff, loading, nav]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Welcome back");
+  };
+
+  return (
+    <div className="min-h-screen grid place-items-center bg-background px-4">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Home Trades Co</p>
+          <h1 className="text-2xl font-semibold mt-1">Sign in</h1>
+          <p className="text-sm text-muted-foreground mt-1">Tradies and customers</p>
+        </div>
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-elegant">
+          <label className="block text-xs font-medium text-muted-foreground">Email
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-md bg-background border border-border px-3 py-2 text-sm" autoComplete="email" />
+          </label>
+          <label className="block text-xs font-medium text-muted-foreground">Password
+            <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-md bg-background border border-border px-3 py-2 text-sm" autoComplete="current-password" />
+          </label>
+          <button disabled={busy} className="w-full rounded-md gradient-primary text-primary-foreground font-semibold py-2.5 text-sm shadow-glow disabled:opacity-60">
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <div className="mt-4 flex justify-between text-xs text-muted-foreground">
+          <Link to="/signup" className="hover:text-foreground">Create account</Link>
+          <Link to="/forgot-password" className="hover:text-foreground">Forgot password?</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

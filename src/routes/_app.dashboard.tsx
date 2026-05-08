@@ -4,7 +4,7 @@ import { StatusBadge, toneForJob } from "@/components/StatusBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { Calendar, ChevronRight, DollarSign, Hammer, Phone, TrendingUp } from "lucide-react";
 
-export const Route = createFileRoute("/_app/")({
+export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
 });
 

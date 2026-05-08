@@ -1,0 +1,940 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
+  public: {
+    Tables: {
+      customers: {
+        Row: {
+          address: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      inspiration_requests: {
+        Row: {
+          ai_suggestions: Json | null
+          area: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          notes: string | null
+          status: string
+          storage_path: string | null
+        }
+        Insert: {
+          ai_suggestions?: Json | null
+          area?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          notes?: string | null
+          status?: string
+          storage_path?: string | null
+        }
+        Update: {
+          ai_suggestions?: Json | null
+          area?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspiration_requests_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          balance_due: number
+          created_at: string
+          customer_id: string
+          deposit_amount: number
+          deposit_paid_at: string | null
+          due_date: string | null
+          id: string
+          number: string
+          paid_at: string | null
+          quote_id: string | null
+          status: Database["public"]["Enums"]["invoice_status"]
+          subtotal: number
+          tax: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          balance_due?: number
+          created_at?: string
+          customer_id: string
+          deposit_amount?: number
+          deposit_paid_at?: string | null
+          due_date?: string | null
+          id?: string
+          number?: string
+          paid_at?: string | null
+          quote_id?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          balance_due?: number
+          created_at?: string
+          customer_id?: string
+          deposit_amount?: number
+          deposit_paid_at?: string | null
+          due_date?: string | null
+          id?: string
+          number?: string
+          paid_at?: string | null
+          quote_id?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_documents: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          doc_type: string | null
+          id: string
+          job_id: string | null
+          name: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          doc_type?: string | null
+          id?: string
+          job_id?: string | null
+          name: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          doc_type?: string | null
+          id?: string
+          job_id?: string | null
+          name?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_documents_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_documents_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          job_id: string
+          kind: Database["public"]["Enums"]["photo_kind"]
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          job_id: string
+          kind?: Database["public"]["Enums"]["photo_kind"]
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          kind?: Database["public"]["Enums"]["photo_kind"]
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_photos_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          address: string | null
+          assigned_to: string | null
+          category: Database["public"]["Enums"]["service_category"] | null
+          completed_at: string | null
+          created_at: string
+          customer_id: string
+          description: string | null
+          id: string
+          portal_stage: Database["public"]["Enums"]["portal_stage"]
+          quote_id: string | null
+          scheduled_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          assigned_to?: string | null
+          category?: Database["public"]["Enums"]["service_category"] | null
+          completed_at?: string | null
+          created_at?: string
+          customer_id: string
+          description?: string | null
+          id?: string
+          portal_stage?: Database["public"]["Enums"]["portal_stage"]
+          quote_id?: string | null
+          scheduled_at?: string | null
+          status?: Database["public"]["Enums"]["job_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          assigned_to?: string | null
+          category?: Database["public"]["Enums"]["service_category"] | null
+          completed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          description?: string | null
+          id?: string
+          portal_stage?: Database["public"]["Enums"]["portal_stage"]
+          quote_id?: string | null
+          scheduled_at?: string | null
+          status?: Database["public"]["Enums"]["job_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          category: Database["public"]["Enums"]["service_category"] | null
+          created_at: string
+          customer_id: string | null
+          id: string
+          notes: string | null
+          source: string | null
+          stage: Database["public"]["Enums"]["lead_stage"]
+          title: string
+          updated_at: string
+          value_estimate: number | null
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["service_category"] | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          notes?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          title: string
+          updated_at?: string
+          value_estimate?: number | null
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["service_category"] | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          notes?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          title?: string
+          updated_at?: string
+          value_estimate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_records: {
+        Row: {
+          category: Database["public"]["Enums"]["service_category"] | null
+          created_at: string
+          customer_id: string
+          details: Json
+          id: string
+          job_id: string | null
+          serviced_at: string | null
+          title: string
+          warranty_until: string | null
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["service_category"] | null
+          created_at?: string
+          customer_id: string
+          details?: Json
+          id?: string
+          job_id?: string | null
+          serviced_at?: string | null
+          title: string
+          warranty_until?: string | null
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["service_category"] | null
+          created_at?: string
+          customer_id?: string
+          details?: Json
+          id?: string
+          job_id?: string | null
+          serviced_at?: string | null
+          title?: string
+          warranty_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_records_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_records_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_templates: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          key: Database["public"]["Enums"]["message_template_key"]
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          key: Database["public"]["Enums"]["message_template_key"]
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          key?: Database["public"]["Enums"]["message_template_key"]
+          title?: string
+        }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          customer_id: string
+          id: string
+          job_id: string | null
+          sender_id: string | null
+          sender_role: Database["public"]["Enums"]["app_role"]
+          template_key:
+            | Database["public"]["Enums"]["message_template_key"]
+            | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          job_id?: string | null
+          sender_id?: string | null
+          sender_role: Database["public"]["Enums"]["app_role"]
+          template_key?:
+            | Database["public"]["Enums"]["message_template_key"]
+            | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          job_id?: string | null
+          sender_id?: string | null
+          sender_role?: Database["public"]["Enums"]["app_role"]
+          template_key?:
+            | Database["public"]["Enums"]["message_template_key"]
+            | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_templates: {
+        Row: {
+          category: Database["public"]["Enums"]["service_category"]
+          conditions: string | null
+          created_at: string
+          flat_rate: number
+          id: string
+          name: string
+          warranty: string | null
+          whats_included: string | null
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["service_category"]
+          conditions?: string | null
+          created_at?: string
+          flat_rate?: number
+          id?: string
+          name: string
+          warranty?: string | null
+          whats_included?: string | null
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["service_category"]
+          conditions?: string | null
+          created_at?: string
+          flat_rate?: number
+          id?: string
+          name?: string
+          warranty?: string | null
+          whats_included?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quote_line_items: {
+        Row: {
+          amount: number
+          description: string
+          id: string
+          position: number
+          quantity: number
+          quote_id: string
+          unit_price: number
+        }
+        Insert: {
+          amount?: number
+          description: string
+          id?: string
+          position?: number
+          quantity?: number
+          quote_id: string
+          unit_price?: number
+        }
+        Update: {
+          amount?: number
+          description?: string
+          id?: string
+          position?: number
+          quantity?: number
+          quote_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_line_items_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          accepted_at: string | null
+          category: Database["public"]["Enums"]["service_category"] | null
+          conditions: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          number: string
+          status: Database["public"]["Enums"]["quote_status"]
+          subtotal: number
+          tax: number
+          title: string
+          total: number
+          updated_at: string
+          valid_until: string | null
+          warranty: string | null
+          whats_included: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          category?: Database["public"]["Enums"]["service_category"] | null
+          conditions?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          number?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          subtotal?: number
+          tax?: number
+          title: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          warranty?: string | null
+          whats_included?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          category?: Database["public"]["Enums"]["service_category"] | null
+          conditions?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          number?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          subtotal?: number
+          tax?: number
+          title?: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          warranty?: string | null
+          whats_included?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_schedules: {
+        Row: {
+          active: boolean
+          cadence_months: number
+          category: Database["public"]["Enums"]["service_category"]
+          created_at: string
+          customer_id: string
+          id: string
+          last_done: string | null
+          next_due: string | null
+          title: string
+        }
+        Insert: {
+          active?: boolean
+          cadence_months?: number
+          category: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          customer_id: string
+          id?: string
+          last_done?: string | null
+          next_due?: string | null
+          title: string
+        }
+        Update: {
+          active?: boolean
+          cadence_months?: number
+          category?: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          customer_id?: string
+          id?: string
+          last_done?: string | null
+          next_due?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_schedules_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+    }
+    Enums: {
+      app_role: "admin" | "tradie" | "customer"
+      invoice_status: "draft" | "sent" | "deposit_paid" | "paid" | "overdue"
+      job_status:
+        | "scheduled"
+        | "in_progress"
+        | "on_hold"
+        | "completed"
+        | "cancelled"
+      lead_stage: "new" | "contacted" | "quoted" | "won" | "lost"
+      message_template_key:
+        | "deposit_request"
+        | "reschedule"
+        | "supplier_delay"
+        | "quote_thanks"
+        | "weather_delay"
+        | "appointment_confirm"
+      photo_kind: "before" | "after" | "progress"
+      portal_stage:
+        | "enquiry_received"
+        | "inspection_scheduled"
+        | "quote_sent"
+        | "deposit_received"
+        | "materials_ordered"
+        | "work_scheduled"
+        | "in_progress"
+        | "completed"
+        | "warranty_active"
+      quote_status: "draft" | "sent" | "accepted" | "declined" | "expired"
+      service_category:
+        | "roofing"
+        | "guttering"
+        | "plumbing"
+        | "feature_walls"
+        | "carpentry"
+        | "maintenance"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "tradie", "customer"],
+      invoice_status: ["draft", "sent", "deposit_paid", "paid", "overdue"],
+      job_status: [
+        "scheduled",
+        "in_progress",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ],
+      lead_stage: ["new", "contacted", "quoted", "won", "lost"],
+      message_template_key: [
+        "deposit_request",
+        "reschedule",
+        "supplier_delay",
+        "quote_thanks",
+        "weather_delay",
+        "appointment_confirm",
+      ],
+      photo_kind: ["before", "after", "progress"],
+      portal_stage: [
+        "enquiry_received",
+        "inspection_scheduled",
+        "quote_sent",
+        "deposit_received",
+        "materials_ordered",
+        "work_scheduled",
+        "in_progress",
+        "completed",
+        "warranty_active",
+      ],
+      quote_status: ["draft", "sent", "accepted", "declined", "expired"],
+      service_category: [
+        "roofing",
+        "guttering",
+        "plumbing",
+        "feature_walls",
+        "carpentry",
+        "maintenance",
+      ],
+    },
+  },
+} as const
