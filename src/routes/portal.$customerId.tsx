@@ -22,10 +22,26 @@ const tabs: Tab[] = [
 ];
 
 function PortalLayout() {
+  const nav = useNavigate();
+  const { user, loading } = useAuth();
   const { customerId } = Route.useParams();
-  const customer = useStore((s) => s.customers.find((c) => c.id === customerId))!;
+  const customer = useStore((s) => s.customers.find((c) => c.id === customerId));
   const path = useRouterState({ select: (s) => s.location.pathname });
   const base = `/portal/${customerId}`;
+
+  useEffect(() => {
+    if (!loading && !user) nav({ to: "/login" });
+  }, [user, loading, nav]);
+
+  if (!customer) {
+    return (
+      <div className="portal-theme min-h-screen grid place-items-center px-6">
+        <div className="max-w-sm text-center text-sm text-muted-foreground">
+          Loading your portal…
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="portal-theme">
