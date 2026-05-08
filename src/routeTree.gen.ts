@@ -14,8 +14,9 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as PortalCustomerIdRouteImport } from './routes/portal.$customerId'
+import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as PortalCustomerIdIndexRouteImport } from './routes/portal.$customerId.index'
 import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
@@ -62,15 +63,20 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PortalCustomerIdRoute = PortalCustomerIdRouteImport.update({
   id: '/portal/$customerId',
   path: '/portal/$customerId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
 } as any)
 const PortalCustomerIdIndexRoute = PortalCustomerIdIndexRouteImport.update({
   id: '/',
@@ -183,11 +189,12 @@ const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
+  '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/dashboard': typeof AppDashboardRoute
   '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
@@ -212,11 +219,12 @@ export interface FileRoutesByFullPath {
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/': typeof AppIndexRoute
+  '/dashboard': typeof AppDashboardRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -241,13 +249,14 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/_app/dashboard': typeof AppDashboardRoute
   '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
-  '/_app/': typeof AppIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/dashboard'
     | '/portal/$customerId'
     | '/customers/$id'
     | '/jobs/$id'
@@ -302,11 +312,12 @@ export interface FileRouteTypes {
     | '/portal/$customerId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
-    | '/'
+    | '/dashboard'
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/invoices'
@@ -330,13 +341,14 @@ export interface FileRouteTypes {
     | '/portal/$customerId'
   id:
     | '__root__'
+    | '/'
     | '/_app'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/_app/dashboard'
     | '/portal/$customerId'
-    | '/_app/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
     | '/_app/more/invoices'
@@ -361,6 +373,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
@@ -406,12 +419,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/': {
-      id: '/_app/'
+    '/': {
+      id: '/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/portal/$customerId': {
       id: '/portal/$customerId'
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal/$customerId'
       preLoaderRoute: typeof PortalCustomerIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
     }
     '/portal/$customerId/': {
       id: '/portal/$customerId/'
@@ -571,7 +591,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppIndexRoute: typeof AppIndexRoute
+  AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
@@ -587,7 +607,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppIndexRoute: AppIndexRoute,
+  AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
@@ -632,6 +652,7 @@ const PortalCustomerIdRouteWithChildren =
   PortalCustomerIdRoute._addFileChildren(PortalCustomerIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
@@ -642,3 +663,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
