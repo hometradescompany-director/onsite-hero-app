@@ -84,6 +84,27 @@ export type Invoice = {
 
 export type Photo = { id: string; jobId: string; kind: "before" | "after"; dataUrl: string; createdAt: number };
 
+export type PortalStage =
+  | "Enquiry received"
+  | "Inspection scheduled"
+  | "Quoted"
+  | "Materials ordered"
+  | "Work in progress"
+  | "Awaiting weather"
+  | "Completed"
+  | "Warranty active";
+
+export const PORTAL_STAGES: PortalStage[] = [
+  "Enquiry received",
+  "Inspection scheduled",
+  "Quoted",
+  "Materials ordered",
+  "Work in progress",
+  "Awaiting weather",
+  "Completed",
+  "Warranty active",
+];
+
 export type Job = {
   id: string;
   customerId: string;
@@ -91,10 +112,51 @@ export type Job = {
   category: ServiceCategory;
   title: string;
   status: JobStatus;
-  scheduledFor: number; // ms
+  portalStage?: PortalStage;
+  scheduledFor: number;
   depositRequired: number;
   depositReceived: number;
   notes?: string;
+};
+
+export type PortalMessage = {
+  id: string;
+  customerId: string;
+  jobId?: string;
+  from: "trade" | "customer";
+  body: string;
+  createdAt: number;
+  read?: boolean;
+};
+
+export type PortalDocument = {
+  id: string;
+  customerId: string;
+  jobId?: string;
+  kind: "warranty" | "manual" | "inspection" | "paint" | "guide";
+  title: string;
+  detail?: string;
+  expiresAt?: number;
+  createdAt: number;
+};
+
+export type MaintenanceRecord = {
+  id: string;
+  customerId: string;
+  category: ServiceCategory;
+  title: string;
+  detail?: string;
+  servicedAt: number;
+};
+
+export type InspirationRequest = {
+  id: string;
+  customerId: string;
+  area: string;
+  notes: string;
+  imageDataUrl?: string;
+  suggestions: string[];
+  createdAt: number;
 };
 
 type State = {
@@ -104,6 +166,10 @@ type State = {
   invoices: Invoice[];
   jobs: Job[];
   photos: Photo[];
+  messages: PortalMessage[];
+  documents: PortalDocument[];
+  maintenance: MaintenanceRecord[];
+  inspirations: InspirationRequest[];
 };
 
 const KEY = "htc-crm-v1";
@@ -138,11 +204,28 @@ const seed = (): State => {
       { id: "i1", number: "INV-2031", customerId: "c2", amount: 3200, depositPaid: 800, paid: false, createdAt: now },
     ],
     jobs: [
-      { id: "j1", customerId: "c1", category: "Guttering", title: "Gutter replacement — 14 Banksia", status: "Scheduled", scheduledFor: now, depositRequired: 450, depositReceived: 450 },
-      { id: "j2", customerId: "c2", category: "Roofing", title: "Tile re-bedding — 8 Marine", status: "In progress", scheduledFor: now, depositRequired: 800, depositReceived: 800 },
-      { id: "j3", customerId: "c4", category: "Maintenance", title: "Door & skirting repair", status: "Scheduled", scheduledFor: now + 86400000, depositRequired: 0, depositReceived: 0 },
+      { id: "j1", customerId: "c1", category: "Guttering", title: "Gutter replacement — 14 Banksia", status: "Scheduled", portalStage: "Materials ordered", scheduledFor: now, depositRequired: 450, depositReceived: 450 },
+      { id: "j2", customerId: "c2", category: "Roofing", title: "Tile re-bedding — 8 Marine", status: "In progress", portalStage: "Work in progress", scheduledFor: now, depositRequired: 800, depositReceived: 800 },
+      { id: "j3", customerId: "c4", category: "Maintenance", title: "Door & skirting repair", status: "Scheduled", portalStage: "Inspection scheduled", scheduledFor: now + 86400000, depositRequired: 0, depositReceived: 0 },
     ],
     photos: [],
+    messages: [
+      { id: "m1", customerId: "c1", jobId: "j1", from: "trade", body: "Hi Sarah — materials arrive Thursday. We'll start Friday 7am.", createdAt: now - 3600_000, read: true },
+      { id: "m2", customerId: "c1", jobId: "j1", from: "customer", body: "Perfect, side gate will be unlocked.", createdAt: now - 1800_000, read: true },
+      { id: "m3", customerId: "c2", jobId: "j2", from: "trade", body: "Ridge cap re-bedded. Pointing tomorrow weather permitting.", createdAt: now - 600_000 },
+    ],
+    documents: [
+      { id: "d1", customerId: "c1", jobId: "j1", kind: "warranty", title: "Workmanship warranty — Guttering", detail: "12 months from completion. Covers leaks, fixings, fall.", expiresAt: now + 365 * 86400_000, createdAt: now },
+      { id: "d2", customerId: "c1", kind: "paint", title: "Fascia paint code", detail: "Dulux Monument — Low Sheen Acrylic", createdAt: now },
+      { id: "d3", customerId: "c2", jobId: "j2", kind: "inspection", title: "Roof inspection report — Aug 2026", detail: "8 cracked tiles, 2 broken ridge caps replaced. Flashing intact.", createdAt: now },
+      { id: "d4", customerId: "c2", kind: "manual", title: "Colorbond care guide", detail: "Rinse twice yearly with fresh water. Avoid abrasive cleaners.", createdAt: now },
+    ],
+    maintenance: [
+      { id: "h1", customerId: "c1", category: "Plumbing", title: "Tapware service — kitchen mixer (Methven Kiri)", servicedAt: now - 180 * 86400_000, detail: "New cartridge, aerator clean." },
+      { id: "h2", customerId: "c1", category: "Guttering", title: "Annual gutter clean", servicedAt: now - 60 * 86400_000 },
+      { id: "h3", customerId: "c2", category: "Roofing", title: "Tile inspection (post-storm)", servicedAt: now - 30 * 86400_000, detail: "Replaced 3 broken tiles, repointed ridge." },
+    ],
+    inspirations: [],
   };
 };
 
@@ -150,7 +233,16 @@ let state: State = (() => {
   if (typeof window === "undefined") return seed();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<State>;
+      const base = seed();
+      return { ...base, ...parsed,
+        messages: parsed.messages ?? base.messages,
+        documents: parsed.documents ?? base.documents,
+        maintenance: parsed.maintenance ?? base.maintenance,
+        inspirations: parsed.inspirations ?? base.inspirations,
+      } as State;
+    }
   } catch {}
   const s = seed();
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
