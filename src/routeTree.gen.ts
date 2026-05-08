@@ -11,10 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as PortalCustomerIdRouteImport } from './routes/portal.$customerId'
+import { Route as PortalCustomerIdIndexRouteImport } from './routes/portal.$customerId.index'
 import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
 import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app.customers.index'
+import { Route as PortalCustomerIdQuotesRouteImport } from './routes/portal.$customerId.quotes'
+import { Route as PortalCustomerIdPhotosRouteImport } from './routes/portal.$customerId.photos'
+import { Route as PortalCustomerIdMessagesRouteImport } from './routes/portal.$customerId.messages'
+import { Route as PortalCustomerIdJobsRouteImport } from './routes/portal.$customerId.jobs'
+import { Route as PortalCustomerIdInvoicesRouteImport } from './routes/portal.$customerId.invoices'
+import { Route as PortalCustomerIdInspirationRouteImport } from './routes/portal.$customerId.inspiration'
+import { Route as PortalCustomerIdHistoryRouteImport } from './routes/portal.$customerId.history'
+import { Route as PortalCustomerIdDocumentsRouteImport } from './routes/portal.$customerId.documents'
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
@@ -32,6 +42,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const PortalCustomerIdRoute = PortalCustomerIdRouteImport.update({
+  id: '/portal/$customerId',
+  path: '/portal/$customerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalCustomerIdIndexRoute = PortalCustomerIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PortalCustomerIdRoute,
 } as any)
 const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
   id: '/quotes/',
@@ -53,6 +73,50 @@ const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
   path: '/customers/',
   getParentRoute: () => AppRoute,
 } as any)
+const PortalCustomerIdQuotesRoute = PortalCustomerIdQuotesRouteImport.update({
+  id: '/quotes',
+  path: '/quotes',
+  getParentRoute: () => PortalCustomerIdRoute,
+} as any)
+const PortalCustomerIdPhotosRoute = PortalCustomerIdPhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
+  getParentRoute: () => PortalCustomerIdRoute,
+} as any)
+const PortalCustomerIdMessagesRoute =
+  PortalCustomerIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => PortalCustomerIdRoute,
+  } as any)
+const PortalCustomerIdJobsRoute = PortalCustomerIdJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => PortalCustomerIdRoute,
+} as any)
+const PortalCustomerIdInvoicesRoute =
+  PortalCustomerIdInvoicesRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => PortalCustomerIdRoute,
+  } as any)
+const PortalCustomerIdInspirationRoute =
+  PortalCustomerIdInspirationRouteImport.update({
+    id: '/inspiration',
+    path: '/inspiration',
+    getParentRoute: () => PortalCustomerIdRoute,
+  } as any)
+const PortalCustomerIdHistoryRoute = PortalCustomerIdHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => PortalCustomerIdRoute,
+} as any)
+const PortalCustomerIdDocumentsRoute =
+  PortalCustomerIdDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => PortalCustomerIdRoute,
+  } as any)
 const AppQuotesNewRoute = AppQuotesNewRouteImport.update({
   id: '/quotes/new',
   path: '/quotes/new',
@@ -96,6 +160,7 @@ const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -104,10 +169,19 @@ export interface FileRoutesByFullPath {
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
+  '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
+  '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
+  '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
+  '/portal/$customerId/invoices': typeof PortalCustomerIdInvoicesRoute
+  '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
+  '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
+  '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
+  '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -119,14 +193,24 @@ export interface FileRoutesByTo {
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
+  '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
+  '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
+  '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
+  '/portal/$customerId/invoices': typeof PortalCustomerIdInvoicesRoute
+  '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
+  '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
+  '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
   '/customers': typeof AppCustomersIndexRoute
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
+  '/portal/$customerId': typeof PortalCustomerIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/portal/$customerId': typeof PortalCustomerIdRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
@@ -136,15 +220,25 @@ export interface FileRoutesById {
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
+  '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
+  '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
+  '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
+  '/portal/$customerId/invoices': typeof PortalCustomerIdInvoicesRoute
+  '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
+  '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
+  '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/portal/$customerId'
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/invoices'
@@ -153,10 +247,19 @@ export interface FileRouteTypes {
     | '/more/templates'
     | '/quotes/$id'
     | '/quotes/new'
+    | '/portal/$customerId/documents'
+    | '/portal/$customerId/history'
+    | '/portal/$customerId/inspiration'
+    | '/portal/$customerId/invoices'
+    | '/portal/$customerId/jobs'
+    | '/portal/$customerId/messages'
+    | '/portal/$customerId/photos'
+    | '/portal/$customerId/quotes'
     | '/customers/'
     | '/jobs/'
     | '/more/'
     | '/quotes/'
+    | '/portal/$customerId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -168,13 +271,23 @@ export interface FileRouteTypes {
     | '/more/templates'
     | '/quotes/$id'
     | '/quotes/new'
+    | '/portal/$customerId/documents'
+    | '/portal/$customerId/history'
+    | '/portal/$customerId/inspiration'
+    | '/portal/$customerId/invoices'
+    | '/portal/$customerId/jobs'
+    | '/portal/$customerId/messages'
+    | '/portal/$customerId/photos'
+    | '/portal/$customerId/quotes'
     | '/customers'
     | '/jobs'
     | '/more'
     | '/quotes'
+    | '/portal/$customerId'
   id:
     | '__root__'
     | '/_app'
+    | '/portal/$customerId'
     | '/_app/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
@@ -184,14 +297,24 @@ export interface FileRouteTypes {
     | '/_app/more/templates'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
+    | '/portal/$customerId/documents'
+    | '/portal/$customerId/history'
+    | '/portal/$customerId/inspiration'
+    | '/portal/$customerId/invoices'
+    | '/portal/$customerId/jobs'
+    | '/portal/$customerId/messages'
+    | '/portal/$customerId/photos'
+    | '/portal/$customerId/quotes'
     | '/_app/customers/'
     | '/_app/jobs/'
     | '/_app/more/'
     | '/_app/quotes/'
+    | '/portal/$customerId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  PortalCustomerIdRoute: typeof PortalCustomerIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -209,6 +332,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/portal/$customerId': {
+      id: '/portal/$customerId'
+      path: '/portal/$customerId'
+      fullPath: '/portal/$customerId'
+      preLoaderRoute: typeof PortalCustomerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/$customerId/': {
+      id: '/portal/$customerId/'
+      path: '/'
+      fullPath: '/portal/$customerId/'
+      preLoaderRoute: typeof PortalCustomerIdIndexRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
     }
     '/_app/quotes/': {
       id: '/_app/quotes/'
@@ -237,6 +374,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/customers/'
       preLoaderRoute: typeof AppCustomersIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/portal/$customerId/quotes': {
+      id: '/portal/$customerId/quotes'
+      path: '/quotes'
+      fullPath: '/portal/$customerId/quotes'
+      preLoaderRoute: typeof PortalCustomerIdQuotesRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/photos': {
+      id: '/portal/$customerId/photos'
+      path: '/photos'
+      fullPath: '/portal/$customerId/photos'
+      preLoaderRoute: typeof PortalCustomerIdPhotosRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/messages': {
+      id: '/portal/$customerId/messages'
+      path: '/messages'
+      fullPath: '/portal/$customerId/messages'
+      preLoaderRoute: typeof PortalCustomerIdMessagesRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/jobs': {
+      id: '/portal/$customerId/jobs'
+      path: '/jobs'
+      fullPath: '/portal/$customerId/jobs'
+      preLoaderRoute: typeof PortalCustomerIdJobsRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/invoices': {
+      id: '/portal/$customerId/invoices'
+      path: '/invoices'
+      fullPath: '/portal/$customerId/invoices'
+      preLoaderRoute: typeof PortalCustomerIdInvoicesRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/inspiration': {
+      id: '/portal/$customerId/inspiration'
+      path: '/inspiration'
+      fullPath: '/portal/$customerId/inspiration'
+      preLoaderRoute: typeof PortalCustomerIdInspirationRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/history': {
+      id: '/portal/$customerId/history'
+      path: '/history'
+      fullPath: '/portal/$customerId/history'
+      preLoaderRoute: typeof PortalCustomerIdHistoryRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
+    }
+    '/portal/$customerId/documents': {
+      id: '/portal/$customerId/documents'
+      path: '/documents'
+      fullPath: '/portal/$customerId/documents'
+      preLoaderRoute: typeof PortalCustomerIdDocumentsRouteImport
+      parentRoute: typeof PortalCustomerIdRoute
     }
     '/_app/quotes/new': {
       id: '/_app/quotes/new'
@@ -331,8 +524,36 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PortalCustomerIdRouteChildren {
+  PortalCustomerIdDocumentsRoute: typeof PortalCustomerIdDocumentsRoute
+  PortalCustomerIdHistoryRoute: typeof PortalCustomerIdHistoryRoute
+  PortalCustomerIdInspirationRoute: typeof PortalCustomerIdInspirationRoute
+  PortalCustomerIdInvoicesRoute: typeof PortalCustomerIdInvoicesRoute
+  PortalCustomerIdJobsRoute: typeof PortalCustomerIdJobsRoute
+  PortalCustomerIdMessagesRoute: typeof PortalCustomerIdMessagesRoute
+  PortalCustomerIdPhotosRoute: typeof PortalCustomerIdPhotosRoute
+  PortalCustomerIdQuotesRoute: typeof PortalCustomerIdQuotesRoute
+  PortalCustomerIdIndexRoute: typeof PortalCustomerIdIndexRoute
+}
+
+const PortalCustomerIdRouteChildren: PortalCustomerIdRouteChildren = {
+  PortalCustomerIdDocumentsRoute: PortalCustomerIdDocumentsRoute,
+  PortalCustomerIdHistoryRoute: PortalCustomerIdHistoryRoute,
+  PortalCustomerIdInspirationRoute: PortalCustomerIdInspirationRoute,
+  PortalCustomerIdInvoicesRoute: PortalCustomerIdInvoicesRoute,
+  PortalCustomerIdJobsRoute: PortalCustomerIdJobsRoute,
+  PortalCustomerIdMessagesRoute: PortalCustomerIdMessagesRoute,
+  PortalCustomerIdPhotosRoute: PortalCustomerIdPhotosRoute,
+  PortalCustomerIdQuotesRoute: PortalCustomerIdQuotesRoute,
+  PortalCustomerIdIndexRoute: PortalCustomerIdIndexRoute,
+}
+
+const PortalCustomerIdRouteWithChildren =
+  PortalCustomerIdRoute._addFileChildren(PortalCustomerIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  PortalCustomerIdRoute: PortalCustomerIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
