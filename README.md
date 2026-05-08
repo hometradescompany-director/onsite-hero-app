@@ -1,0 +1,108 @@
+# Home Trades Co CRM
+
+Mobile-first CRM for residential maintenance and renovation companies — jobs, quotes, invoices, deposit tracking, before/after photos, and a customer portal with job tracking, messaging, documents, history, and inspiration uploads.
+
+Built on **React 19 + TanStack Start + Vite 7 + Tailwind v4 + Supabase** (via Lovable Cloud).
+
+## Stack
+
+- **Frontend**: React 19, TanStack Router (file-based), TanStack Query, Tailwind v4, shadcn/ui, lucide-react
+- **Backend**: Supabase (Postgres + Auth + Storage + Realtime) — provisioned via Lovable Cloud
+- **Auth**: Email/password with role-based access (`admin`, `tradie`, `customer`)
+- **Storage buckets**: `job-photos`, `job-documents`, `inspiration-uploads`, `avatars` (RLS scoped per customer/job)
+- **Server**: TanStack Start server functions (`createServerFn`) for typed RPC
+
+## Folder structure
+
+```
+src/
+  features/                # feature-scoped modules
+    auth/                  # AuthProvider, useAuth hook
+    integrations/          # stripe, twilio, ai stubs (ready to wire)
+  components/              # shared UI (AppShell, PageHeader, StatusBadge, ui/*)
+  routes/                  # file-based routes
+    __root.tsx             # root: providers, head, error/notFound
+    index.tsx              # role-based redirect
+    login.tsx, signup.tsx, forgot-password.tsx, reset-password.tsx
+    _app.tsx               # staff guard + bottom-nav shell
+    _app.dashboard.tsx, _app.jobs.*, _app.customers.*, _app.quotes.*, _app.more.*
+    portal.index.tsx       # customer portal redirect (auth -> /portal/:customerId)
+    portal.$customerId.*   # customer-facing pages (light theme)
+  integrations/supabase/   # generated client + types (do not edit)
+  lib/                     # store, templates, utils
+supabase/migrations/       # versioned SQL schema (managed by Lovable Cloud)
+```
+
+## Roles
+
+| Role     | Access                                                                 |
+|----------|------------------------------------------------------------------------|
+| admin    | Everything + user role management                                      |
+| tradie   | Customers, leads, quotes, invoices, jobs, photos, messages             |
+| customer | Their own portal: jobs, quotes (accept), invoices, photos, docs, chat  |
+
+New signups default to `customer`. Promote to `admin` / `tradie` from the backend dashboard or by inserting into `user_roles`.
+
+## Database
+
+Tables (all RLS-protected): `profiles`, `user_roles`, `customers`, `leads`, `pricing_templates`, `quotes`, `quote_line_items`, `invoices`, `jobs`, `job_photos`, `job_documents`, `messages`, `message_templates`, `maintenance_records`, `inspiration_requests`, `recurring_schedules`.
+
+Seed data: 12 pricing templates across all 6 service categories (roofing, guttering, plumbing, feature walls, carpentry, maintenance) and 6 message templates (deposit request, reschedule, supplier delay, quote thanks, weather delay, appointment confirm).
+
+## Local setup
+
+```bash
+bun install
+cp .env.example .env   # fill from your Supabase project
+bun run dev            # http://localhost:5173
+```
+
+## Bootstrapping the first admin
+
+After signing up, promote your account to admin:
+
+```sql
+insert into public.user_roles (user_id, role)
+values ('<your-auth-uid>', 'admin');
+```
+
+Find your UID in the backend dashboard under Users.
+
+## Linking customers to portal accounts
+
+When a customer signs up, link their `auth.users.id` to a `customers.user_id`:
+
+```sql
+update public.customers set user_id = '<auth-uid>' where id = '<customer-id>';
+```
+
+Future enhancement: an "Invite customer" button on the customer detail page that sends a signup link and auto-links on first login.
+
+## Future integrations (stubs in `src/features/integrations/`)
+
+- **Stripe** — `createDepositCheckout(invoiceId)` → enable via Lovable payments, then implement server fn + `/api/public/stripe-webhook`
+- **Twilio** — `sendSms(to, body)` → add `TWILIO_*` secrets
+- **AI** (Lovable AI Gateway, no key needed when running on Lovable) — `analyzeRoomPhoto`, `draftQuoteFromBrief`
+- **Recurring maintenance** — `recurring_schedules` table + cron via `pg_cron` calling `/api/public/cron/maintenance-due`
+
+## Deployment
+
+- **Lovable hosting** (recommended): click Publish — frontend + backend both live.
+- **Vercel** (frontend only): connect the GitHub repo, set the env vars from `.env.example` in Project Settings, framework preset = Vite. Backend stays on Supabase.
+
+## GitHub
+
+In Lovable: top-right `+` → GitHub → Connect → Create repository. Bidirectional sync — push from local or edit in Lovable, both stay in sync.
+
+## Roadmap
+
+- [ ] Migrate staff CRM screens (`src/routes/_app.*`) from in-memory `lib/store.ts` cache to live Supabase reads via `useQuery`. Auth + portal + schema are production-ready; staff screens currently render seeded demo data for instant UI while the migration is staged.
+- [ ] Stripe deposit checkout
+- [ ] Twilio SMS reminders
+- [ ] AI inspiration & quote drafting
+- [ ] Recurring maintenance scheduler
+- [ ] Native mobile shell (Capacitor)
+
+## License
+
+Proprietary — Home Trades Co.
