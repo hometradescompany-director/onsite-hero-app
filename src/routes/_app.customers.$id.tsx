@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
-import { Mail, MapPin, Phone, Trash2 } from "lucide-react";
+import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink } from "lucide-react";
+import { useState } from "react";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
