@@ -100,3 +100,36 @@
   .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
   .safe-top { padding-top: max(env(safe-area-inset-top), 0.5rem); }
 }
+
+/* Customer portal — lighter, friendlier theme */
+.portal-theme {
+  --background: oklch(0.985 0.004 80);
+  --foreground: oklch(0.22 0.02 250);
+  --surface: oklch(1 0 0);
+  --surface-elevated: oklch(0.99 0.005 80);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 250);
+  --primary: oklch(0.55 0.16 35);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --secondary: oklch(0.96 0.01 80);
+  --secondary-foreground: oklch(0.25 0.02 250);
+  --muted: oklch(0.95 0.008 80);
+  --muted-foreground: oklch(0.5 0.015 250);
+  --accent: oklch(0.93 0.02 60);
+  --accent-foreground: oklch(0.25 0.04 35);
+  --border: oklch(0.88 0.008 80 / 80%);
+  --input: oklch(0.94 0.008 80);
+  --ring: oklch(0.55 0.16 35 / 50%);
+  --success: oklch(0.62 0.14 155);
+  --success-foreground: oklch(0.99 0 0);
+  --info: oklch(0.6 0.12 230);
+  --info-foreground: oklch(0.99 0 0);
+  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.16 40), oklch(0.55 0.17 25));
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 60%) inset, 0 6px 20px -10px oklch(0.3 0.04 250 / 18%);
+  --shadow-glow: 0 10px 30px -10px oklch(0.55 0.16 35 / 30%);
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
