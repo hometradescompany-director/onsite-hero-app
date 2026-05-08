@@ -64,7 +64,7 @@ function PortalHome() {
         <Tile to="/portal/$customerId/documents" icon={ShieldCheck} label="Warranty & docs" value={`${docs.length} items`} />
       </div>
 
-      <Link to="/portal/$customerId/jobs" params={{ customerId }} className="flex items-center justify-between rounded-2xl bg-[var(--surface)] border border-border p-4">
+      <Link to="/portal/$customerId/jobs" params={{ customerId }} as any className="flex items-center justify-between rounded-2xl bg-[var(--surface)] border border-border p-4">
         <div className="flex items-center gap-3">
           <span className="h-9 w-9 rounded-xl bg-[var(--accent)] grid place-items-center text-[var(--accent-foreground)]"><Hammer className="h-4 w-4" /></span>
           <div>
@@ -81,7 +81,7 @@ function PortalHome() {
 function Tile({ to, icon: Icon, label, value, highlight }: any) {
   const { customerId } = Route.useParams();
   return (
-    <Link to={to} params={{ customerId }} className={`rounded-2xl border p-4 bg-[var(--surface)] ${highlight ? "border-[var(--primary)]/50 shadow-glow" : "border-border"}`}>
+    <Link to={to} params={{ customerId }} as any className={`rounded-2xl border p-4 bg-[var(--surface)] ${highlight ? "border-[var(--primary)]/50 shadow-glow" : "border-border"}`}>
       <Icon className={`h-4 w-4 ${highlight ? "text-[var(--primary)]" : "text-muted-foreground"}`} />
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground mt-2">{label}</p>
       <p className={`text-sm font-semibold mt-0.5 ${highlight ? "text-[var(--primary)]" : ""}`}>{value}</p>

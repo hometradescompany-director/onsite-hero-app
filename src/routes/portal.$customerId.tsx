@@ -56,7 +56,7 @@ function PortalLayout() {
                 <li key={t.to}>
                   <Link
                     to={t.to}
-                    params={{ customerId }}
+                    params={{ customerId }} as any
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium transition-colors ${
                       active ? "gradient-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"
                     }`}
