@@ -38,7 +38,7 @@ function CustomerDetail() {
 
         <PortalLinkCard customerId={id} />
 
-
+        <Block title="Jobs">
           {jobs.length === 0 ? <Empty msg="No jobs yet." /> : jobs.map((j) => (
             <Link to="/jobs/$id" params={{ id: j.id }} key={j.id} className="flex items-center justify-between surface rounded-2xl p-3 border border-border">
               <div className="min-w-0">
