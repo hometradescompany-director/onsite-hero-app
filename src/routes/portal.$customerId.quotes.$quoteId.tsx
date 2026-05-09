@@ -169,7 +169,7 @@ function PortalQuoteDetail() {
                   authorId: user.id, authorRole: "customer",
                 });
                 toast.success("Note sent");
-                void reload();
+                await reload();
               } catch (e: any) { toast.error(e.message ?? "Could not send"); }
             }}
             selectedUpgrades={selectedUpgrades}

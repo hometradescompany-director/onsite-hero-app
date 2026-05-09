@@ -39,6 +39,7 @@ import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
+import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -193,6 +194,12 @@ const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
   path: '/customers/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const PortalCustomerIdQuotesQuoteIdRoute =
+  PortalCustomerIdQuotesQuoteIdRouteImport.update({
+    id: '/$quoteId',
+    path: '/$quoteId',
+    getParentRoute: () => PortalCustomerIdQuotesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -218,12 +225,13 @@ export interface FileRoutesByFullPath {
   '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
   '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
   '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
-  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRouteWithChildren
   '/customers/': typeof AppCustomersIndexRoute
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -248,12 +256,13 @@ export interface FileRoutesByTo {
   '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
   '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
   '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
-  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRouteWithChildren
   '/customers': typeof AppCustomersIndexRoute
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
   '/portal/$customerId': typeof PortalCustomerIdIndexRoute
+  '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -281,12 +290,13 @@ export interface FileRoutesById {
   '/portal/$customerId/jobs': typeof PortalCustomerIdJobsRoute
   '/portal/$customerId/messages': typeof PortalCustomerIdMessagesRoute
   '/portal/$customerId/photos': typeof PortalCustomerIdPhotosRoute
-  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRoute
+  '/portal/$customerId/quotes': typeof PortalCustomerIdQuotesRouteWithChildren
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/more/'
     | '/quotes/'
     | '/portal/$customerId/'
+    | '/portal/$customerId/quotes/$quoteId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/more'
     | '/quotes'
     | '/portal/$customerId'
+    | '/portal/$customerId/quotes/$quoteId'
   id:
     | '__root__'
     | '/'
@@ -382,6 +394,7 @@ export interface FileRouteTypes {
     | '/_app/more/'
     | '/_app/quotes/'
     | '/portal/$customerId/'
+    | '/portal/$customerId/quotes/$quoteId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -607,6 +620,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomersIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/portal/$customerId/quotes/$quoteId': {
+      id: '/portal/$customerId/quotes/$quoteId'
+      path: '/$quoteId'
+      fullPath: '/portal/$customerId/quotes/$quoteId'
+      preLoaderRoute: typeof PortalCustomerIdQuotesQuoteIdRouteImport
+      parentRoute: typeof PortalCustomerIdQuotesRoute
+    }
   }
 }
 
@@ -644,6 +664,20 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PortalCustomerIdQuotesRouteChildren {
+  PortalCustomerIdQuotesQuoteIdRoute: typeof PortalCustomerIdQuotesQuoteIdRoute
+}
+
+const PortalCustomerIdQuotesRouteChildren: PortalCustomerIdQuotesRouteChildren =
+  {
+    PortalCustomerIdQuotesQuoteIdRoute: PortalCustomerIdQuotesQuoteIdRoute,
+  }
+
+const PortalCustomerIdQuotesRouteWithChildren =
+  PortalCustomerIdQuotesRoute._addFileChildren(
+    PortalCustomerIdQuotesRouteChildren,
+  )
+
 interface PortalCustomerIdRouteChildren {
   PortalCustomerIdDocumentsRoute: typeof PortalCustomerIdDocumentsRoute
   PortalCustomerIdHistoryRoute: typeof PortalCustomerIdHistoryRoute
@@ -652,7 +686,7 @@ interface PortalCustomerIdRouteChildren {
   PortalCustomerIdJobsRoute: typeof PortalCustomerIdJobsRoute
   PortalCustomerIdMessagesRoute: typeof PortalCustomerIdMessagesRoute
   PortalCustomerIdPhotosRoute: typeof PortalCustomerIdPhotosRoute
-  PortalCustomerIdQuotesRoute: typeof PortalCustomerIdQuotesRoute
+  PortalCustomerIdQuotesRoute: typeof PortalCustomerIdQuotesRouteWithChildren
   PortalCustomerIdIndexRoute: typeof PortalCustomerIdIndexRoute
 }
 
@@ -664,7 +698,7 @@ const PortalCustomerIdRouteChildren: PortalCustomerIdRouteChildren = {
   PortalCustomerIdJobsRoute: PortalCustomerIdJobsRoute,
   PortalCustomerIdMessagesRoute: PortalCustomerIdMessagesRoute,
   PortalCustomerIdPhotosRoute: PortalCustomerIdPhotosRoute,
-  PortalCustomerIdQuotesRoute: PortalCustomerIdQuotesRoute,
+  PortalCustomerIdQuotesRoute: PortalCustomerIdQuotesRouteWithChildren,
   PortalCustomerIdIndexRoute: PortalCustomerIdIndexRoute,
 }
 
