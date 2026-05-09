@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, FileText, MessageSquareText, Sparkles, TrendingUp } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/more/")({ component: MorePage });
 
@@ -12,6 +14,15 @@ const items = [
 ];
 
 function MorePage() {
+  const { user, signOut } = useAuth();
+  const nav = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Signed out");
+    nav({ to: "/login" });
+  };
+
   return (
     <div>
       <PageHeader title="More" subtitle="Pipeline, invoices & templates" />
@@ -26,6 +37,25 @@ function MorePage() {
             <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </Link>
         ))}
+      </div>
+
+      <div className="px-4 pt-8 pb-4">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2">Account</p>
+        <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
+          {user?.email && (
+            <div>
+              <p className="text-xs text-muted-foreground">Signed in as</p>
+              <p className="text-sm font-medium truncate">{user.email}</p>
+            </div>
+          )}
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-background hover:bg-muted transition-colors py-2.5 text-sm font-semibold"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </button>
+        </div>
       </div>
     </div>
   );
