@@ -16,6 +16,9 @@ function LiveQuotesIndex() {
   const [creating, setCreating] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [title, setTitle] = useState("");
+  const [addingCustomer, setAddingCustomer] = useState(false);
+  const [newCust, setNewCust] = useState({ name: "", phone: "", email: "", address: "" });
+  const [savingCustomer, setSavingCustomer] = useState(false);
   const { user } = useAuth();
   const nav = useNavigate();
 
@@ -24,10 +27,31 @@ function LiveQuotesIndex() {
     listAllQuotesForStaff().then(setRows).catch(() => setRows([])).finally(() => setLoading(false));
   };
 
+  const loadCustomers = () => {
+    supabase.from("customers").select("id,name").order("name").then(({ data }) => setCustomers(data ?? []));
+  };
+
   useEffect(() => {
     reload();
-    supabase.from("customers").select("id,name").order("name").then(({ data }) => setCustomers(data ?? []));
+    loadCustomers();
   }, []);
+
+  const saveNewCustomer = async () => {
+    if (!newCust.name.trim()) { toast.error("Customer name required"); return; }
+    setSavingCustomer(true);
+    const { data, error } = await supabase
+      .from("customers")
+      .insert({ name: newCust.name.trim(), phone: newCust.phone || null, email: newCust.email || null, address: newCust.address || null, created_by: user?.id })
+      .select("id,name")
+      .single();
+    setSavingCustomer(false);
+    if (error) { toast.error(error.message); return; }
+    setCustomers((cs) => [...cs, data!].sort((a, b) => a.name.localeCompare(b.name)));
+    setCustomerId(data!.id);
+    setAddingCustomer(false);
+    setNewCust({ name: "", phone: "", email: "", address: "" });
+    toast.success("Customer added");
+  };
 
   const create = async () => {
     if (!customerId || !title.trim()) { toast.error("Pick a customer and title"); return; }
