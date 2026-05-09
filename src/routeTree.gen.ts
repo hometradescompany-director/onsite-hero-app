@@ -35,11 +35,13 @@ import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
+import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
+import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -174,6 +176,11 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   path: '/more/messages',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
+  id: '/more/live-quotes',
+  path: '/more/live-quotes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
   id: '/more/leads',
   path: '/more/leads',
@@ -200,6 +207,11 @@ const PortalCustomerIdQuotesQuoteIdRoute =
     path: '/$quoteId',
     getParentRoute: () => PortalCustomerIdQuotesRoute,
   } as any)
+const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppMoreLiveQuotesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -214,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -231,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRoutesByTo {
@@ -245,6 +259,7 @@ export interface FileRoutesByTo {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -262,6 +277,7 @@ export interface FileRoutesByTo {
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
   '/portal/$customerId': typeof PortalCustomerIdIndexRoute
+  '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRoutesById {
@@ -279,6 +295,7 @@ export interface FileRoutesById {
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
+  '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
@@ -296,6 +313,7 @@ export interface FileRoutesById {
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
 }
 export interface FileRouteTypes {
@@ -313,6 +331,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/invoices'
     | '/more/leads'
+    | '/more/live-quotes'
     | '/more/messages'
     | '/more/templates'
     | '/quotes/$id'
@@ -330,6 +349,7 @@ export interface FileRouteTypes {
     | '/more/'
     | '/quotes/'
     | '/portal/$customerId/'
+    | '/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -344,6 +364,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/invoices'
     | '/more/leads'
+    | '/more/live-quotes'
     | '/more/messages'
     | '/more/templates'
     | '/quotes/$id'
@@ -361,6 +382,7 @@ export interface FileRouteTypes {
     | '/more'
     | '/quotes'
     | '/portal/$customerId'
+    | '/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
   id:
     | '__root__'
@@ -377,6 +399,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/$id'
     | '/_app/more/invoices'
     | '/_app/more/leads'
+    | '/_app/more/live-quotes'
     | '/_app/more/messages'
     | '/_app/more/templates'
     | '/_app/quotes/$id'
@@ -394,6 +417,7 @@ export interface FileRouteTypes {
     | '/_app/more/'
     | '/_app/quotes/'
     | '/portal/$customerId/'
+    | '/_app/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
   fileRoutesById: FileRoutesById
 }
@@ -592,6 +616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreMessagesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/live-quotes': {
+      id: '/_app/more/live-quotes'
+      path: '/more/live-quotes'
+      fullPath: '/more/live-quotes'
+      preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/leads': {
       id: '/_app/more/leads'
       path: '/more/leads'
@@ -627,8 +658,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalCustomerIdQuotesQuoteIdRouteImport
       parentRoute: typeof PortalCustomerIdQuotesRoute
     }
+    '/_app/more/live-quotes/$id': {
+      id: '/_app/more/live-quotes/$id'
+      path: '/$id'
+      fullPath: '/more/live-quotes/$id'
+      preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
+      parentRoute: typeof AppMoreLiveQuotesRoute
+    }
   }
 }
+
+interface AppMoreLiveQuotesRouteChildren {
+  AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
+}
+
+const AppMoreLiveQuotesRouteChildren: AppMoreLiveQuotesRouteChildren = {
+  AppMoreLiveQuotesIdRoute: AppMoreLiveQuotesIdRoute,
+}
+
+const AppMoreLiveQuotesRouteWithChildren =
+  AppMoreLiveQuotesRoute._addFileChildren(AppMoreLiveQuotesRouteChildren)
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
@@ -636,6 +685,7 @@ interface AppRouteChildren {
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
+  AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
@@ -652,6 +702,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
+  AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
@@ -718,3 +769,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
