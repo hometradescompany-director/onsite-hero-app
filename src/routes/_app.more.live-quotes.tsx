@@ -74,10 +74,30 @@ function LiveQuotesIndex() {
           </button>
         ) : (
           <div className="surface rounded-2xl p-4 border border-border space-y-3">
-            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-input border border-border text-sm">
-              <option value="">Select customer…</option>
-              {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <div className="flex gap-2">
+              <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="flex-1 px-3 py-2.5 rounded-xl bg-input border border-border text-sm">
+                <option value="">{customers.length === 0 ? "No customers yet — tap + New" : "Select customer…"}</option>
+                {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <button type="button" onClick={() => setAddingCustomer((v) => !v)} className="px-3 py-2.5 rounded-xl border border-border text-sm font-medium whitespace-nowrap">
+                {addingCustomer ? "Close" : "+ New"}
+              </button>
+            </div>
+
+            {addingCustomer && (
+              <div className="rounded-xl border border-border bg-background p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground">New customer</p>
+                {(["name", "phone", "email", "address"] as const).map((k) => (
+                  <input key={k} placeholder={k[0].toUpperCase() + k.slice(1) + (k === "name" ? " *" : "")} value={newCust[k]}
+                    onChange={(e) => setNewCust({ ...newCust, [k]: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm" />
+                ))}
+                <button onClick={saveNewCustomer} disabled={savingCustomer} className="w-full py-2 rounded-lg gradient-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">
+                  {savingCustomer ? "Saving…" : "Save customer"}
+                </button>
+              </div>
+            )}
+
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Quote title (e.g. Bathroom refresh)" className="w-full px-3 py-2.5 rounded-xl bg-input border border-border text-sm" />
             <div className="flex gap-2">
               <button onClick={() => setCreating(false)} className="flex-1 py-2.5 rounded-xl border border-border text-sm">Cancel</button>
