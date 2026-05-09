@@ -359,6 +359,44 @@ export type Database = {
           },
         ]
       }
+      line_item_comments: {
+        Row: {
+          author_id: string | null
+          author_role: Database["public"]["Enums"]["app_role"]
+          body: string
+          created_at: string
+          id: string
+          line_item_id: string
+          quote_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_role: Database["public"]["Enums"]["app_role"]
+          body: string
+          created_at?: string
+          id?: string
+          line_item_id: string
+          quote_id: string
+        }
+        Update: {
+          author_id?: string | null
+          author_role?: Database["public"]["Enums"]["app_role"]
+          body?: string
+          created_at?: string
+          id?: string
+          line_item_id?: string
+          quote_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "line_item_comments_line_item_id_fkey"
+            columns: ["line_item_id"]
+            isOneToOne: false
+            referencedRelation: "quote_line_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_records: {
         Row: {
           category: Database["public"]["Enums"]["service_category"] | null
@@ -548,33 +586,87 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_actions: {
+        Row: {
+          action: Database["public"]["Enums"]["quote_action_type"]
+          actor_id: string | null
+          actor_role: Database["public"]["Enums"]["app_role"]
+          created_at: string
+          id: string
+          payload: Json
+          quote_id: string
+          reason: string | null
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["quote_action_type"]
+          actor_id?: string | null
+          actor_role: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          payload?: Json
+          quote_id: string
+          reason?: string | null
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["quote_action_type"]
+          actor_id?: string | null
+          actor_role?: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          payload?: Json
+          quote_id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
       quote_line_items: {
         Row: {
           amount: number
           description: string
           id: string
+          materials: Json
+          media: Json
+          optional_upgrades: Json
           position: number
           quantity: number
           quote_id: string
+          sop_included: string[]
           unit_price: number
+          warranty_note: string | null
+          why_it_matters: string | null
+          workmanship_standards: string | null
         }
         Insert: {
           amount?: number
           description: string
           id?: string
+          materials?: Json
+          media?: Json
+          optional_upgrades?: Json
           position?: number
           quantity?: number
           quote_id: string
+          sop_included?: string[]
           unit_price?: number
+          warranty_note?: string | null
+          why_it_matters?: string | null
+          workmanship_standards?: string | null
         }
         Update: {
           amount?: number
           description?: string
           id?: string
+          materials?: Json
+          media?: Json
+          optional_upgrades?: Json
           position?: number
           quantity?: number
           quote_id?: string
+          sop_included?: string[]
           unit_price?: number
+          warranty_note?: string | null
+          why_it_matters?: string | null
+          workmanship_standards?: string | null
         }
         Relationships: [
           {
@@ -585,6 +677,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      quote_versions: {
+        Row: {
+          change_summary: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          quote_id: string
+          snapshot: Json
+          version_number: number
+        }
+        Insert: {
+          change_summary?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          quote_id: string
+          snapshot: Json
+          version_number: number
+        }
+        Update: {
+          change_summary?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          quote_id?: string
+          snapshot?: Json
+          version_number?: number
+        }
+        Relationships: []
       }
       quotes: {
         Row: {
@@ -761,6 +883,13 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "warranty_active"
+      quote_action_type:
+        | "accept"
+        | "reject"
+        | "renegotiate"
+        | "request_changes"
+        | "ask_question"
+        | "revision_published"
       quote_status: "draft" | "sent" | "accepted" | "declined" | "expired"
       service_category:
         | "roofing"
@@ -925,6 +1054,14 @@ export const Constants = {
         "in_progress",
         "completed",
         "warranty_active",
+      ],
+      quote_action_type: [
+        "accept",
+        "reject",
+        "renegotiate",
+        "request_changes",
+        "ask_question",
+        "revision_published",
       ],
       quote_status: ["draft", "sent", "accepted", "declined", "expired"],
       service_category: [

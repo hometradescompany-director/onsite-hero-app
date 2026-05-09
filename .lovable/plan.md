@@ -1,150 +1,102 @@
-# Home Trades Co CRM — Production Rebuild Plan
+# Interactive Client Portal & Quote System
 
-Convert the current localStorage prototype into a production-grade app backed by Lovable Cloud (Supabase) with real authentication, role-based access control, RLS-secured tables, storage buckets, and a clean modular architecture ready for GitHub-based team development.
+This is a very large body of work — far more than one build pass. I've grouped it into shippable phases so each one is usable on its own and you can steer priorities between phases. Nothing here is built yet; this is the proposed sequence.
 
-## 1. Backend (Lovable Cloud / Supabase)
+## Guiding principles
 
-Enable Lovable Cloud, then apply one consolidated migration.
+- Customer-facing experience must feel premium, visual, transparent.
+- All quote/SOP data lives in the database (not the in-memory `store.ts`) so it survives refresh, supports multi-user collaboration, and can be acted on by both staff and customers under RLS.
+- Reuse existing tables where possible (`quotes`, `quote_line_items`, `jobs`, `job_photos`, `messages`, `inspiration_requests`) and extend with new tables only where needed.
+- AI features go through Lovable AI Gateway (Gemini image models for "after" concepts, text models for SOP drafting / upsell suggestions). No third-party keys required.
 
-**Roles & profiles**
-- `app_role` enum: `admin`, `tradie`, `customer`
-- `profiles` (id → auth.users, full_name, phone, avatar_url, created_at)
-- `user_roles` (user_id, role) — separate table per security best practice
-- `has_role(uuid, app_role)` SECURITY DEFINER function (avoids recursive RLS)
-- Trigger `handle_new_user()` auto-creates profile + default `customer` role on signup
+---
 
-**Core domain tables** (all with RLS)
-- `customers` (linked optionally to a portal `auth.users` via `user_id`)
-- `leads` (stage enum, source, value_estimate, customer_id)
-- `service_categories` seeded: roofing, guttering, plumbing, feature_walls, carpentry, maintenance
-- `quotes` + `quote_line_items` (status, totals, included/conditions/warranty JSON)
-- `pricing_templates` (category, flat_rate, included, conditions, warranty)
-- `invoices` (deposit_amount, deposit_paid_at, balance_due, status)
-- `jobs` (customer_id, quote_id, scheduled_at, portal_stage enum, internal_status)
-- `job_photos` (job_id, kind: before/after/progress, storage_path)
-- `job_documents` (warranty/manual/invoice PDFs)
-- `messages` (thread between staff and customer, template_key nullable)
-- `message_templates` (deposit_request, reschedule, supplier_delay, quote_thanks, weather_delay, appointment_confirm)
-- `maintenance_records` (paint colours, tapware, gutter profile, roof type, warranty period — service history)
-- `inspiration_requests` (customer-uploaded photo + AI suggestions placeholder)
-- `recurring_schedules` (cadence, next_due_at) — for future scheduled maintenance
+## Phase 1 — Interactive quote foundation (highest ROI)
 
-**RLS policy summary**
-- Admins: full access via `has_role(auth.uid(),'admin')`
-- Tradies: read/write on jobs/quotes/customers/messages
-- Customers: read only their own customer row + linked jobs/quotes/invoices/photos/messages; insert messages on their threads
+Goal: turn the current static quote into an expandable, interactive dashboard with SOP-driven line items, customer actions beyond Accept/Reject, and per-line-item conversations.
 
-**Storage buckets**
-- `job-photos` (public read, authenticated write)
-- `job-documents` (private, signed URLs)
-- `inspiration-uploads` (private)
-- `avatars` (public)
-RLS policies on `storage.objects` scoped by folder = `customer_id` or `job_id`.
+Scope:
+1. **Schema additions**
+   - `quote_line_items`: add `sop_included` (text[]), `workmanship_standards` (text), `why_it_matters` (text), `materials` (jsonb), `optional_upgrades` (jsonb), `warranty_note` (text), `media` (jsonb of image/video URLs).
+   - New `quote_versions` table: snapshot of a quote + line items per version, with `version_number`, `created_by`, `change_summary`, `status`.
+   - New `quote_actions` table: log of `accept | reject | renegotiate | request_changes | ask_question` events with optional payload (reason, requested changes).
+   - New `line_item_comments` table: customer/staff comments scoped to a line item, with `author_role`, `body`, `created_at`.
+   - RLS: customers can read their own quote's data + insert comments/actions on their own quotes; staff full access.
 
-**Seed data**
-Pricing templates for all 6 categories, message templates, demo admin/tradie/customer accounts (instructions in README; passwords created by user post-deploy), 3 sample customers + jobs.
+2. **Customer portal quote view (`/portal/$customerId/quotes/$quoteId`)**
+   - Expandable accordion per line item: SOP "What's included", "Workmanship standards", "Why this matters", "Materials", "Optional upgrades", "Warranty".
+   - Per-line comment thread + "Add note/question" composer.
+   - Optional-upgrade toggles that update a running total preview (not committed until submitted).
+   - Action bar: Accept · Renegotiate · Request changes · Ask a question · Reject (with optional feedback).
+   - Trust strip: warranty badge, licensed/insured, estimated timeline, "why we recommend this".
 
-## 2. Frontend Architecture
+3. **Staff quote builder updates (`/_app/quotes/new` + `/_app/quotes/$id`)**
+   - Line-item editor with SOP fields + media uploads.
+   - Renegotiation inbox: see customer-requested changes, draft a new version (auto-bumps `version_number`), preserve history.
+   - Version timeline (V1 → V2 → V3) with diff summary.
 
-```
-src/
-  routes/                        # TanStack file-based routing
-    __root.tsx
-    index.tsx                    # marketing/landing (redirect by role)
-    login.tsx, signup.tsx, reset-password.tsx
-    _authenticated.tsx           # auth guard layout
-    _authenticated/
-      _staff.tsx                 # admin+tradie guard
-      _staff/
-        index.tsx                # staff dashboard
-        customers.{index,$id}.tsx
-        leads.tsx
-        quotes.{index,new,$id}.tsx
-        invoices.tsx
-        jobs.{index,$id}.tsx
-        templates.tsx
-        messages.tsx
-      _admin.tsx                 # admin-only guard
-      _admin/
-        users.tsx, settings.tsx
-      portal/                    # customer portal (light theme)
-        index.tsx
-        jobs.tsx, quotes.tsx, invoices.tsx
-        photos.tsx, documents.tsx
-        messages.tsx, history.tsx, inspiration.tsx
-  components/
-    ui/                          # shadcn primitives (existing)
-    shell/AppShell.tsx, PortalShell.tsx
-    domain/                      # JobCard, QuoteBuilder, PhotoUploader, etc.
-  features/                      # feature-scoped modules (modular services)
-    auth/         hooks, components, types
-    customers/    api.ts (server fns), hooks, schemas
-    jobs/         api.ts, hooks, schemas, status-machine.ts
-    quotes/       api.ts, builder, templates
-    invoices/     api.ts, deposit-logic.ts
-    messaging/    api.ts, templates
-    portal/       api.ts, hooks
-    integrations/ stripe.ts, twilio.ts, ai.ts (stubs with TODO)
-  lib/
-    supabase/     client.ts (existing), server.ts, middleware
-    utils.ts, formatters.ts, constants.ts
-  hooks/          useAuth, useRole, useRealtimeJobs, etc.
-  styles.css
-```
+4. **Auto-actions on Accept**
+   - Create invoice with deposit amount (already partially modelled), mark quote `accepted`, advance linked job's `portal_stage`.
 
-**Server functions** (`*.functions.ts`) wrap all DB access via `createServerFn` + `requireSupabaseAuth`. Components call them via `useServerFn` + react-query.
+---
 
-**Auth flow**
-- `/login`, `/signup`, `/reset-password` (public)
-- `_authenticated` redirects to `/login` if no session
-- `_staff` redirects customers to `/portal`
-- `_admin` redirects non-admins to staff dashboard
-- After login, role-based redirect: admin/tradie → `/dashboard`, customer → `/portal`
+## Phase 2 — Visual before/after & AI concepts
 
-**Theming**
-Keep existing dark graphite+amber tokens for staff, light `.portal-theme` for customer portal — both already in `styles.css`.
+Goal: photo-driven trust + AI "after" previews.
 
-## 3. Integration stubs (ready to wire)
+Scope:
+- Reuse `job-photos` bucket; add `kind` values `before | after_concept | progress | completion` (extend enum).
+- Customer & staff drag-and-drop / mobile-camera upload on the portal quote view and job view.
+- New `ai_concepts` table: `quote_id`, `line_item_id?`, `source_photo_path`, `generated_path`, `prompt`, `direction_label`, `saved` (bool).
+- Server function calls Lovable AI Gateway (`google/gemini-3.1-flash-image-preview`) to edit a before photo into an after concept based on the line item / customer prompt. Multiple "directions" supported.
+- Before/after slider component (drag handle) on the portal.
+- Simple annotation layer (canvas overlay, save as image + JSON markup) — basic in this phase.
 
-Each lives in `src/features/integrations/` with a typed interface and TODO comments:
-- **Stripe** — `createDepositCheckout(invoiceId)`, webhook route at `/api/public/stripe-webhook`
-- **Twilio** — `sendSms(to, body)` server fn, used by message templates
-- **AI image analysis** — `analyzeRoomPhoto(url)` calling Lovable AI Gateway (Gemini vision)
-- **AI quote generation** — `draftQuoteFromBrief(text)` via Lovable AI Gateway
-- **Job scheduling** — `recurring_schedules` table + cron route `/api/public/cron/maintenance-due`
+Out of scope this phase (kept on roadmap): material/colour swap UI, lighting simulation, roof colour picker. Captured in Phase 5 backlog.
 
-No external API keys are stored in code; secrets requested via `add_secret` only when a user actually wires an integration.
+---
 
-## 4. GitHub & deployment readiness
+## Phase 3 — SOP library + smart upsells
 
-- `README.md` — features, stack, local setup (`bun install`, env vars), Supabase project setup, migration apply instructions, deployment to Vercel + Lovable Cloud, role bootstrapping
-- `.env.example` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, optional `STRIPE_*`, `TWILIO_*`, `LOVABLE_API_KEY`
-- `supabase/migrations/` already managed by Lovable Cloud — documented in README
-- `CONTRIBUTING.md` short — branch naming, feature folder convention
-- `.gitignore` already correct for Vite
+Scope:
+- New `sop_templates` table (admin-managed): reusable SOPs by category/trade with the same field shape as line items. Staff can apply a template to a line item with one click.
+- New `upsell_rules` table OR a server function that uses the AI gateway to suggest related upsells from the quote's categories ("gutter replacement → gutter guard"). Suggestions appear inline on the customer portal in an educational tone.
+- Staff-only SOP admin pages under `/_app/more/sops` (list, create, edit, categorize).
 
-## 5. Migration of existing prototype
+---
 
-- Delete `src/lib/store.ts` (localStorage) and seeded mock data
-- Replace all reads in existing routes with server-fn / react-query calls
-- Existing route shells (`_app.*`, `portal.$customerId.*`) move into the new `_staff` / `portal` structure; URL `/portal/:customerId` becomes `/portal` (customer's own data via auth)
-- Tradie "copy portal link" becomes "invite customer" → sends signup magic link
+## Phase 4 — Project lifecycle & completion
 
-## Technical notes
+Scope:
+- **Variations**: new `variations` table linked to a job (description, cost delta, status, signed_at, signed_by). Customer signs digitally in the portal.
+- **Progress photos**: already supported via `job_photos`; add a curated "Project timeline" view in the portal grouping by date/stage.
+- **Interactive scheduling**: customer picks preferred windows from staff-offered slots (new `schedule_offers` + `schedule_selections` tables).
+- **Deposit automation**: scheduled reminders (cron-style server route under `/api/public/cron/deposit-reminders` triggered by an external scheduler) + booking confirmation email/SMS hook (no Twilio — uses existing email path).
+- **Completion pack**: server function generates a summary page (warranty, maintenance recs, product care, completion photos, invoice history) and stores its URL on the job.
 
-- React 19 + TanStack Start + Vite 7 + Tailwind v4 (already in template)
-- Auth: Supabase email/password; password reset page at `/reset-password` required
-- All DB writes via server functions (RLS still enforced as backup)
-- React Query for caching/invalidation; realtime channels for `messages` and `jobs.portal_stage`
-- Mobile-first responsive (existing); dark mode default for staff, light for portal
-- TypeScript strict; Zod schemas in each feature module shared between client & server fns
+---
 
-## Out of scope for this turn
+## Phase 5 — Property health timeline (roadmap, low priority)
 
-- Native mobile shell (architecture is mobile-app friendly via server-fn API surface)
-- Actual Stripe/Twilio/AI calls (stubs only — wired when secrets are added)
-- Multi-tenant / multi-company support (single-org for now; trivially extensible)
+- New `properties` table (per customer address) and `property_events` (works completed, inspections, warranties, recurring issues).
+- Portal page per property showing a long-term timeline.
+- Will be scoped properly when prioritised; only schema sketch in this phase.
 
-## Deliverable
+---
 
-After approval I will: enable Lovable Cloud → apply the migration → scaffold storage buckets → rewrite the routing tree → port every existing screen onto server functions → seed templates → write README + .env.example. Expect ~40-50 file changes in one go.
+## Suggested first build (this turn)
+
+If you approve, I'll start with **Phase 1** end-to-end — it unblocks every other phase because they all hang off the new quote/line-item/SOP/comment/version schema. Concretely:
+
+1. Migration: extend `quote_line_items`, add `quote_versions`, `quote_actions`, `line_item_comments` with RLS.
+2. Staff quote builder: SOP fields per line item.
+3. Customer portal: expandable line items, per-item comments, Accept / Renegotiate / Request changes / Ask question / Reject actions, version history.
+4. Trust strip + warranty/licensed badges.
+
+After that ships and you've used it, we pick the next phase.
+
+## Open questions before I start Phase 1
+
+1. Do you want **renegotiation** to immediately produce a draft V2 (staff edits then publishes), or to stay as a request thread until staff explicitly clicks "Create new version"? (I'd recommend the latter.)
+2. For **optional upgrades** on the customer side: should accepting upgrades create the new version automatically, or just send the selections to staff for review?
+3. For **AI after-concepts** (Phase 2), is it OK that early versions will be stylised renders rather than photo-perfect? Image models are great but not magic — we set expectations on the UI ("AI concept — for inspiration").
