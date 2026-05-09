@@ -162,7 +162,7 @@ function PortalQuoteDetail() {
             onToggle={() => setOpenItems((s) => ({ ...s, [li.id]: !s[li.id] }))}
             comments={comments.filter((c) => c.line_item_id === li.id)}
             onComment={async (body) => {
-              if (!user) return toast.error("Please sign in");
+              if (!user) { toast.error("Please sign in"); return; }
               try {
                 await postComment({
                   quoteId, lineItemId: li.id, body,
