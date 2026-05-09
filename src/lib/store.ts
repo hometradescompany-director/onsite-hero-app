@@ -261,12 +261,16 @@ export const store = {
   set: (updater: (s: State) => State) => { state = updater(state); persist(); },
 };
 
-export const useStore = <T,>(selector: (s: State) => T): T =>
-  useSyncExternalStore(
-    (l) => store.subscribe(l),
-    () => selector(state),
-    () => selector(state),
-  );
+export const useStore = <T,>(selector: (s: State) => T): T => {
+  const ref = useRef<{ state: State; value: T } | null>(null);
+  const getSnapshot = () => {
+    if (ref.current && ref.current.state === state) return ref.current.value;
+    const value = selector(state);
+    ref.current = { state, value };
+    return value;
+  };
+  return useSyncExternalStore((l) => store.subscribe(l), getSnapshot, getSnapshot);
+};
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
