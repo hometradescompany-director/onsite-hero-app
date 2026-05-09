@@ -1,0 +1,1 @@
+DELETE FROM public.user_roles WHERE user_id='b208f7ac-e633-42d5-80c3-a6d96ed72c40' AND role='customer';
