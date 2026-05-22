@@ -270,6 +270,7 @@ let state: State = (() => {
         documents: parsed.documents ?? base.documents,
         maintenance: parsed.maintenance ?? base.maintenance,
         inspirations: parsed.inspirations ?? base.inspirations,
+        financeTxns: parsed.financeTxns ?? base.financeTxns,
       } as State;
     }
   } catch {}
