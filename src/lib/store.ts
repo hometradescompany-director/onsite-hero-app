@@ -275,6 +275,7 @@ let state: State = (() => {
         maintenance: parsed.maintenance ?? base.maintenance,
         inspirations: parsed.inspirations ?? base.inspirations,
         financeTxns: parsed.financeTxns ?? base.financeTxns,
+        libraryTemplates: (parsed.libraryTemplates && parsed.libraryTemplates.length > 0) ? parsed.libraryTemplates : base.libraryTemplates,
       } as State;
     }
   } catch {}
