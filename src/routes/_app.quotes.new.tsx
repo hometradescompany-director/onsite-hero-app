@@ -1,9 +1,11 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useStore, store, uid, fmtMoney, SERVICE_CATEGORIES, type ServiceCategory, type QuoteLine } from "@/lib/store";
 import { PRICING_TEMPLATES } from "@/lib/templates";
+import { suggestTemplates, type LibraryTemplate } from "@/lib/library";
 import { PageHeader } from "@/components/PageHeader";
-import { Plus, Sparkles, Trash2 } from "lucide-react";
+import { Plus, Sparkles, Trash2, Wand2, BookOpen } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/quotes/new")({ component: NewQuote });
 

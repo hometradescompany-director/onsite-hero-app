@@ -35,7 +35,9 @@ import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
+import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
+import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
@@ -177,9 +179,19 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   path: '/more/messages',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
+  id: '/more/logic',
+  path: '/more/logic',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
   id: '/more/live-quotes',
   path: '/more/live-quotes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
+  id: '/more/library',
+  path: '/more/library',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
@@ -233,7 +245,9 @@ export interface FileRoutesByFullPath {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
+  '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -267,7 +281,9 @@ export interface FileRoutesByTo {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
+  '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -304,7 +320,9 @@ export interface FileRoutesById {
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
+  '/_app/more/library': typeof AppMoreLibraryRoute
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
+  '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
@@ -341,7 +359,9 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/invoices'
     | '/more/leads'
+    | '/more/library'
     | '/more/live-quotes'
+    | '/more/logic'
     | '/more/messages'
     | '/more/templates'
     | '/quotes/$id'
@@ -375,7 +395,9 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/invoices'
     | '/more/leads'
+    | '/more/library'
     | '/more/live-quotes'
+    | '/more/logic'
     | '/more/messages'
     | '/more/templates'
     | '/quotes/$id'
@@ -411,7 +433,9 @@ export interface FileRouteTypes {
     | '/_app/more/finance'
     | '/_app/more/invoices'
     | '/_app/more/leads'
+    | '/_app/more/library'
     | '/_app/more/live-quotes'
+    | '/_app/more/logic'
     | '/_app/more/messages'
     | '/_app/more/templates'
     | '/_app/quotes/$id'
@@ -628,11 +652,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreMessagesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/logic': {
+      id: '/_app/more/logic'
+      path: '/more/logic'
+      fullPath: '/more/logic'
+      preLoaderRoute: typeof AppMoreLogicRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/live-quotes': {
       id: '/_app/more/live-quotes'
       path: '/more/live-quotes'
       fullPath: '/more/live-quotes'
       preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/library': {
+      id: '/_app/more/library'
+      path: '/more/library'
+      fullPath: '/more/library'
+      preLoaderRoute: typeof AppMoreLibraryRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/leads': {
@@ -705,7 +743,9 @@ interface AppRouteChildren {
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
+  AppMoreLibraryRoute: typeof AppMoreLibraryRoute
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
+  AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
@@ -723,7 +763,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
+  AppMoreLibraryRoute: AppMoreLibraryRoute,
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
+  AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
