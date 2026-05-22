@@ -159,6 +159,29 @@ export type InspirationRequest = {
   createdAt: number;
 };
 
+export type FinanceMatchStatus = "unmatched" | "matched" | "partial" | "review";
+export const FINANCE_MATCH_STATUSES: FinanceMatchStatus[] = ["unmatched", "matched", "partial", "review"];
+
+export type FinancePaymentMethod = "Bank transfer" | "Card" | "Cash" | "Direct debit" | "Other";
+
+export type FinanceTxn = {
+  id: string;
+  date: number;
+  amount: number; // positive = inflow, negative = outflow
+  party: string;
+  description?: string;
+  reference?: string;
+  method?: FinancePaymentMethod;
+  status: FinanceMatchStatus;
+  source: "csv" | "manual";
+  customerId?: string;
+  jobId?: string;
+  quoteId?: string;
+  invoiceId?: string;
+  notes?: string;
+  createdAt: number;
+};
+
 type State = {
   customers: Customer[];
   leads: Lead[];
@@ -170,6 +193,7 @@ type State = {
   documents: PortalDocument[];
   maintenance: MaintenanceRecord[];
   inspirations: InspirationRequest[];
+  financeTxns: FinanceTxn[];
 };
 
 const KEY = "htc-crm-v1";
