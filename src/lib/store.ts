@@ -258,6 +258,7 @@ const seed = (): State => {
       { id: "ft2", date: now - 3 * 86400_000, amount: 800, party: "James O'Connor", description: "Deposit — Tile re-bedding", reference: "INV-2031", method: "Bank transfer", status: "matched", source: "manual", customerId: "c2", jobId: "j2", invoiceId: "i1", createdAt: now },
       { id: "ft3", date: now - 1 * 86400_000, amount: 1200, party: "Unknown payer", description: "Inbound transfer", reference: "TRF-99821", method: "Bank transfer", status: "review", source: "csv", createdAt: now },
     ],
+    libraryTemplates: SEED_LIBRARY,
   };
 };
 
