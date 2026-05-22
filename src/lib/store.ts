@@ -1,4 +1,6 @@
 import { useRef, useSyncExternalStore } from "react";
+import { SEED_LIBRARY, type LibraryTemplate } from "./library";
+
 
 export type ServiceCategory =
   | "Roofing"
@@ -194,6 +196,7 @@ type State = {
   maintenance: MaintenanceRecord[];
   inspirations: InspirationRequest[];
   financeTxns: FinanceTxn[];
+  libraryTemplates: LibraryTemplate[];
 };
 
 const KEY = "htc-crm-v1";
@@ -255,6 +258,7 @@ const seed = (): State => {
       { id: "ft2", date: now - 3 * 86400_000, amount: 800, party: "James O'Connor", description: "Deposit — Tile re-bedding", reference: "INV-2031", method: "Bank transfer", status: "matched", source: "manual", customerId: "c2", jobId: "j2", invoiceId: "i1", createdAt: now },
       { id: "ft3", date: now - 1 * 86400_000, amount: 1200, party: "Unknown payer", description: "Inbound transfer", reference: "TRF-99821", method: "Bank transfer", status: "review", source: "csv", createdAt: now },
     ],
+    libraryTemplates: SEED_LIBRARY,
   };
 };
 
@@ -271,6 +275,7 @@ let state: State = (() => {
         maintenance: parsed.maintenance ?? base.maintenance,
         inspirations: parsed.inspirations ?? base.inspirations,
         financeTxns: parsed.financeTxns ?? base.financeTxns,
+        libraryTemplates: (parsed.libraryTemplates && parsed.libraryTemplates.length > 0) ? parsed.libraryTemplates : base.libraryTemplates,
       } as State;
     }
   } catch {}

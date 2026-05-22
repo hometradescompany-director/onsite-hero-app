@@ -1,15 +1,18 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useStore, store, uid, fmtMoney, SERVICE_CATEGORIES, type ServiceCategory, type QuoteLine } from "@/lib/store";
 import { PRICING_TEMPLATES } from "@/lib/templates";
+import { suggestTemplates, type LibraryTemplate } from "@/lib/library";
 import { PageHeader } from "@/components/PageHeader";
-import { Plus, Sparkles, Trash2 } from "lucide-react";
+import { Plus, Sparkles, Trash2, Wand2, BookOpen } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/quotes/new")({ component: NewQuote });
 
 function NewQuote() {
   const router = useRouter();
   const customers = useStore((s) => s.customers);
+  const libraryTemplates = useStore((s) => s.libraryTemplates);
   const [customerId, setCustomerId] = useState(customers[0]?.id ?? "");
   const [category, setCategory] = useState<ServiceCategory>("Roofing");
   const [lines, setLines] = useState<QuoteLine[]>([]);
@@ -17,9 +20,29 @@ function NewQuote() {
   const [conditions, setConditions] = useState("");
   const [warranty, setWarranty] = useState("");
   const [depositPct, setDepositPct] = useState(25);
+  const [libQuery, setLibQuery] = useState("");
+
+  const libMatches = useMemo(
+    () => (libQuery.trim().length >= 2 ? suggestTemplates(libQuery, libraryTemplates, 3) : []),
+    [libQuery, libraryTemplates],
+  );
+
+  const applyLibraryAsLine = (tpl: LibraryTemplate, tier?: "Bronze" | "Silver" | "Gold") => {
+    const tierPrice = tpl.priceTiers.find((p) => p.label === (tier ?? "Silver"))?.price
+      ?? tpl.priceTiers[0]?.price ?? 0;
+    const desc = tpl.clientDescription
+      ? `${tpl.name} — ${tpl.clientDescription}`
+      : tpl.name;
+    setLines((prev) => [...prev, { description: desc, qty: 1, price: tierPrice }]);
+    if (tpl.inclusions.length && !included) setIncluded(tpl.inclusions.join("\n• ").replace(/^/, "• "));
+    if (tpl.warrantyNotes && !warranty) setWarranty(tpl.warrantyNotes);
+    setLibQuery("");
+    toast.success(`Added "${tpl.name}" from library`);
+  };
 
   const tpl = PRICING_TEMPLATES.find((t) => t.category === category)!;
   const total = lines.reduce((a, l) => a + l.qty * l.price, 0);
+
 
   const applyTemplate = () => {
     setLines(tpl.items.map((i) => ({ description: i.description, qty: 1, price: i.price })));
@@ -63,6 +86,53 @@ function NewQuote() {
         <button onClick={applyTemplate} className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold">
           <Sparkles className="h-4 w-4 text-primary" /> Load {category} template
         </button>
+
+        <div className="surface rounded-2xl border border-border p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-primary" />
+            <p className="text-xs font-semibold">Improve with Smart Library</p>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Uses your approved task library to suggest descriptions, SOPs, exclusions and QC notes.
+          </p>
+          <input value={libQuery} onChange={(e) => setLibQuery(e.target.value)}
+            placeholder="Type a rough task e.g. 'replace downpipe', 'leak roof tile'…"
+            className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm" />
+          {libMatches.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              <p className="text-[10px] uppercase tracking-wider text-primary flex items-center gap-1"><Wand2 className="h-3 w-3" /> Suggested library match</p>
+              {libMatches.map((m) => (
+                <div key={m.template.id} className="rounded-lg border border-border p-2.5 bg-background/40">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium truncate">{m.template.name}</p>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                      m.confidence === "high" ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                      : m.confidence === "medium" ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                      : "bg-muted text-muted-foreground border-border"
+                    }`}>
+                      {m.confidence === "high" ? "High" : m.confidence === "medium" ? "Medium" : "Review"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground truncate">{m.template.category}</p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {(["Bronze", "Silver", "Gold"] as const).map((tier) => {
+                      const p = m.template.priceTiers.find((x) => x.label === tier);
+                      if (!p) return null;
+                      return (
+                        <button key={tier} onClick={() => applyLibraryAsLine(m.template, tier)}
+                          className="text-[11px] font-semibold px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20">
+                          Apply {tier} · {fmtMoney(p.price)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <p className="text-[10px] text-muted-foreground">Suggestions are templates — review and edit before sending.</p>
+            </div>
+          )}
+        </div>
+
 
         <div>
           <div className="flex items-center justify-between mb-2 px-1">
