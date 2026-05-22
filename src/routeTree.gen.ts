@@ -38,6 +38,7 @@ import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
+import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
@@ -191,6 +192,11 @@ const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
   path: '/more/invoices',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
+  id: '/more/finance',
+  path: '/more/finance',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppJobsIdRoute = AppJobsIdRouteImport.update({
   id: '/jobs/$id',
   path: '/jobs/$id',
@@ -224,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -257,6 +264,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/portal/': typeof PortalIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -329,6 +338,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/finance'
     | '/more/invoices'
     | '/more/leads'
     | '/more/live-quotes'
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/finance'
     | '/more/invoices'
     | '/more/leads'
     | '/more/live-quotes'
@@ -397,6 +408,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
+    | '/_app/more/finance'
     | '/_app/more/invoices'
     | '/_app/more/leads'
     | '/_app/more/live-quotes'
@@ -637,6 +649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreInvoicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/finance': {
+      id: '/_app/more/finance'
+      path: '/more/finance'
+      fullPath: '/more/finance'
+      preLoaderRoute: typeof AppMoreFinanceRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/jobs/$id': {
       id: '/_app/jobs/$id'
       path: '/jobs/$id'
@@ -683,6 +702,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
@@ -700,6 +720,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
