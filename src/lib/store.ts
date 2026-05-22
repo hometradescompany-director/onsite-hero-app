@@ -250,6 +250,11 @@ const seed = (): State => {
       { id: "h3", customerId: "c2", category: "Roofing", title: "Tile inspection (post-storm)", servicedAt: now - 30 * 86400_000, detail: "Replaced 3 broken tiles, repointed ridge." },
     ],
     inspirations: [],
+    financeTxns: [
+      { id: "ft1", date: now - 7 * 86400_000, amount: 450, party: "Sarah Mitchell", description: "Deposit — Gutter replacement", reference: "Q-1042", method: "Bank transfer", status: "matched", source: "manual", customerId: "c1", jobId: "j1", createdAt: now },
+      { id: "ft2", date: now - 3 * 86400_000, amount: 800, party: "James O'Connor", description: "Deposit — Tile re-bedding", reference: "INV-2031", method: "Bank transfer", status: "matched", source: "manual", customerId: "c2", jobId: "j2", invoiceId: "i1", createdAt: now },
+      { id: "ft3", date: now - 1 * 86400_000, amount: 1200, party: "Unknown payer", description: "Inbound transfer", reference: "TRF-99821", method: "Bank transfer", status: "review", source: "csv", createdAt: now },
+    ],
   };
 };
 
