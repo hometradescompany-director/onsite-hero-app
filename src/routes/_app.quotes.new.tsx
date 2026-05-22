@@ -12,6 +12,7 @@ export const Route = createFileRoute("/_app/quotes/new")({ component: NewQuote }
 function NewQuote() {
   const router = useRouter();
   const customers = useStore((s) => s.customers);
+  const libraryTemplates = useStore((s) => s.libraryTemplates);
   const [customerId, setCustomerId] = useState(customers[0]?.id ?? "");
   const [category, setCategory] = useState<ServiceCategory>("Roofing");
   const [lines, setLines] = useState<QuoteLine[]>([]);
@@ -19,9 +20,29 @@ function NewQuote() {
   const [conditions, setConditions] = useState("");
   const [warranty, setWarranty] = useState("");
   const [depositPct, setDepositPct] = useState(25);
+  const [libQuery, setLibQuery] = useState("");
+
+  const libMatches = useMemo(
+    () => (libQuery.trim().length >= 2 ? suggestTemplates(libQuery, libraryTemplates, 3) : []),
+    [libQuery, libraryTemplates],
+  );
+
+  const applyLibraryAsLine = (tpl: LibraryTemplate, tier?: "Bronze" | "Silver" | "Gold") => {
+    const tierPrice = tpl.priceTiers.find((p) => p.label === (tier ?? "Silver"))?.price
+      ?? tpl.priceTiers[0]?.price ?? 0;
+    const desc = tpl.clientDescription
+      ? `${tpl.name} — ${tpl.clientDescription}`
+      : tpl.name;
+    setLines((prev) => [...prev, { description: desc, qty: 1, price: tierPrice }]);
+    if (tpl.inclusions.length && !included) setIncluded(tpl.inclusions.join("\n• ").replace(/^/, "• "));
+    if (tpl.warrantyNotes && !warranty) setWarranty(tpl.warrantyNotes);
+    setLibQuery("");
+    toast.success(`Added "${tpl.name}" from library`);
+  };
 
   const tpl = PRICING_TEMPLATES.find((t) => t.category === category)!;
   const total = lines.reduce((a, l) => a + l.qty * l.price, 0);
+
 
   const applyTemplate = () => {
     setLines(tpl.items.map((i) => ({ description: i.description, qty: 1, price: i.price })));
