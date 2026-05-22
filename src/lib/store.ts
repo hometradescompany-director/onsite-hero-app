@@ -159,6 +159,29 @@ export type InspirationRequest = {
   createdAt: number;
 };
 
+export type FinanceMatchStatus = "unmatched" | "matched" | "partial" | "review";
+export const FINANCE_MATCH_STATUSES: FinanceMatchStatus[] = ["unmatched", "matched", "partial", "review"];
+
+export type FinancePaymentMethod = "Bank transfer" | "Card" | "Cash" | "Direct debit" | "Other";
+
+export type FinanceTxn = {
+  id: string;
+  date: number;
+  amount: number; // positive = inflow, negative = outflow
+  party: string;
+  description?: string;
+  reference?: string;
+  method?: FinancePaymentMethod;
+  status: FinanceMatchStatus;
+  source: "csv" | "manual";
+  customerId?: string;
+  jobId?: string;
+  quoteId?: string;
+  invoiceId?: string;
+  notes?: string;
+  createdAt: number;
+};
+
 type State = {
   customers: Customer[];
   leads: Lead[];
@@ -170,6 +193,7 @@ type State = {
   documents: PortalDocument[];
   maintenance: MaintenanceRecord[];
   inspirations: InspirationRequest[];
+  financeTxns: FinanceTxn[];
 };
 
 const KEY = "htc-crm-v1";
@@ -226,6 +250,11 @@ const seed = (): State => {
       { id: "h3", customerId: "c2", category: "Roofing", title: "Tile inspection (post-storm)", servicedAt: now - 30 * 86400_000, detail: "Replaced 3 broken tiles, repointed ridge." },
     ],
     inspirations: [],
+    financeTxns: [
+      { id: "ft1", date: now - 7 * 86400_000, amount: 450, party: "Sarah Mitchell", description: "Deposit — Gutter replacement", reference: "Q-1042", method: "Bank transfer", status: "matched", source: "manual", customerId: "c1", jobId: "j1", createdAt: now },
+      { id: "ft2", date: now - 3 * 86400_000, amount: 800, party: "James O'Connor", description: "Deposit — Tile re-bedding", reference: "INV-2031", method: "Bank transfer", status: "matched", source: "manual", customerId: "c2", jobId: "j2", invoiceId: "i1", createdAt: now },
+      { id: "ft3", date: now - 1 * 86400_000, amount: 1200, party: "Unknown payer", description: "Inbound transfer", reference: "TRF-99821", method: "Bank transfer", status: "review", source: "csv", createdAt: now },
+    ],
   };
 };
 
@@ -241,6 +270,7 @@ let state: State = (() => {
         documents: parsed.documents ?? base.documents,
         maintenance: parsed.maintenance ?? base.maintenance,
         inspirations: parsed.inspirations ?? base.inspirations,
+        financeTxns: parsed.financeTxns ?? base.financeTxns,
       } as State;
     }
   } catch {}
