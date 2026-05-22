@@ -1,4 +1,6 @@
 import { useRef, useSyncExternalStore } from "react";
+import { SEED_LIBRARY, type LibraryTemplate } from "./library";
+
 
 export type ServiceCategory =
   | "Roofing"
@@ -194,6 +196,7 @@ type State = {
   maintenance: MaintenanceRecord[];
   inspirations: InspirationRequest[];
   financeTxns: FinanceTxn[];
+  libraryTemplates: LibraryTemplate[];
 };
 
 const KEY = "htc-crm-v1";
