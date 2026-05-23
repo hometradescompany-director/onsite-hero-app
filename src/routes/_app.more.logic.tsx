@@ -4,12 +4,13 @@ import { PageHeader } from "@/components/PageHeader";
 import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
-  CheckCircle2, ChevronRight, X, Wand2,
+  CheckCircle2, ChevronRight, X, Wand2, Calculator,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
 
-type Tab = "rules" | "categories" | "statuses" | "intents" | "assistant";
+type Tab = "rules" | "pricing" | "categories" | "statuses" | "intents" | "assistant";
+
 
 const BUSINESS_RULES: { id: string; title: string; detail: string; override?: string }[] = [
   { id: "br1", title: "Deposit required before scheduling", detail: "A job cannot move to Scheduled until its deposit status is confirmed.", override: "Manual override available with note." },
