@@ -260,6 +260,12 @@ const MINIMUM_CHARGES: { label: string; amount: string; note?: string }[] = [
   { label: "Minimum Full-Day (lead + assistant)", amount: "$1,200–$1,600 + GST", note: "Full day with lead installer plus assistant." },
 ];
 
+const QUOTING_ALLOWANCES: { label: string; amount: string; note?: string }[] = [
+  { label: "Default quoting allowance", amount: "7.5% of labour", note: "Standard allocation for quoting, follow-up and admin on every job." },
+  { label: "Minimum quoting allowance", amount: "$75", note: "Per accepted job. Applies even when the labour component is very small." },
+  { label: "Complex quote / design / scope", amount: "$150–$350", note: "Detailed scopes, design input, multiple site visits, or extensive risk assessment." },
+];
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
@@ -300,6 +306,35 @@ function PricingFormula() {
           business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty
           support, profit, and future growth.
         </p>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Quoting &amp; Sales Allowance</p>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+          Quoting, diagnosing, customer communication, scheduling, materials selection, risk assessment, and scope writing are real business labour and must be built into pricing.
+        </p>
+        <div className="space-y-2">
+          {QUOTING_ALLOWANCES.map((a) => (
+            <div key={a.label} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{a.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{a.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <DollarSign className="h-3.5 w-3.5 text-primary" />
+                {a.amount}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 text-xs text-muted-foreground space-y-1">
+          <p>For small jobs, the quoting allowance may be built into the minimum job charge.</p>
+          <p>For larger jobs, the quoting allowance can be calculated as either:</p>
+          <ul className="list-disc list-inside ml-1 space-y-0.5">
+            <li>5%–10% of the labour component; or</li>
+            <li>3%–7% of the total job value, depending on job size and complexity.</li>
+          </ul>
+        </div>
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
