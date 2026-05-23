@@ -267,6 +267,46 @@ const QUOTING_ALLOWANCES: { label: string; amount: string; note?: string }[] = [
   { label: "Complex quote / design / scope", amount: "$150–$350", note: "Detailed scopes, design input, multiple site visits, or extensive risk assessment." },
 ];
 
+const INSTALLER_PAY_STRUCTURES = [
+  "Hourly wage",
+  "Day rate",
+  "Subcontractor percentage",
+  "Labour-only commission",
+  "Hybrid base plus performance bonus",
+];
+
+const COMPANY_PROVIDES = [
+  "Leads",
+  "Brand",
+  "Quoting system",
+  "Customer communication",
+  "Scheduling",
+  "Invoicing",
+  "Materials coordination",
+  "Warranty framework",
+  "Business structure",
+];
+
+const INSTALLER_PROVIDES = [
+  "Labour",
+  "On-site execution",
+  "Job photos and records",
+  "Customer professionalism",
+  "Site cleanliness",
+  "Quality control",
+];
+
+const PAY_BANDS: { role: string; rate: string; note?: string }[] = [
+  { role: "Employee lead installer", rate: "$35–$50/hr", note: "Depending on skill, licence, independence, and vehicle responsibility." },
+  { role: "Subcontractor", rate: "35%–50% of labour revenue", note: "Depending on whether they provide vehicle, tools, insurance, and materials pickup." },
+  { role: "Vehicle operator / crew lead", rate: "40%–55% of labour revenue", note: "After materials, hire equipment, and direct job costs are removed." },
+];
+
+const BUSINESS_RETENTION = {
+  target: "45%–60% of labour revenue",
+  covers: "quoting, admin, acquisition, software, warranty, insurance, vehicles, brand growth, and profit",
+};
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
