@@ -1,7 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
+import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/modules/services";
+import { BUSINESS_RULES, QUOTE_STATUSES, INVOICE_STATUSES, JOB_STATUSES_FULL } from "@/modules/business-rules";
+import {
+  PRICING_LINE_ITEMS,
+  PRICING_GUARDRAILS,
+  INTERNAL_RATES,
+  MINIMUM_CHARGES,
+  QUOTING_ALLOWANCES,
+  INSTALLER_PAY_STRUCTURES,
+  COMPANY_PROVIDES,
+  INSTALLER_PROVIDES,
+  PAY_BANDS,
+  BUSINESS_RETENTION,
+  MATERIALS_MARGIN_NOTES,
+} from "@/modules/pricing";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
   CheckCircle2, ChevronRight, X, Wand2, Calculator, DollarSign,
@@ -13,21 +27,7 @@ export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayer
 type Tab = "rules" | "pricing" | "categories" | "statuses" | "intents" | "assistant";
 
 
-const BUSINESS_RULES: { id: string; title: string; detail: string; override?: string }[] = [
-  { id: "br1", title: "Deposit required before scheduling", detail: "A job cannot move to Scheduled until its deposit status is confirmed.", override: "Manual override available with note." },
-  { id: "br2", title: "Materials deposit before ordering materials", detail: "Materials orders are blocked until the agreed materials deposit is received." },
-  { id: "br3", title: "Job stage progression", detail: "Job stages flow Lead → Quoted → Awaiting Deposit → Scheduled → In Progress → Awaiting Materials / Delayed by Weather → Completed → Invoiced → Paid → Archived." },
-  { id: "br4", title: "Quote lifecycle", detail: "Quotes move through Draft, Sent, Accepted, Rejected, Renegotiation Requested, Expired, or Converted to Job." },
-  { id: "br5", title: "Invoice lifecycle", detail: "Invoices move through Draft, Sent, Part Paid, Paid, Overdue, or Written Off." },
-  { id: "br6", title: "AI suggestions require user approval", detail: "Any AI-generated wording or suggestion must be reviewed and approved before being sent to a customer or applied to a quote." },
-];
 
-const QUOTE_STATUSES = ["Draft", "Sent", "Accepted", "Rejected", "Renegotiation Requested", "Expired", "Converted to Job"];
-const INVOICE_STATUSES = ["Draft", "Sent", "Part Paid", "Paid", "Overdue", "Written Off"];
-const JOB_STATUSES_FULL = [
-  "Lead", "Quoted", "Awaiting Deposit", "Scheduled", "In Progress",
-  "Awaiting Materials", "Delayed by Weather", "Completed", "Invoiced", "Paid", "Archived",
-];
 
 const ASSISTANT_ACTIONS = [
   { id: "a1", title: "Improve quote wording", icon: Sparkles },
@@ -195,7 +195,7 @@ function LogicLayerPage() {
   );
 }
 
-function StatusGroup({ title, items }: { title: string; items: string[] }) {
+function StatusGroup({ title, items }: { title: string; items: readonly string[] }) {
   return (
     <div className="surface rounded-2xl border border-border p-4">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">{title}</p>
@@ -225,95 +225,8 @@ function SeparationCard() {
   );
 }
 
-const PRICING_LINE_ITEMS: { label: string; description: string }[] = [
-  { label: "Direct Materials", description: "Raw supplier cost for all products, fixings and fittings required for the job (ex GST)." },
-  { label: "Materials Handling / Procurement Margin", description: "Margin on materials to cover sourcing, ordering, pickup, delivery, storage and waste." },
-  { label: "Installer Labour", description: "On-site hours at the installer pay rate. Tracked internally, never shown to the customer." },
-  { label: "Business Labour Margin", description: "The uplift between installer pay and the customer charge-out rate. Covers supervision, training and bench time." },
-  { label: "Quoting / Sales Commission", description: "Allowance for the time and effort to quote, follow up and win the job. Includes any external lead commission." },
-  { label: "Vehicle & Travel Allowance", description: "Fuel, tolls, parking, vehicle wear and travel time to and from the site." },
-  { label: "Admin / Insurance / Warranty Allowance", description: "Office overhead, software, scheduling, invoicing, public liability insurance and future callback reserve." },
-  { label: "Profit Margin", description: "Return on risk. The business must earn a margin above break-even to fund growth, reserves and reinvestment." },
-  { label: "GST", description: "Australian GST at 10%. Shown as a separate line on every quote and invoice." },
-];
 
-const PRICING_GUARDRAILS = [
-  "Pricing should never be based only on wages plus materials. Every job must contribute to business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty support, profit, and future growth.",
-  "Every quote line carries labour, materials, admin, warranty and profit transparently — no hidden uplifts.",
-  "Materials margin defaults to 25%. Anything above must be tagged with a reason on the quote.",
-  "Installer pay is never shown to customers. It is tracked internally for job profitability only.",
-  "Commission is only applied when the lead source is flagged as commissioned.",
-  "Net profit below 15% requires manual approval before the quote can be sent.",
-  "All percentages are editable per job, but the defaults are the source of truth.",
-];
 
-const INTERNAL_RATES: { role: string; rate: string; note?: string }[] = [
-  { role: "Director / Specialist", rate: "$120/hr + GST", note: "Complex diagnostics, specialist scope, after-hours or emergency callouts." },
-  { role: "Lead Installer", rate: "$95/hr + GST", note: "Primary trade work: carpentry, plumbing rough-in, electrical, tiling, roofing." },
-  { role: "Assistant / Labourer", rate: "$55/hr + GST", note: "Site prep, clean-up, material handling, support tasks. Billed at charge-out rate, not internal wage." },
-  { role: "Roofing / Height / High-Risk", rate: "$130–$150/hr + GST", note: "Height access, harness work, steep pitch, confined space or high-risk trade tasks." },
-];
-
-const MINIMUM_CHARGES: { label: string; amount: string; note?: string }[] = [
-  { label: "Minimum Job Charge", amount: "$250–$350 + GST", note: "Callout or very small task under 2 hours." },
-  { label: "Minimum Half-Day Target", amount: "$500–$700 + GST", note: "Up to 4 hours on site." },
-  { label: "Minimum Full-Day (1 lead)", amount: "$900–$1,200 + GST", note: "Full day with one lead installer." },
-  { label: "Minimum Full-Day (lead + assistant)", amount: "$1,200–$1,600 + GST", note: "Full day with lead installer plus assistant." },
-];
-
-const QUOTING_ALLOWANCES: { label: string; amount: string; note?: string }[] = [
-  { label: "Default quoting allowance", amount: "7.5% of labour", note: "Standard allocation for quoting, follow-up and admin on every job." },
-  { label: "Minimum quoting allowance", amount: "$75", note: "Per accepted job. Applies even when the labour component is very small." },
-  { label: "Complex quote / design / scope", amount: "$150–$350", note: "Detailed scopes, design input, multiple site visits, or extensive risk assessment." },
-];
-
-const INSTALLER_PAY_STRUCTURES = [
-  "Hourly wage",
-  "Day rate",
-  "Subcontractor percentage",
-  "Labour-only commission",
-  "Hybrid base plus performance bonus",
-];
-
-const COMPANY_PROVIDES = [
-  "Leads",
-  "Brand",
-  "Quoting system",
-  "Customer communication",
-  "Scheduling",
-  "Invoicing",
-  "Materials coordination",
-  "Warranty framework",
-  "Business structure",
-];
-
-const INSTALLER_PROVIDES = [
-  "Labour",
-  "On-site execution",
-  "Job photos and records",
-  "Customer professionalism",
-  "Site cleanliness",
-  "Quality control",
-];
-
-const PAY_BANDS: { role: string; rate: string; note?: string }[] = [
-  { role: "Employee lead installer", rate: "$35–$50/hr", note: "Depending on skill, licence, independence, and vehicle responsibility." },
-  { role: "Subcontractor", rate: "35%–50% of labour revenue", note: "Depending on whether they provide vehicle, tools, insurance, and materials pickup." },
-  { role: "Vehicle operator / crew lead", rate: "40%–55% of labour revenue", note: "After materials, hire equipment, and direct job costs are removed." },
-];
-
-const BUSINESS_RETENTION = {
-  target: "45%–60% of labour revenue",
-  covers: "quoting, admin, acquisition, software, warranty, insurance, vehicles, brand growth, and profit",
-};
-
-const MATERIALS_MARGIN_NOTES = [
-  "Default materials margin: 25% on top of supplier cost (ex GST).",
-  "Covers sourcing time, supplier runs, pickup, delivery, storage, returns and waste.",
-  "Anything above 25% must be tagged on the quote with a reason (e.g. special order, freight, low-volume supplier).",
-  "Materials margin is separate from labour margin — never blend the two to disguise pricing.",
-  "Customer-supplied materials still attract a handling fee for receiving, checking, storing and warranty risk.",
-];
 
 function Accordion({
   title,
@@ -427,7 +340,7 @@ function PricingFormula() {
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Minimum charges</p>
           <div className="space-y-2">
             {MINIMUM_CHARGES.map((c) => (
-              <RateRow key={c.label} label={c.label} amount={c.amount} note={c.note} />
+              <RateRow key={c.role} label={c.role} amount={c.rate} note={c.note} />
             ))}
           </div>
         </div>
