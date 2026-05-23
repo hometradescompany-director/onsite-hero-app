@@ -10,6 +10,7 @@ import { Toaster } from "sonner";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 
 import appCss from "../styles.css?url";
+import { useTheme } from "@/hooks/use-theme";
 
 function NotFoundComponent() {
   return (
