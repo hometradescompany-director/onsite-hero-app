@@ -68,6 +68,8 @@ const THEME_INIT_SCRIPT = `
     const theme = saved || (prefersDark ? 'dark' : 'light');
     if (theme === 'dark') document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a1d24' : '#f5f5f7');
   } catch (e) {}
 })();
 `;
