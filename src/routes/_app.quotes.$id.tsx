@@ -1,8 +1,13 @@
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
-import { CheckCircle2, FileText, Send, Trash2 } from "lucide-react";
+import { CheckCircle2, FileText, Send, Trash2, Sparkles } from "lucide-react";
+import {
+  ImproveQuoteWordingDialog,
+  type QuoteSections,
+} from "@/modules/trade-assistant/tools/improve-quote-wording";
 
 export const Route = createFileRoute("/_app/quotes/$id")({
   component: QuoteDetail,
@@ -20,8 +25,16 @@ function QuoteDetail() {
   const c = customerById(q.customerId);
   const total = q.lines.reduce((a, l) => a + l.qty * l.price, 0);
   const deposit = total * q.depositPct / 100;
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   const setStatus = (status: typeof q.status) => store.set((s) => ({ ...s, quotes: s.quotes.map((x) => x.id === id ? { ...x, status } : x) }));
+
+  const applyImprovedWording = (improved: QuoteSections) => {
+    store.set((s) => ({
+      ...s,
+      quotes: s.quotes.map((x) => x.id === id ? { ...x, ...improved } : x),
+    }));
+  };
 
   const convertToInvoice = () => {
     const number = `INV-${2100 + store.get().invoices.length + 1}`;
@@ -64,6 +77,13 @@ function QuoteDetail() {
           ))}
         </Block>
 
+        <button
+          onClick={() => setAssistantOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl border border-primary/40 bg-primary/5 text-primary text-sm font-semibold"
+        >
+          <Sparkles className="h-4 w-4" /> Improve wording with assistant
+        </button>
+
         <Block title="What's included"><Body text={q.included} /></Block>
         <Block title="Conditions"><Body text={q.conditions} /></Block>
         <Block title="Warranty & limits"><Body text={q.warranty} /></Block>
@@ -77,6 +97,20 @@ function QuoteDetail() {
         <button onClick={() => { if (confirm("Delete quote?")) { store.set((s) => ({ ...s, quotes: s.quotes.filter((x) => x.id !== id) })); router.navigate({ to: "/quotes" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"><Trash2 className="h-4 w-4" /> Delete</button>
       </div>
+
+      <ImproveQuoteWordingDialog
+        open={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+        original={{ included: q.included, conditions: q.conditions, warranty: q.warranty }}
+        context={{
+          quoteNumber: q.number,
+          category: q.category,
+          customerName: c?.name,
+          lineItems: q.lines,
+          total,
+        }}
+        onAccept={applyImprovedWording}
+      />
     </div>
   );
 }
