@@ -424,6 +424,68 @@ function PricingFormula() {
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Installer Pay &amp; Second Vehicle Scaling</p>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+          The business aims to pay installers strongly while maintaining enough margin for quoting, admin, warranty, software, vehicles, insurance, customer acquisition, and profit.
+        </p>
+
+        <div className="mb-3">
+          <p className="text-xs font-semibold mb-1.5">Installer compensation may be structured as:</p>
+          <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+            {INSTALLER_PAY_STRUCTURES.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div className="rounded-xl bg-secondary/50 border border-border p-3">
+            <p className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
+              <Truck className="h-3.5 w-3.5 text-primary" /> Company provides
+            </p>
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+              {COMPANY_PROVIDES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl bg-secondary/50 border border-border p-3">
+            <p className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
+              <Users className="h-3.5 w-3.5 text-primary" /> Installer provides
+            </p>
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+              {INSTALLER_PROVIDES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="space-y-2 mb-3">
+          {PAY_BANDS.map((b) => (
+            <div key={b.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{b.role}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{b.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <Briefcase className="h-3.5 w-3.5 text-primary" />
+                {b.rate}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-xl bg-secondary/50 border border-border p-3">
+          <p className="text-xs font-semibold flex items-center gap-1.5 mb-1">
+            <Percent className="h-3.5 w-3.5 text-primary" /> Business retention target
+          </p>
+          <p className="text-sm font-semibold">{BUSINESS_RETENTION.target}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">To cover {BUSINESS_RETENTION.covers}.</p>
+        </div>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Guardrails</p>
         <ul className="text-xs space-y-1.5">
           {PRICING_GUARDRAILS.map((g, i) => (
