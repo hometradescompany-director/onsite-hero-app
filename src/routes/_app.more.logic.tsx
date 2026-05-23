@@ -340,7 +340,7 @@ function PricingFormula() {
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Minimum charges</p>
           <div className="space-y-2">
             {MINIMUM_CHARGES.map((c) => (
-              <RateRow key={c.label} label={c.label} amount={c.amount} note={c.note} />
+              <RateRow key={c.role} label={c.role} amount={c.rate} note={c.note} />
             ))}
           </div>
         </div>
