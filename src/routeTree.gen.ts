@@ -34,6 +34,7 @@ import { Route as PortalCustomerIdDocumentsRouteImport } from './routes/portal.$
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
+import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
@@ -174,6 +175,11 @@ const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
   path: '/more/templates',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
+  id: '/more/services',
+  path: '/more/services',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   id: '/more/messages',
   path: '/more/messages',
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/services': typeof AppMoreServicesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
@@ -285,6 +292,7 @@ export interface FileRoutesByTo {
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/services': typeof AppMoreServicesRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
@@ -324,6 +332,7 @@ export interface FileRoutesById {
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes'
     | '/more/logic'
     | '/more/messages'
+    | '/more/services'
     | '/more/templates'
     | '/quotes/$id'
     | '/quotes/new'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes'
     | '/more/logic'
     | '/more/messages'
+    | '/more/services'
     | '/more/templates'
     | '/quotes/$id'
     | '/quotes/new'
@@ -437,6 +448,7 @@ export interface FileRouteTypes {
     | '/_app/more/live-quotes'
     | '/_app/more/logic'
     | '/_app/more/messages'
+    | '/_app/more/services'
     | '/_app/more/templates'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
@@ -645,6 +657,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreTemplatesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/services': {
+      id: '/_app/more/services'
+      path: '/more/services'
+      fullPath: '/more/services'
+      preLoaderRoute: typeof AppMoreServicesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/messages': {
       id: '/_app/more/messages'
       path: '/more/messages'
@@ -747,6 +766,7 @@ interface AppRouteChildren {
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
   AppQuotesNewRoute: typeof AppQuotesNewRoute
@@ -767,6 +787,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
   AppQuotesNewRoute: AppQuotesNewRoute,
