@@ -77,6 +77,13 @@ function QuoteDetail() {
           ))}
         </Block>
 
+        <button
+          onClick={() => setAssistantOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl border border-primary/40 bg-primary/5 text-primary text-sm font-semibold"
+        >
+          <Sparkles className="h-4 w-4" /> Improve wording with assistant
+        </button>
+
         <Block title="What's included"><Body text={q.included} /></Block>
         <Block title="Conditions"><Body text={q.conditions} /></Block>
         <Block title="Warranty & limits"><Body text={q.warranty} /></Block>
