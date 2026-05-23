@@ -246,6 +246,20 @@ const PRICING_GUARDRAILS = [
   "All percentages are editable per job, but the defaults are the source of truth.",
 ];
 
+const INTERNAL_RATES: { role: string; rate: string; note?: string }[] = [
+  { role: "Director / Specialist", rate: "$120/hr + GST", note: "Complex diagnostics, specialist scope, after-hours or emergency callouts." },
+  { role: "Lead Installer", rate: "$95/hr + GST", note: "Primary trade work: carpentry, plumbing rough-in, electrical, tiling, roofing." },
+  { role: "Assistant / Labourer", rate: "$55/hr + GST", note: "Site prep, clean-up, material handling, support tasks. Billed at charge-out rate, not internal wage." },
+  { role: "Roofing / Height / High-Risk", rate: "$130–$150/hr + GST", note: "Height access, harness work, steep pitch, confined space or high-risk trade tasks." },
+];
+
+const MINIMUM_CHARGES: { label: string; amount: string; note?: string }[] = [
+  { label: "Minimum Job Charge", amount: "$250–$350 + GST", note: "Callout or very small task under 2 hours." },
+  { label: "Minimum Half-Day Target", amount: "$500–$700 + GST", note: "Up to 4 hours on site." },
+  { label: "Minimum Full-Day (1 lead)", amount: "$900–$1,200 + GST", note: "Full day with one lead installer." },
+  { label: "Minimum Full-Day (lead + assistant)", amount: "$1,200–$1,600 + GST", note: "Full day with lead installer plus assistant." },
+];
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
