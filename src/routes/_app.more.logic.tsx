@@ -5,6 +5,7 @@ import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
   CheckCircle2, ChevronRight, X, Wand2, Calculator, DollarSign,
+  Users, Briefcase, Percent, Truck,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
