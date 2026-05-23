@@ -5,6 +5,7 @@ import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
   CheckCircle2, ChevronRight, X, Wand2, Calculator, DollarSign,
+  Users, Briefcase, Percent, Truck,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
@@ -266,6 +267,46 @@ const QUOTING_ALLOWANCES: { label: string; amount: string; note?: string }[] = [
   { label: "Complex quote / design / scope", amount: "$150–$350", note: "Detailed scopes, design input, multiple site visits, or extensive risk assessment." },
 ];
 
+const INSTALLER_PAY_STRUCTURES = [
+  "Hourly wage",
+  "Day rate",
+  "Subcontractor percentage",
+  "Labour-only commission",
+  "Hybrid base plus performance bonus",
+];
+
+const COMPANY_PROVIDES = [
+  "Leads",
+  "Brand",
+  "Quoting system",
+  "Customer communication",
+  "Scheduling",
+  "Invoicing",
+  "Materials coordination",
+  "Warranty framework",
+  "Business structure",
+];
+
+const INSTALLER_PROVIDES = [
+  "Labour",
+  "On-site execution",
+  "Job photos and records",
+  "Customer professionalism",
+  "Site cleanliness",
+  "Quality control",
+];
+
+const PAY_BANDS: { role: string; rate: string; note?: string }[] = [
+  { role: "Employee lead installer", rate: "$35–$50/hr", note: "Depending on skill, licence, independence, and vehicle responsibility." },
+  { role: "Subcontractor", rate: "35%–50% of labour revenue", note: "Depending on whether they provide vehicle, tools, insurance, and materials pickup." },
+  { role: "Vehicle operator / crew lead", rate: "40%–55% of labour revenue", note: "After materials, hire equipment, and direct job costs are removed." },
+];
+
+const BUSINESS_RETENTION = {
+  target: "45%–60% of labour revenue",
+  covers: "quoting, admin, acquisition, software, warranty, insurance, vehicles, brand growth, and profit",
+};
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
@@ -380,6 +421,68 @@ function PricingFormula() {
           should still be billed as productive site capacity at the business charge-out rate. The customer rate
           reflects the value of having that labourer on site as part of a productive crew, not their internal pay packet.
         </p>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Installer Pay &amp; Second Vehicle Scaling</p>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+          The business aims to pay installers strongly while maintaining enough margin for quoting, admin, warranty, software, vehicles, insurance, customer acquisition, and profit.
+        </p>
+
+        <div className="mb-3">
+          <p className="text-xs font-semibold mb-1.5">Installer compensation may be structured as:</p>
+          <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+            {INSTALLER_PAY_STRUCTURES.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div className="rounded-xl bg-secondary/50 border border-border p-3">
+            <p className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
+              <Truck className="h-3.5 w-3.5 text-primary" /> Company provides
+            </p>
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+              {COMPANY_PROVIDES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl bg-secondary/50 border border-border p-3">
+            <p className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
+              <Users className="h-3.5 w-3.5 text-primary" /> Installer provides
+            </p>
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+              {INSTALLER_PROVIDES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="space-y-2 mb-3">
+          {PAY_BANDS.map((b) => (
+            <div key={b.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{b.role}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{b.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <Briefcase className="h-3.5 w-3.5 text-primary" />
+                {b.rate}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-xl bg-secondary/50 border border-border p-3">
+          <p className="text-xs font-semibold flex items-center gap-1.5 mb-1">
+            <Percent className="h-3.5 w-3.5 text-primary" /> Business retention target
+          </p>
+          <p className="text-sm font-semibold">{BUSINESS_RETENTION.target}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">To cover {BUSINESS_RETENTION.covers}.</p>
+        </div>
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
