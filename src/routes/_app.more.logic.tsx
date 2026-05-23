@@ -66,6 +66,7 @@ function LogicLayerPage() {
         <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 no-scrollbar">
           {([
             ["rules", "Business rules"],
+            ["pricing", "Pricing formula"],
             ["categories", "Categories"],
             ["statuses", "Statuses"],
             ["intents", "Intent tags"],
@@ -79,6 +80,9 @@ function LogicLayerPage() {
             </button>
           ))}
         </div>
+
+        {tab === "pricing" && <PricingFormula />}
+
 
         {tab === "rules" && (
           <div className="space-y-2">
