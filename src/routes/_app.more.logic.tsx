@@ -1,7 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
+import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/modules/services";
+import { BUSINESS_RULES, QUOTE_STATUSES, INVOICE_STATUSES, JOB_STATUSES_FULL } from "@/modules/business-rules";
+import {
+  PRICING_LINE_ITEMS,
+  PRICING_GUARDRAILS,
+  INTERNAL_RATES,
+  MINIMUM_CHARGES,
+  QUOTING_ALLOWANCES,
+  INSTALLER_PAY_STRUCTURES,
+  COMPANY_PROVIDES,
+  INSTALLER_PROVIDES,
+  PAY_BANDS,
+  BUSINESS_RETENTION,
+  MATERIALS_MARGIN_NOTES,
+} from "@/modules/pricing";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
   CheckCircle2, ChevronRight, X, Wand2, Calculator, DollarSign,
@@ -11,6 +25,8 @@ import {
 export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
 
 type Tab = "rules" | "pricing" | "categories" | "statuses" | "intents" | "assistant";
+
+
 
 
 const BUSINESS_RULES: { id: string; title: string; detail: string; override?: string }[] = [
