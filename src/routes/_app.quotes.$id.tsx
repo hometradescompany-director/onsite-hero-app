@@ -1,8 +1,13 @@
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
-import { CheckCircle2, FileText, Send, Trash2 } from "lucide-react";
+import { CheckCircle2, FileText, Send, Trash2, Sparkles } from "lucide-react";
+import {
+  ImproveQuoteWordingDialog,
+  type QuoteSections,
+} from "@/modules/trade-assistant/tools/improve-quote-wording";
 
 export const Route = createFileRoute("/_app/quotes/$id")({
   component: QuoteDetail,
