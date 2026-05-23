@@ -486,6 +486,30 @@ function PricingFormula() {
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Customer-Facing Pricing Explanation</p>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+          Our pricing is based on a transparent professional trade formula.
+        </p>
+        <div className="mb-3">
+          <p className="text-xs font-semibold mb-1.5">Each quote may include:</p>
+          <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
+            <li>Labour time required to complete the work properly</li>
+            <li>Materials, fixings, consumables, and waste allowance</li>
+            <li>Travel, setup, loading, and supplier collection time</li>
+            <li>Access difficulty, height, safety, and site-risk factors</li>
+            <li>Admin, insurance, warranty, and business operating costs</li>
+            <li>GST where applicable</li>
+          </ul>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          We do not price work based only on hourly wages and material receipts. Professional trade work also requires quoting, planning, tools, vehicles, insurance, compliance, safety, warranty support, and long-term business responsibility.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+          This allows us to provide reliable service, stand behind the work, and avoid rushed or underfunded jobs.
+        </p>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Guardrails</p>
         <ul className="text-xs space-y-1.5">
           {PRICING_GUARDRAILS.map((g, i) => (
