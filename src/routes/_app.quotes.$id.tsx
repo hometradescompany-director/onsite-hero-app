@@ -25,8 +25,16 @@ function QuoteDetail() {
   const c = customerById(q.customerId);
   const total = q.lines.reduce((a, l) => a + l.qty * l.price, 0);
   const deposit = total * q.depositPct / 100;
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   const setStatus = (status: typeof q.status) => store.set((s) => ({ ...s, quotes: s.quotes.map((x) => x.id === id ? { ...x, status } : x) }));
+
+  const applyImprovedWording = (improved: QuoteSections) => {
+    store.set((s) => ({
+      ...s,
+      quotes: s.quotes.map((x) => x.id === id ? { ...x, ...improved } : x),
+    }));
+  };
 
   const convertToInvoice = () => {
     const number = `INV-${2100 + store.get().invoices.length + 1}`;
