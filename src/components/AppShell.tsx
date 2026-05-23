@@ -20,6 +20,8 @@ export function AppShell() {
         <Outlet />
       </main>
 
+      <ThemeToggle />
+
       <nav className="fixed bottom-0 inset-x-0 z-40 safe-bottom border-t border-border bg-background/85 backdrop-blur-xl">
         <ul className="grid grid-cols-5 max-w-md mx-auto">
           {tabs.map((t) => {
