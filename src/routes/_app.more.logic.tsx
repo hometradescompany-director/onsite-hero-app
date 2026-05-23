@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { LIBRARY_CATEGORIES, INTENT_TAGS } from "@/lib/library";
 import {
   Cog, Workflow, ShieldCheck, Tags, Sparkles, BookOpen, AlertTriangle,
-  CheckCircle2, ChevronRight, X, Wand2, Calculator,
+  CheckCircle2, ChevronRight, X, Wand2, Calculator, DollarSign,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
@@ -246,6 +246,20 @@ const PRICING_GUARDRAILS = [
   "All percentages are editable per job, but the defaults are the source of truth.",
 ];
 
+const INTERNAL_RATES: { role: string; rate: string; note?: string }[] = [
+  { role: "Director / Specialist", rate: "$120/hr + GST", note: "Complex diagnostics, specialist scope, after-hours or emergency callouts." },
+  { role: "Lead Installer", rate: "$95/hr + GST", note: "Primary trade work: carpentry, plumbing rough-in, electrical, tiling, roofing." },
+  { role: "Assistant / Labourer", rate: "$55/hr + GST", note: "Site prep, clean-up, material handling, support tasks. Billed at charge-out rate, not internal wage." },
+  { role: "Roofing / Height / High-Risk", rate: "$130–$150/hr + GST", note: "Height access, harness work, steep pitch, confined space or high-risk trade tasks." },
+];
+
+const MINIMUM_CHARGES: { label: string; amount: string; note?: string }[] = [
+  { label: "Minimum Job Charge", amount: "$250–$350 + GST", note: "Callout or very small task under 2 hours." },
+  { label: "Minimum Half-Day Target", amount: "$500–$700 + GST", note: "Up to 4 hours on site." },
+  { label: "Minimum Full-Day (1 lead)", amount: "$900–$1,200 + GST", note: "Full day with one lead installer." },
+  { label: "Minimum Full-Day (lead + assistant)", amount: "$1,200–$1,600 + GST", note: "Full day with lead installer plus assistant." },
+];
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
@@ -285,6 +299,51 @@ function PricingFormula() {
           Pricing should never be based only on wages plus materials. Every job must contribute to
           business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty
           support, profit, and future growth.
+        </p>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Internal labour rates</p>
+        <div className="space-y-2">
+          {INTERNAL_RATES.map((r) => (
+            <div key={r.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{r.role}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{r.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <DollarSign className="h-3.5 w-3.5 text-primary" />
+                {r.rate}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Minimum charges</p>
+        <div className="space-y-2">
+          {MINIMUM_CHARGES.map((c) => (
+            <div key={c.label} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{c.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{c.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <DollarSign className="h-3.5 w-3.5 text-primary" />
+                {c.amount}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Important internal note</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Assistant or labourer wage cost is not the same as charge-out rate. A labourer paid $18.50/hr internally
+          should still be billed as productive site capacity at the business charge-out rate. The customer rate
+          reflects the value of having that labourer on site as part of a productive crew, not their internal pay packet.
         </p>
       </div>
 
