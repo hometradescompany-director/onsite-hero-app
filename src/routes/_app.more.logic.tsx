@@ -260,6 +260,12 @@ const MINIMUM_CHARGES: { label: string; amount: string; note?: string }[] = [
   { label: "Minimum Full-Day (lead + assistant)", amount: "$1,200–$1,600 + GST", note: "Full day with lead installer plus assistant." },
 ];
 
+const QUOTING_ALLOWANCES: { label: string; amount: string; note?: string }[] = [
+  { label: "Default quoting allowance", amount: "7.5% of labour", note: "Standard allocation for quoting, follow-up and admin on every job." },
+  { label: "Minimum quoting allowance", amount: "$75", note: "Per accepted job. Applies even when the labour component is very small." },
+  { label: "Complex quote / design / scope", amount: "$150–$350", note: "Detailed scopes, design input, multiple site visits, or extensive risk assessment." },
+];
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
