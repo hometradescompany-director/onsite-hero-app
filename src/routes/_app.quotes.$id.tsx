@@ -97,6 +97,20 @@ function QuoteDetail() {
         <button onClick={() => { if (confirm("Delete quote?")) { store.set((s) => ({ ...s, quotes: s.quotes.filter((x) => x.id !== id) })); router.navigate({ to: "/quotes" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"><Trash2 className="h-4 w-4" /> Delete</button>
       </div>
+
+      <ImproveQuoteWordingDialog
+        open={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+        original={{ included: q.included, conditions: q.conditions, warranty: q.warranty }}
+        context={{
+          quoteNumber: q.number,
+          category: q.category,
+          customerName: c?.name,
+          lineItems: q.lines,
+          total,
+        }}
+        onAccept={applyImprovedWording}
+      />
     </div>
   );
 }
