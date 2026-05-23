@@ -307,6 +307,72 @@ const BUSINESS_RETENTION = {
   covers: "quoting, admin, acquisition, software, warranty, insurance, vehicles, brand growth, and profit",
 };
 
+const MATERIALS_MARGIN_NOTES = [
+  "Default materials margin: 25% on top of supplier cost (ex GST).",
+  "Covers sourcing time, supplier runs, pickup, delivery, storage, returns and waste.",
+  "Anything above 25% must be tagged on the quote with a reason (e.g. special order, freight, low-volume supplier).",
+  "Materials margin is separate from labour margin — never blend the two to disguise pricing.",
+  "Customer-supplied materials still attract a handling fee for receiving, checking, storing and warranty risk.",
+];
+
+function Accordion({
+  title,
+  icon: Icon,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="surface rounded-2xl border border-border overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="w-full flex items-center gap-3 p-4 text-left hover:bg-secondary/40 transition-colors"
+      >
+        <div className="grid place-items-center h-9 w-9 rounded-xl bg-primary/10 text-primary shrink-0">
+          <Icon className="h-4 w-4" />
+        </div>
+        <p className="flex-1 text-sm font-semibold">{title}</p>
+        <ChevronRight
+          className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${open ? "rotate-90" : ""}`}
+        />
+      </button>
+      {open && <div className="px-4 pb-4 pt-1 space-y-3">{children}</div>}
+    </div>
+  );
+}
+
+function RateRow({
+  label,
+  amount,
+  note,
+  icon: Icon = DollarSign,
+}: {
+  label: string;
+  amount: string;
+  note?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold">{label}</p>
+        {note && <p className="text-xs text-muted-foreground mt-0.5">{note}</p>}
+      </div>
+      <div className="flex items-center gap-1 text-xs sm:text-sm font-semibold text-right shrink-0">
+        <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
+        <span className="whitespace-normal sm:whitespace-nowrap">{amount}</span>
+      </div>
+    </div>
+  );
+}
+
 function PricingFormula() {
   return (
     <div className="space-y-3">
@@ -314,23 +380,23 @@ function PricingFormula() {
         <div className="grid place-items-center h-10 w-10 rounded-xl gradient-primary text-primary-foreground shadow-glow shrink-0">
           <Calculator className="h-5 w-5" />
         </div>
-        <div className="text-sm">
+        <div className="text-sm min-w-0">
           <p className="font-semibold">Standardised Transparent Pricing Formula</p>
           <p className="text-muted-foreground text-xs mt-1">
-            Source of truth for how every quote, job and invoice is priced.
+            Source of truth for how every quote, job and invoice is priced. Tap each
+            section to expand.
           </p>
         </div>
       </div>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Formula</p>
-        <div className="space-y-3">
-          <p className="text-sm font-semibold">Final Job Price =</p>
+      <Accordion title="Formula Summary" icon={Calculator} defaultOpen>
+        <div>
+          <p className="text-sm font-semibold mb-2">Final Job Price =</p>
           <ul className="space-y-2">
             {PRICING_LINE_ITEMS.map((item) => (
               <li key={item.label} className="flex items-start gap-3">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-1" />
-                <div>
+                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                <div className="min-w-0">
                   <p className="text-sm font-medium">{item.label}</p>
                   <p className="text-xs text-muted-foreground">{item.description}</p>
                 </div>
@@ -338,37 +404,68 @@ function PricingFormula() {
             ))}
           </ul>
         </div>
-      </div>
+        <div className="rounded-xl bg-secondary/50 border border-border p-3">
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Why this matters</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Pricing should never be based only on wages plus materials. Every job must
+            contribute to business overhead, quoting time, vehicles, tools, software,
+            insurance, admin, warranty support, profit, and future growth.
+          </p>
+        </div>
+      </Accordion>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Why this matters</p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Pricing should never be based only on wages plus materials. Every job must contribute to
-          business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty
-          support, profit, and future growth.
-        </p>
-      </div>
+      <Accordion title="Internal Rate Table" icon={DollarSign}>
+        <div>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Internal labour rates</p>
+          <div className="space-y-2">
+            {INTERNAL_RATES.map((r) => (
+              <RateRow key={r.role} label={r.role} amount={r.rate} note={r.note} />
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Minimum charges</p>
+          <div className="space-y-2">
+            {MINIMUM_CHARGES.map((c) => (
+              <RateRow key={c.label} label={c.label} amount={c.amount} note={c.note} />
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+          <p className="text-xs font-semibold flex items-center gap-1.5 text-amber-700 dark:text-amber-400 mb-1">
+            <AlertTriangle className="h-3.5 w-3.5" /> Internal note
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Assistant or labourer wage cost is not the same as charge-out rate. A labourer
+            paid $18.50/hr internally should still be billed as productive site capacity
+            at the business charge-out rate.
+          </p>
+        </div>
+      </Accordion>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Quoting &amp; Sales Allowance</p>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-          Quoting, diagnosing, customer communication, scheduling, materials selection, risk assessment, and scope writing are real business labour and must be built into pricing.
+      <Accordion title="Materials Margin" icon={Percent}>
+        <ul className="text-xs space-y-2">
+          {MATERIALS_MARGIN_NOTES.map((n, i) => (
+            <li key={i} className="flex gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+              <span className="text-muted-foreground leading-relaxed">{n}</span>
+            </li>
+          ))}
+        </ul>
+      </Accordion>
+
+      <Accordion title="Quoting & Sales Allowance" icon={Briefcase}>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Quoting, diagnosing, customer communication, scheduling, materials selection,
+          risk assessment, and scope writing are real business labour and must be built
+          into pricing.
         </p>
         <div className="space-y-2">
           {QUOTING_ALLOWANCES.map((a) => (
-            <div key={a.label} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{a.label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{a.note}</p>
-              </div>
-              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
-                <DollarSign className="h-3.5 w-3.5 text-primary" />
-                {a.amount}
-              </div>
-            </div>
+            <RateRow key={a.label} label={a.label} amount={a.amount} note={a.note} />
           ))}
         </div>
-        <div className="mt-3 text-xs text-muted-foreground space-y-1">
+        <div className="text-xs text-muted-foreground space-y-1">
           <p>For small jobs, the quoting allowance may be built into the minimum job charge.</p>
           <p>For larger jobs, the quoting allowance can be calculated as either:</p>
           <ul className="list-disc list-inside ml-1 space-y-0.5">
@@ -376,60 +473,15 @@ function PricingFormula() {
             <li>3%–7% of the total job value, depending on job size and complexity.</li>
           </ul>
         </div>
-      </div>
+      </Accordion>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Internal labour rates</p>
-        <div className="space-y-2">
-          {INTERNAL_RATES.map((r) => (
-            <div key={r.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{r.role}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{r.note}</p>
-              </div>
-              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
-                <DollarSign className="h-3.5 w-3.5 text-primary" />
-                {r.rate}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Minimum charges</p>
-        <div className="space-y-2">
-          {MINIMUM_CHARGES.map((c) => (
-            <div key={c.label} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{c.label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{c.note}</p>
-              </div>
-              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
-                <DollarSign className="h-3.5 w-3.5 text-primary" />
-                {c.amount}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Important internal note</p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Assistant or labourer wage cost is not the same as charge-out rate. A labourer paid $18.50/hr internally
-          should still be billed as productive site capacity at the business charge-out rate. The customer rate
-          reflects the value of having that labourer on site as part of a productive crew, not their internal pay packet.
+      <Accordion title="Installer Pay & Second Vehicle Scaling" icon={Truck}>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          The business aims to pay installers strongly while maintaining enough margin
+          for quoting, admin, warranty, software, vehicles, insurance, customer
+          acquisition, and profit.
         </p>
-      </div>
-
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Installer Pay &amp; Second Vehicle Scaling</p>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-          The business aims to pay installers strongly while maintaining enough margin for quoting, admin, warranty, software, vehicles, insurance, customer acquisition, and profit.
-        </p>
-
-        <div className="mb-3">
+        <div>
           <p className="text-xs font-semibold mb-1.5">Installer compensation may be structured as:</p>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
             {INSTALLER_PAY_STRUCTURES.map((s) => (
@@ -437,8 +489,7 @@ function PricingFormula() {
             ))}
           </ul>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="rounded-xl bg-secondary/50 border border-border p-3">
             <p className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
               <Truck className="h-3.5 w-3.5 text-primary" /> Company provides
@@ -460,37 +511,25 @@ function PricingFormula() {
             </ul>
           </div>
         </div>
-
-        <div className="space-y-2 mb-3">
+        <div className="space-y-2">
           {PAY_BANDS.map((b) => (
-            <div key={b.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold">{b.role}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{b.note}</p>
-              </div>
-              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
-                <Briefcase className="h-3.5 w-3.5 text-primary" />
-                {b.rate}
-              </div>
-            </div>
+            <RateRow key={b.role} label={b.role} amount={b.rate} note={b.note} icon={Briefcase} />
           ))}
         </div>
-
-        <div className="rounded-xl bg-secondary/50 border border-border p-3">
+        <div className="rounded-xl bg-primary/5 border border-primary/20 p-3">
           <p className="text-xs font-semibold flex items-center gap-1.5 mb-1">
             <Percent className="h-3.5 w-3.5 text-primary" /> Business retention target
           </p>
           <p className="text-sm font-semibold">{BUSINESS_RETENTION.target}</p>
           <p className="text-xs text-muted-foreground mt-0.5">To cover {BUSINESS_RETENTION.covers}.</p>
         </div>
-      </div>
+      </Accordion>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Customer-Facing Pricing Explanation</p>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+      <Accordion title="Customer-Facing Pricing Explanation" icon={FileText}>
+        <p className="text-xs text-muted-foreground leading-relaxed">
           Our pricing is based on a transparent professional trade formula.
         </p>
-        <div className="mb-3">
+        <div>
           <p className="text-xs font-semibold mb-1.5">Each quote may include:</p>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside ml-1">
             <li>Labour time required to complete the work properly</li>
@@ -501,16 +540,19 @@ function PricingFormula() {
             <li>GST where applicable</li>
           </ul>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          We do not price work based only on hourly wages and material receipts. Professional trade work also requires quoting, planning, tools, vehicles, insurance, compliance, safety, warranty support, and long-term business responsibility.
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          We do not price work based only on hourly wages and material receipts.
+          Professional trade work also requires quoting, planning, tools, vehicles,
+          insurance, compliance, safety, warranty support, and long-term business
+          responsibility.
         </p>
-        <p className="text-sm text-muted-foreground leading-relaxed mt-2">
-          This allows us to provide reliable service, stand behind the work, and avoid rushed or underfunded jobs.
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          This allows us to provide reliable service, stand behind the work, and avoid
+          rushed or underfunded jobs.
         </p>
-      </div>
+      </Accordion>
 
-      <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Guardrails</p>
+      <Accordion title="Guardrails & Override Policy" icon={ShieldCheck}>
         <ul className="text-xs space-y-1.5">
           {PRICING_GUARDRAILS.map((g, i) => (
             <li key={i} className="flex gap-2">
@@ -519,18 +561,17 @@ function PricingFormula() {
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className="surface rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs">
-        <p className="font-semibold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-          <AlertTriangle className="h-4 w-4" /> Override policy
-        </p>
-        <p className="text-muted-foreground mt-1">
-          Any deviation from these defaults must be recorded on the quote with a reason. The
-          Trade Assistant and quote builder both pull from this formula — change it here and
-          every new quote follows the new rule.
-        </p>
-      </div>
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+          <p className="text-xs font-semibold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="h-3.5 w-3.5" /> Override policy
+          </p>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            Any deviation from these defaults must be recorded on the quote with a
+            reason. The Trade Assistant and quote builder both pull from this formula —
+            change it here and every new quote follows the new rule.
+          </p>
+        </div>
+      </Accordion>
     </div>
   );
 }
