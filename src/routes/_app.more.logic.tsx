@@ -303,6 +303,51 @@ function PricingFormula() {
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Internal labour rates</p>
+        <div className="space-y-2">
+          {INTERNAL_RATES.map((r) => (
+            <div key={r.role} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{r.role}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{r.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <DollarSign className="h-3.5 w-3.5 text-primary" />
+                {r.rate}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Minimum charges</p>
+        <div className="space-y-2">
+          {MINIMUM_CHARGES.map((c) => (
+            <div key={c.label} className="flex items-start justify-between gap-3 rounded-xl bg-secondary/50 border border-border p-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{c.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{c.note}</p>
+              </div>
+              <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                <DollarSign className="h-3.5 w-3.5 text-primary" />
+                {c.amount}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Important internal note</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Assistant or labourer wage cost is not the same as charge-out rate. A labourer paid $18.50/hr internally
+          should still be billed as productive site capacity at the business charge-out rate. The customer rate
+          reflects the value of having that labourer on site as part of a productive crew, not their internal pay packet.
+        </p>
+      </div>
+
+      <div className="surface rounded-2xl border border-border p-4">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Guardrails</p>
         <ul className="text-xs space-y-1.5">
           {PRICING_GUARDRAILS.map((g, i) => (
