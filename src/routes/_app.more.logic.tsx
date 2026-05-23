@@ -195,7 +195,7 @@ function LogicLayerPage() {
   );
 }
 
-function StatusGroup({ title, items }: { title: string; items: string[] }) {
+function StatusGroup({ title, items }: { title: string; items: readonly string[] }) {
   return (
     <div className="surface rounded-2xl border border-border p-4">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">{title}</p>
