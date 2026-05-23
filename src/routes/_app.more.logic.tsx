@@ -224,83 +224,20 @@ function SeparationCard() {
   );
 }
 
-const FORMULA_INPUTS: { label: string; value: string; note?: string }[] = [
-  { label: "Labour hours", value: "H", note: "Estimated on-site hours" },
-  { label: "Labour charge-out rate", value: "R", note: "Customer-facing hourly rate" },
-  { label: "Installer pay rate", value: "P", note: "What the installer is paid per hour" },
-  { label: "Materials cost", value: "M", note: "Raw supplier cost (ex GST)" },
-  { label: "Materials margin", value: "mm", note: "Default 25%" },
-  { label: "Admin allowance", value: "a", note: "Default 8% of subtotal" },
-  { label: "Warranty allowance", value: "w", note: "Default 5% of subtotal" },
-  { label: "Commission", value: "c", note: "Default 5% to lead generator (if any)" },
-  { label: "Target profit", value: "tp", note: "Default 20% net" },
-  { label: "GST", value: "g", note: "10% on total ex-GST" },
-];
-
-const FORMULA_STEPS: { step: string; formula: string; detail: string }[] = [
-  {
-    step: "1. Labour subtotal",
-    formula: "Labour = H × R",
-    detail: "Hours on site multiplied by the customer charge-out rate. Travel and setup are billed inside H, not on top.",
-  },
-  {
-    step: "2. Installer pay (internal, not added to quote)",
-    formula: "Installer pay = H × P",
-    detail: "Tracked for job profitability. This figure never appears on the customer quote.",
-  },
-  {
-    step: "3. Materials with margin",
-    formula: "Materials sell = M × (1 + mm)",
-    detail: "Default materials margin is 25%. Margin must be approved per category if higher.",
-  },
-  {
-    step: "4. Job subtotal",
-    formula: "Subtotal = Labour + Materials sell",
-    detail: "Base figure used for the percentage allowances below.",
-  },
-  {
-    step: "5. Admin allowance",
-    formula: "Admin = Subtotal × a",
-    detail: "Covers quoting, scheduling, invoicing, follow-up, software. Default 8%.",
-  },
-  {
-    step: "6. Warranty allowance",
-    formula: "Warranty = Subtotal × w",
-    detail: "Reserve for callbacks and warranty work. Default 5%.",
-  },
-  {
-    step: "7. Commission (if applicable)",
-    formula: "Commission = Subtotal × c",
-    detail: "Applied only when the lead came from a referrer or commissioned channel. Default 5%.",
-  },
-  {
-    step: "8. Net before profit",
-    formula: "Net = Subtotal + Admin + Warranty + Commission",
-    detail: "Everything the job needs to break even with internal overhead covered.",
-  },
-  {
-    step: "9. Target profit",
-    formula: "Profit = Net × tp",
-    detail: "Default 20% net profit. Lower margins must be flagged on the quote and approved.",
-  },
-  {
-    step: "10. Total ex-GST",
-    formula: "Ex-GST = Net + Profit",
-    detail: "Customer-facing price before tax.",
-  },
-  {
-    step: "11. GST",
-    formula: "GST = Ex-GST × 0.10",
-    detail: "Australian GST at 10%, shown as a separate line on the quote.",
-  },
-  {
-    step: "12. Customer total",
-    formula: "Total = Ex-GST + GST",
-    detail: "Final figure displayed to the customer. Deposit and payment schedule are derived from this.",
-  },
+const PRICING_LINE_ITEMS: { label: string; description: string }[] = [
+  { label: "Direct Materials", description: "Raw supplier cost for all products, fixings and fittings required for the job (ex GST)." },
+  { label: "Materials Handling / Procurement Margin", description: "Margin on materials to cover sourcing, ordering, pickup, delivery, storage and waste." },
+  { label: "Installer Labour", description: "On-site hours at the installer pay rate. Tracked internally, never shown to the customer." },
+  { label: "Business Labour Margin", description: "The uplift between installer pay and the customer charge-out rate. Covers supervision, training and bench time." },
+  { label: "Quoting / Sales Commission", description: "Allowance for the time and effort to quote, follow up and win the job. Includes any external lead commission." },
+  { label: "Vehicle & Travel Allowance", description: "Fuel, tolls, parking, vehicle wear and travel time to and from the site." },
+  { label: "Admin / Insurance / Warranty Allowance", description: "Office overhead, software, scheduling, invoicing, public liability insurance and future callback reserve." },
+  { label: "Profit Margin", description: "Return on risk. The business must earn a margin above break-even to fund growth, reserves and reinvestment." },
+  { label: "GST", description: "Australian GST at 10%. Shown as a separate line on every quote and invoice." },
 ];
 
 const PRICING_GUARDRAILS = [
+  "Pricing should never be based only on wages plus materials. Every job must contribute to business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty support, profit, and future growth.",
   "Every quote line carries labour, materials, admin, warranty and profit transparently — no hidden uplifts.",
   "Materials margin defaults to 25%. Anything above must be tagged with a reason on the quote.",
   "Installer pay is never shown to customers. It is tracked internally for job profitability only.",
@@ -319,38 +256,36 @@ function PricingFormula() {
         <div className="text-sm">
           <p className="font-semibold">Standardised Transparent Pricing Formula</p>
           <p className="text-muted-foreground text-xs mt-1">
-            Source of truth for how every quote, job and invoice is priced. Labour, installer
-            pay, materials margin, admin, warranty, commission, profit and GST are calculated
-            using these rules so quotes stay consistent and defensible.
+            Source of truth for how every quote, job and invoice is priced.
           </p>
         </div>
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Inputs &amp; defaults</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {FORMULA_INPUTS.map((i) => (
-            <div key={i.label} className="rounded-xl bg-secondary/60 border border-border p-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-sm font-semibold">{i.label}</p>
-                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">{i.value}</span>
-              </div>
-              {i.note && <p className="text-[11px] text-muted-foreground mt-1">{i.note}</p>}
-            </div>
-          ))}
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Formula</p>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold">Final Job Price =</p>
+          <ul className="space-y-2">
+            {PRICING_LINE_ITEMS.map((item) => (
+              <li key={item.label} className="flex items-start gap-3">
+                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-1" />
+                <div>
+                  <p className="text-sm font-medium">{item.label}</p>
+                  <p className="text-xs text-muted-foreground">{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="space-y-2">
-        {FORMULA_STEPS.map((s) => (
-          <div key={s.step} className="surface rounded-2xl border border-border p-4">
-            <p className="font-semibold text-sm">{s.step}</p>
-            <p className="mt-2 text-xs font-mono px-3 py-2 rounded-lg bg-secondary border border-border inline-block">
-              {s.formula}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">{s.detail}</p>
-          </div>
-        ))}
+      <div className="surface rounded-2xl border border-border p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Why this matters</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Pricing should never be based only on wages plus materials. Every job must contribute to
+          business overhead, quoting time, vehicles, tools, software, insurance, admin, warranty
+          support, profit, and future growth.
+        </p>
       </div>
 
       <div className="surface rounded-2xl border border-border p-4">
