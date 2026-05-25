@@ -1,4 +1,4 @@
-import type { VendorCell, WishlistItem } from "./types";
+import type { VendorCell, WishlistItem } from "../types";
 
 export const MOCK_VENDORS: VendorCell[] = [
   {
