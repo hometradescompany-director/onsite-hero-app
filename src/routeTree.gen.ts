@@ -33,7 +33,9 @@ import { Route as PortalCustomerIdHistoryRouteImport } from './routes/portal.$cu
 import { Route as PortalCustomerIdDocumentsRouteImport } from './routes/portal.$customerId.documents'
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
+import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
+import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
@@ -170,9 +172,19 @@ const AppQuotesIdRoute = AppQuotesIdRouteImport.update({
   path: '/quotes/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreVendorsRoute = AppMoreVendorsRouteImport.update({
+  id: '/more/vendors',
+  path: '/more/vendors',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
   id: '/more/templates',
   path: '/more/templates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
+  id: '/more/system-map',
+  path: '/more/system-map',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
@@ -256,7 +268,9 @@ export interface FileRoutesByFullPath {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/templates': typeof AppMoreTemplatesRoute
+  '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
@@ -293,7 +307,9 @@ export interface FileRoutesByTo {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/templates': typeof AppMoreTemplatesRoute
+  '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
@@ -333,7 +349,9 @@ export interface FileRoutesById {
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/services': typeof AppMoreServicesRoute
+  '/_app/more/system-map': typeof AppMoreSystemMapRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
+  '/_app/more/vendors': typeof AppMoreVendorsRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
@@ -373,7 +391,9 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/messages'
     | '/more/services'
+    | '/more/system-map'
     | '/more/templates'
+    | '/more/vendors'
     | '/quotes/$id'
     | '/quotes/new'
     | '/portal/$customerId/documents'
@@ -410,7 +430,9 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/messages'
     | '/more/services'
+    | '/more/system-map'
     | '/more/templates'
+    | '/more/vendors'
     | '/quotes/$id'
     | '/quotes/new'
     | '/portal/$customerId/documents'
@@ -449,7 +471,9 @@ export interface FileRouteTypes {
     | '/_app/more/logic'
     | '/_app/more/messages'
     | '/_app/more/services'
+    | '/_app/more/system-map'
     | '/_app/more/templates'
+    | '/_app/more/vendors'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
     | '/portal/$customerId/documents'
@@ -650,11 +674,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppQuotesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/vendors': {
+      id: '/_app/more/vendors'
+      path: '/more/vendors'
+      fullPath: '/more/vendors'
+      preLoaderRoute: typeof AppMoreVendorsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/templates': {
       id: '/_app/more/templates'
       path: '/more/templates'
       fullPath: '/more/templates'
       preLoaderRoute: typeof AppMoreTemplatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/system-map': {
+      id: '/_app/more/system-map'
+      path: '/more/system-map'
+      fullPath: '/more/system-map'
+      preLoaderRoute: typeof AppMoreSystemMapRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/services': {
@@ -767,7 +805,9 @@ interface AppRouteChildren {
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
+  AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
+  AppMoreVendorsRoute: typeof AppMoreVendorsRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
   AppQuotesNewRoute: typeof AppQuotesNewRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
@@ -788,7 +828,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
+  AppMoreSystemMapRoute: AppMoreSystemMapRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
+  AppMoreVendorsRoute: AppMoreVendorsRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
   AppQuotesNewRoute: AppQuotesNewRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
