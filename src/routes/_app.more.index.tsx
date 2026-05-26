@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package } from "lucide-react";
+import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ const items = [
   { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
   { to: "/more/library", label: "Smart Quote Library", desc: "Trade reference templates & intent suggestions", icon: BookOpen },
   { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
+  { to: "/more/supplier-hub", label: "Supplier Hub", desc: "PowerPass Connect · procurement OS", icon: Zap },
   { to: "/more/vendors", label: "Vendors & wishlist", desc: "Suppliers, sales reps, procurement wishlist", icon: Package },
   { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
   { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },

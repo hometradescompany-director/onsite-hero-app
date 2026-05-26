@@ -36,6 +36,7 @@ import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
+import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
@@ -187,6 +188,11 @@ const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
   path: '/more/system-map',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreSupplierHubRoute = AppMoreSupplierHubRouteImport.update({
+  id: '/more/supplier-hub',
+  path: '/more/supplier-hub',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
   id: '/more/services',
   path: '/more/services',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
@@ -307,6 +314,7 @@ export interface FileRoutesByTo {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
@@ -349,6 +357,7 @@ export interface FileRoutesById {
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/services': typeof AppMoreServicesRoute
+  '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-map': typeof AppMoreSystemMapRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/more/vendors': typeof AppMoreVendorsRoute
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/messages'
     | '/more/services'
+    | '/more/supplier-hub'
     | '/more/system-map'
     | '/more/templates'
     | '/more/vendors'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/messages'
     | '/more/services'
+    | '/more/supplier-hub'
     | '/more/system-map'
     | '/more/templates'
     | '/more/vendors'
@@ -471,6 +482,7 @@ export interface FileRouteTypes {
     | '/_app/more/logic'
     | '/_app/more/messages'
     | '/_app/more/services'
+    | '/_app/more/supplier-hub'
     | '/_app/more/system-map'
     | '/_app/more/templates'
     | '/_app/more/vendors'
@@ -695,6 +707,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSystemMapRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/supplier-hub': {
+      id: '/_app/more/supplier-hub'
+      path: '/more/supplier-hub'
+      fullPath: '/more/supplier-hub'
+      preLoaderRoute: typeof AppMoreSupplierHubRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/services': {
       id: '/_app/more/services'
       path: '/more/services'
@@ -805,6 +824,7 @@ interface AppRouteChildren {
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
+  AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppMoreVendorsRoute: typeof AppMoreVendorsRoute
@@ -828,6 +848,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
+  AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemMapRoute: AppMoreSystemMapRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppMoreVendorsRoute: AppMoreVendorsRoute,
