@@ -43,6 +43,7 @@ import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
+import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
@@ -223,6 +224,11 @@ const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
   path: '/more/leads',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreIpArchiveRoute = AppMoreIpArchiveRouteImport.update({
+  id: '/more/ip-archive',
+  path: '/more/ip-archive',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
   id: '/more/invoices',
   path: '/more/invoices',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
+  '/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
+  '/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -351,6 +359,7 @@ export interface FileRoutesById {
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
+  '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
@@ -394,6 +403,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/finance'
     | '/more/invoices'
+    | '/more/ip-archive'
     | '/more/leads'
     | '/more/library'
     | '/more/live-quotes'
@@ -434,6 +444,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/finance'
     | '/more/invoices'
+    | '/more/ip-archive'
     | '/more/leads'
     | '/more/library'
     | '/more/live-quotes'
@@ -476,6 +487,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/$id'
     | '/_app/more/finance'
     | '/_app/more/invoices'
+    | '/_app/more/ip-archive'
     | '/_app/more/leads'
     | '/_app/more/library'
     | '/_app/more/live-quotes'
@@ -756,6 +768,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreLeadsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/ip-archive': {
+      id: '/_app/more/ip-archive'
+      path: '/more/ip-archive'
+      fullPath: '/more/ip-archive'
+      preLoaderRoute: typeof AppMoreIpArchiveRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/invoices': {
       id: '/_app/more/invoices'
       path: '/more/invoices'
@@ -818,6 +837,7 @@ interface AppRouteChildren {
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
+  AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
@@ -842,6 +862,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
+  AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
@@ -916,3 +937,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
