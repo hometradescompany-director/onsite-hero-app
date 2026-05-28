@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap } from "lucide-react";
+import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap, Shield } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ const items = [
   { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
   { to: "/more/supplier-hub", label: "Supplier Hub", desc: "PowerPass Connect · procurement OS", icon: Zap },
   { to: "/more/vendors", label: "Vendors & wishlist", desc: "Suppliers, sales reps, procurement wishlist", icon: Package },
+  { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
   { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
   { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
   { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
