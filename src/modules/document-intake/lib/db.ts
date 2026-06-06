@@ -34,7 +34,7 @@ export async function listIntakeDocs() {
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw error;
-  return (data ?? []) as DocumentUploadRow[];
+  return (data ?? []) as unknown as DocumentUploadRow[];
 }
 
 export async function getIntakeDoc(id: string) {
@@ -44,7 +44,7 @@ export async function getIntakeDoc(id: string) {
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data as DocumentUploadRow | null;
+  return data as unknown as DocumentUploadRow | null;
 }
 
 export async function searchCustomers(q: string) {
