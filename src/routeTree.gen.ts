@@ -48,8 +48,10 @@ import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
+import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
+import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -249,6 +251,12 @@ const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
   path: '/customers/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreDocumentIntakeIndexRoute =
+  AppMoreDocumentIntakeIndexRouteImport.update({
+    id: '/more/document-intake/',
+    path: '/more/document-intake/',
+    getParentRoute: () => AppRoute,
+  } as any)
 const PortalCustomerIdQuotesQuoteIdRoute =
   PortalCustomerIdQuotesQuoteIdRouteImport.update({
     id: '/$quoteId',
@@ -259,6 +267,11 @@ const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => AppMoreLiveQuotesRoute,
+} as any)
+const AppMoreDocumentIntakeIdRoute = AppMoreDocumentIntakeIdRouteImport.update({
+  id: '/more/document-intake/$id',
+  path: '/more/document-intake/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -300,8 +313,10 @@ export interface FileRoutesByFullPath {
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -341,8 +356,10 @@ export interface FileRoutesByTo {
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
   '/portal/$customerId': typeof PortalCustomerIdIndexRoute
+  '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -385,8 +402,10 @@ export interface FileRoutesById {
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
+  '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -429,8 +448,10 @@ export interface FileRouteTypes {
     | '/more/'
     | '/quotes/'
     | '/portal/$customerId/'
+    | '/more/document-intake/$id'
     | '/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/more/document-intake/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -470,8 +491,10 @@ export interface FileRouteTypes {
     | '/more'
     | '/quotes'
     | '/portal/$customerId'
+    | '/more/document-intake/$id'
     | '/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/more/document-intake'
   id:
     | '__root__'
     | '/'
@@ -513,8 +536,10 @@ export interface FileRouteTypes {
     | '/_app/more/'
     | '/_app/quotes/'
     | '/portal/$customerId/'
+    | '/_app/more/document-intake/$id'
     | '/_app/more/live-quotes/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/_app/more/document-intake/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -803,6 +828,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomersIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/document-intake/': {
+      id: '/_app/more/document-intake/'
+      path: '/more/document-intake'
+      fullPath: '/more/document-intake/'
+      preLoaderRoute: typeof AppMoreDocumentIntakeIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/portal/$customerId/quotes/$quoteId': {
       id: '/portal/$customerId/quotes/$quoteId'
       path: '/$quoteId'
@@ -816,6 +848,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/more/live-quotes/$id'
       preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
       parentRoute: typeof AppMoreLiveQuotesRoute
+    }
+    '/_app/more/document-intake/$id': {
+      id: '/_app/more/document-intake/$id'
+      path: '/more/document-intake/$id'
+      fullPath: '/more/document-intake/$id'
+      preLoaderRoute: typeof AppMoreDocumentIntakeIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
@@ -854,6 +893,8 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
+  AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -879,6 +920,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
+  AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
