@@ -24,7 +24,7 @@ export async function createUploadRecord(args: {
     .select("*")
     .single();
   if (error) throw error;
-  return data as DocumentUploadRow;
+  return data as unknown as DocumentUploadRow;
 }
 
 export async function listIntakeDocs() {
