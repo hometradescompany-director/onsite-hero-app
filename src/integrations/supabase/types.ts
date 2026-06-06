@@ -53,6 +53,81 @@ export type Database = {
         }
         Relationships: []
       }
+      document_uploads: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          customer_id: string | null
+          doc_date: string | null
+          doc_number: string | null
+          extracted: Json
+          gst_amount: number | null
+          id: string
+          invoice_id: string | null
+          job_id: string | null
+          kind: Database["public"]["Enums"]["intake_doc_kind"]
+          mime_type: string | null
+          original_filename: string | null
+          quote_id: string | null
+          review_notes: string | null
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["intake_status"]
+          storage_path: string
+          total_amount: number | null
+          updated_at: string
+          uploaded_by: string | null
+          vendor_name: string | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          customer_id?: string | null
+          doc_date?: string | null
+          doc_number?: string | null
+          extracted?: Json
+          gst_amount?: number | null
+          id?: string
+          invoice_id?: string | null
+          job_id?: string | null
+          kind?: Database["public"]["Enums"]["intake_doc_kind"]
+          mime_type?: string | null
+          original_filename?: string | null
+          quote_id?: string | null
+          review_notes?: string | null
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["intake_status"]
+          storage_path: string
+          total_amount?: number | null
+          updated_at?: string
+          uploaded_by?: string | null
+          vendor_name?: string | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          customer_id?: string | null
+          doc_date?: string | null
+          doc_number?: string | null
+          extracted?: Json
+          gst_amount?: number | null
+          id?: string
+          invoice_id?: string | null
+          job_id?: string | null
+          kind?: Database["public"]["Enums"]["intake_doc_kind"]
+          mime_type?: string | null
+          original_filename?: string | null
+          quote_id?: string | null
+          review_notes?: string | null
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["intake_status"]
+          storage_path?: string
+          total_amount?: number | null
+          updated_at?: string
+          uploaded_by?: string | null
+          vendor_name?: string | null
+        }
+        Relationships: []
+      }
       inspiration_requests: {
         Row: {
           ai_suggestions: Json | null
@@ -162,6 +237,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      job_costs: {
+        Row: {
+          gross_profit: number | null
+          invoiced_amount: number
+          job_id: string
+          labour_cost: number
+          materials_cost: number
+          notes: string | null
+          other_cost: number
+          quoted_amount: number
+          updated_at: string
+        }
+        Insert: {
+          gross_profit?: number | null
+          invoiced_amount?: number
+          job_id: string
+          labour_cost?: number
+          materials_cost?: number
+          notes?: string | null
+          other_cost?: number
+          quoted_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          gross_profit?: number | null
+          invoiced_amount?: number
+          job_id?: string
+          labour_cost?: number
+          materials_cost?: number
+          notes?: string | null
+          other_cost?: number
+          quoted_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       job_documents: {
         Row: {
@@ -447,6 +558,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      material_catalog: {
+        Row: {
+          avg_unit_price: number | null
+          category: string | null
+          created_at: string
+          default_unit: string | null
+          id: string
+          last_purchased_at: string | null
+          last_supplier: string | null
+          last_unit_price: number | null
+          name: string
+          normalized_name: string
+          purchase_count: number
+          updated_at: string
+        }
+        Insert: {
+          avg_unit_price?: number | null
+          category?: string | null
+          created_at?: string
+          default_unit?: string | null
+          id?: string
+          last_purchased_at?: string | null
+          last_supplier?: string | null
+          last_unit_price?: number | null
+          name: string
+          normalized_name: string
+          purchase_count?: number
+          updated_at?: string
+        }
+        Update: {
+          avg_unit_price?: number | null
+          category?: string | null
+          created_at?: string
+          default_unit?: string | null
+          id?: string
+          last_purchased_at?: string | null
+          last_supplier?: string | null
+          last_unit_price?: number | null
+          name?: string
+          normalized_name?: string
+          purchase_count?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       message_templates: {
         Row: {
@@ -776,6 +932,69 @@ export type Database = {
           },
         ]
       }
+      receipt_items: {
+        Row: {
+          catalog_id: string | null
+          category: string | null
+          created_at: string
+          document_id: string
+          id: string
+          job_id: string | null
+          name: string
+          purchased_at: string | null
+          quantity: number
+          supplier: string | null
+          total_price: number | null
+          unit: string | null
+          unit_price: number | null
+        }
+        Insert: {
+          catalog_id?: string | null
+          category?: string | null
+          created_at?: string
+          document_id: string
+          id?: string
+          job_id?: string | null
+          name: string
+          purchased_at?: string | null
+          quantity?: number
+          supplier?: string | null
+          total_price?: number | null
+          unit?: string | null
+          unit_price?: number | null
+        }
+        Update: {
+          catalog_id?: string | null
+          category?: string | null
+          created_at?: string
+          document_id?: string
+          id?: string
+          job_id?: string | null
+          name?: string
+          purchased_at?: string | null
+          quantity?: number
+          supplier?: string | null
+          total_price?: number | null
+          unit?: string | null
+          unit_price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_items_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "material_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipt_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "document_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recurring_schedules: {
         Row: {
           active: boolean
@@ -857,6 +1076,20 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "tradie" | "customer"
+      intake_doc_kind:
+        | "accepted_quote"
+        | "paid_invoice"
+        | "material_receipt"
+        | "supplier_receipt"
+        | "job_document"
+        | "unknown"
+      intake_status:
+        | "pending"
+        | "extracting"
+        | "review"
+        | "committed"
+        | "failed"
+        | "ignored"
       invoice_status: "draft" | "sent" | "deposit_paid" | "paid" | "overdue"
       job_status:
         | "scheduled"
@@ -1026,6 +1259,22 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "tradie", "customer"],
+      intake_doc_kind: [
+        "accepted_quote",
+        "paid_invoice",
+        "material_receipt",
+        "supplier_receipt",
+        "job_document",
+        "unknown",
+      ],
+      intake_status: [
+        "pending",
+        "extracting",
+        "review",
+        "committed",
+        "failed",
+        "ignored",
+      ],
       invoice_status: ["draft", "sent", "deposit_paid", "paid", "overdue"],
       job_status: [
         "scheduled",
