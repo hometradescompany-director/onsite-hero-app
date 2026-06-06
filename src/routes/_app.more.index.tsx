@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap, Shield } from "lucide-react";
+import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap, Shield, Inbox } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_app/more/")({ component: MorePage });
 
 const items = [
+  { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
   { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
   { to: "/more/library", label: "Smart Quote Library", desc: "Trade reference templates & intent suggestions", icon: BookOpen },
   { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },

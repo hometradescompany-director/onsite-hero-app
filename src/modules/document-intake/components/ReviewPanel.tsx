@@ -1,0 +1,234 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { CheckCircle2, AlertCircle, Search, Loader2 } from "lucide-react";
+import type { DocumentUploadRow, ExtractedPayload, IntakeDocKind } from "../types";
+import { searchCustomers, jobsForCustomer } from "../lib/db";
+import { commitDocument } from "../lib/commit.functions";
+
+const KIND_LABELS: Record<IntakeDocKind, string> = {
+  accepted_quote: "Accepted quote",
+  paid_invoice: "Paid invoice",
+  material_receipt: "Material receipt",
+  supplier_receipt: "Supplier receipt",
+  job_document: "Job document",
+  unknown: "Unknown",
+};
+
+export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
+  const nav = useNavigate();
+  const commit = useServerFn(commitDocument);
+  const payload: ExtractedPayload = (doc.extracted ?? {}) as ExtractedPayload;
+
+  const [kind, setKind] = useState<IntakeDocKind>(doc.kind ?? "unknown");
+  const [customerSearch, setCustomerSearch] = useState(payload.customer_name ?? "");
+  const [matches, setMatches] = useState<any[]>([]);
+  const [customerId, setCustomerId] = useState<string | null>(doc.customer_id);
+  const [jobId, setJobId] = useState<string | null>(doc.job_id);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [createCustomer, setCreateCustomer] = useState(true);
+  const [createJob, setCreateJob] = useState(kind === "accepted_quote" || kind === "paid_invoice");
+  const [busy, setBusy] = useState(false);
+
+  // overrides
+  const [overrides, setOverrides] = useState<Partial<ExtractedPayload>>({});
+  const merged: ExtractedPayload = { ...payload, doc_kind: kind, ...overrides };
+
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      if (customerSearch.length >= 2) setMatches(await searchCustomers(customerSearch));
+      else setMatches([]);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [customerSearch]);
+
+  useEffect(() => {
+    if (customerId) jobsForCustomer(customerId).then(setJobs);
+    else setJobs([]);
+  }, [customerId]);
+
+  const conf = doc.confidence ?? merged.confidence ?? 0;
+  const confTone = conf >= 0.8 ? "text-[var(--success)]" : conf >= 0.5 ? "text-[var(--warning)]" : "text-destructive";
+
+  const onCommit = async () => {
+    setBusy(true);
+    try {
+      const r = await commit({
+        data: {
+          documentId: doc.id,
+          customerId,
+          jobId,
+          createCustomer,
+          createJob,
+          overrides: { ...overrides, doc_kind: kind },
+        },
+      });
+      toast.success("Imported into Hub");
+      if (r.jobId) nav({ to: "/jobs/$id", params: { id: r.jobId } as any });
+      else if (r.customerId) nav({ to: "/customers/$id", params: { id: r.customerId } as any });
+      else nav({ to: "/more/document-intake" });
+    } catch (e: any) {
+      toast.error(e.message ?? "Commit failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="surface rounded-2xl border border-border shadow-card p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            {conf >= 0.5 ? <CheckCircle2 className={`h-4 w-4 ${confTone}`} /> : <AlertCircle className={`h-4 w-4 ${confTone}`} />}
+            <span className={`text-xs font-medium ${confTone}`}>Confidence: {(conf * 100).toFixed(0)}%</span>
+          </div>
+          <select
+            value={kind}
+            onChange={(e) => setKind(e.target.value as IntakeDocKind)}
+            className="text-xs bg-background border border-border rounded-lg px-2 py-1"
+          >
+            {Object.entries(KIND_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+
+        <Grid>
+          <Field label="Customer name" value={merged.customer_name} onChange={(v) => setOverrides((o) => ({ ...o, customer_name: v }))} />
+          <Field label="Phone" value={merged.customer_phone} onChange={(v) => setOverrides((o) => ({ ...o, customer_phone: v }))} />
+          <Field label="Email" value={merged.customer_email} onChange={(v) => setOverrides((o) => ({ ...o, customer_email: v }))} />
+          <Field label="Address" value={merged.customer_address ?? merged.job_address} onChange={(v) => setOverrides((o) => ({ ...o, customer_address: v }))} />
+          <Field label="Vendor / supplier" value={merged.vendor_name} onChange={(v) => setOverrides((o) => ({ ...o, vendor_name: v }))} />
+          <Field label="Doc number" value={merged.doc_number} onChange={(v) => setOverrides((o) => ({ ...o, doc_number: v }))} />
+          <Field label="Doc date" value={merged.doc_date} onChange={(v) => setOverrides((o) => ({ ...o, doc_date: v }))} />
+          <Field label="Total ($)" value={merged.total_amount?.toString()} onChange={(v) => setOverrides((o) => ({ ...o, total_amount: parseFloat(v) || 0 }))} />
+          <Field label="GST ($)" value={merged.gst_amount?.toString()} onChange={(v) => setOverrides((o) => ({ ...o, gst_amount: parseFloat(v) || 0 }))} />
+          <Field label="Payment status" value={merged.payment_status} onChange={(v) => setOverrides((o) => ({ ...o, payment_status: v as any }))} />
+        </Grid>
+
+        {merged.job_description && (
+          <div className="mt-3">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Job description</p>
+            <p className="text-sm">{merged.job_description}</p>
+          </div>
+        )}
+      </div>
+
+      {/* CUSTOMER MATCH */}
+      <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
+        <p className="text-sm font-semibold">Customer match</p>
+        <div className="relative">
+          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={customerSearch}
+            onChange={(e) => { setCustomerSearch(e.target.value); setCustomerId(null); }}
+            placeholder="Search existing customers…"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-background border border-border text-sm"
+          />
+        </div>
+        {matches.length > 0 && !customerId && (
+          <div className="space-y-1">
+            {matches.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => { setCustomerId(c.id); setCustomerSearch(c.name); setCreateCustomer(false); }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-muted text-sm"
+              >
+                <span className="font-medium">{c.name}</span>
+                {c.address && <span className="text-muted-foreground"> · {c.address}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+        {customerId ? (
+          <p className="text-xs text-[var(--success)]">✓ Linking to existing customer</p>
+        ) : (
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={createCustomer} onChange={(e) => setCreateCustomer(e.target.checked)} />
+            Create new customer from extracted data
+          </label>
+        )}
+      </div>
+
+      {/* JOB */}
+      {(kind === "accepted_quote" || kind === "paid_invoice" || kind === "material_receipt" || kind === "supplier_receipt" || kind === "job_document") && (
+        <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
+          <p className="text-sm font-semibold">Job assignment</p>
+          {jobs.length > 0 && (
+            <select
+              value={jobId ?? ""}
+              onChange={(e) => setJobId(e.target.value || null)}
+              className="w-full text-sm bg-background border border-border rounded-lg px-2 py-2"
+            >
+              <option value="">— Assign to existing job —</option>
+              {jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
+            </select>
+          )}
+          {!jobId && customerId && (
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={createJob} onChange={(e) => setCreateJob(e.target.checked)} />
+              Create new job from extracted data
+            </label>
+          )}
+          {!customerId && (kind === "material_receipt" || kind === "supplier_receipt") && (
+            <p className="text-xs text-muted-foreground">Receipt can stay unassigned and be linked to a job later.</p>
+          )}
+        </div>
+      )}
+
+      {/* LINE ITEMS */}
+      {merged.line_items && merged.line_items.length > 0 && (
+        <div className="surface rounded-2xl border border-border shadow-card p-4">
+          <p className="text-sm font-semibold mb-3">Line items ({merged.line_items.length})</p>
+          <div className="space-y-2">
+            {merged.line_items.map((li, i) => (
+              <div key={i} className="flex justify-between gap-3 text-xs border-b border-border pb-2 last:border-0">
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{li.name}</p>
+                  <p className="text-muted-foreground">
+                    {li.category && <span className="mr-2">{li.category}</span>}
+                    {li.quantity ?? 1} {li.unit ?? ""}{li.unit_price ? ` @ $${li.unit_price.toFixed(2)}` : ""}
+                  </p>
+                </div>
+                <p className="font-semibold whitespace-nowrap">${(li.total_price ?? (li.quantity ?? 1) * (li.unit_price ?? 0)).toFixed(2)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          onClick={onCommit}
+          disabled={busy || (!customerId && !createCustomer && kind !== "material_receipt" && kind !== "supplier_receipt")}
+          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+          Confirm & import
+        </button>
+        <button
+          onClick={() => nav({ to: "/more/document-intake" })}
+          className="px-4 py-3 rounded-xl border border-border text-sm"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Grid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-3">{children}</div>;
+}
+
+function Field({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
+      <input
+        defaultValue={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full mt-0.5 px-2 py-1.5 rounded-lg bg-background border border-border text-sm"
+      />
+    </label>
+  );
+}
