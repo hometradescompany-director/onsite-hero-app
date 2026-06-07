@@ -1,28 +1,92 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, FileText, LogOut, MessageSquareText, Sparkles, TrendingUp, Layers, Banknote, Cog, BookOpen, Network, Package, Zap, Shield, Inbox } from "lucide-react";
+import {
+  ChevronRight,
+  FileText,
+  LogOut,
+  MessageSquareText,
+  Sparkles,
+  TrendingUp,
+  Layers,
+  Banknote,
+  Cog,
+  BookOpen,
+  Network,
+  Package,
+  Zap,
+  Shield,
+  Inbox,
+} from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/more/")({ component: MorePage });
 
-const items = [
-  { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
-  { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
-  { to: "/more/library", label: "Smart Quote Library", desc: "Trade reference templates & intent suggestions", icon: BookOpen },
-  { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
-  { to: "/more/supplier-hub", label: "Supplier Hub", desc: "PowerPass Connect · procurement OS", icon: Zap },
-  { to: "/more/vendors", label: "Vendors & wishlist", desc: "Suppliers, sales reps, procurement wishlist", icon: Package },
-  { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
-  { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
-  { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
-  { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
-  { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
-  { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
-  { to: "/more/messages", label: "Quick messages", desc: "Deposit, reschedule, delays, thanks", icon: MessageSquareText },
-  { to: "/more/templates", label: "Pricing templates", desc: "Flat rates, included, conditions, warranty", icon: Sparkles },
-];
+type Item = {
+  to: string;
+  label: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
 
+type Pillar = {
+  id: string;
+  name: string;
+  tagline: string;
+  items: Item[];
+};
+
+const PILLARS: Pillar[] = [
+  {
+    id: "operations",
+    name: "Operations",
+    tagline: "Execution · money · materials",
+    items: [
+      { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
+      { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
+      { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
+      { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
+      { to: "/more/supplier-hub", label: "Supplier Hub", desc: "PowerPass Connect · procurement OS", icon: Zap },
+      { to: "/more/vendors", label: "Vendors & wishlist", desc: "Suppliers, sales reps, procurement wishlist", icon: Package },
+      { to: "/more/templates", label: "Pricing templates", desc: "Flat rates, included, conditions, warranty", icon: Sparkles },
+    ],
+  },
+  {
+    id: "intelligence",
+    name: "Intelligence",
+    tagline: "Observe · measure · forecast",
+    items: [
+      { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
+    ],
+  },
+  {
+    id: "communications",
+    name: "Communications",
+    tagline: "Identities · conversations · relationships",
+    items: [
+      { to: "/more/messages", label: "Quick messages", desc: "Deposit, reschedule, delays, thanks", icon: MessageSquareText },
+    ],
+  },
+  {
+    id: "strategy",
+    name: "Strategy",
+    tagline: "Future systems · pipeline · IP",
+    items: [
+      { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
+      { to: "/more/library", label: "Smart Quote Library", desc: "Trade reference templates & intent suggestions", icon: BookOpen },
+      { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
+    ],
+  },
+  {
+    id: "steward",
+    name: "Steward",
+    tagline: "Rules · architecture · system events",
+    items: [
+      { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
+      { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
+    ],
+  },
+];
 
 function MorePage() {
   const { user, signOut } = useAuth();
@@ -36,17 +100,36 @@ function MorePage() {
 
   return (
     <div>
-      <PageHeader title="More" subtitle="Pipeline, invoices & templates" />
-      <div className="px-4 pt-4 space-y-2">
-        {items.map((it) => (
-          <Link key={it.to} to={it.to} className="flex items-center gap-3 surface rounded-2xl p-4 border border-border shadow-card">
-            <div className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow"><it.icon className="h-5 w-5" /></div>
-            <div className="flex-1">
-              <p className="font-semibold">{it.label}</p>
-              <p className="text-xs text-muted-foreground">{it.desc}</p>
+      <PageHeader title="More" subtitle="Five Pillars · operating system for trades" />
+
+      <div className="px-4 pt-4 space-y-6">
+        {PILLARS.map((pillar) => (
+          <section key={pillar.id}>
+            <div className="px-1 mb-2 flex items-baseline justify-between">
+              <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-foreground">
+                {pillar.name}
+              </p>
+              <p className="text-[10px] text-muted-foreground">{pillar.tagline}</p>
             </div>
-            <ChevronRight className="h-5 w-5 text-muted-foreground" />
-          </Link>
+            <div className="space-y-2">
+              {pillar.items.map((it) => (
+                <Link
+                  key={it.to}
+                  to={it.to}
+                  className="flex items-center gap-3 surface rounded-2xl p-4 border border-border shadow-card"
+                >
+                  <div className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow">
+                    <it.icon className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold">{it.label}</p>
+                    <p className="text-xs text-muted-foreground">{it.desc}</p>
+                  </div>
+                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                </Link>
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 
