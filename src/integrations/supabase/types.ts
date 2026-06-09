@@ -1107,6 +1107,42 @@ export type Database = {
         }
         Relationships: []
       }
+      system_events: {
+        Row: {
+          actor_user_id: string | null
+          cell_id: string | null
+          cell_kind: string | null
+          created_at: string
+          id: string
+          name: string
+          occurred_at: string
+          payload: Json
+          pillar: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          cell_id?: string | null
+          cell_kind?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          occurred_at?: string
+          payload?: Json
+          pillar: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          cell_id?: string | null
+          cell_kind?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          occurred_at?: string
+          payload?: Json
+          pillar?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
