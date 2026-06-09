@@ -41,12 +41,20 @@ export type SystemEventName =
   | "system.boot"
   | "system.error";
 
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | { [k: string]: JsonValue }
+  | JsonValue[];
+
 export interface SystemEventInput {
   name: SystemEventName | (string & {});
   pillar: Pillar;
   cellKind?: string;
   cellId?: string;
-  payload?: Record<string, unknown>;
+  payload?: { [k: string]: JsonValue };
   occurredAt?: string; // ISO; defaults to now()
 }
 
@@ -57,7 +65,8 @@ export interface SystemEventRow {
   actor_user_id: string | null;
   cell_kind: string | null;
   cell_id: string | null;
-  payload: Record<string, unknown>;
+  payload: { [k: string]: JsonValue };
   occurred_at: string;
   created_at: string;
 }
+
