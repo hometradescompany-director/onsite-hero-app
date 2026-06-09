@@ -11,7 +11,7 @@ import {
   Cog,
   BookOpen,
   Network,
-  
+  Activity,
   Zap,
   Shield,
   Inbox,
@@ -55,6 +55,7 @@ const PILLARS: Pillar[] = [
     name: "Intelligence",
     tagline: "Observe · measure · forecast",
     items: [
+      { to: "/more/intelligence", label: "Intelligence", desc: "System pulse · pillar KPIs · event feed", icon: Activity },
       { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
     ],
   },
