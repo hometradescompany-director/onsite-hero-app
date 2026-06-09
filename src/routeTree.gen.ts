@@ -45,6 +45,7 @@ import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
+import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
@@ -236,6 +237,11 @@ const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
   path: '/more/invoices',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
+  id: '/more/intelligence',
+  path: '/more/intelligence',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   id: '/more/finance',
   path: '/more/finance',
@@ -286,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/more/leads': typeof AppMoreLeadsRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByTo {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/more/leads': typeof AppMoreLeadsRoute
@@ -375,6 +383,7 @@ export interface FileRoutesById {
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
+  '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
@@ -421,6 +430,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/finance'
+    | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
     | '/more/leads'
@@ -464,6 +474,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/finance'
+    | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
     | '/more/leads'
@@ -509,6 +520,7 @@ export interface FileRouteTypes {
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
     | '/_app/more/finance'
+    | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
     | '/_app/more/leads'
@@ -807,6 +819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreInvoicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/intelligence': {
+      id: '/_app/more/intelligence'
+      path: '/more/intelligence'
+      fullPath: '/more/intelligence'
+      preLoaderRoute: typeof AppMoreIntelligenceRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/finance': {
       id: '/_app/more/finance'
       path: '/more/finance'
@@ -875,6 +894,7 @@ interface AppRouteChildren {
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
+  AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
@@ -902,6 +922,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
+  AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
