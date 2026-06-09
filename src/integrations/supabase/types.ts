@@ -73,6 +73,7 @@ export type Database = {
           size_bytes: number | null
           status: Database["public"]["Enums"]["intake_status"]
           storage_path: string
+          supplier_id: string | null
           total_amount: number | null
           updated_at: string
           uploaded_by: string | null
@@ -97,6 +98,7 @@ export type Database = {
           size_bytes?: number | null
           status?: Database["public"]["Enums"]["intake_status"]
           storage_path: string
+          supplier_id?: string | null
           total_amount?: number | null
           updated_at?: string
           uploaded_by?: string | null
@@ -121,12 +123,21 @@ export type Database = {
           size_bytes?: number | null
           status?: Database["public"]["Enums"]["intake_status"]
           storage_path?: string
+          supplier_id?: string | null
           total_amount?: number | null
           updated_at?: string
           uploaded_by?: string | null
           vendor_name?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "document_uploads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       inspiration_requests: {
         Row: {
@@ -568,6 +579,7 @@ export type Database = {
           id: string
           last_purchased_at: string | null
           last_supplier: string | null
+          last_supplier_id: string | null
           last_unit_price: number | null
           name: string
           normalized_name: string
@@ -582,6 +594,7 @@ export type Database = {
           id?: string
           last_purchased_at?: string | null
           last_supplier?: string | null
+          last_supplier_id?: string | null
           last_unit_price?: number | null
           name: string
           normalized_name: string
@@ -596,13 +609,22 @@ export type Database = {
           id?: string
           last_purchased_at?: string | null
           last_supplier?: string | null
+          last_supplier_id?: string | null
           last_unit_price?: number | null
           name?: string
           normalized_name?: string
           purchase_count?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "material_catalog_last_supplier_id_fkey"
+            columns: ["last_supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       message_templates: {
         Row: {
@@ -944,6 +966,7 @@ export type Database = {
           purchased_at: string | null
           quantity: number
           supplier: string | null
+          supplier_id: string | null
           total_price: number | null
           unit: string | null
           unit_price: number | null
@@ -959,6 +982,7 @@ export type Database = {
           purchased_at?: string | null
           quantity?: number
           supplier?: string | null
+          supplier_id?: string | null
           total_price?: number | null
           unit?: string | null
           unit_price?: number | null
@@ -974,6 +998,7 @@ export type Database = {
           purchased_at?: string | null
           quantity?: number
           supplier?: string | null
+          supplier_id?: string | null
           total_price?: number | null
           unit?: string | null
           unit_price?: number | null
@@ -991,6 +1016,13 @@ export type Database = {
             columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "document_uploads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipt_items_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -1038,6 +1070,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      suppliers: {
+        Row: {
+          account_number: string | null
+          category: string | null
+          created_at: string
+          id: string
+          name: string
+          normalized_name: string
+          notes: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          account_number?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          normalized_name: string
+          notes?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          account_number?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          normalized_name?: string
+          notes?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
