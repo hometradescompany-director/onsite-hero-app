@@ -11,7 +11,7 @@ import {
   Cog,
   BookOpen,
   Network,
-  Package,
+  
   Zap,
   Shield,
   Inbox,
