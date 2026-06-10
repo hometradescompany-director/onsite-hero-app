@@ -38,7 +38,12 @@ function JobsPage() {
               e.preventDefault();
               const idx = JOB_STATUSES.indexOf(job.status);
               const next = JOB_STATUSES[(idx + 1) % JOB_STATUSES.length] as JobStatus;
+              const from = job.status;
               store.set((s) => ({ ...s, jobs: s.jobs.map((j) => j.id === job.id ? { ...j, status: next } : j) }));
+              import("@/modules/steward").then(({ recordEvent }) => {
+                const name = next === "Scheduled" ? "job.scheduled" : next === "In progress" ? "job.started" : next === "Completed" ? "job.completed" : "job.status_changed";
+                recordEvent({ name, pillar: "operations", cellKind: "job", cellId: job.id, payload: { from, to: next } });
+              });
             };
             const depositOutstanding = Math.max(0, job.depositRequired - job.depositReceived);
             return (

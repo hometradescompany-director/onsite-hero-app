@@ -4,6 +4,7 @@ import { useStore, store, customerById, fmtMoney, uid } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Plus } from "lucide-react";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/more/invoices")({ component: InvoicesPage });
 
@@ -42,7 +43,9 @@ function InvoicesPage() {
                     onClick={() => {
                       const amt = parseFloat(prompt("Amount paid?", String(balance)) || "0");
                       if (!amt) return;
+                      const fullyPaid = i.depositPaid + amt >= i.amount;
                       store.set((s) => ({ ...s, invoices: s.invoices.map((x) => x.id === i.id ? { ...x, depositPaid: x.depositPaid + amt, paid: x.depositPaid + amt >= x.amount } : x) }));
+                      recordEvent({ name: fullyPaid ? "invoice.paid" : "invoice.payment_received", pillar: "operations", cellKind: "invoice", cellId: i.id, payload: { number: i.number, amount: amt, total: i.amount } });
                     }}
                     className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-semibold">Record payment</button>
                 </div>
@@ -68,7 +71,9 @@ function NewInvoice({ customers, onClose }: any) {
         <button onClick={onClose} className="flex-1 py-2.5 rounded-xl bg-secondary text-sm font-medium">Cancel</button>
         <button onClick={() => {
           const number = `INV-${2100 + store.get().invoices.length + 1}`;
-          store.set((s) => ({ ...s, invoices: [{ id: uid(), number, customerId: f.customerId, amount: f.amount, depositPaid: 0, paid: false, createdAt: Date.now() }, ...s.invoices] }));
+          const id = uid();
+          store.set((s) => ({ ...s, invoices: [{ id, number, customerId: f.customerId, amount: f.amount, depositPaid: 0, paid: false, createdAt: Date.now() }, ...s.invoices] }));
+          recordEvent({ name: "invoice.issued", pillar: "operations", cellKind: "invoice", cellId: id, payload: { number, customerId: f.customerId, amount: f.amount } });
           onClose();
         }} className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">Save</button>
       </div>

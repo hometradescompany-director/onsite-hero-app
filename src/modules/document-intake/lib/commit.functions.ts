@@ -226,5 +226,19 @@ export const commitDocument = createServerFn({ method: "POST" })
       invoice_id: invoiceId,
     }).eq("id", doc.id);
 
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("system_events").insert({
+        name: "document.committed",
+        pillar: "operations",
+        actor_user_id: userId,
+        cell_kind: "document_upload",
+        cell_id: doc.id,
+        payload: { kind, customerId, jobId, quoteId, invoiceId, total: payload.total_amount ?? null },
+      });
+    } catch (err) {
+      console.warn("[steward] document.committed emit failed", err);
+    }
+
     return { ok: true, customerId, jobId, quoteId, invoiceId };
   });

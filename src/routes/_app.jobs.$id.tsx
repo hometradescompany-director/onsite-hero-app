@@ -4,6 +4,15 @@ import { useStore, customerById, fmtDate, fmtTime, fmtMoney, JOB_STATUSES, store
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob } from "@/components/StatusBadge";
 import { Camera, MapPin, MessageSquare, Phone, Trash2 } from "lucide-react";
+import { recordEvent } from "@/modules/steward";
+
+const JOB_STATUS_EVENT: Record<string, string> = {
+  "Scheduled": "job.scheduled",
+  "In progress": "job.started",
+  "Completed": "job.completed",
+  "On hold": "job.status_changed",
+  "Invoiced": "job.status_changed",
+};
 
 export const Route = createFileRoute("/_app/jobs/$id")({
   component: JobDetail,
@@ -24,13 +33,18 @@ function JobDetail() {
   const fileBefore = useRef<HTMLInputElement>(null);
   const fileAfter = useRef<HTMLInputElement>(null);
 
-  const setStatus = (status: JobStatus) =>
+  const setStatus = (status: JobStatus) => {
+    if (status === job.status) return;
+    const from = job.status;
     store.set((s) => ({ ...s, jobs: s.jobs.map((j) => j.id === id ? { ...j, status } : j) }));
+    recordEvent({ name: JOB_STATUS_EVENT[status] ?? "job.status_changed", pillar: "operations", cellKind: "job", cellId: id, payload: { from, to: status } });
+  };
 
   const addDeposit = () => {
     const amt = parseFloat(prompt("Deposit amount received ($)?", String(Math.max(0, job.depositRequired - job.depositReceived))) || "0");
     if (!amt) return;
     store.set((s) => ({ ...s, jobs: s.jobs.map((j) => j.id === id ? { ...j, depositReceived: j.depositReceived + amt } : j) }));
+    recordEvent({ name: "deposit.received", pillar: "operations", cellKind: "job", cellId: id, payload: { amount: amt, customerId: job.customerId } });
   };
 
   const handlePhoto = (kind: "before" | "after") => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,7 +137,7 @@ function JobDetail() {
         <input ref={fileAfter} type="file" accept="image/*" capture="environment" hidden onChange={handlePhoto("after")} />
 
         <button
-          onClick={() => { if (confirm("Delete this job?")) { store.set((s) => ({ ...s, jobs: s.jobs.filter((j) => j.id !== id) })); router.navigate({ to: "/jobs" }); } }}
+          onClick={() => { if (confirm("Delete this job?")) { store.set((s) => ({ ...s, jobs: s.jobs.filter((j) => j.id !== id) })); recordEvent({ name: "job.deleted", pillar: "operations", cellKind: "job", cellId: id, payload: { title: job.title } }); router.navigate({ to: "/jobs" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"
         >
           <Trash2 className="h-4 w-4" /> Delete job

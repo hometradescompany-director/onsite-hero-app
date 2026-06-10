@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid, LEAD_STAGES, SERVICE_CATEGORIES, type LeadStage, type ServiceCategory } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { Plus, Trash2 } from "lucide-react";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/more/leads")({ component: LeadsPage });
 
@@ -44,13 +45,13 @@ function LeadsPage() {
                         <p className="text-xs text-muted-foreground truncate">{l.category} · {fmtMoney(l.value)}</p>
                         {l.notes ? <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{l.notes}</p> : null}
                       </div>
-                      <button onClick={() => store.set((s) => ({ ...s, leads: s.leads.filter((x) => x.id !== l.id) }))} className="grid place-items-center h-8 w-8 rounded-lg text-destructive">
+                      <button onClick={() => { store.set((s) => ({ ...s, leads: s.leads.filter((x) => x.id !== l.id) })); recordEvent({ name: "lead.deleted", pillar: "strategy", cellKind: "lead", cellId: l.id, payload: { stage: l.stage, value: l.value } }); }} className="grid place-items-center h-8 w-8 rounded-lg text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                     <div className="grid grid-cols-5 gap-1 mt-2">
                       {LEAD_STAGES.map((st) => (
-                        <button key={st} onClick={() => store.set((s) => ({ ...s, leads: s.leads.map((x) => x.id === l.id ? { ...x, stage: st } : x) }))}
+                        <button key={st} onClick={() => { if (st === l.stage) return; const from = l.stage; store.set((s) => ({ ...s, leads: s.leads.map((x) => x.id === l.id ? { ...x, stage: st } : x) })); recordEvent({ name: "lead.stage_changed", pillar: "strategy", cellKind: "lead", cellId: l.id, payload: { from, to: st } }); }}
                           className={`text-[10px] font-medium py-1.5 rounded-md ${l.stage === st ? "gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
                           {st[0]}
                         </button>
@@ -83,7 +84,7 @@ function NewLead({ customers, onClose }: { customers: any[]; onClose: () => void
       <textarea placeholder="Notes" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-input border border-border text-sm" />
       <div className="flex gap-2">
         <button onClick={onClose} className="flex-1 py-2.5 rounded-xl bg-secondary text-sm font-medium">Cancel</button>
-        <button onClick={() => { store.set((s) => ({ ...s, leads: [{ id: uid(), createdAt: Date.now(), ...f }, ...s.leads] })); onClose(); }}
+        <button onClick={() => { const id = uid(); store.set((s) => ({ ...s, leads: [{ id, createdAt: Date.now(), ...f }, ...s.leads] })); recordEvent({ name: "lead.created", pillar: "strategy", cellKind: "lead", cellId: id, payload: { category: f.category, value: f.value, stage: f.stage } }); onClose(); }}
           className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">Save</button>
       </div>
     </div>

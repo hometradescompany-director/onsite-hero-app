@@ -6,3 +6,4 @@
 export * from "./types";
 export { emitSystemEvent } from "./lib/emit.functions";
 export { listRecentSystemEvents } from "./lib/list.functions";
+export { recordEvent } from "./lib/record";

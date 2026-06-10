@@ -8,6 +8,7 @@ import {
   ImproveQuoteWordingDialog,
   type QuoteSections,
 } from "@/modules/trade-assistant/tools/improve-quote-wording";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/quotes/$id")({
   component: QuoteDetail,
@@ -27,7 +28,13 @@ function QuoteDetail() {
   const deposit = total * q.depositPct / 100;
   const [assistantOpen, setAssistantOpen] = useState(false);
 
-  const setStatus = (status: typeof q.status) => store.set((s) => ({ ...s, quotes: s.quotes.map((x) => x.id === id ? { ...x, status } : x) }));
+  const setStatus = (status: typeof q.status) => {
+    if (status === q.status) return;
+    const from = q.status;
+    store.set((s) => ({ ...s, quotes: s.quotes.map((x) => x.id === id ? { ...x, status } : x) }));
+    const name = status === "Sent" ? "quote.sent" : status === "Accepted" ? "quote.accepted" : status === "Declined" ? "quote.declined" : "quote.status_changed";
+    recordEvent({ name, pillar: "operations", cellKind: "quote", cellId: id, payload: { number: q.number, from, to: status, total } });
+  };
 
   const applyImprovedWording = (improved: QuoteSections) => {
     store.set((s) => ({
@@ -38,10 +45,12 @@ function QuoteDetail() {
 
   const convertToInvoice = () => {
     const number = `INV-${2100 + store.get().invoices.length + 1}`;
+    const invId = uid();
     store.set((s) => ({
       ...s,
-      invoices: [{ id: uid(), number, customerId: q.customerId, quoteId: q.id, amount: total, depositPaid: 0, paid: false, createdAt: Date.now() }, ...s.invoices],
+      invoices: [{ id: invId, number, customerId: q.customerId, quoteId: q.id, amount: total, depositPaid: 0, paid: false, createdAt: Date.now() }, ...s.invoices],
     }));
+    recordEvent({ name: "invoice.issued", pillar: "operations", cellKind: "invoice", cellId: invId, payload: { number, customerId: q.customerId, quoteId: q.id, amount: total } });
     router.navigate({ to: "/more/invoices" });
   };
 
@@ -94,7 +103,7 @@ function QuoteDetail() {
         </div>
         <button onClick={convertToInvoice} className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold"><FileText className="h-4 w-4 text-primary" /> Convert to invoice</button>
 
-        <button onClick={() => { if (confirm("Delete quote?")) { store.set((s) => ({ ...s, quotes: s.quotes.filter((x) => x.id !== id) })); router.navigate({ to: "/quotes" }); } }}
+        <button onClick={() => { if (confirm("Delete quote?")) { store.set((s) => ({ ...s, quotes: s.quotes.filter((x) => x.id !== id) })); recordEvent({ name: "quote.deleted", pillar: "operations", cellKind: "quote", cellId: id, payload: { number: q.number } }); router.navigate({ to: "/quotes" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"><Trash2 className="h-4 w-4" /> Delete</button>
       </div>
 

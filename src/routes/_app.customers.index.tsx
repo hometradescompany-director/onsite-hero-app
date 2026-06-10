@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useStore, store, uid } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { Plus, Search, User } from "lucide-react";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/customers/")({ component: CustomersPage });
 
@@ -69,7 +70,9 @@ function NewCustomer({ onClose }: { onClose: () => void }) {
         <button
           onClick={() => {
             if (!f.name || !f.phone) return;
-            store.set((s) => ({ ...s, customers: [{ id: uid(), createdAt: Date.now(), ...f }, ...s.customers] }));
+            const id = uid();
+            store.set((s) => ({ ...s, customers: [{ id, createdAt: Date.now(), ...f }, ...s.customers] }));
+            recordEvent({ name: "customer.created", pillar: "communications", cellKind: "customer", cellId: id, payload: { name: f.name } });
             onClose();
           }}
           className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">Save</button>
