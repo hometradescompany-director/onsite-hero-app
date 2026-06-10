@@ -6,6 +6,7 @@ import { suggestTemplates, type LibraryTemplate } from "@/lib/library";
 import { PageHeader } from "@/components/PageHeader";
 import { Plus, Sparkles, Trash2, Wand2, BookOpen } from "lucide-react";
 import { toast } from "sonner";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/quotes/new")({ component: NewQuote });
 
@@ -59,6 +60,7 @@ function NewQuote() {
       ...s,
       quotes: [{ id, number, customerId, category, lines, included, conditions, warranty, status: "Draft", depositPct, createdAt: Date.now() }, ...s.quotes],
     }));
+    recordEvent({ name: "quote.created", pillar: "operations", cellKind: "quote", cellId: id, payload: { number, customerId, category, total, depositPct } });
     router.navigate({ to: "/quotes/$id", params: { id } });
   };
 

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
 import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import { recordEvent } from "@/modules/steward";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
@@ -75,7 +76,7 @@ function CustomerDetail() {
         </Block>
 
         <button
-          onClick={() => { if (confirm("Delete customer?")) { store.set((s) => ({ ...s, customers: s.customers.filter((x) => x.id !== id) })); router.navigate({ to: "/customers" }); } }}
+          onClick={() => { if (confirm("Delete customer?")) { store.set((s) => ({ ...s, customers: s.customers.filter((x) => x.id !== id) })); recordEvent({ name: "customer.deleted", pillar: "communications", cellKind: "customer", cellId: id, payload: { name: c.name } }); router.navigate({ to: "/customers" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"
         >
           <Trash2 className="h-4 w-4" /> Delete customer
