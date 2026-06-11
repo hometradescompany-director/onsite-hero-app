@@ -1,21 +1,33 @@
-// Commit a reviewed document_upload into the Hub:
-// - upsert customer (by user-confirmed id or by extracted name/address)
-// - upsert job (by user-confirmed id or create from extracted job description)
-// - for quotes: mark/create a quote and link it
-// - for invoices: mark/create an invoice and link it; mark paid where relevant
-// - for receipts: persist receipt_items + update material_catalog + job_costs
+// Commit a reviewed document_upload into the Hub.
+//
+// Responsibilities (extends existing architecture — no new tables):
+//   - Customer / property (= customer.address) / job / quote / invoice / supplier
+//     resolution using user-confirmed ids first, then extracted data.
+//   - Supplier upsert into `suppliers` (set on document + receipt_items).
+//   - Quote, invoice, job creation with original doc dates when present.
+//   - Receipt item + material_catalog roll-up (unchanged behaviour).
+//   - Emits a Steward event for EVERY business fact the commit established:
+//     customer.created, property.updated, supplier.added, quote.created,
+//     quote.accepted, invoice.issued, invoice.paid, job.created, plus the
+//     canonical document.committed at the end. Each event carries the
+//     original document date as `occurred_at` so historical imports build
+//     a faithful timeline rather than collapsing to "today".
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload, IntakeDocKind } from "../types";
 
 interface CommitInput {
   documentId: string;
-  // user-confirmed mappings (override extraction)
   customerId?: string | null;
   jobId?: string | null;
+  quoteId?: string | null;
+  invoiceId?: string | null;
+  supplierId?: string | null;
   createCustomer?: boolean;
   createJob?: boolean;
   overrides?: Partial<ExtractedPayload>;
+  /** When true, proceed even if duplicate warnings were raised. */
+  force?: boolean;
 }
 
 function norm(s: string) {
@@ -27,6 +39,10 @@ export const commitDocument = createServerFn({ method: "POST" })
   .inputValidator((d: CommitInput) => d)
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const events: Array<{
+      name: string; pillar: "operations" | "communications" | "strategy";
+      cellKind: string; cellId: string; payload: any; occurredAt?: string;
+    }> = [];
 
     const { data: doc, error } = await supabase
       .from("document_uploads")
@@ -37,113 +53,187 @@ export const commitDocument = createServerFn({ method: "POST" })
 
     const payload: ExtractedPayload = { ...(doc.extracted as any), ...(data.overrides ?? {}) };
     const kind: IntakeDocKind = (payload.doc_kind ?? doc.kind ?? "unknown") as IntakeDocKind;
+    const docDate = payload.doc_date ?? payload.date_issued ?? payload.date_paid ?? payload.date_accepted ?? null;
+    const docDateISO = docDate ? new Date(docDate).toISOString() : null;
 
     let customerId = data.customerId ?? doc.customer_id ?? null;
     let jobId = data.jobId ?? doc.job_id ?? null;
+    let quoteId: string | null = data.quoteId ?? doc.quote_id ?? null;
+    let invoiceId: string | null = data.invoiceId ?? doc.invoice_id ?? null;
+    let supplierId: string | null = data.supplierId ?? doc.supplier_id ?? null;
+    let createdCustomer = false;
 
-    // CUSTOMER
+    // ---- CUSTOMER ------------------------------------------------------
     if (!customerId && payload.customer_name && data.createCustomer !== false) {
+      // Last-chance dedup: exact normalized name within already-matched rows.
       const { data: existing } = await supabase
         .from("customers")
-        .select("id,name,address")
-        .ilike("name", `%${payload.customer_name.split(" ")[0]}%`)
-        .limit(5);
-      const match = existing?.find((c) => norm(c.name) === norm(payload.customer_name!));
-      if (match) {
-        customerId = match.id;
+        .select("id,name,email,phone,address")
+        .or([
+          payload.customer_name ? `name.ilike.%${payload.customer_name.split(" ")[0]}%` : "",
+          payload.customer_email ? `email.eq.${payload.customer_email}` : "",
+        ].filter(Boolean).join(",") || "name.is.null")
+        .limit(10);
+      const exact = existing?.find((c) =>
+        (payload.customer_email && c.email && c.email.toLowerCase() === payload.customer_email!.toLowerCase()) ||
+        norm(c.name) === norm(payload.customer_name!)
+      );
+      if (exact) {
+        customerId = exact.id;
+        // If address differs and we have a richer extracted one, patch it.
+        if (payload.customer_address && payload.customer_address !== exact.address) {
+          await supabase.from("customers").update({ address: payload.customer_address }).eq("id", exact.id);
+          events.push({
+            name: "property.updated", pillar: "communications",
+            cellKind: "customer", cellId: exact.id,
+            payload: { from: exact.address, to: payload.customer_address, source: "document-intake" },
+            occurredAt: docDateISO ?? undefined,
+          });
+        }
       } else if (data.createCustomer) {
         const { data: created, error: cErr } = await supabase
-          .from("customers")
-          .insert({
+          .from("customers").insert({
             name: payload.customer_name,
             address: payload.customer_address ?? null,
             phone: payload.customer_phone ?? null,
             email: payload.customer_email ?? null,
             created_by: userId,
-          })
-          .select("id")
-          .single();
+          }).select("id").single();
         if (cErr) throw cErr;
         customerId = created.id;
+        createdCustomer = true;
+        events.push({
+          name: "customer.created", pillar: "communications",
+          cellKind: "customer", cellId: created.id,
+          payload: { source: "document-intake", documentId: doc.id, name: payload.customer_name },
+          occurredAt: docDateISO ?? undefined,
+        });
       }
     }
 
-    // JOB
-    if (!jobId && customerId && (kind === "accepted_quote" || kind === "paid_invoice" || kind === "job_document") && data.createJob) {
+    // ---- SUPPLIER (receipts) ------------------------------------------
+    if (!supplierId && payload.vendor_name) {
+      const normalized = norm(payload.vendor_name);
+      const { data: existingSup } = await supabase
+        .from("suppliers").select("id,name").eq("normalized_name", normalized).maybeSingle();
+      if (existingSup) {
+        supplierId = existingSup.id;
+      } else if (kind === "material_receipt" || kind === "supplier_receipt") {
+        const { data: createdSup, error: sErr } = await supabase
+          .from("suppliers").insert({
+            name: payload.vendor_name, normalized_name: normalized,
+          }).select("id").single();
+        if (!sErr && createdSup) {
+          supplierId = createdSup.id;
+          events.push({
+            name: "supplier.added", pillar: "operations",
+            cellKind: "supplier", cellId: createdSup.id,
+            payload: { source: "document-intake", name: payload.vendor_name },
+            occurredAt: docDateISO ?? undefined,
+          });
+        }
+      }
+    }
+
+    // ---- JOB ----------------------------------------------------------
+    if (!jobId && customerId &&
+        (kind === "accepted_quote" || kind === "paid_invoice" || kind === "job_document") &&
+        data.createJob) {
       const { data: createdJob, error: jErr } = await supabase
-        .from("jobs")
-        .insert({
+        .from("jobs").insert({
           customer_id: customerId,
           title: payload.job_description?.slice(0, 80) ?? payload.doc_number ?? "Job from intake",
           description: payload.job_description ?? null,
           address: payload.job_address ?? payload.customer_address ?? null,
           status: "scheduled" as any,
-        })
-        .select("id")
-        .single();
+        }).select("id").single();
       if (jErr) throw jErr;
       jobId = createdJob.id;
+      events.push({
+        name: "job.created", pillar: "operations",
+        cellKind: "job", cellId: createdJob.id,
+        payload: { source: "document-intake", customerId },
+        occurredAt: docDateISO ?? undefined,
+      });
     }
 
-    let quoteId: string | null = doc.quote_id ?? null;
-    let invoiceId: string | null = doc.invoice_id ?? null;
-
-    // QUOTE
-    if (kind === "accepted_quote" && customerId) {
+    // ---- QUOTE --------------------------------------------------------
+    if (!quoteId && kind === "accepted_quote" && customerId) {
+      const insertPayload: any = {
+        customer_id: customerId,
+        title: payload.job_description?.slice(0, 80) ?? `Imported quote ${payload.doc_number ?? ""}`.trim(),
+        status: "accepted",
+        subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
+        tax: payload.gst_amount ?? 0,
+        total: payload.total_amount ?? 0,
+        accepted_at: payload.date_accepted ? new Date(payload.date_accepted).toISOString() : (docDateISO ?? new Date().toISOString()),
+        created_by: userId,
+      };
+      if (payload.doc_number) insertPayload.number = payload.doc_number;
       const { data: q, error: qErr } = await supabase
-        .from("quotes")
-        .insert({
-          customer_id: customerId,
-          title: payload.job_description?.slice(0, 80) ?? "Accepted quote (imported)",
-          status: "accepted" as any,
-          subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
-          tax: payload.gst_amount ?? 0,
-          total: payload.total_amount ?? 0,
-          accepted_at: payload.date_accepted ? new Date(payload.date_accepted).toISOString() : new Date().toISOString(),
-          created_by: userId,
-        })
-        .select("id")
-        .single();
+        .from("quotes").insert(insertPayload).select("id,number").single();
       if (qErr) throw qErr;
       quoteId = q.id;
+      events.push({
+        name: "quote.created", pillar: "operations",
+        cellKind: "quote", cellId: q.id,
+        payload: { source: "document-intake", customerId, number: q.number, total: payload.total_amount ?? 0 },
+        occurredAt: docDateISO ?? undefined,
+      });
+      events.push({
+        name: "quote.accepted", pillar: "operations",
+        cellKind: "quote", cellId: q.id,
+        payload: { source: "document-intake", total: payload.total_amount ?? 0 },
+        occurredAt: insertPayload.accepted_at,
+      });
     }
 
-    // INVOICE
-    if (kind === "paid_invoice" && customerId) {
+    // ---- INVOICE ------------------------------------------------------
+    if (!invoiceId && kind === "paid_invoice" && customerId) {
       const isPaid = payload.payment_status === "paid";
+      const paidAt = payload.date_paid ? new Date(payload.date_paid).toISOString() :
+                     (isPaid ? (docDateISO ?? new Date().toISOString()) : null);
+      const insertPayload: any = {
+        customer_id: customerId, quote_id: quoteId,
+        status: isPaid ? "paid" : "sent",
+        subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
+        tax: payload.gst_amount ?? 0,
+        total: payload.total_amount ?? 0,
+        balance_due: isPaid ? 0 : (payload.total_amount ?? 0),
+        paid_at: paidAt,
+      };
+      if (payload.doc_number) insertPayload.number = payload.doc_number;
       const { data: inv, error: iErr } = await supabase
-        .from("invoices")
-        .insert({
-          customer_id: customerId,
-          quote_id: quoteId,
-          status: (isPaid ? "paid" : "sent") as any,
-          subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
-          tax: payload.gst_amount ?? 0,
-          total: payload.total_amount ?? 0,
-          balance_due: isPaid ? 0 : (payload.total_amount ?? 0),
-          paid_at: payload.date_paid ? new Date(payload.date_paid).toISOString() : (isPaid ? new Date().toISOString() : null),
-        })
-        .select("id")
-        .single();
+        .from("invoices").insert(insertPayload).select("id,number").single();
       if (iErr) throw iErr;
       invoiceId = inv.id;
+      events.push({
+        name: "invoice.issued", pillar: "operations",
+        cellKind: "invoice", cellId: inv.id,
+        payload: { source: "document-intake", customerId, number: inv.number, total: payload.total_amount ?? 0 },
+        occurredAt: payload.date_issued ? new Date(payload.date_issued).toISOString() : (docDateISO ?? undefined),
+      });
+      if (isPaid) {
+        events.push({
+          name: "invoice.paid", pillar: "operations",
+          cellKind: "invoice", cellId: inv.id,
+          payload: { source: "document-intake", total: payload.total_amount ?? 0 },
+          occurredAt: paidAt!,
+        });
+      }
     }
 
-    // RECEIPT ITEMS + MATERIAL CATALOG
+    // ---- RECEIPT ITEMS + MATERIAL CATALOG -----------------------------
     let materialsTotal = 0;
     if ((kind === "material_receipt" || kind === "supplier_receipt") && payload.line_items?.length) {
       for (const li of payload.line_items) {
         const total = li.total_price ?? (li.quantity ?? 1) * (li.unit_price ?? 0);
         materialsTotal += total;
         const normalized = norm(li.name);
-
-        // upsert catalog
         const { data: existingCat } = await supabase
           .from("material_catalog")
           .select("id,purchase_count,avg_unit_price,last_unit_price")
-          .eq("normalized_name", normalized)
-          .maybeSingle();
-
+          .eq("normalized_name", normalized).maybeSingle();
         let catalogId: string | null = null;
         if (existingCat) {
           catalogId = existingCat.id;
@@ -156,62 +246,50 @@ export const commitDocument = createServerFn({ method: "POST" })
             last_unit_price: li.unit_price ?? existingCat.last_unit_price,
             avg_unit_price: newAvg,
             last_supplier: payload.vendor_name ?? null,
+            last_supplier_id: supplierId,
             last_purchased_at: payload.doc_date ?? null,
             category: li.category ?? null,
             default_unit: li.unit ?? null,
           }).eq("id", catalogId);
         } else {
           const { data: createdCat } = await supabase.from("material_catalog").insert({
-            name: li.name,
-            normalized_name: normalized,
-            category: li.category ?? null,
-            default_unit: li.unit ?? null,
-            last_unit_price: li.unit_price ?? null,
-            avg_unit_price: li.unit_price ?? null,
+            name: li.name, normalized_name: normalized,
+            category: li.category ?? null, default_unit: li.unit ?? null,
+            last_unit_price: li.unit_price ?? null, avg_unit_price: li.unit_price ?? null,
             last_supplier: payload.vendor_name ?? null,
+            last_supplier_id: supplierId,
             last_purchased_at: payload.doc_date ?? null,
             purchase_count: 1,
           }).select("id").single();
           catalogId = createdCat?.id ?? null;
         }
-
         await supabase.from("receipt_items").insert({
-          document_id: doc.id,
-          job_id: jobId,
-          catalog_id: catalogId,
-          name: li.name,
-          category: li.category ?? null,
-          quantity: li.quantity ?? 1,
-          unit: li.unit ?? null,
-          unit_price: li.unit_price ?? null,
-          total_price: total,
-          supplier: payload.vendor_name ?? null,
+          document_id: doc.id, job_id: jobId, catalog_id: catalogId,
+          name: li.name, category: li.category ?? null,
+          quantity: li.quantity ?? 1, unit: li.unit ?? null,
+          unit_price: li.unit_price ?? null, total_price: total,
+          supplier: payload.vendor_name ?? null, supplier_id: supplierId,
           purchased_at: payload.doc_date ?? null,
         });
       }
     }
 
-    // JOB COSTS roll-up
+    // ---- JOB COSTS roll-up --------------------------------------------
     if (jobId) {
       const { data: existingJC } = await supabase.from("job_costs").select("*").eq("job_id", jobId).maybeSingle();
-      const patch: any = existingJC ? { ...existingJC } : { job_id: jobId, quoted_amount: 0, invoiced_amount: 0, materials_cost: 0, labour_cost: 0, other_cost: 0 };
+      const patch: any = existingJC ? { ...existingJC }
+        : { job_id: jobId, quoted_amount: 0, invoiced_amount: 0, materials_cost: 0, labour_cost: 0, other_cost: 0 };
       if (kind === "accepted_quote") patch.quoted_amount = (patch.quoted_amount ?? 0) + (payload.total_amount ?? 0);
       if (kind === "paid_invoice") patch.invoiced_amount = (patch.invoiced_amount ?? 0) + (payload.total_amount ?? 0);
       if (materialsTotal) patch.materials_cost = (patch.materials_cost ?? 0) + materialsTotal;
-      delete patch.gross_profit;
-      delete patch.updated_at;
-      if (existingJC) {
-        await supabase.from("job_costs").update(patch).eq("job_id", jobId);
-      } else {
-        await supabase.from("job_costs").insert(patch);
-      }
+      delete patch.gross_profit; delete patch.updated_at;
+      if (existingJC) await supabase.from("job_costs").update(patch).eq("job_id", jobId);
+      else await supabase.from("job_costs").insert(patch);
     }
 
-    // Attach to job_documents
     if (jobId) {
       await supabase.from("job_documents").insert({
-        job_id: jobId,
-        customer_id: customerId,
+        job_id: jobId, customer_id: customerId,
         storage_path: doc.storage_path,
         name: doc.original_filename ?? doc.doc_number ?? "Imported document",
         doc_type: kind,
@@ -220,25 +298,31 @@ export const commitDocument = createServerFn({ method: "POST" })
 
     await supabase.from("document_uploads").update({
       status: "committed",
-      customer_id: customerId,
-      job_id: jobId,
-      quote_id: quoteId,
-      invoice_id: invoiceId,
+      customer_id: customerId, job_id: jobId,
+      quote_id: quoteId, invoice_id: invoiceId,
+      supplier_id: supplierId,
     }).eq("id", doc.id);
 
+    // ---- STEWARD EMIT (best-effort, never blocks the commit) ----------
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "document.committed",
-        pillar: "operations",
-        actor_user_id: userId,
-        cell_kind: "document_upload",
-        cell_id: doc.id,
-        payload: { kind, customerId, jobId, quoteId, invoiceId, total: payload.total_amount ?? null },
+      const rows = events.map((e) => ({
+        name: e.name, pillar: e.pillar, actor_user_id: userId,
+        cell_kind: e.cellKind, cell_id: e.cellId, payload: e.payload,
+        occurred_at: e.occurredAt ?? new Date().toISOString(),
+      }));
+      rows.push({
+        name: "document.committed", pillar: "operations", actor_user_id: userId,
+        cell_kind: "document_upload", cell_id: doc.id,
+        payload: { kind, customerId, jobId, quoteId, invoiceId, supplierId,
+          total: payload.total_amount ?? null, createdCustomer, source: "document-intake" },
+        occurred_at: docDateISO ?? new Date().toISOString(),
       });
+      if (rows.length) await supabaseAdmin.from("system_events").insert(rows);
     } catch (err) {
-      console.warn("[steward] document.committed emit failed", err);
+      console.warn("[steward] event emit failed during commit", err);
     }
 
-    return { ok: true, customerId, jobId, quoteId, invoiceId };
+    return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId,
+      events: events.map((e) => e.name) };
   });

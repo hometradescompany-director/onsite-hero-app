@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Search, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, AlertTriangle, Search, Loader2, Sparkles } from "lucide-react";
 import type { DocumentUploadRow, ExtractedPayload, IntakeDocKind } from "../types";
 import { searchCustomers, jobsForCustomer } from "../lib/db";
 import { commitDocument } from "../lib/commit.functions";
+import { findMatches, type MatchResult } from "../lib/match.functions";
 
 const KIND_LABELS: Record<IntakeDocKind, string> = {
   accepted_quote: "Accepted quote",
@@ -19,6 +20,7 @@ const KIND_LABELS: Record<IntakeDocKind, string> = {
 export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
   const nav = useNavigate();
   const commit = useServerFn(commitDocument);
+  const match = useServerFn(findMatches);
   const payload: ExtractedPayload = (doc.extracted ?? {}) as ExtractedPayload;
 
   const [kind, setKind] = useState<IntakeDocKind>(doc.kind ?? "unknown");
@@ -30,10 +32,16 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
   const [createCustomer, setCreateCustomer] = useState(true);
   const [createJob, setCreateJob] = useState(kind === "accepted_quote" || kind === "paid_invoice");
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState<MatchResult | null>(null);
+  const [force, setForce] = useState(false);
 
-  // overrides
   const [overrides, setOverrides] = useState<Partial<ExtractedPayload>>({});
   const merged: ExtractedPayload = { ...payload, doc_kind: kind, ...overrides };
+
+  // Run server-side multi-signal matcher on mount.
+  useEffect(() => {
+    match({ data: { documentId: doc.id } }).then(setAuto).catch(() => {});
+  }, [doc.id]);
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -50,21 +58,25 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
 
   const conf = doc.confidence ?? merged.confidence ?? 0;
   const confTone = conf >= 0.8 ? "text-[var(--success)]" : conf >= 0.5 ? "text-[var(--warning)]" : "text-destructive";
+  const hasDuplicates = (auto?.duplicates.length ?? 0) > 0;
 
   const onCommit = async () => {
+    if (hasDuplicates && !force) {
+      toast.error("Confirm duplicates before importing");
+      return;
+    }
     setBusy(true);
     try {
       const r = await commit({
         data: {
           documentId: doc.id,
-          customerId,
-          jobId,
-          createCustomer,
-          createJob,
+          customerId, jobId,
+          supplierId: auto?.supplier?.id ?? null,
+          createCustomer, createJob, force,
           overrides: { ...overrides, doc_kind: kind },
         },
       });
-      toast.success("Imported into Hub");
+      toast.success(`Imported · ${r.events.length + 1} event${r.events.length ? "s" : ""} emitted`);
       if (r.jobId) nav({ to: "/jobs/$id", params: { id: r.jobId } as any });
       else if (r.customerId) nav({ to: "/customers/$id", params: { id: r.customerId } as any });
       else nav({ to: "/more/document-intake" });
@@ -77,6 +89,25 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
 
   return (
     <div className="space-y-4">
+      {/* DUPLICATE WARNINGS — always at the top */}
+      {hasDuplicates && (
+        <div className="surface rounded-2xl border border-[var(--warning)] p-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-[var(--warning)]" />
+            <p className="text-sm font-semibold">Possible duplicate{auto!.duplicates.length > 1 ? "s" : ""}</p>
+          </div>
+          <ul className="text-xs space-y-1 ml-1">
+            {auto!.duplicates.map((d, i) => (
+              <li key={i} className="text-muted-foreground">· {d.reason}</li>
+            ))}
+          </ul>
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} />
+            Import anyway (creates a new record)
+          </label>
+        </div>
+      )}
+
       <div className="surface rounded-2xl border border-border shadow-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -116,6 +147,32 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
       {/* CUSTOMER MATCH */}
       <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
         <p className="text-sm font-semibold">Customer match</p>
+
+        {/* Auto-suggested candidates */}
+        {auto && auto.customers.length > 0 && !customerId && (
+          <div className="space-y-1.5">
+            <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="h-3 w-3" /> Suggested matches
+            </p>
+            {auto.customers.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => { setCustomerId(c.id); setCustomerSearch(c.name); setCreateCustomer(false); }}
+                className="w-full text-left px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-sm">{c.name}</span>
+                  <span className={`text-[10px] ${c.score >= 0.7 ? "text-[var(--success)]" : "text-[var(--warning)]"}`}>
+                    {(c.score * 100).toFixed(0)}%
+                  </span>
+                </div>
+                <p className="text-muted-foreground">{c.reasons.join(" · ")}</p>
+                {c.address && <p className="text-muted-foreground truncate">{c.address}</p>}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="relative">
           <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -153,6 +210,26 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
       {(kind === "accepted_quote" || kind === "paid_invoice" || kind === "material_receipt" || kind === "supplier_receipt" || kind === "job_document") && (
         <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
           <p className="text-sm font-semibold">Job assignment</p>
+          {auto && auto.jobs.length > 0 && !jobId && (
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                <Sparkles className="h-3 w-3" /> Suggested jobs
+              </p>
+              {auto.jobs.map((j) => (
+                <button
+                  key={j.id}
+                  onClick={() => setJobId(j.id)}
+                  className="w-full text-left px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-sm truncate">{j.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{(j.score * 100).toFixed(0)}%</span>
+                  </div>
+                  <p className="text-muted-foreground">{j.reasons.join(" · ")}</p>
+                </button>
+              ))}
+            </div>
+          )}
           {jobs.length > 0 && (
             <select
               value={jobId ?? ""}
@@ -172,6 +249,16 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
           {!customerId && (kind === "material_receipt" || kind === "supplier_receipt") && (
             <p className="text-xs text-muted-foreground">Receipt can stay unassigned and be linked to a job later.</p>
           )}
+        </div>
+      )}
+
+      {/* SUPPLIER auto-link */}
+      {auto?.supplier && (
+        <div className="surface rounded-2xl border border-border shadow-card p-4">
+          <p className="text-sm font-semibold mb-1">Supplier</p>
+          <p className="text-xs text-muted-foreground">
+            ✓ Linking to existing supplier <span className="text-foreground font-medium">{auto.supplier.name}</span>
+          </p>
         </div>
       )}
 
@@ -199,7 +286,7 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
       <div className="flex gap-2">
         <button
           onClick={onCommit}
-          disabled={busy || (!customerId && !createCustomer && kind !== "material_receipt" && kind !== "supplier_receipt")}
+          disabled={busy || (!customerId && !createCustomer && kind !== "material_receipt" && kind !== "supplier_receipt") || (hasDuplicates && !force)}
           className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
