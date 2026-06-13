@@ -12,14 +12,24 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload } from "../types";
 
+// Strip common AU business suffixes so "Acme Plumbing Pty Ltd" and
+// "Acme Plumbing" score identically by name.
+const BIZ_SUFFIX = /\b(pty|ltd|limited|inc|llc|llp|co|company|corp|group|trust|services|holdings)\b/g;
 function norm(s?: string | null) {
-  return (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return (s ?? "").toLowerCase().replace(BIZ_SUFFIX, " ").replace(/[^a-z0-9]+/g, " ").trim();
 }
 function digits(s?: string | null) {
   return (s ?? "").replace(/\D+/g, "");
 }
+// AU mobiles are 10 digits ("04xx xxx xxx"); landlines 10 ("0x xxxx xxxx").
+// Normalise to the trailing 9 digits so "+61 412 345 678" matches "0412 345 678".
+function phoneKey(s?: string | null) {
+  const d = digits(s);
+  if (!d) return "";
+  return d.length >= 9 ? d.slice(-9) : d;
+}
 function tokens(s?: string | null) {
-  return new Set(norm(s).split(" ").filter(Boolean));
+  return new Set(norm(s).split(" ").filter((t) => t.length >= 2));
 }
 function jaccard(a: Set<string>, b: Set<string>) {
   if (!a.size || !b.size) return 0;
@@ -27,6 +37,7 @@ function jaccard(a: Set<string>, b: Set<string>) {
   a.forEach((t) => { if (b.has(t)) inter++; });
   return inter / (a.size + b.size - inter);
 }
+
 
 export interface CustomerCandidate {
   id: string;
@@ -73,20 +84,23 @@ export const findMatches = createServerFn({ method: "POST" })
 
     const nameTokens = tokens(p.customer_name);
     const emailLc = p.customer_email?.toLowerCase().trim() ?? null;
-    const phoneD = digits(p.customer_phone);
+    const phoneK = phoneKey(p.customer_phone);
     const addrTokens = tokens(p.customer_address ?? p.job_address);
+    const addrLine1 = (p.customer_address ?? p.job_address ?? "").split(/[,\n]/)[0]?.trim();
 
     // Customer candidates — pull a small superset, score in JS.
+    // We OR across every available signal so a single strong identifier
+    // (email or phone) is enough to surface a candidate even when the name
+    // on the document differs (married name, business vs personal, typos).
     const ors: string[] = [];
     if (p.customer_name) {
-      const first = p.customer_name.split(/\s+/)[0];
-      if (first) ors.push(`name.ilike.%${first}%`);
+      const first = norm(p.customer_name).split(/\s+/)[0];
+      if (first && first.length >= 2) ors.push(`name.ilike.%${first}%`);
     }
     if (emailLc) ors.push(`email.ilike.%${emailLc}%`);
-    if (phoneD && phoneD.length >= 6) ors.push(`phone.ilike.%${phoneD.slice(-6)}%`);
-    if (p.customer_address) {
-      const segs = p.customer_address.split(/[,\s]+/).filter((s) => s.length >= 4);
-      if (segs[0]) ors.push(`address.ilike.%${segs[0]}%`);
+    if (phoneK && phoneK.length >= 6) ors.push(`phone.ilike.%${phoneK.slice(-6)}%`);
+    if (addrLine1 && addrLine1.length >= 4) {
+      ors.push(`address.ilike.%${addrLine1.replace(/[,%]/g, "")}%`);
     }
 
     let rows: any[] = [];
@@ -95,7 +109,7 @@ export const findMatches = createServerFn({ method: "POST" })
         .from("customers")
         .select("id,name,email,phone,address")
         .or(ors.join(","))
-        .limit(25);
+        .limit(40);
       rows = r ?? [];
     }
 
@@ -105,19 +119,25 @@ export const findMatches = createServerFn({ method: "POST" })
       const nJ = jaccard(nameTokens, tokens(c.name));
       if (nJ > 0) { score += nJ * 0.45; reasons.push(`name ${(nJ * 100).toFixed(0)}%`); }
       if (emailLc && c.email && c.email.toLowerCase().trim() === emailLc) {
-        score += 0.45; reasons.push("email exact");
+        score += 0.55; reasons.push("email exact");
       }
-      if (phoneD && c.phone && digits(c.phone).endsWith(phoneD.slice(-7))) {
-        score += 0.35; reasons.push("phone match");
+      if (phoneK && phoneKey(c.phone) === phoneK) {
+        score += 0.45; reasons.push("phone exact");
+      } else if (phoneK && c.phone && phoneKey(c.phone).endsWith(phoneK.slice(-7))) {
+        score += 0.25; reasons.push("phone tail");
       }
       const aJ = jaccard(addrTokens, tokens(c.address));
       if (aJ > 0) { score += aJ * 0.25; reasons.push(`address ${(aJ * 100).toFixed(0)}%`); }
+      if (addrLine1 && c.address && norm(c.address).startsWith(norm(addrLine1))) {
+        score += 0.15; reasons.push("street #");
+      }
       return { id: c.id, name: c.name, email: c.email, phone: c.phone, address: c.address,
         score: Math.min(1, score), reasons };
     })
     .filter((c) => c.score >= 0.2)
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
+
 
     // Job candidates within the top customer (if any).
     let jobs: JobCandidate[] = [];
