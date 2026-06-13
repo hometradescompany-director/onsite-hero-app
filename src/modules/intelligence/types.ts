@@ -14,6 +14,12 @@ export interface PillarKpi {
   unit?: string;
   delta7d?: number;       // event-count delta vs prior 7d window
   lastEventAt?: string;   // ISO
+  spark?: number[];       // last 14 daily counts, oldest → newest
+}
+
+export interface TimeseriesPoint {
+  day: string;   // yyyy-mm-dd (UTC)
+  count: number;
 }
 
 export interface IntelligenceSnapshot {
@@ -25,5 +31,6 @@ export interface IntelligenceSnapshot {
   };
   pillars: PillarKpi[];
   topEventNames: { name: string; count: number }[];
+  timeseries14d: TimeseriesPoint[];   // total events per day for last 14 days
   recentEvents: SystemEventRow[];
 }
