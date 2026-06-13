@@ -60,6 +60,20 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
   const confTone = conf >= 0.8 ? "text-[var(--success)]" : conf >= 0.5 ? "text-[var(--warning)]" : "text-destructive";
   const hasDuplicates = (auto?.duplicates.length ?? 0) > 0;
 
+  // Reconciliation: when AI extracted line items, sum should ≈ total.
+  // A wider-than-1% gap usually means an item is missing or duplicated.
+  const liSum = (merged.line_items ?? []).reduce(
+    (s, li) => s + (li.total_price ?? (li.quantity ?? 1) * (li.unit_price ?? 0)),
+    0,
+  );
+  const totalAmt = merged.total_amount ?? 0;
+  const subAmt = merged.subtotal ?? (totalAmt - (merged.gst_amount ?? 0));
+  const reconBase = subAmt > 0 ? subAmt : totalAmt;
+  const reconGap = liSum && reconBase ? Math.abs(liSum - reconBase) : 0;
+  const reconPct = reconBase ? reconGap / reconBase : 0;
+  const showRecon = (merged.line_items?.length ?? 0) > 0 && reconBase > 0 && reconPct > 0.01;
+
+
   const onCommit = async () => {
     if (hasDuplicates && !force) {
       toast.error("Confirm duplicates before importing");
@@ -280,8 +294,22 @@ export function ReviewPanel({ doc }: { doc: DocumentUploadRow }) {
               </div>
             ))}
           </div>
+          <div className="mt-3 flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Line-item sum</span>
+            <span className="font-mono">${liSum.toFixed(2)} / ${reconBase.toFixed(2)}</span>
+          </div>
+          {showRecon && (
+            <div className="mt-2 flex items-start gap-2 text-[11px] text-[var(--warning)]">
+              <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              <span>
+                Line items don't add up to the document total ({(reconPct * 100).toFixed(1)}% gap).
+                Review for missing or duplicated lines before importing.
+              </span>
+            </div>
+          )}
         </div>
       )}
+
 
       <div className="flex gap-2">
         <button
