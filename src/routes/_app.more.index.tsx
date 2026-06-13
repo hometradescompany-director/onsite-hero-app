@@ -48,6 +48,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
       { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
       { to: "/more/templates", label: "Pricing templates", desc: "Flat rates, included, conditions, warranty", icon: Sparkles },
+      { to: "/more/template-library", label: "Template library", desc: "50 quotes · 50 follow-ups · 20 variations · inspections · deposits", icon: BookOpen },
     ],
   },
   {

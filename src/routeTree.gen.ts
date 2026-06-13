@@ -35,6 +35,7 @@ import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
+import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
 import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
@@ -187,6 +188,11 @@ const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
   path: '/more/templates',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreTemplateLibraryRoute = AppMoreTemplateLibraryRouteImport.update({
+  id: '/more/template-library',
+  path: '/more/template-library',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
   id: '/more/system-map',
   path: '/more/system-map',
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
+  '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -347,6 +354,7 @@ export interface FileRoutesByTo {
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
+  '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
@@ -394,6 +402,7 @@ export interface FileRoutesById {
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-map': typeof AppMoreSystemMapRoute
+  '/_app/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/more/vendors': typeof AppMoreVendorsRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
@@ -441,6 +450,7 @@ export interface FileRouteTypes {
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
+    | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
     | '/quotes/$id'
@@ -485,6 +495,7 @@ export interface FileRouteTypes {
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
+    | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
     | '/quotes/$id'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-map'
+    | '/_app/more/template-library'
     | '/_app/more/templates'
     | '/_app/more/vendors'
     | '/_app/quotes/$id'
@@ -749,6 +761,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreTemplatesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/template-library': {
+      id: '/_app/more/template-library'
+      path: '/more/template-library'
+      fullPath: '/more/template-library'
+      preLoaderRoute: typeof AppMoreTemplateLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/system-map': {
       id: '/_app/more/system-map'
       path: '/more/system-map'
@@ -905,6 +924,7 @@ interface AppRouteChildren {
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
+  AppMoreTemplateLibraryRoute: typeof AppMoreTemplateLibraryRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppMoreVendorsRoute: typeof AppMoreVendorsRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
@@ -933,6 +953,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemMapRoute: AppMoreSystemMapRoute,
+  AppMoreTemplateLibraryRoute: AppMoreTemplateLibraryRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppMoreVendorsRoute: AppMoreVendorsRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
@@ -1001,13 +1022,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
