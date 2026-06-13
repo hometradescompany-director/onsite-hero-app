@@ -165,16 +165,21 @@ export const findMatches = createServerFn({ method: "POST" })
       .slice(0, 5);
     }
 
-    // Supplier — exact normalized match.
+    // Supplier — normalized match, with ilike fallback so legacy rows whose
+    // normalized_name was written under a different rule still match.
     let supplier: MatchResult["supplier"] = null;
     if (p.vendor_name) {
+      const n = norm(p.vendor_name);
       const { data: sup } = await supabase
         .from("suppliers")
-        .select("id,name")
-        .eq("normalized_name", norm(p.vendor_name))
-        .maybeSingle();
-      if (sup) supplier = { id: sup.id, name: sup.name };
+        .select("id,name,normalized_name")
+        .or(`normalized_name.eq.${n},name.ilike.%${p.vendor_name.split(/\s+/)[0]}%`)
+        .limit(5);
+      const exact = sup?.find((s) => s.normalized_name === n)
+                 ?? sup?.find((s) => norm(s.name) === n);
+      if (exact) supplier = { id: exact.id, name: exact.name };
     }
+
 
     // Duplicates
     const duplicates: DuplicateWarning[] = [];
