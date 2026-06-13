@@ -7,7 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Pillar, SystemEventRow } from "@/modules/steward";
-import type { IntelligenceSnapshot, PillarKpi } from "../types";
+import type { IntelligenceSnapshot, PillarKpi, TimeseriesPoint } from "../types";
 
 const PILLAR_LABELS: Record<Pillar, string> = {
   operations: "Operations",
@@ -25,6 +25,10 @@ const ALL_PILLARS: Pillar[] = [
   "steward",
 ];
 
+function dayKey(iso: string) {
+  return iso.slice(0, 10); // yyyy-mm-dd UTC
+}
+
 export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<IntelligenceSnapshot> => {
@@ -37,15 +41,13 @@ export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
 
     const [
       allTime,
-      last7,
+      last14,            // full 14d window — drives spark + last7 + prev7
       last30,
-      prev7,
       recent,
     ] = await Promise.all([
       supabase.from("system_events").select("id", { count: "exact", head: true }),
-      supabase.from("system_events").select("pillar,name,occurred_at").gte("occurred_at", iso7),
+      supabase.from("system_events").select("pillar,name,occurred_at").gte("occurred_at", iso14),
       supabase.from("system_events").select("id", { count: "exact", head: true }).gte("occurred_at", iso30),
-      supabase.from("system_events").select("pillar").gte("occurred_at", iso14).lt("occurred_at", iso7),
       supabase
         .from("system_events")
         .select("*")
@@ -53,8 +55,10 @@ export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
         .limit(25),
     ]);
 
-    const last7Rows = (last7.data ?? []) as { pillar: string; name: string; occurred_at: string }[];
-    const prev7Rows = (prev7.data ?? []) as { pillar: string }[];
+    const rows14 = (last14.data ?? []) as { pillar: string; name: string; occurred_at: string }[];
+
+    const last7Rows = rows14.filter((r) => r.occurred_at >= iso7);
+    const prev7Rows = rows14.filter((r) => r.occurred_at < iso7);
 
     const countByPillarLast7 = new Map<string, number>();
     const lastByPillar = new Map<string, string>();
@@ -70,9 +74,29 @@ export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
       countByPillarPrev7.set(r.pillar, (countByPillarPrev7.get(r.pillar) ?? 0) + 1);
     }
 
+    // Build daily buckets for last 14 days (oldest → newest), per pillar + total.
+    const days: string[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 86400_000);
+      days.push(d.toISOString().slice(0, 10));
+    }
+    const totalByDay = new Map<string, number>();
+    const pillarByDay = new Map<string, Map<string, number>>();
+    days.forEach((d) => totalByDay.set(d, 0));
+    for (const r of rows14) {
+      const d = dayKey(r.occurred_at);
+      totalByDay.set(d, (totalByDay.get(d) ?? 0) + 1);
+      let m = pillarByDay.get(r.pillar);
+      if (!m) { m = new Map(); pillarByDay.set(r.pillar, m); }
+      m.set(d, (m.get(d) ?? 0) + 1);
+    }
+    const timeseries14d: TimeseriesPoint[] = days.map((d) => ({ day: d, count: totalByDay.get(d) ?? 0 }));
+
     const pillars: PillarKpi[] = ALL_PILLARS.map((p) => {
       const v = countByPillarLast7.get(p) ?? 0;
       const prev = countByPillarPrev7.get(p) ?? 0;
+      const m = pillarByDay.get(p);
+      const spark = days.map((d) => m?.get(d) ?? 0);
       return {
         pillar: p,
         label: PILLAR_LABELS[p],
@@ -80,6 +104,7 @@ export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
         unit: "events / 7d",
         delta7d: v - prev,
         lastEventAt: lastByPillar.get(p),
+        spark,
       };
     });
 
@@ -97,6 +122,7 @@ export const getIntelligenceSnapshot = createServerFn({ method: "GET" })
       },
       pillars,
       topEventNames,
+      timeseries14d,
       recentEvents: (recent.data ?? []) as unknown as SystemEventRow[],
     };
   });
