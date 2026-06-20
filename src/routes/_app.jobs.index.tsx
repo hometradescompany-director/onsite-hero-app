@@ -73,8 +73,6 @@ function JobsPage() {
           })}
         </div>
       </div>
-        </div>
-      </div>
       <FloatingAddButton label="Add job" onClick={() => toast.info("Manual job entry: open from a customer record or convert a won quote.")} />
     </div>
   );
