@@ -75,7 +75,7 @@ const PILLARS: Pillar[] = [
     tagline: "Future systems · pipeline · IP",
     items: [
       { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
-      { to: "/more/library", label: "Smart Quote Library", desc: "Trade reference templates & intent suggestions", icon: BookOpen },
+      { to: "/more/library", label: "Smart Quote Library (legacy)", desc: "SOP source — merged into Task Library", icon: BookOpen },
       { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
     ],
   },
