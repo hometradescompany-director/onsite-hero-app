@@ -36,6 +36,7 @@ import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
+import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-library'
 import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
@@ -193,6 +194,11 @@ const AppMoreTemplateLibraryRoute = AppMoreTemplateLibraryRouteImport.update({
   path: '/more/template-library',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreTaskLibraryRoute = AppMoreTaskLibraryRouteImport.update({
+  id: '/more/task-library',
+  path: '/more/task-library',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
   id: '/more/system-map',
   path: '/more/system-map',
@@ -309,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
+  '/more/task-library': typeof AppMoreTaskLibraryRoute
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
@@ -354,6 +361,7 @@ export interface FileRoutesByTo {
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
+  '/more/task-library': typeof AppMoreTaskLibraryRoute
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-map': typeof AppMoreSystemMapRoute
+  '/_app/more/task-library': typeof AppMoreTaskLibraryRoute
   '/_app/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/more/vendors': typeof AppMoreVendorsRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
+    | '/more/task-library'
     | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
+    | '/more/task-library'
     | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
@@ -542,6 +553,7 @@ export interface FileRouteTypes {
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-map'
+    | '/_app/more/task-library'
     | '/_app/more/template-library'
     | '/_app/more/templates'
     | '/_app/more/vendors'
@@ -768,6 +780,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreTemplateLibraryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/task-library': {
+      id: '/_app/more/task-library'
+      path: '/more/task-library'
+      fullPath: '/more/task-library'
+      preLoaderRoute: typeof AppMoreTaskLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/system-map': {
       id: '/_app/more/system-map'
       path: '/more/system-map'
@@ -924,6 +943,7 @@ interface AppRouteChildren {
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
+  AppMoreTaskLibraryRoute: typeof AppMoreTaskLibraryRoute
   AppMoreTemplateLibraryRoute: typeof AppMoreTemplateLibraryRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppMoreVendorsRoute: typeof AppMoreVendorsRoute
@@ -953,6 +973,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemMapRoute: AppMoreSystemMapRoute,
+  AppMoreTaskLibraryRoute: AppMoreTaskLibraryRoute,
   AppMoreTemplateLibraryRoute: AppMoreTemplateLibraryRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppMoreVendorsRoute: AppMoreVendorsRoute,
