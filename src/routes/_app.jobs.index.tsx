@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useStore, customerById, fmtDate, fmtTime, fmtMoney, JOB_STATUSES, store, type JobStatus } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob } from "@/components/StatusBadge";
+import { FloatingAddButton } from "@/components/FloatingAddButton";
 import { Calendar, Hammer } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/jobs/")({ component: JobsPage });
 
