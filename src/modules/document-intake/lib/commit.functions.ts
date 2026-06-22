@@ -111,6 +111,25 @@ export const commitDocument = createServerFn({ method: "POST" })
       }
     }
 
+    // ---- PROPERTY (first-class cell) ----------------------------------
+    // Resolve or create from extracted address. Property persists even if
+    // ownership changes; jobs/quotes/invoices/document_uploads all stamp
+    // property_id so the property timeline can project them.
+    let propertyId: string | null = null;
+    const propAddr = payload.job_address ?? payload.customer_address;
+    if (propAddr && propAddr.trim()) {
+      const { data: pid } = await supabase.rpc("resolve_or_create_property", {
+        _address_line1: propAddr,
+      });
+      propertyId = (pid as string | null) ?? null;
+      if (propertyId && customerId) {
+        // Best-effort link (unique active constraint handles duplicates)
+        await supabase.from("customer_properties")
+          .insert({ customer_id: customerId, property_id: propertyId, role: "owner", is_primary: true });
+      }
+    }
+
+
     // ---- SUPPLIER (receipts) ------------------------------------------
     if (!supplierId && payload.vendor_name) {
       const normalized = norm(payload.vendor_name);
