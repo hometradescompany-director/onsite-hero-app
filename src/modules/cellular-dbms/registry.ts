@@ -13,9 +13,9 @@ export const CELL_REGISTRY: CellDescriptor[] = [
   {
     kind: "PropertyCell",
     purpose: "Physical site where work happens",
-    description: "A customer can have many properties. Jobs and warranties attach to a property.",
-    implStatus: "Scaffolded",
-    linkedTo: ["CustomerCell", "JobCell", "WarrantyCell"],
+    description: "First-class cell. Customers can come and go (ownership change); the property persists. Jobs, quotes, invoices, documents and warranties attach here.",
+    implStatus: "Active",
+    linkedTo: ["CustomerCell", "JobCell", "QuoteCell", "InvoiceCell", "WarrantyCell"],
   },
   {
     kind: "JobCell",
