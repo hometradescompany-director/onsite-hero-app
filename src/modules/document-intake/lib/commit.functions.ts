@@ -111,6 +111,25 @@ export const commitDocument = createServerFn({ method: "POST" })
       }
     }
 
+    // ---- PROPERTY (first-class cell) ----------------------------------
+    // Resolve or create from extracted address. Property persists even if
+    // ownership changes; jobs/quotes/invoices/document_uploads all stamp
+    // property_id so the property timeline can project them.
+    let propertyId: string | null = null;
+    const propAddr = payload.job_address ?? payload.customer_address;
+    if (propAddr && propAddr.trim()) {
+      const { data: pid } = await supabase.rpc("resolve_or_create_property", {
+        _address_line1: propAddr,
+      });
+      propertyId = (pid as string | null) ?? null;
+      if (propertyId && customerId) {
+        // Best-effort link (unique active constraint handles duplicates)
+        await supabase.from("customer_properties")
+          .insert({ customer_id: customerId, property_id: propertyId, role: "owner", is_primary: true });
+      }
+    }
+
+
     // ---- SUPPLIER (receipts) ------------------------------------------
     if (!supplierId && payload.vendor_name) {
       const normalized = norm(payload.vendor_name);
@@ -142,6 +161,7 @@ export const commitDocument = createServerFn({ method: "POST" })
       const { data: createdJob, error: jErr } = await supabase
         .from("jobs").insert({
           customer_id: customerId,
+          property_id: propertyId,
           title: payload.job_description?.slice(0, 80) ?? payload.doc_number ?? "Job from intake",
           description: payload.job_description ?? null,
           address: payload.job_address ?? payload.customer_address ?? null,
@@ -161,6 +181,7 @@ export const commitDocument = createServerFn({ method: "POST" })
     if (!quoteId && kind === "accepted_quote" && customerId) {
       const insertPayload: any = {
         customer_id: customerId,
+        property_id: propertyId,
         title: payload.job_description?.slice(0, 80) ?? `Imported quote ${payload.doc_number ?? ""}`.trim(),
         status: "accepted",
         subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
@@ -195,6 +216,7 @@ export const commitDocument = createServerFn({ method: "POST" })
                      (isPaid ? (docDateISO ?? new Date().toISOString()) : null);
       const insertPayload: any = {
         customer_id: customerId, quote_id: quoteId,
+        property_id: propertyId,
         status: isPaid ? "paid" : "sent",
         subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
         tax: payload.gst_amount ?? 0,
@@ -301,7 +323,18 @@ export const commitDocument = createServerFn({ method: "POST" })
       customer_id: customerId, job_id: jobId,
       quote_id: quoteId, invoice_id: invoiceId,
       supplier_id: supplierId,
+      property_id: propertyId,
     }).eq("id", doc.id);
+
+    // Property-level events (project the commit through the property lens)
+    if (propertyId) {
+      events.push({
+        name: "property.document_attached", pillar: "operations",
+        cellKind: "property", cellId: propertyId,
+        payload: { documentId: doc.id, kind, customerId },
+        occurredAt: docDateISO ?? undefined,
+      });
+    }
 
     // ---- STEWARD EMIT (best-effort, never blocks the commit) ----------
     try {
@@ -323,6 +356,6 @@ export const commitDocument = createServerFn({ method: "POST" })
       console.warn("[steward] event emit failed during commit", err);
     }
 
-    return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId,
+    return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId, propertyId,
       events: events.map((e) => e.name) };
   });

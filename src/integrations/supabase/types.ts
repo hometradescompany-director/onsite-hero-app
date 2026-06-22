@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      customer_properties: {
+        Row: {
+          created_at: string
+          customer_id: string
+          id: string
+          is_primary: boolean
+          notes: string | null
+          property_id: string
+          role: string
+          updated_at: string
+          valid_from: string | null
+          valid_to: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          property_id: string
+          role?: string
+          updated_at?: string
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          property_id?: string
+          role?: string
+          updated_at?: string
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_properties_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_properties_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address: string | null
@@ -68,6 +122,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type: string | null
           original_filename: string | null
+          property_id: string | null
           quote_id: string | null
           review_notes: string | null
           size_bytes: number | null
@@ -93,6 +148,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
           original_filename?: string | null
+          property_id?: string | null
           quote_id?: string | null
           review_notes?: string | null
           size_bytes?: number | null
@@ -118,6 +174,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
           original_filename?: string | null
+          property_id?: string | null
           quote_id?: string | null
           review_notes?: string | null
           size_bytes?: number | null
@@ -130,6 +187,13 @@ export type Database = {
           vendor_name?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "document_uploads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "document_uploads_supplier_id_fkey"
             columns: ["supplier_id"]
@@ -191,6 +255,7 @@ export type Database = {
           id: string
           number: string
           paid_at: string | null
+          property_id: string | null
           quote_id: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           subtotal: number
@@ -208,6 +273,7 @@ export type Database = {
           id?: string
           number?: string
           paid_at?: string | null
+          property_id?: string | null
           quote_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal?: number
@@ -225,6 +291,7 @@ export type Database = {
           id?: string
           number?: string
           paid_at?: string | null
+          property_id?: string | null
           quote_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal?: number
@@ -238,6 +305,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
           {
@@ -379,6 +453,7 @@ export type Database = {
           description: string | null
           id: string
           portal_stage: Database["public"]["Enums"]["portal_stage"]
+          property_id: string | null
           quote_id: string | null
           scheduled_at: string | null
           status: Database["public"]["Enums"]["job_status"]
@@ -395,6 +470,7 @@ export type Database = {
           description?: string | null
           id?: string
           portal_stage?: Database["public"]["Enums"]["portal_stage"]
+          property_id?: string | null
           quote_id?: string | null
           scheduled_at?: string | null
           status?: Database["public"]["Enums"]["job_status"]
@@ -411,6 +487,7 @@ export type Database = {
           description?: string | null
           id?: string
           portal_stage?: Database["public"]["Enums"]["portal_stage"]
+          property_id?: string | null
           quote_id?: string | null
           scheduled_at?: string | null
           status?: Database["public"]["Enums"]["job_status"]
@@ -423,6 +500,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
           {
@@ -441,6 +525,7 @@ export type Database = {
           customer_id: string | null
           id: string
           notes: string | null
+          property_id: string | null
           source: string | null
           stage: Database["public"]["Enums"]["lead_stage"]
           title: string
@@ -453,6 +538,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           notes?: string | null
+          property_id?: string | null
           source?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
           title: string
@@ -465,6 +551,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           notes?: string | null
+          property_id?: string | null
           source?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
           title?: string
@@ -477,6 +564,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -764,6 +858,122 @@ export type Database = {
         }
         Relationships: []
       }
+      properties: {
+        Row: {
+          address_hash: string | null
+          address_line1: string
+          address_line2: string | null
+          construction_year: number | null
+          country: string | null
+          created_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          notes: string | null
+          ownership_status: string | null
+          postcode: string | null
+          property_type: string | null
+          roof_type: string | null
+          state: string | null
+          storeys: number | null
+          suburb: string | null
+          updated_at: string
+          wall_type: string | null
+        }
+        Insert: {
+          address_hash?: string | null
+          address_line1: string
+          address_line2?: string | null
+          construction_year?: number | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          notes?: string | null
+          ownership_status?: string | null
+          postcode?: string | null
+          property_type?: string | null
+          roof_type?: string | null
+          state?: string | null
+          storeys?: number | null
+          suburb?: string | null
+          updated_at?: string
+          wall_type?: string | null
+        }
+        Update: {
+          address_hash?: string | null
+          address_line1?: string
+          address_line2?: string | null
+          construction_year?: number | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          notes?: string | null
+          ownership_status?: string | null
+          postcode?: string | null
+          property_type?: string | null
+          roof_type?: string | null
+          state?: string | null
+          storeys?: number | null
+          suburb?: string | null
+          updated_at?: string
+          wall_type?: string | null
+        }
+        Relationships: []
+      }
+      property_components: {
+        Row: {
+          component: string
+          condition: string | null
+          created_at: string
+          id: string
+          last_inspection_at: string | null
+          last_service_at: string | null
+          notes: string | null
+          photos: Json
+          property_id: string
+          risk_level: string | null
+          updated_at: string
+        }
+        Insert: {
+          component: string
+          condition?: string | null
+          created_at?: string
+          id?: string
+          last_inspection_at?: string | null
+          last_service_at?: string | null
+          notes?: string | null
+          photos?: Json
+          property_id: string
+          risk_level?: string | null
+          updated_at?: string
+        }
+        Update: {
+          component?: string
+          condition?: string | null
+          created_at?: string
+          id?: string
+          last_inspection_at?: string | null
+          last_service_at?: string | null
+          notes?: string | null
+          photos?: Json
+          property_id?: string
+          risk_level?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_components_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_actions: {
         Row: {
           action: Database["public"]["Enums"]["quote_action_type"]
@@ -896,6 +1106,7 @@ export type Database = {
           customer_id: string
           id: string
           number: string
+          property_id: string | null
           status: Database["public"]["Enums"]["quote_status"]
           subtotal: number
           tax: number
@@ -915,6 +1126,7 @@ export type Database = {
           customer_id: string
           id?: string
           number?: string
+          property_id?: string | null
           status?: Database["public"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number
@@ -934,6 +1146,7 @@ export type Database = {
           customer_id?: string
           id?: string
           number?: string
+          property_id?: string | null
           status?: Database["public"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number
@@ -950,6 +1163,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -1177,6 +1397,16 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      normalize_address: { Args: { addr: string }; Returns: string }
+      resolve_or_create_property: {
+        Args: {
+          _address_line1: string
+          _postcode?: string
+          _state?: string
+          _suburb?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "tradie" | "customer"

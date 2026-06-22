@@ -51,8 +51,10 @@ import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.inte
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
+import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
+import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 
@@ -269,6 +271,11 @@ const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
   path: '/customers/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMorePropertiesIndexRoute = AppMorePropertiesIndexRouteImport.update({
+  id: '/more/properties/',
+  path: '/more/properties/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreDocumentIntakeIndexRoute =
   AppMoreDocumentIntakeIndexRouteImport.update({
     id: '/more/document-intake/',
@@ -281,6 +288,11 @@ const PortalCustomerIdQuotesQuoteIdRoute =
     path: '/$quoteId',
     getParentRoute: () => PortalCustomerIdQuotesRoute,
   } as any)
+const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
+  id: '/more/properties/$id',
+  path: '/more/properties/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -336,8 +348,10 @@ export interface FileRoutesByFullPath {
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
+  '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
+  '/more/properties/': typeof AppMorePropertiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -382,8 +396,10 @@ export interface FileRoutesByTo {
   '/portal/$customerId': typeof PortalCustomerIdIndexRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
+  '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
+  '/more/properties': typeof AppMorePropertiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -431,8 +447,10 @@ export interface FileRoutesById {
   '/portal/$customerId/': typeof PortalCustomerIdIndexRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
+  '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
+  '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -480,8 +498,10 @@ export interface FileRouteTypes {
     | '/portal/$customerId/'
     | '/more/document-intake/$id'
     | '/more/live-quotes/$id'
+    | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/more/document-intake/'
+    | '/more/properties/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -526,8 +546,10 @@ export interface FileRouteTypes {
     | '/portal/$customerId'
     | '/more/document-intake/$id'
     | '/more/live-quotes/$id'
+    | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/more/document-intake'
+    | '/more/properties'
   id:
     | '__root__'
     | '/'
@@ -574,8 +596,10 @@ export interface FileRouteTypes {
     | '/portal/$customerId/'
     | '/_app/more/document-intake/$id'
     | '/_app/more/live-quotes/$id'
+    | '/_app/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/_app/more/document-intake/'
+    | '/_app/more/properties/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -885,6 +909,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomersIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/properties/': {
+      id: '/_app/more/properties/'
+      path: '/more/properties'
+      fullPath: '/more/properties/'
+      preLoaderRoute: typeof AppMorePropertiesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/document-intake/': {
       id: '/_app/more/document-intake/'
       path: '/more/document-intake'
@@ -898,6 +929,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal/$customerId/quotes/$quoteId'
       preLoaderRoute: typeof PortalCustomerIdQuotesQuoteIdRouteImport
       parentRoute: typeof PortalCustomerIdQuotesRoute
+    }
+    '/_app/more/properties/$id': {
+      id: '/_app/more/properties/$id'
+      path: '/more/properties/$id'
+      fullPath: '/more/properties/$id'
+      preLoaderRoute: typeof AppMorePropertiesIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/more/live-quotes/$id': {
       id: '/_app/more/live-quotes/$id'
@@ -954,7 +992,9 @@ interface AppRouteChildren {
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
+  AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
+  AppMorePropertiesIndexRoute: typeof AppMorePropertiesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -984,7 +1024,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
+  AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
+  AppMorePropertiesIndexRoute: AppMorePropertiesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -1043,13 +1085,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

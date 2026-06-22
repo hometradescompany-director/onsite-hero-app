@@ -15,6 +15,7 @@ import {
   Zap,
   Shield,
   Inbox,
+  Building2,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -43,6 +44,7 @@ const PILLARS: Pillar[] = [
     tagline: "Execution · money · materials",
     items: [
       { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
+      { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
       { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
       { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
