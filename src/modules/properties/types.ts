@@ -58,6 +58,8 @@ export interface PropertyComponentRow {
   photos: unknown[];
 }
 
+export type TimelineJson = string | number | boolean | null | { [k: string]: TimelineJson } | TimelineJson[];
+
 export interface PropertyTimelineEntry {
   id: string;
   at: string;
@@ -66,7 +68,7 @@ export interface PropertyTimelineEntry {
   cellKind: string | null;
   cellId: string | null;
   label: string;
-  payload: Record<string, unknown>;
+  payload: { [k: string]: TimelineJson };
 }
 
 export function formatPropertyAddress(p: Pick<PropertyRow, "address_line1" | "suburb" | "state" | "postcode">): string {

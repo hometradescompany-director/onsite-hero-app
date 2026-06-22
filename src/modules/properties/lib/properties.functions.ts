@@ -9,9 +9,9 @@ import type {
 
 interface ResolveInput {
   address_line1: string;
-  suburb?: string | null;
-  state?: string | null;
-  postcode?: string | null;
+  suburb?: string;
+  state?: string;
+  postcode?: string;
 }
 
 /** Resolve an existing property by normalized address, or create one. */
