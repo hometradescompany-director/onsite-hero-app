@@ -23,9 +23,9 @@ export const resolveOrCreateProperty = createServerFn({ method: "POST" })
     if (!data.address_line1?.trim()) throw new Error("Address required");
     const { data: id, error } = await supabase.rpc("resolve_or_create_property", {
       _address_line1: data.address_line1,
-      _suburb: data.suburb ?? null,
-      _state: data.state ?? null,
-      _postcode: data.postcode ?? null,
+      _suburb: data.suburb ?? undefined,
+      _state: data.state ?? undefined,
+      _postcode: data.postcode ?? undefined,
     });
     if (error) throw error;
     return { propertyId: id as string };
