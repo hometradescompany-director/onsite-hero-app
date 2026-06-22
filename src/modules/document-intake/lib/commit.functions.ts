@@ -161,6 +161,7 @@ export const commitDocument = createServerFn({ method: "POST" })
       const { data: createdJob, error: jErr } = await supabase
         .from("jobs").insert({
           customer_id: customerId,
+          property_id: propertyId,
           title: payload.job_description?.slice(0, 80) ?? payload.doc_number ?? "Job from intake",
           description: payload.job_description ?? null,
           address: payload.job_address ?? payload.customer_address ?? null,
@@ -180,6 +181,7 @@ export const commitDocument = createServerFn({ method: "POST" })
     if (!quoteId && kind === "accepted_quote" && customerId) {
       const insertPayload: any = {
         customer_id: customerId,
+        property_id: propertyId,
         title: payload.job_description?.slice(0, 80) ?? `Imported quote ${payload.doc_number ?? ""}`.trim(),
         status: "accepted",
         subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
@@ -214,6 +216,7 @@ export const commitDocument = createServerFn({ method: "POST" })
                      (isPaid ? (docDateISO ?? new Date().toISOString()) : null);
       const insertPayload: any = {
         customer_id: customerId, quote_id: quoteId,
+        property_id: propertyId,
         status: isPaid ? "paid" : "sent",
         subtotal: payload.subtotal ?? (payload.total_amount ?? 0) - (payload.gst_amount ?? 0),
         tax: payload.gst_amount ?? 0,
