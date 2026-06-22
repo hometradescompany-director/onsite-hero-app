@@ -323,7 +323,18 @@ export const commitDocument = createServerFn({ method: "POST" })
       customer_id: customerId, job_id: jobId,
       quote_id: quoteId, invoice_id: invoiceId,
       supplier_id: supplierId,
+      property_id: propertyId,
     }).eq("id", doc.id);
+
+    // Property-level events (project the commit through the property lens)
+    if (propertyId) {
+      events.push({
+        name: "property.document_attached", pillar: "operations",
+        cellKind: "property", cellId: propertyId,
+        payload: { documentId: doc.id, kind, customerId },
+        occurredAt: docDateISO ?? undefined,
+      });
+    }
 
     // ---- STEWARD EMIT (best-effort, never blocks the commit) ----------
     try {
@@ -345,6 +356,6 @@ export const commitDocument = createServerFn({ method: "POST" })
       console.warn("[steward] event emit failed during commit", err);
     }
 
-    return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId,
+    return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId, propertyId,
       events: events.map((e) => e.name) };
   });
