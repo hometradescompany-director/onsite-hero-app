@@ -84,7 +84,7 @@ export const updatePropertyAsset = createServerFn({ method: "POST" })
     const clean: Record<string, unknown> = {};
     for (const k of allowed) if (k in patch) clean[k] = (patch as any)[k];
     const { data: row, error } = await context.supabase
-      .from("property_assets").update(clean).eq("id", id).select("*").single();
+      .from("property_assets").update(clean as any).eq("id", id).select("*").single();
     if (error) throw error;
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
