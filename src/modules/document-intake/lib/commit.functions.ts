@@ -80,15 +80,12 @@ export const commitDocument = createServerFn({ method: "POST" })
       );
       if (exact) {
         customerId = exact.id;
-        // If address differs and we have a richer extracted one, patch it.
+        // If address differs and we have a richer extracted one, patch the
+        // customer denorm. We do NOT emit property.updated here — that event
+        // belongs to the property cell and is emitted below when the
+        // property is created/linked.
         if (payload.customer_address && payload.customer_address !== exact.address) {
           await supabase.from("customers").update({ address: payload.customer_address }).eq("id", exact.id);
-          events.push({
-            name: "property.updated", pillar: "communications",
-            cellKind: "customer", cellId: exact.id,
-            payload: { from: exact.address, to: payload.customer_address, source: "document-intake" },
-            occurredAt: docDateISO ?? undefined,
-          });
         }
       } else if (data.createCustomer) {
         const { data: created, error: cErr } = await supabase
@@ -114,20 +111,40 @@ export const commitDocument = createServerFn({ method: "POST" })
     // ---- PROPERTY (first-class cell) ----------------------------------
     // Resolve or create from extracted address. Property persists even if
     // ownership changes; jobs/quotes/invoices/document_uploads all stamp
-    // property_id so the property timeline can project them.
+    // property_id so the property timeline can project them. The _ex
+    // variant tells us whether the property was newly created so we emit
+    // property.created exactly once (and never on race losers).
     let propertyId: string | null = null;
     const propAddr = payload.job_address ?? payload.customer_address;
     if (propAddr && propAddr.trim()) {
-      const { data: pid } = await supabase.rpc("resolve_or_create_property", {
+      const { data: resolved } = await supabase.rpc("resolve_or_create_property_ex", {
         _address_line1: propAddr,
       });
-      propertyId = (pid as string | null) ?? null;
+      const row = Array.isArray(resolved) ? resolved[0] : resolved;
+      propertyId = (row?.property_id as string | undefined) ?? null;
+      if (propertyId && row?.created) {
+        events.push({
+          name: "property.created", pillar: "operations",
+          cellKind: "property", cellId: propertyId,
+          payload: { source: "document-intake", address: propAddr, documentId: doc.id },
+          occurredAt: docDateISO ?? undefined,
+        });
+      }
       if (propertyId && customerId) {
-        // Best-effort link (unique active constraint handles duplicates)
-        await supabase.from("customer_properties")
+        // Best-effort link. Unique active-link constraint dedupes silently.
+        const { error: linkErr } = await supabase.from("customer_properties")
           .insert({ customer_id: customerId, property_id: propertyId, role: "owner", is_primary: true });
+        if (!linkErr) {
+          events.push({
+            name: "property.linked_customer", pillar: "communications",
+            cellKind: "property", cellId: propertyId,
+            payload: { customer_id: customerId, role: "owner", source: "document-intake" },
+            occurredAt: docDateISO ?? undefined,
+          });
+        }
       }
     }
+
 
 
     // ---- SUPPLIER (receipts) ------------------------------------------
