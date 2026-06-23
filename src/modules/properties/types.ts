@@ -94,8 +94,9 @@ export interface PropertyAssetRow {
   brand: string | null;
   model: string | null;
   serial: string | null;
-  attributes: Record<string, unknown>;
+  attributes: { [k: string]: TimelineJson };
   installed_at: string | null;
+
   warranty_until: string | null;
   last_inspection_at: string | null;
   last_service_at: string | null;
