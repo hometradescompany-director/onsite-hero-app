@@ -55,7 +55,7 @@ export const createPropertyAsset = createServerFn({ method: "POST" })
       last_service_at: data.last_service_at ?? null,
       condition: data.condition ?? null,
       notes: data.notes ?? null,
-      attributes: data.attributes ?? {},
+      attributes: (data.attributes ?? {}) as any,
     }).select("*").single();
     if (error) throw error;
     try {
@@ -69,6 +69,7 @@ export const createPropertyAsset = createServerFn({ method: "POST" })
     } catch { /* best-effort */ }
     return row as PropertyAssetRow;
   });
+
 
 export const updatePropertyAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
