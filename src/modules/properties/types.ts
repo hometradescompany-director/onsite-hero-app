@@ -75,3 +75,36 @@ export function formatPropertyAddress(p: Pick<PropertyRow, "address_line1" | "su
   return [p.address_line1, p.suburb, [p.state, p.postcode].filter(Boolean).join(" ")]
     .filter((x) => x && String(x).trim().length > 0).join(", ");
 }
+
+// ---- Property Assets (registry of physical things at a property) -----------
+export type PropertyAssetCategory =
+  | "roofing" | "gutters" | "solar" | "hws" | "plumbing"
+  | "electrical" | "exterior" | "interior" | "other";
+
+export const PROPERTY_ASSET_CATEGORIES: PropertyAssetCategory[] = [
+  "roofing","gutters","solar","hws","plumbing","electrical","exterior","interior","other",
+];
+
+export interface PropertyAssetRow {
+  id: string;
+  property_id: string;
+  category: PropertyAssetCategory;
+  name: string;
+  subtype: string | null;
+  brand: string | null;
+  model: string | null;
+  serial: string | null;
+  attributes: { [k: string]: TimelineJson };
+  installed_at: string | null;
+
+  warranty_until: string | null;
+  last_inspection_at: string | null;
+  last_service_at: string | null;
+  condition: string | null;
+  notes: string | null;
+  photos: TimelineJson[];
+  created_at: string;
+
+  updated_at: string;
+}
+

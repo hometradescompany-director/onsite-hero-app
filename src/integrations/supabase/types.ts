@@ -924,6 +924,77 @@ export type Database = {
         }
         Relationships: []
       }
+      property_assets: {
+        Row: {
+          attributes: Json
+          brand: string | null
+          category: string
+          condition: string | null
+          created_at: string
+          id: string
+          installed_at: string | null
+          last_inspection_at: string | null
+          last_service_at: string | null
+          model: string | null
+          name: string
+          notes: string | null
+          photos: Json
+          property_id: string
+          serial: string | null
+          subtype: string | null
+          updated_at: string
+          warranty_until: string | null
+        }
+        Insert: {
+          attributes?: Json
+          brand?: string | null
+          category: string
+          condition?: string | null
+          created_at?: string
+          id?: string
+          installed_at?: string | null
+          last_inspection_at?: string | null
+          last_service_at?: string | null
+          model?: string | null
+          name: string
+          notes?: string | null
+          photos?: Json
+          property_id: string
+          serial?: string | null
+          subtype?: string | null
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Update: {
+          attributes?: Json
+          brand?: string | null
+          category?: string
+          condition?: string | null
+          created_at?: string
+          id?: string
+          installed_at?: string | null
+          last_inspection_at?: string | null
+          last_service_at?: string | null
+          model?: string | null
+          name?: string
+          notes?: string | null
+          photos?: Json
+          property_id?: string
+          serial?: string | null
+          subtype?: string | null
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_assets_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_components: {
         Row: {
           component: string
@@ -1406,6 +1477,18 @@ export type Database = {
           _suburb?: string
         }
         Returns: string
+      }
+      resolve_or_create_property_ex: {
+        Args: {
+          _address_line1: string
+          _postcode?: string
+          _state?: string
+          _suburb?: string
+        }
+        Returns: {
+          created: boolean
+          property_id: string
+        }[]
       }
     }
     Enums: {

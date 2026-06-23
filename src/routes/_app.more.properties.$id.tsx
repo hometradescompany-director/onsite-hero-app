@@ -1,17 +1,19 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Activity, Building2, FileText, Wrench, Users } from "lucide-react";
+import { Activity, Building2, Wrench, Users, Boxes } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { getProperty, getPropertyTimeline, upsertPropertyComponent } from "@/modules/properties/lib/properties.functions";
+import { PropertyAssetsTab } from "@/modules/properties/components/PropertyAssetsTab";
 import {
   PROPERTY_COMPONENT_KINDS, formatPropertyAddress,
   type PropertyRow, type PropertyTimelineEntry,
   type PropertyComponentKind, type PropertyComponentCondition,
 } from "@/modules/properties/types";
 import { toast } from "sonner";
+
 
 export const Route = createFileRoute("/_app/more/properties/$id")({
   component: PropertyDetail,
@@ -63,12 +65,14 @@ function PropertyDetail() {
       <PageHeader title={property.address_line1} subtitle={formatPropertyAddress(property)} back="/more/properties" />
       <div className="px-4 pt-4">
         <Tabs defaultValue="timeline">
-          <TabsList className="grid grid-cols-4 w-full">
-            <TabsTrigger value="timeline"><Activity className="h-4 w-4 mr-1" />Timeline</TabsTrigger>
-            <TabsTrigger value="health"><Wrench className="h-4 w-4 mr-1" />Health</TabsTrigger>
-            <TabsTrigger value="people"><Users className="h-4 w-4 mr-1" />People</TabsTrigger>
-            <TabsTrigger value="info"><Building2 className="h-4 w-4 mr-1" />Info</TabsTrigger>
+          <TabsList className="grid grid-cols-5 w-full">
+            <TabsTrigger value="timeline"><Activity className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="assets"><Boxes className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="health"><Wrench className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="people"><Users className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="info"><Building2 className="h-4 w-4" /></TabsTrigger>
           </TabsList>
+
 
           <TabsContent value="timeline" className="space-y-2 mt-3">
             {timeline.length === 0 ? (
@@ -83,6 +87,11 @@ function PropertyDetail() {
               </div>
             ))}
           </TabsContent>
+
+          <TabsContent value="assets">
+            <PropertyAssetsTab propertyId={id} />
+          </TabsContent>
+
 
           <TabsContent value="health" className="space-y-2 mt-3">
             <p className="text-xs text-muted-foreground px-1">Track condition of each component. Foundations for future maintenance scoring.</p>

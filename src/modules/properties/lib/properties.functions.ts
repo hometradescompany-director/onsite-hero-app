@@ -241,6 +241,9 @@ function humanizeEvent(name: string, payload: any): string {
     case "property.health_updated": return `Health updated · ${payload?.component ?? ""}`;
     case "property.document_attached": return "Document attached";
     case "property.owner_changed": return "Owner changed";
+    case "property.asset_added": return `Asset added · ${payload?.category ?? ""} · ${payload?.name ?? ""}`;
+    case "property.asset_updated": return `Asset updated · ${(payload?.fields ?? []).join(", ")}`;
     default: return name;
+
   }
 }
