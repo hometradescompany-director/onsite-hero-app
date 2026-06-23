@@ -102,8 +102,9 @@ export interface PropertyAssetRow {
   last_service_at: string | null;
   condition: string | null;
   notes: string | null;
-  photos: unknown[];
+  photos: TimelineJson[];
   created_at: string;
+
   updated_at: string;
 }
 
