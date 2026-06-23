@@ -88,6 +88,11 @@ function PropertyDetail() {
             ))}
           </TabsContent>
 
+          <TabsContent value="assets">
+            <PropertyAssetsTab propertyId={id} />
+          </TabsContent>
+
+
           <TabsContent value="health" className="space-y-2 mt-3">
             <p className="text-xs text-muted-foreground px-1">Track condition of each component. Foundations for future maintenance scoring.</p>
             {PROPERTY_COMPONENT_KINDS.map((k) => {
