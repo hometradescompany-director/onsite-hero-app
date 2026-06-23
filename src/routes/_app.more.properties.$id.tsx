@@ -65,12 +65,14 @@ function PropertyDetail() {
       <PageHeader title={property.address_line1} subtitle={formatPropertyAddress(property)} back="/more/properties" />
       <div className="px-4 pt-4">
         <Tabs defaultValue="timeline">
-          <TabsList className="grid grid-cols-4 w-full">
-            <TabsTrigger value="timeline"><Activity className="h-4 w-4 mr-1" />Timeline</TabsTrigger>
-            <TabsTrigger value="health"><Wrench className="h-4 w-4 mr-1" />Health</TabsTrigger>
-            <TabsTrigger value="people"><Users className="h-4 w-4 mr-1" />People</TabsTrigger>
-            <TabsTrigger value="info"><Building2 className="h-4 w-4 mr-1" />Info</TabsTrigger>
+          <TabsList className="grid grid-cols-5 w-full">
+            <TabsTrigger value="timeline"><Activity className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="assets"><Boxes className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="health"><Wrench className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="people"><Users className="h-4 w-4" /></TabsTrigger>
+            <TabsTrigger value="info"><Building2 className="h-4 w-4" /></TabsTrigger>
           </TabsList>
+
 
           <TabsContent value="timeline" className="space-y-2 mt-3">
             {timeline.length === 0 ? (
