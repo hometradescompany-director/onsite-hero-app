@@ -16,6 +16,8 @@ import {
   Shield,
   Inbox,
   Building2,
+  Phone,
+  Heart,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
