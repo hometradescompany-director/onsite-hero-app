@@ -228,6 +228,14 @@ export const getPropertyTimeline = createServerFn({ method: "POST" })
       label: `${d.kind ?? "Document"} · ${d.original_filename ?? d.doc_number ?? ""}`,
       payload: { status: d.status },
     }));
+    (cRes.data ?? []).forEach((c: any) => out.push({
+      id: `c:${c.id}`, at: c.occurred_at,
+      kind: c.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
+      pillar: "communications",
+      cellKind: "communication", cellId: c.id,
+      label: `${c.channel.toUpperCase()} ${c.direction === "outbound" ? "→" : "←"} ${c.contact_handle ?? ""}: ${(c.body ?? "").slice(0, 80)}`,
+      payload: { channel: c.channel, direction: c.direction },
+    }));
 
     return out
       .filter((x) => x.at)
