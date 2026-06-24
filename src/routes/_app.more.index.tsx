@@ -16,6 +16,8 @@ import {
   Shield,
   Inbox,
   Building2,
+  Phone,
+  Heart,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -68,6 +70,8 @@ const PILLARS: Pillar[] = [
     name: "Communications",
     tagline: "Identities · conversations · relationships",
     items: [
+      { to: "/more/communications", label: "Communication Intake", desc: "Import SMS history · live Twilio · auto-link evidence", icon: Phone },
+      { to: "/more/relationships", label: "Customer Relationships", desc: "LTV · health · last contact · open balances", icon: Heart },
       { to: "/more/messages", label: "Quick messages", desc: "Deposit, reschedule, delays, thanks", icon: MessageSquareText },
     ],
   },

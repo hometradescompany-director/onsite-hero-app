@@ -14,6 +14,161 @@ export type Database = {
   }
   public: {
     Tables: {
+      communication_links: {
+        Row: {
+          communication_id: string
+          confidence: number
+          created_at: string
+          id: string
+          reason: string | null
+          target_id: string
+          target_kind: string
+        }
+        Insert: {
+          communication_id: string
+          confidence?: number
+          created_at?: string
+          id?: string
+          reason?: string | null
+          target_id: string
+          target_kind: string
+        }
+        Update: {
+          communication_id?: string
+          confidence?: number
+          created_at?: string
+          id?: string
+          reason?: string | null
+          target_id?: string
+          target_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_links_communication_id_fkey"
+            columns: ["communication_id"]
+            isOneToOne: false
+            referencedRelation: "communications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communication_sync_state: {
+        Row: {
+          channel: Database["public"]["Enums"]["comm_channel"]
+          customer_id: string
+          imported_count: number
+          last_external_id: string | null
+          last_occurred_at: string | null
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          channel: Database["public"]["Enums"]["comm_channel"]
+          customer_id: string
+          imported_count?: number
+          last_external_id?: string | null
+          last_occurred_at?: string | null
+          source: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["comm_channel"]
+          customer_id?: string
+          imported_count?: number
+          last_external_id?: string | null
+          last_occurred_at?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_sync_state_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communications: {
+        Row: {
+          attachments: Json
+          body: string | null
+          channel: Database["public"]["Enums"]["comm_channel"]
+          contact_handle: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          dedup_hash: string
+          direction: Database["public"]["Enums"]["comm_direction"]
+          external_id: string | null
+          id: string
+          job_id: string | null
+          occurred_at: string
+          property_id: string | null
+          raw: Json | null
+          source: string
+        }
+        Insert: {
+          attachments?: Json
+          body?: string | null
+          channel: Database["public"]["Enums"]["comm_channel"]
+          contact_handle?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          dedup_hash: string
+          direction: Database["public"]["Enums"]["comm_direction"]
+          external_id?: string | null
+          id?: string
+          job_id?: string | null
+          occurred_at: string
+          property_id?: string | null
+          raw?: Json | null
+          source?: string
+        }
+        Update: {
+          attachments?: Json
+          body?: string | null
+          channel?: Database["public"]["Enums"]["comm_channel"]
+          contact_handle?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          dedup_hash?: string
+          direction?: Database["public"]["Enums"]["comm_direction"]
+          external_id?: string | null
+          id?: string
+          job_id?: string | null
+          occurred_at?: string
+          property_id?: string | null
+          raw?: Json | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communications_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "communications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "communications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_properties: {
         Row: {
           created_at: string
@@ -1469,6 +1624,7 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       normalize_address: { Args: { addr: string }; Returns: string }
+      normalize_phone: { Args: { p: string }; Returns: string }
       resolve_or_create_property: {
         Args: {
           _address_line1: string
@@ -1493,6 +1649,17 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "tradie" | "customer"
+      comm_channel:
+        | "sms"
+        | "mms"
+        | "email"
+        | "whatsapp"
+        | "messenger"
+        | "instagram"
+        | "call"
+        | "voicemail"
+        | "portal"
+      comm_direction: "inbound" | "outbound"
       intake_doc_kind:
         | "accepted_quote"
         | "paid_invoice"
@@ -1676,6 +1843,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "tradie", "customer"],
+      comm_channel: [
+        "sms",
+        "mms",
+        "email",
+        "whatsapp",
+        "messenger",
+        "instagram",
+        "call",
+        "voicemail",
+        "portal",
+      ],
+      comm_direction: ["inbound", "outbound"],
       intake_doc_kind: [
         "accepted_quote",
         "paid_invoice",

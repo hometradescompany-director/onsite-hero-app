@@ -31,6 +31,7 @@ import { Route as PortalCustomerIdInvoicesRouteImport } from './routes/portal.$c
 import { Route as PortalCustomerIdInspirationRouteImport } from './routes/portal.$customerId.inspiration'
 import { Route as PortalCustomerIdHistoryRouteImport } from './routes/portal.$customerId.history'
 import { Route as PortalCustomerIdDocumentsRouteImport } from './routes/portal.$customerId.documents'
+import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twilio-sms'
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
@@ -40,6 +41,7 @@ import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-
 import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
+import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
@@ -49,6 +51,7 @@ import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-arch
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
+import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
@@ -171,6 +174,11 @@ const PortalCustomerIdDocumentsRoute =
     path: '/documents',
     getParentRoute: () => PortalCustomerIdRoute,
   } as any)
+const ApiPublicTwilioSmsRoute = ApiPublicTwilioSmsRouteImport.update({
+  id: '/api/public/twilio-sms',
+  path: '/api/public/twilio-sms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppQuotesNewRoute = AppQuotesNewRouteImport.update({
   id: '/quotes/new',
   path: '/quotes/new',
@@ -216,6 +224,11 @@ const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
   path: '/more/services',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
+  id: '/more/relationships',
+  path: '/more/relationships',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   id: '/more/messages',
   path: '/more/messages',
@@ -259,6 +272,11 @@ const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
 const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   id: '/more/finance',
   path: '/more/finance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
+  id: '/more/communications',
+  path: '/more/communications',
   getParentRoute: () => AppRoute,
 } as any)
 const AppJobsIdRoute = AppJobsIdRouteImport.update({
@@ -315,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -324,6 +343,7 @@ export interface FileRoutesByFullPath {
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
@@ -333,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
+  '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
   '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
   '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
@@ -363,6 +384,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -372,6 +394,7 @@ export interface FileRoutesByTo {
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
@@ -381,6 +404,7 @@ export interface FileRoutesByTo {
   '/more/vendors': typeof AppMoreVendorsRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
+  '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
   '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
   '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
@@ -414,6 +438,7 @@ export interface FileRoutesById {
   '/portal/': typeof PortalIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -423,6 +448,7 @@ export interface FileRoutesById {
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-map': typeof AppMoreSystemMapRoute
@@ -432,6 +458,7 @@ export interface FileRoutesById {
   '/_app/more/vendors': typeof AppMoreVendorsRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
+  '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/$customerId/documents': typeof PortalCustomerIdDocumentsRoute
   '/portal/$customerId/history': typeof PortalCustomerIdHistoryRoute
   '/portal/$customerId/inspiration': typeof PortalCustomerIdInspirationRoute
@@ -465,6 +492,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/communications'
     | '/more/finance'
     | '/more/intelligence'
     | '/more/invoices'
@@ -474,6 +502,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes'
     | '/more/logic'
     | '/more/messages'
+    | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
@@ -483,6 +512,7 @@ export interface FileRouteTypes {
     | '/more/vendors'
     | '/quotes/$id'
     | '/quotes/new'
+    | '/api/public/twilio-sms'
     | '/portal/$customerId/documents'
     | '/portal/$customerId/history'
     | '/portal/$customerId/inspiration'
@@ -513,6 +543,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/communications'
     | '/more/finance'
     | '/more/intelligence'
     | '/more/invoices'
@@ -522,6 +553,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes'
     | '/more/logic'
     | '/more/messages'
+    | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
     | '/more/system-map'
@@ -531,6 +563,7 @@ export interface FileRouteTypes {
     | '/more/vendors'
     | '/quotes/$id'
     | '/quotes/new'
+    | '/api/public/twilio-sms'
     | '/portal/$customerId/documents'
     | '/portal/$customerId/history'
     | '/portal/$customerId/inspiration'
@@ -563,6 +596,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
+    | '/_app/more/communications'
     | '/_app/more/finance'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
@@ -572,6 +606,7 @@ export interface FileRouteTypes {
     | '/_app/more/live-quotes'
     | '/_app/more/logic'
     | '/_app/more/messages'
+    | '/_app/more/relationships'
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-map'
@@ -581,6 +616,7 @@ export interface FileRouteTypes {
     | '/_app/more/vendors'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
+    | '/api/public/twilio-sms'
     | '/portal/$customerId/documents'
     | '/portal/$customerId/history'
     | '/portal/$customerId/inspiration'
@@ -611,6 +647,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   PortalCustomerIdRoute: typeof PortalCustomerIdRouteWithChildren
   PortalIndexRoute: typeof PortalIndexRoute
+  ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -769,6 +806,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalCustomerIdDocumentsRouteImport
       parentRoute: typeof PortalCustomerIdRoute
     }
+    '/api/public/twilio-sms': {
+      id: '/api/public/twilio-sms'
+      path: '/api/public/twilio-sms'
+      fullPath: '/api/public/twilio-sms'
+      preLoaderRoute: typeof ApiPublicTwilioSmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/quotes/new': {
       id: '/_app/quotes/new'
       path: '/quotes/new'
@@ -832,6 +876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreServicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/relationships': {
+      id: '/_app/more/relationships'
+      path: '/more/relationships'
+      fullPath: '/more/relationships'
+      preLoaderRoute: typeof AppMoreRelationshipsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/messages': {
       id: '/_app/more/messages'
       path: '/more/messages'
@@ -893,6 +944,13 @@ declare module '@tanstack/react-router' {
       path: '/more/finance'
       fullPath: '/more/finance'
       preLoaderRoute: typeof AppMoreFinanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/communications': {
+      id: '/_app/more/communications'
+      path: '/more/communications'
+      fullPath: '/more/communications'
+      preLoaderRoute: typeof AppMoreCommunicationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/jobs/$id': {
@@ -969,6 +1027,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
@@ -978,6 +1037,7 @@ interface AppRouteChildren {
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
@@ -1001,6 +1061,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
@@ -1010,6 +1071,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemMapRoute: AppMoreSystemMapRoute,
@@ -1081,17 +1143,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   PortalCustomerIdRoute: PortalCustomerIdRouteWithChildren,
   PortalIndexRoute: PortalIndexRoute,
+  ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

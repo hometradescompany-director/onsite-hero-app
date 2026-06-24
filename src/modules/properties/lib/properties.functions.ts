@@ -181,7 +181,7 @@ export const getPropertyTimeline = createServerFn({ method: "POST" })
     const { supabase } = context;
     const pid = data.property_id;
 
-    const [evRes, qRes, jRes, iRes, dRes] = await Promise.all([
+    const [evRes, qRes, jRes, iRes, dRes, cRes] = await Promise.all([
       supabase.from("system_events")
         .select("id,name,pillar,cell_kind,cell_id,payload,occurred_at")
         .eq("cell_kind", "property").eq("cell_id", pid)
@@ -190,6 +190,7 @@ export const getPropertyTimeline = createServerFn({ method: "POST" })
       supabase.from("jobs").select("id,title,status,created_at,scheduled_for,completed_at").eq("property_id", pid),
       supabase.from("invoices").select("id,number,status,total,created_at,paid_at").eq("property_id", pid),
       supabase.from("document_uploads").select("id,original_filename,kind,doc_number,doc_date,created_at,status").eq("property_id", pid),
+      supabase.from("communications").select("id,channel,direction,body,occurred_at,contact_handle").eq("property_id", pid).order("occurred_at", { ascending: false }).limit(200),
     ]);
 
     const out: PropertyTimelineEntry[] = [];
@@ -226,6 +227,14 @@ export const getPropertyTimeline = createServerFn({ method: "POST" })
       cellKind: "document_upload", cellId: d.id,
       label: `${d.kind ?? "Document"} · ${d.original_filename ?? d.doc_number ?? ""}`,
       payload: { status: d.status },
+    }));
+    (cRes.data ?? []).forEach((c: any) => out.push({
+      id: `c:${c.id}`, at: c.occurred_at,
+      kind: c.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
+      pillar: "communications",
+      cellKind: "communication", cellId: c.id,
+      label: `${c.channel.toUpperCase()} ${c.direction === "outbound" ? "→" : "←"} ${c.contact_handle ?? ""}: ${(c.body ?? "").slice(0, 80)}`,
+      payload: { channel: c.channel, direction: c.direction },
     }));
 
     return out
