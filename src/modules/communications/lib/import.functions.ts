@@ -107,28 +107,30 @@ export const importCommunications = createServerFn({ method: "POST" })
       }
     }
 
-    // Steward events.
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const events: any[] = [{
-        name: "communication.batch.imported", pillar: "communications",
-        actor_user_id: userId,
-        cell_kind: "customer", cell_id: customer?.id ?? null,
+    // Steward events — through the centralised admin emitter. Per-message
+    // events are deduped on (communication_id, name) so re-imports never
+    // double-emit. The batch summary uses the source+watermark as its key.
+    {
+      const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+      const batchKey = `comm-batch:${data.source}:${customer?.id ?? "anon"}:${rows.length ? rows[rows.length - 1].occurred_at : Date.now()}`;
+      const evs: any[] = [{
+        name: "communication.batch.imported", pillar: "communications" as const,
+        cellKind: "customer", cellId: customer?.id ?? undefined,
         payload: { source: data.source, total: rows.length, inserted: insertedCount, linked: linkedCount },
-        occurred_at: new Date().toISOString(),
+        dedupKey: batchKey,
       }];
-      // One canonical event per inserted message so the timeline can pick them up.
       for (const r of inserted ?? []) {
-        events.push({
+        evs.push({
           name: r.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
-          pillar: "communications", actor_user_id: userId,
-          cell_kind: "customer", cell_id: customer?.id ?? null,
-          payload: { communication_id: r.id, source: data.source },
-          occurred_at: r.occurred_at,
+          pillar: "communications" as const,
+          cellKind: "communication", cellId: r.id,
+          payload: { communication_id: r.id, source: data.source, customer_id: customer?.id ?? null },
+          occurredAt: r.occurred_at,
+          dedupKey: `comm:${r.id}`,
         });
       }
-      await supabaseAdmin.from("system_events").insert(events);
-    } catch { /* best-effort */ }
+      await adminEmitEvents(evs, { actorUserId: userId });
+    }
 
     return {
       total: rows.length,

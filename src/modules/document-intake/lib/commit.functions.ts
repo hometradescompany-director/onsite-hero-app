@@ -353,24 +353,28 @@ export const commitDocument = createServerFn({ method: "POST" })
       });
     }
 
-    // ---- STEWARD EMIT (best-effort, never blocks the commit) ----------
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const rows = events.map((e) => ({
-        name: e.name, pillar: e.pillar, actor_user_id: userId,
-        cell_kind: e.cellKind, cell_id: e.cellId, payload: e.payload,
-        occurred_at: e.occurredAt ?? new Date().toISOString(),
+    // ---- STEWARD EMIT (idempotent, centralised, never blocks) ---------
+    // dedupKeyPrefix scopes uniqueness to this document so a retried
+    // commit (network glitch, double-click) cannot insert the same fact
+    // twice. Each event's effective key is `intake:<doc>:<name>:<cell>`.
+    {
+      const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+      const fanout = events.map((e) => ({
+        name: e.name, pillar: e.pillar as any,
+        cellKind: e.cellKind, cellId: e.cellId,
+        payload: e.payload, occurredAt: e.occurredAt,
       }));
-      rows.push({
-        name: "document.committed", pillar: "operations", actor_user_id: userId,
-        cell_kind: "document_upload", cell_id: doc.id,
+      fanout.push({
+        name: "document.committed", pillar: "operations",
+        cellKind: "document_upload", cellId: doc.id,
         payload: { kind, customerId, jobId, quoteId, invoiceId, supplierId,
           total: payload.total_amount ?? null, createdCustomer, source: "document-intake" },
-        occurred_at: docDateISO ?? new Date().toISOString(),
+        occurredAt: docDateISO ?? new Date().toISOString(),
       });
-      if (rows.length) await supabaseAdmin.from("system_events").insert(rows);
-    } catch (err) {
-      console.warn("[steward] event emit failed during commit", err);
+      await adminEmitEvents(fanout, {
+        actorUserId: userId,
+        dedupKeyPrefix: `intake:${doc.id}`,
+      });
     }
 
     return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId, propertyId,

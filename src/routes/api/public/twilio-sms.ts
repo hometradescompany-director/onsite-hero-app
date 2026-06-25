@@ -87,12 +87,15 @@ export const Route = createFileRoute("/api/public/twilio-sms")({
         }, { onConflict: "dedup_hash", ignoreDuplicates: true });
 
         if (!error) {
-          await supabaseAdmin.from("system_events").insert({
+          const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+          await adminEmitEvents([{
             name: "communication.sms.received", pillar: "communications",
-            cell_kind: "customer", cell_id: customerId,
-            payload: { from, to, sid, customer_resolved: !!customerId },
-            occurred_at: occurredAt,
-          });
+            cellKind: "customer", cellId: customerId ?? undefined,
+            payload: { from, to, sid, customer_resolved: !!customerId, property_id: propertyId },
+            occurredAt: occurredAt,
+            // dedup_key keyed on the Twilio MessageSid (idempotent webhook).
+            dedupKey: sid ? `twilio:${sid}` : undefined,
+          }]);
         }
 
         // Respond with empty TwiML so Twilio doesn't auto-reply.
