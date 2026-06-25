@@ -1,0 +1,80 @@
+// Steward — canonical event-name registry.
+//
+// Single source of truth for "known" event names. Producers may emit
+// anything (registry drift is intentional during fast iteration), but
+// unknown names trigger a console warning so we notice when a new flow
+// has been added without being documented here.
+//
+// When you add an emission in code, add the name here too. Tools that
+// subscribe to events (Intelligence, automations, Communications linker)
+// match on these strings; renaming any of them is a breaking change.
+
+export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
+  // ---- Customers
+  "customer.created",
+  "customer.updated",
+  "customer.deleted",
+  // ---- Leads / Strategy
+  "lead.created",
+  "lead.stage_changed",
+  "lead.deleted",
+  "ip_item.promoted_to_service",
+  // ---- Quotes
+  "quote.created",
+  "quote.sent",
+  "quote.accepted",
+  "quote.declined",
+  "quote.deleted",
+  // ---- Jobs
+  "job.created",
+  "job.scheduled",
+  "job.started",
+  "job.completed",
+  "job.status_changed",
+  "job.deleted",
+  // ---- Money
+  "deposit.received",
+  "invoice.issued",
+  "invoice.payment_received",
+  "invoice.paid",
+  // ---- Documents (intake)
+  "document.uploaded",
+  "document.extracted",
+  "document.committed",
+  // ---- Suppliers & materials
+  "supplier.added",
+  "supplier.contacted",
+  "material.ordered",
+  // ---- Property cell
+  "property.created",
+  "property.updated",
+  "property.linked_customer",
+  "property.owner_changed",
+  "property.health_updated",
+  "property.document_attached",
+  "property.asset_added",
+  "property.asset_updated",
+  "property.asset_removed",
+  // ---- Communications
+  "communication.sms.sent",
+  "communication.sms.received",
+  "communication.email.sent",
+  "communication.email.received",
+  "communication.call.logged",
+  "communication.batch.imported",
+  "communication.linked",
+  // ---- Generic messaging (legacy)
+  "message.sent",
+  "message.received",
+  // ---- People
+  "employee.added",
+  // ---- System
+  "system.boot",
+  "system.error",
+];
+
+const KNOWN_SET: ReadonlySet<string> = new Set(KNOWN_EVENT_NAMES);
+
+export function isKnownEventName(name: string): boolean {
+  return KNOWN_SET.has(name);
+}

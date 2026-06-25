@@ -58,15 +58,12 @@ export const createPropertyAsset = createServerFn({ method: "POST" })
       attributes: (data.attributes ?? {}) as any,
     }).select("*").single();
     if (error) throw error;
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "property.asset_added", pillar: "operations",
-        cell_kind: "property", cell_id: data.property_id,
-        payload: { asset_id: row.id, category: data.category, name: row.name },
-        actor_user_id: userId,
-      });
-    } catch { /* best-effort */ }
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    await adminEmitEvents([{
+      name: "property.asset_added", pillar: "operations",
+      cellKind: "property", cellId: data.property_id,
+      payload: { asset_id: row.id, category: data.category, name: row.name },
+    }], { actorUserId: userId });
     return row as PropertyAssetRow;
   });
 
@@ -86,15 +83,12 @@ export const updatePropertyAsset = createServerFn({ method: "POST" })
     const { data: row, error } = await context.supabase
       .from("property_assets").update(clean as any).eq("id", id).select("*").single();
     if (error) throw error;
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "property.asset_updated", pillar: "operations",
-        cell_kind: "property", cell_id: row.property_id,
-        payload: { asset_id: row.id, fields: Object.keys(clean) },
-        actor_user_id: context.userId,
-      });
-    } catch { /* best-effort */ }
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    await adminEmitEvents([{
+      name: "property.asset_updated", pillar: "operations",
+      cellKind: "property", cellId: row.property_id,
+      payload: { asset_id: row.id, fields: Object.keys(clean) },
+    }], { actorUserId: context.userId });
     return row as PropertyAssetRow;
   });
 

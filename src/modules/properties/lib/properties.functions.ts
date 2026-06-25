@@ -88,16 +88,12 @@ export const createProperty = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw error;
-    // Steward event
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "property.created", pillar: "operations",
-        cell_kind: "property", cell_id: row.id,
-        payload: { source: "manual" },
-        actor_user_id: context.userId,
-      });
-    } catch { /* best-effort */ }
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    await adminEmitEvents([{
+      name: "property.created", pillar: "operations",
+      cellKind: "property", cellId: row.id,
+      payload: { source: "manual" },
+    }], { actorUserId: context.userId });
     return row as PropertyRow;
   });
 
@@ -111,26 +107,51 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
   }) => d)
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    // Upsert: end any existing same-role active link first
     const role = data.role ?? "owner";
-    const { error } = await supabase.from("customer_properties").insert({
-      customer_id: data.customer_id,
-      property_id: data.property_id,
-      role,
-      is_primary: data.is_primary ?? (role === "owner"),
-    });
-    // Ignore unique-violation (already linked)
-    if (error && !error.message?.includes("duplicate")) throw error;
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "property.linked_customer", pillar: "communications",
-        cell_kind: "property", cell_id: data.property_id,
-        payload: { customer_id: data.customer_id, role },
-        actor_user_id: context.userId,
+    const wantsPrimary = data.is_primary ?? (role === "owner");
+
+    // Two paths:
+    //   (a) is_primary owner → atomic transfer RPC closes any prior primary
+    //       owner on this property; emits property.owner_changed when so.
+    //   (b) anything else → plain insert, ignore unique-active conflict.
+    let ownerChanged = false;
+    let priorOwnerId: string | null = null;
+
+    if (wantsPrimary && role === "owner") {
+      const { data: rpc, error: rpcErr } = await supabase.rpc("transfer_property_primary", {
+        _property_id: data.property_id,
+        _customer_id: data.customer_id,
+        _role: role,
       });
-    } catch { /* best-effort */ }
-    return { ok: true };
+      if (rpcErr) throw rpcErr;
+      const row = Array.isArray(rpc) ? rpc[0] : rpc;
+      ownerChanged = !!row?.owner_changed;
+      priorOwnerId = (row?.prior_owner_id as string | null | undefined) ?? null;
+    } else {
+      const { error } = await supabase.from("customer_properties").insert({
+        customer_id: data.customer_id,
+        property_id: data.property_id,
+        role,
+        is_primary: wantsPrimary,
+      });
+      if (error && !error.message?.includes("duplicate")) throw error;
+    }
+
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    const events: any[] = [{
+      name: "property.linked_customer", pillar: "communications",
+      cellKind: "property", cellId: data.property_id,
+      payload: { customer_id: data.customer_id, role, is_primary: wantsPrimary },
+    }];
+    if (ownerChanged) {
+      events.push({
+        name: "property.owner_changed", pillar: "operations",
+        cellKind: "property", cellId: data.property_id,
+        payload: { new_owner_id: data.customer_id, prior_owner_id: priorOwnerId },
+      });
+    }
+    await adminEmitEvents(events, { actorUserId: context.userId });
+    return { ok: true, ownerChanged, priorOwnerId };
   });
 
 export const upsertPropertyComponent = createServerFn({ method: "POST" })
@@ -156,15 +177,16 @@ export const upsertPropertyComponent = createServerFn({ method: "POST" })
       notes: data.notes ?? null,
     }, { onConflict: "property_id,component" });
     if (error) throw error;
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("system_events").insert({
-        name: "property.health_updated", pillar: "operations",
-        cell_kind: "property", cell_id: data.property_id,
-        payload: { component: data.component, condition: data.condition, risk_level: data.risk_level },
-        actor_user_id: context.userId,
-      });
-    } catch { /* best-effort */ }
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    await adminEmitEvents([{
+      name: "property.health_updated", pillar: "operations",
+      cellKind: "property", cellId: data.property_id,
+      payload: {
+        component: data.component,
+        condition: data.condition ?? null,
+        risk_level: data.risk_level ?? null,
+      },
+    }], { actorUserId: context.userId });
     return { ok: true };
   });
 

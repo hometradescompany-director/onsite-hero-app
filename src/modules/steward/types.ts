@@ -1,9 +1,8 @@
 // Steward pillar — system event types.
 //
-// Every meaningful state change in HTC Hub eventually flows through here.
-// Names are namespaced `<entity>.<verb>`; payloads are free-form JSON so
-// producers can evolve without schema migrations. Keep names stable —
-// downstream subscribers (Intelligence, Comms automations) match on them.
+// Every meaningful state change in HTC Hub flows through here. Names are
+// namespaced `<entity>.<verb>`; payloads are free-form JSON so producers
+// can evolve without schema migrations. Names live in `lib/registry.ts`.
 
 export type Pillar =
   | "operations"
@@ -12,44 +11,11 @@ export type Pillar =
   | "strategy"
   | "steward";
 
-/** Canonical event names. Extend as new flows are wired in. */
-export type SystemEventName =
-  // Operations
-  | "quote.created"
-  | "quote.sent"
-  | "quote.accepted"
-  | "quote.declined"
-  | "job.created"
-  | "job.scheduled"
-  | "job.started"
-  | "job.completed"
-  | "job.deleted"
-  | "deposit.received"
-  | "invoice.issued"
-  | "invoice.payment_received"
-  | "invoice.paid"
-  | "quote.deleted"
-  | "document.uploaded"
-  | "document.extracted"
-  | "document.committed"
-  // Communications
-  | "customer.created"
-  | "customer.deleted"
-  | "message.sent"
-  | "message.received"
-  | "supplier.contacted"
-  | "supplier.added"
-  | "employee.added"
-  | "property.updated"
-  // Strategy
-  | "lead.created"
-  | "lead.stage_changed"
-  | "lead.deleted"
-  | "ip_item.promoted_to_service"
-  | "material.ordered"
-  // Steward
-  | "system.boot"
-  | "system.error";
+/**
+ * Free-form on purpose. Use a string literal; we validate against the
+ * canonical registry at the emit boundary (warning, not throw).
+ */
+export type SystemEventName = string;
 
 export type JsonValue =
   | string
@@ -60,12 +26,19 @@ export type JsonValue =
   | JsonValue[];
 
 export interface SystemEventInput {
-  name: SystemEventName | (string & {});
+  name: SystemEventName;
   pillar: Pillar;
   cellKind?: string;
   cellId?: string;
   payload?: { [k: string]: JsonValue };
   occurredAt?: string; // ISO; defaults to now()
+  /**
+   * Optional idempotency key. When provided, a second emission with the
+   * same key is silently dropped at the database layer (unique partial
+   * index on `system_events.dedup_key`). Pick keys that are stable across
+   * retries of the same logical fact (e.g. `intake:<doc_id>:quote.created`).
+   */
+  dedupKey?: string;
 }
 
 export interface SystemEventRow {
@@ -78,5 +51,5 @@ export interface SystemEventRow {
   payload: { [k: string]: JsonValue };
   occurred_at: string;
   created_at: string;
+  dedup_key: string | null;
 }
-
