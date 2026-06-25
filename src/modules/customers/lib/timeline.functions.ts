@@ -13,11 +13,11 @@ export interface CustomerTimelineEntry {
   id: string;
   at: string;                 // ISO timestamp
   kind: string;               // canonical event name
-  pillar: "operations" | "communications" | "strategy" | "steward" | "intelligence";
+  pillar: string;
   cellKind: string;
   cellId: string;
   label: string;
-  payload: Record<string, unknown>;
+  payload: Record<string, any>;
 }
 
 export const getCustomerTimeline = createServerFn({ method: "POST" })
