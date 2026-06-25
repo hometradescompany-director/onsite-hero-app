@@ -187,7 +187,6 @@ export const upsertPropertyComponent = createServerFn({ method: "POST" })
         risk_level: data.risk_level ?? null,
       },
     }], { actorUserId: context.userId });
-    }], { actorUserId: context.userId });
     return { ok: true };
   });
 
