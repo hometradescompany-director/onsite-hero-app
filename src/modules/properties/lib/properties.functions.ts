@@ -181,7 +181,12 @@ export const upsertPropertyComponent = createServerFn({ method: "POST" })
     await adminEmitEvents([{
       name: "property.health_updated", pillar: "operations",
       cellKind: "property", cellId: data.property_id,
-      payload: { component: data.component, condition: data.condition, risk_level: data.risk_level },
+      payload: {
+        component: data.component,
+        condition: data.condition ?? null,
+        risk_level: data.risk_level ?? null,
+      },
+    }], { actorUserId: context.userId });
     }], { actorUserId: context.userId });
     return { ok: true };
   });
