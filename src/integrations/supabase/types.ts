@@ -1559,6 +1559,7 @@ export type Database = {
           cell_id: string | null
           cell_kind: string | null
           created_at: string
+          dedup_key: string | null
           id: string
           name: string
           occurred_at: string
@@ -1570,6 +1571,7 @@ export type Database = {
           cell_id?: string | null
           cell_kind?: string | null
           created_at?: string
+          dedup_key?: string | null
           id?: string
           name: string
           occurred_at?: string
@@ -1581,6 +1583,7 @@ export type Database = {
           cell_id?: string | null
           cell_kind?: string | null
           created_at?: string
+          dedup_key?: string | null
           id?: string
           name?: string
           occurred_at?: string
@@ -1644,6 +1647,14 @@ export type Database = {
         Returns: {
           created: boolean
           property_id: string
+        }[]
+      }
+      transfer_property_primary: {
+        Args: { _customer_id: string; _property_id: string; _role?: string }
+        Returns: {
+          link_id: string
+          owner_changed: boolean
+          prior_owner_id: string
         }[]
       }
     }
