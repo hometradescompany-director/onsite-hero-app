@@ -1,14 +1,19 @@
+// Customer detail — LEGACY route reading src/lib/store.ts (Zustand).
+// DOCTRINE (see src/modules/relationships/DOCTRINE.md):
+//   Zustand is read-only until the record is imported to the canonical
+//   `customers` table. Universal panels (notes/attachments/relationships)
+//   only appear once the user explicitly imports the record via the
+//   ImportLegacyCustomerDialog — no silent bridging.
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
-import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Upload, AlertTriangle } from "lucide-react";
+import { useState } from "react";
 import { recordEvent } from "@/modules/steward";
 import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
-import { ensureDbCustomer } from "@/modules/customers/lib/bridge.functions";
-import { toast } from "sonner";
+import { ImportLegacyCustomerDialog } from "@/modules/customers/components/ImportLegacyCustomerDialog";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
@@ -27,21 +32,19 @@ function CustomerDetail() {
   const leads = useStore((s) => s.leads.filter((l) => l.customerId === id));
   const quotes = useStore((s) => s.quotes.filter((q) => q.customerId === id));
 
-  // Bridge the legacy Zustand id → real DB customers uuid so the universal
-  // spine (notes, attachments, relationships) can link this customer to
-  // properties/quotes/jobs/invoices. The universal tables all use uuid.
-  const [dbId, setDbId] = useState<string | null>(null);
-  const [bridging, setBridging] = useState(true);
-  const bridge = useServerFn(ensureDbCustomer);
-  useEffect(() => {
-    let cancelled = false;
-    setBridging(true);
-    bridge({ data: { legacy_id: id, name: c.name, phone: c.phone, email: c.email, address: c.address } })
-      .then((r) => { if (!cancelled) setDbId(r.id); })
-      .catch((e) => { if (!cancelled) toast.error(`Bridge failed: ${e.message}`); })
-      .finally(() => { if (!cancelled) setBridging(false); });
-    return () => { cancelled = true; };
-  }, [id, c.name, c.phone, c.email, c.address, bridge]);
+  // Read-only: has this legacy slug been imported already? We stash the
+  // resolved DB uuid in sessionStorage keyed by legacy slug so nav within
+  // the session skips the dialog.
+  const storageKey = `htc:legacy-customer-import:${id}`;
+  const [dbId, setDbId] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : window.sessionStorage.getItem(storageKey),
+  );
+  const [importOpen, setImportOpen] = useState(false);
+  const onImported = (uuid: string) => {
+    setDbId(uuid);
+    try { window.sessionStorage.setItem(storageKey, uuid); } catch { /* ignore */ }
+  };
+
 
 
   return (
@@ -95,15 +98,38 @@ function CustomerDetail() {
             </Link>
           ))}
         </Block>
-        <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
-          <Database className="h-3 w-3" />
-          {bridging ? (<><Loader2 className="h-3 w-3 animate-spin" /> Syncing to database…</>) :
-            dbId ? <>Linked to database record <span className="font-mono">{dbId.slice(0,8)}</span></> :
-            <span className="text-destructive">Not synced — linking disabled</span>}
-        </div>
+        {dbId ? (
+          <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
+            <Database className="h-3 w-3 text-emerald-500" />
+            <span>Linked to database record <span className="font-mono">{dbId.slice(0, 8)}</span></span>
+          </div>
+        ) : (
+          <div className="surface rounded-2xl border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">Local legacy record</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Notes, files and links require a database record. Import to unlock linking to properties, quotes and jobs.
+                </p>
+              </div>
+            </div>
+            <Button size="sm" className="w-full" onClick={() => setImportOpen(true)}>
+              <Upload className="h-4 w-4 mr-1" /> Import to database
+            </Button>
+          </div>
+        )}
         {dbId && <RelationshipsPanel kind="customer" id={dbId} linkables={["property", "quote", "job", "invoice"]} />}
         {dbId && <NotesPanel entity_kind="customer" entity_id={dbId} />}
         {dbId && <AttachmentsPanel entity_kind="customer" entity_id={dbId} />}
+
+        <ImportLegacyCustomerDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          legacy={{ legacy_id: id, name: c.name, phone: c.phone, email: c.email, address: c.address }}
+          onImported={onImported}
+        />
+
 
 
 

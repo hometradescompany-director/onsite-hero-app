@@ -1,11 +1,37 @@
 # Relationship Engine — Doctrine
 
+## Source-of-truth rules (read first)
+
+1. **One entity, one source of truth.** Canonical stores are the Supabase
+   tables: `customers`, `properties`, `quotes`, `jobs`, `invoices`,
+   `entity_notes`, `entity_attachments`, `entity_relationships`,
+   `system_events`.
+2. **Manual entry always flows through `entity-core`.** Pages call
+   `createCustomer` / `createProperty` / `linkEntities` / `createEntityNote`
+   / `createEntityAttachment`. No direct table inserts from route files.
+3. **Legacy store is read-only until imported.** `src/lib/store.ts`
+   (Zustand) is a display cache for pre-DB records. Pages that read it must
+   badge the record as `Local legacy record` and offer explicit
+   `Import to database`. Never silently mirror a legacy record into DB.
+4. **Relationships only link canonical records.** `entity_relationships`
+   requires real UUIDs. If a source id isn't a UUID, refuse the link with a
+   clear "Import to database first" error — do not insert slugs.
+5. **Duplicates are resolved by merge/archive, never silent creation.** Before
+   any `createCustomer` / `createProperty`, the caller must call the
+   matching `findDuplicates` fn and pass an explicit
+   `on_duplicate: "use_existing" | "create_anyway"`. Merge is admin-only and
+   moves relationships/notes/attachments/quotes/jobs/invoices to the
+   canonical record, archives the duplicate, and emits `entity.merged`.
+
+## Purpose
+
 The relationship engine is HTC Hub's substrate for **connection, characterisation
 and cost**. Any new feature that needs to link records, add descriptive data to
 a record, or track a price should use one of these primitives before adding a
 column, join table or bespoke history log.
 
 ## The three primitives
+
 
 | Primitive             | Table                    | Purpose                                          |
 | --------------------- | ------------------------ | ------------------------------------------------ |

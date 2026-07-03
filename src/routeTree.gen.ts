@@ -50,6 +50,7 @@ import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materia
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
+import { Route as AppMoreLegacyImportRouteImport } from './routes/_app.more.legacy-import'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.knowledge-graph'
 import { Route as AppMoreJobTimelineRouteImport } from './routes/_app.more.job-timeline'
@@ -277,6 +278,11 @@ const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
   path: '/more/library',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreLegacyImportRoute = AppMoreLegacyImportRouteImport.update({
+  id: '/more/legacy-import',
+  path: '/more/legacy-import',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
   id: '/more/leads',
   path: '/more/leads',
@@ -391,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
@@ -450,6 +457,7 @@ export interface FileRoutesByTo {
   '/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
+  '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
@@ -512,6 +520,7 @@ export interface FileRoutesById {
   '/_app/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/_app/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
+  '/_app/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
@@ -574,6 +583,7 @@ export interface FileRouteTypes {
     | '/more/job-timeline'
     | '/more/knowledge-graph'
     | '/more/leads'
+    | '/more/legacy-import'
     | '/more/library'
     | '/more/live-quotes'
     | '/more/logic'
@@ -633,6 +643,7 @@ export interface FileRouteTypes {
     | '/more/job-timeline'
     | '/more/knowledge-graph'
     | '/more/leads'
+    | '/more/legacy-import'
     | '/more/library'
     | '/more/live-quotes'
     | '/more/logic'
@@ -694,6 +705,7 @@ export interface FileRouteTypes {
     | '/_app/more/job-timeline'
     | '/_app/more/knowledge-graph'
     | '/_app/more/leads'
+    | '/_app/more/legacy-import'
     | '/_app/more/library'
     | '/_app/more/live-quotes'
     | '/_app/more/logic'
@@ -1035,6 +1047,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreLibraryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/legacy-import': {
+      id: '/_app/more/legacy-import'
+      path: '/more/legacy-import'
+      fullPath: '/more/legacy-import'
+      preLoaderRoute: typeof AppMoreLegacyImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/leads': {
       id: '/_app/more/leads'
       path: '/more/leads'
@@ -1189,6 +1208,7 @@ interface AppRouteChildren {
   AppMoreJobTimelineRoute: typeof AppMoreJobTimelineRoute
   AppMoreKnowledgeGraphRoute: typeof AppMoreKnowledgeGraphRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
+  AppMoreLegacyImportRoute: typeof AppMoreLegacyImportRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
@@ -1231,6 +1251,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreJobTimelineRoute: AppMoreJobTimelineRoute,
   AppMoreKnowledgeGraphRoute: AppMoreKnowledgeGraphRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
+  AppMoreLegacyImportRoute: AppMoreLegacyImportRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
