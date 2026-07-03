@@ -102,7 +102,7 @@ function AssembliesPage() {
         <VirtualCardList<AssemblyRow>
           items={items}
           getKey={(a) => a.id}
-          estimateSize={112}
+          estimateSize={148}
           height="65vh"
           loading={isLoading}
           error={error}
@@ -119,11 +119,15 @@ function AssemblyCard({ a }: { a: AssemblyRow }) {
   const price = a.current_cost ?? a.default_price;
   const stale = a.current_cost == null && a.default_price != null;
   const missing = price == null;
+  const missingSop = a.sop_count === 0;
+  const missingSafety = a.safety_count === 0;
+  const missingWarranty = !a.warranty_tier_id;
+  const anyWarning = missing || missingSop || missingSafety || missingWarranty;
   return (
     <ModuleCard
       title={a.name}
       subtitle={[a.category, `v${a.version_number}`].filter(Boolean).join(" · ") || undefined}
-      warning={missing}
+      warning={anyWarning}
       meta={
         <div className="text-right">
           <p className="text-base font-bold tabular-nums">{fmt(price)}</p>
@@ -135,18 +139,25 @@ function AssemblyCard({ a }: { a: AssemblyRow }) {
         <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{a.description}</p>
       )}
       <div className="flex items-center gap-2 flex-wrap">
+        <StatusPill tone="muted">{a.materials_count} materials</StatusPill>
+        <StatusPill tone="muted">{a.labour_count} labour</StatusPill>
+        {a.equipment_count > 0 && <StatusPill tone="muted">{a.equipment_count} equip</StatusPill>}
+        <StatusPill tone={missingSop ? "warning" : "default"}>{a.sop_count} SOP</StatusPill>
+        <StatusPill tone={missingSafety ? "warning" : "default"}>{a.safety_count} safety</StatusPill>
+        {a.warranty_tier_name ? (
+          <StatusPill tone="info">
+            <ShieldCheck className="h-3 w-3" />
+            {a.warranty_tier_name}
+          </StatusPill>
+        ) : (
+          <StatusPill tone="warning">No warranty</StatusPill>
+        )}
         {missing && <StatusPill tone="danger">Missing cost</StatusPill>}
         {stale && <StatusPill tone="warning">Legacy price</StatusPill>}
         {a.current_cost != null && (
           <StatusPill tone="success">
             <TrendingUp className="h-3 w-3" />
             Live
-          </StatusPill>
-        )}
-        {a.warranty_tier_id && (
-          <StatusPill tone="info">
-            <ShieldCheck className="h-3 w-3" />
-            Warranty
           </StatusPill>
         )}
         {a.sync_status && a.sync_status !== "synced" && (
@@ -156,3 +167,4 @@ function AssemblyCard({ a }: { a: AssemblyRow }) {
     </ModuleCard>
   );
 }
+// TODO(ai): expose this card via CommandPalette action "Show assembly impact".
