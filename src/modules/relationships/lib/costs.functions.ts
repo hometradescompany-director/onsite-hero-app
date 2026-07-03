@@ -4,7 +4,7 @@
 // giving effective_from / effective_to bookkeeping for free.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { CostHistoryRow } from "../types";
+import type { CostHistoryRow, JsonObject } from "../types";
 
 export const recordCost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -20,7 +20,7 @@ export const recordCost = createServerFn({ method: "POST" })
     source_ref?: string;
     reason?: string;
     effective_from?: string;
-    metadata?: Record<string, unknown>;
+    metadata?: JsonObject;
   }) => d)
   .handler(async ({ data, context }) => {
     if (!data.cost_type?.trim()) throw new Error("cost_type required");

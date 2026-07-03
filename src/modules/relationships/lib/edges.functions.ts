@@ -3,7 +3,7 @@
 // through here rather than adding a bespoke join table.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { EntityRelationshipRow, KnowledgeGraphEdge } from "../types";
+import type { EntityRelationshipRow, KnowledgeGraphEdge, JsonObject } from "../types";
 
 export const linkEntities = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -14,7 +14,7 @@ export const linkEntities = createServerFn({ method: "POST" })
     to_id: string;
     relation: string;
     strength?: number;
-    metadata?: Record<string, unknown>;
+    metadata?: JsonObject;
   }) => d)
   .handler(async ({ data, context }) => {
     if (!data.from_kind || !data.to_kind || !data.relation) throw new Error("kind + relation required");

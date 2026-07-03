@@ -4,7 +4,7 @@
 // giving free history for every attribute change.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { EntityAttributeRow } from "../types";
+import type { EntityAttributeRow, JsonValue } from "../types";
 
 export const setAttribute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -12,7 +12,7 @@ export const setAttribute = createServerFn({ method: "POST" })
     entity_kind: string;
     entity_id: string;
     key: string;
-    value: unknown;
+    value: JsonValue;
     unit?: string;
     data_type?: string;
     source?: string;
@@ -56,7 +56,7 @@ export const listAttributes = createServerFn({ method: "POST" })
 
 export const findByAttribute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { entity_kind?: string; key: string; value?: unknown; limit?: number }) => d)
+  .inputValidator((d: { entity_kind?: string; key: string; value?: JsonValue; limit?: number }) => d)
   .handler(async ({ data, context }) => {
     let q = context.supabase.from("entity_attributes").select("*")
       .eq("key", data.key).is("effective_to", null);
