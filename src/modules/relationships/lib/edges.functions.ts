@@ -5,6 +5,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { EntityRelationshipRow, KnowledgeGraphEdge, JsonObject } from "../types";
 
+// DOCTRINE rule #4: entity_relationships only stores real UUIDs from
+// canonical tables. Reject slugs/mock ids with a clear error rather than
+// letting Postgres return a cryptic "invalid input syntax for type uuid".
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const assertUuid = (label: string, v: string) => {
+  if (!UUID_RE.test(v)) {
+    throw new Error(
+      `${label} must be a canonical database UUID (got "${v.slice(0, 12)}…"). ` +
+      `Import the legacy record first — see DOCTRINE §Source-of-truth rule #4.`,
+    );
+  }
+};
+
 export const linkEntities = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: {
@@ -18,6 +31,8 @@ export const linkEntities = createServerFn({ method: "POST" })
   }) => d)
   .handler(async ({ data, context }) => {
     if (!data.from_kind || !data.to_kind || !data.relation) throw new Error("kind + relation required");
+    assertUuid("from_id", data.from_id);
+    assertUuid("to_id", data.to_id);
     const { data: row, error } = await context.supabase
       .from("entity_relationships")
       .upsert({
