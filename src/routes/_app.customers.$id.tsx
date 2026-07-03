@@ -2,10 +2,13 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
-import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { recordEvent } from "@/modules/steward";
 import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
+import { ensureDbCustomer } from "@/modules/customers/lib/bridge.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
@@ -23,6 +26,23 @@ function CustomerDetail() {
   const jobs = useStore((s) => s.jobs.filter((j) => j.customerId === id));
   const leads = useStore((s) => s.leads.filter((l) => l.customerId === id));
   const quotes = useStore((s) => s.quotes.filter((q) => q.customerId === id));
+
+  // Bridge the legacy Zustand id → real DB customers uuid so the universal
+  // spine (notes, attachments, relationships) can link this customer to
+  // properties/quotes/jobs/invoices. The universal tables all use uuid.
+  const [dbId, setDbId] = useState<string | null>(null);
+  const [bridging, setBridging] = useState(true);
+  const bridge = useServerFn(ensureDbCustomer);
+  useEffect(() => {
+    let cancelled = false;
+    setBridging(true);
+    bridge({ data: { legacy_id: id, name: c.name, phone: c.phone, email: c.email, address: c.address } })
+      .then((r) => { if (!cancelled) setDbId(r.id); })
+      .catch((e) => { if (!cancelled) toast.error(`Bridge failed: ${e.message}`); })
+      .finally(() => { if (!cancelled) setBridging(false); });
+    return () => { cancelled = true; };
+  }, [id, c.name, c.phone, c.email, c.address, bridge]);
+
 
   return (
     <div>
