@@ -19,8 +19,10 @@ import type { CostChangeRow } from "@/modules/cost-review/types";
 import { recordEvent } from "@/modules/steward";
 import {
   TrendingUp, TrendingDown, AlertTriangle, RefreshCw, Copy,
-  ShieldCheck, Activity, ChevronRight,
+  ShieldCheck, Activity, ChevronRight, Package, Layers,
 } from "lucide-react";
+import { MetricCard, StatusPill, StickyActionBar, FilterBar } from "@/components/htc-ui";
+import { VirtualTable, type VirtualTableColumn } from "@/components/virtual";
 
 export const Route = createFileRoute("/_app/more/cost-review")({
   component: CostReviewPage,
