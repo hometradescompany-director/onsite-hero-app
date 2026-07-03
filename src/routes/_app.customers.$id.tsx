@@ -95,9 +95,16 @@ function CustomerDetail() {
             </Link>
           ))}
         </Block>
-        <RelationshipsPanel kind="customer" id={id} linkables={["property", "quote", "job", "invoice"]} />
-        <NotesPanel entity_kind="customer" entity_id={id} />
-        <AttachmentsPanel entity_kind="customer" entity_id={id} />
+        <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
+          <Database className="h-3 w-3" />
+          {bridging ? (<><Loader2 className="h-3 w-3 animate-spin" /> Syncing to database…</>) :
+            dbId ? <>Linked to database record <span className="font-mono">{dbId.slice(0,8)}</span></> :
+            <span className="text-destructive">Not synced — linking disabled</span>}
+        </div>
+        {dbId && <RelationshipsPanel kind="customer" id={dbId} linkables={["property", "quote", "job", "invoice"]} />}
+        {dbId && <NotesPanel entity_kind="customer" entity_id={dbId} />}
+        {dbId && <AttachmentsPanel entity_kind="customer" entity_id={dbId} />}
+
 
 
         <button
