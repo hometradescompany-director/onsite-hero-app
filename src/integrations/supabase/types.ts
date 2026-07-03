@@ -14,6 +14,128 @@ export type Database = {
   }
   public: {
     Tables: {
+      assemblies: {
+        Row: {
+          archived_at: string | null
+          archived_reason: string | null
+          category: string | null
+          created_at: string
+          default_price: number | null
+          description: string | null
+          effective_from: string | null
+          effective_to: string | null
+          id: string
+          is_active: boolean
+          name: string
+          source_module: string | null
+          source_record_id: string | null
+          superseded_by_id: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string
+          version_number: number
+          warranty_tier_id: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_price?: number | null
+          description?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+          warranty_tier_id?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_price?: number | null
+          description?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+          warranty_tier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assemblies_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "assemblies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assemblies_warranty_tier_id_fkey"
+            columns: ["warranty_tier_id"]
+            isOneToOne: false
+            referencedRelation: "warranty_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assembly_items: {
+        Row: {
+          assembly_id: string
+          created_at: string
+          id: string
+          item_id: string
+          item_kind: string
+          notes: string | null
+          position: number
+          quantity: number
+        }
+        Insert: {
+          assembly_id: string
+          created_at?: string
+          id?: string
+          item_id: string
+          item_kind: string
+          notes?: string | null
+          position?: number
+          quantity?: number
+        }
+        Update: {
+          assembly_id?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          item_kind?: string
+          notes?: string | null
+          position?: number
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assembly_items_assembly_id_fkey"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "assemblies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       communication_links: {
         Row: {
           communication_id: string
@@ -356,7 +478,103 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "document_uploads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      entity_tags: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          tag_id: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          tag_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      equipment: {
+        Row: {
+          archived_at: string | null
+          archived_reason: string | null
+          brand: string | null
+          category: string | null
+          created_at: string
+          daily_rate: number | null
+          id: string
+          is_active: boolean
+          model: string | null
+          name: string
+          notes: string | null
+          source_module: string | null
+          source_record_id: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          brand?: string | null
+          category?: string | null
+          created_at?: string
+          daily_rate?: number | null
+          id?: string
+          is_active?: boolean
+          model?: string | null
+          name: string
+          notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          brand?: string | null
+          category?: string | null
+          created_at?: string
+          daily_rate?: number | null
+          id?: string
+          is_active?: boolean
+          model?: string | null
+          name?: string
+          notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       inspiration_requests: {
         Row: {
@@ -673,6 +891,96 @@ export type Database = {
           },
         ]
       }
+      labour_tasks: {
+        Row: {
+          archived_at: string | null
+          archived_reason: string | null
+          category: string | null
+          created_at: string
+          default_hours: number | null
+          default_rate: number | null
+          description: string | null
+          effective_from: string | null
+          effective_to: string | null
+          id: string
+          is_active: boolean
+          name: string
+          skill_level: string | null
+          sop_id: string | null
+          source_module: string | null
+          source_record_id: string | null
+          superseded_by_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string
+          version_number: number
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_hours?: number | null
+          default_rate?: number | null
+          description?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          skill_level?: string | null
+          sop_id?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_hours?: number | null
+          default_rate?: number | null
+          description?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          skill_level?: string | null
+          sop_id?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "labour_tasks_sop_id_fkey"
+            columns: ["sop_id"]
+            isOneToOne: false
+            referencedRelation: "sops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "labour_tasks_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "labour_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           category: Database["public"]["Enums"]["service_category"] | null
@@ -821,11 +1129,16 @@ export type Database = {
       }
       material_catalog: {
         Row: {
+          archived_at: string | null
+          archived_reason: string | null
           avg_unit_price: number | null
           category: string | null
           created_at: string
           default_unit: string | null
+          effective_from: string | null
+          effective_to: string | null
           id: string
+          is_active: boolean
           last_purchased_at: string | null
           last_supplier: string | null
           last_supplier_id: string | null
@@ -833,14 +1146,27 @@ export type Database = {
           name: string
           normalized_name: string
           purchase_count: number
+          source_module: string | null
+          source_record_id: string | null
+          superseded_by_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
+          unit_cost: number | null
           updated_at: string
+          version_number: number
         }
         Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
           avg_unit_price?: number | null
           category?: string | null
           created_at?: string
           default_unit?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
           id?: string
+          is_active?: boolean
           last_purchased_at?: string | null
           last_supplier?: string | null
           last_supplier_id?: string | null
@@ -848,14 +1174,27 @@ export type Database = {
           name: string
           normalized_name: string
           purchase_count?: number
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          unit_cost?: number | null
           updated_at?: string
+          version_number?: number
         }
         Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
           avg_unit_price?: number | null
           category?: string | null
           created_at?: string
           default_unit?: string | null
+          effective_from?: string | null
+          effective_to?: string | null
           id?: string
+          is_active?: boolean
           last_purchased_at?: string | null
           last_supplier?: string | null
           last_supplier_id?: string | null
@@ -863,7 +1202,15 @@ export type Database = {
           name?: string
           normalized_name?: string
           purchase_count?: number
+          source_module?: string | null
+          source_record_id?: string | null
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          unit_cost?: number | null
           updated_at?: string
+          version_number?: number
         }
         Relationships: [
           {
@@ -873,28 +1220,60 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "material_catalog_last_supplier_id_fkey"
+            columns: ["last_supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "material_catalog_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "material_catalog"
+            referencedColumns: ["id"]
+          },
         ]
       }
       message_templates: {
         Row: {
+          archived_at: string | null
           body: string
           created_at: string
           id: string
+          is_active: boolean
           key: Database["public"]["Enums"]["message_template_key"]
+          source_module: string | null
+          source_record_id: string | null
+          sync_status: string | null
+          synced_at: string | null
           title: string
         }
         Insert: {
+          archived_at?: string | null
           body: string
           created_at?: string
           id?: string
+          is_active?: boolean
           key: Database["public"]["Enums"]["message_template_key"]
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           title: string
         }
         Update: {
+          archived_at?: string | null
           body?: string
           created_at?: string
           id?: string
+          is_active?: boolean
           key?: Database["public"]["Enums"]["message_template_key"]
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           title?: string
         }
         Relationships: []
@@ -953,34 +1332,135 @@ export type Database = {
           },
         ]
       }
+      migration_batches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      migration_entity_map: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          id: string
+          migration_batch_id: string | null
+          migration_status: string
+          new_record_id: string | null
+          new_table_name: string
+          notes: string | null
+          old_record_id: string
+          old_table_name: string
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          migration_batch_id?: string | null
+          migration_status?: string
+          new_record_id?: string | null
+          new_table_name: string
+          notes?: string | null
+          old_record_id: string
+          old_table_name: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          migration_batch_id?: string | null
+          migration_status?: string
+          new_record_id?: string | null
+          new_table_name?: string
+          notes?: string | null
+          old_record_id?: string
+          old_table_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "migration_entity_map_migration_batch_id_fkey"
+            columns: ["migration_batch_id"]
+            isOneToOne: false
+            referencedRelation: "migration_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pricing_templates: {
         Row: {
+          archived_at: string | null
           category: Database["public"]["Enums"]["service_category"]
           conditions: string | null
           created_at: string
           flat_rate: number
           id: string
+          is_active: boolean
           name: string
+          source_module: string | null
+          source_record_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
           warranty: string | null
           whats_included: string | null
         }
         Insert: {
+          archived_at?: string | null
           category: Database["public"]["Enums"]["service_category"]
           conditions?: string | null
           created_at?: string
           flat_rate?: number
           id?: string
+          is_active?: boolean
           name: string
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           warranty?: string | null
           whats_included?: string | null
         }
         Update: {
+          archived_at?: string | null
           category?: Database["public"]["Enums"]["service_category"]
           conditions?: string | null
           created_at?: string
           flat_rate?: number
           id?: string
+          is_active?: boolean
           name?: string
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           warranty?: string | null
           whats_included?: string | null
         }
@@ -1236,6 +1716,7 @@ export type Database = {
       quote_line_items: {
         Row: {
           amount: number
+          assembly_id: string | null
           description: string
           id: string
           materials: Json
@@ -1244,7 +1725,11 @@ export type Database = {
           position: number
           quantity: number
           quote_id: string
+          quote_module_id: string | null
           sop_included: string[]
+          source_library_id: string | null
+          source_library_kind: string | null
+          synced_at: string | null
           unit_price: number
           warranty_note: string | null
           why_it_matters: string | null
@@ -1252,6 +1737,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          assembly_id?: string | null
           description: string
           id?: string
           materials?: Json
@@ -1260,7 +1746,11 @@ export type Database = {
           position?: number
           quantity?: number
           quote_id: string
+          quote_module_id?: string | null
           sop_included?: string[]
+          source_library_id?: string | null
+          source_library_kind?: string | null
+          synced_at?: string | null
           unit_price?: number
           warranty_note?: string | null
           why_it_matters?: string | null
@@ -1268,6 +1758,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          assembly_id?: string | null
           description?: string
           id?: string
           materials?: Json
@@ -1276,7 +1767,11 @@ export type Database = {
           position?: number
           quantity?: number
           quote_id?: string
+          quote_module_id?: string | null
           sop_included?: string[]
+          source_library_id?: string | null
+          source_library_kind?: string | null
+          synced_at?: string | null
           unit_price?: number
           warranty_note?: string | null
           why_it_matters?: string | null
@@ -1284,10 +1779,156 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "quote_line_items_assembly_fk"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "assemblies"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quote_line_items_quote_id_fkey"
             columns: ["quote_id"]
             isOneToOne: false
             referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_line_items_quote_module_fk"
+            columns: ["quote_module_id"]
+            isOneToOne: false
+            referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_module_items: {
+        Row: {
+          assembly_id: string | null
+          created_at: string
+          id: string
+          item_id: string | null
+          item_kind: string | null
+          notes: string | null
+          position: number
+          quantity: number
+          quote_module_id: string
+        }
+        Insert: {
+          assembly_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          item_kind?: string | null
+          notes?: string | null
+          position?: number
+          quantity?: number
+          quote_module_id: string
+        }
+        Update: {
+          assembly_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          item_kind?: string | null
+          notes?: string | null
+          position?: number
+          quantity?: number
+          quote_module_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_module_items_assembly_id_fkey"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "assemblies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_module_items_quote_module_id_fkey"
+            columns: ["quote_module_id"]
+            isOneToOne: false
+            referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_modules: {
+        Row: {
+          archived_at: string | null
+          archived_reason: string | null
+          category: string | null
+          created_at: string
+          default_price: number | null
+          effective_from: string | null
+          effective_to: string | null
+          id: string
+          is_active: boolean
+          name: string
+          source_module: string | null
+          source_record_id: string | null
+          summary: string | null
+          superseded_by_id: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string
+          version_number: number
+          warranty_tier_id: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_price?: number | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          source_module?: string | null
+          source_record_id?: string | null
+          summary?: string | null
+          superseded_by_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+          warranty_tier_id?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string
+          default_price?: number | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          source_module?: string | null
+          source_record_id?: string | null
+          summary?: string | null
+          superseded_by_id?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+          warranty_tier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_modules_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_modules_warranty_tier_id_fkey"
+            columns: ["warranty_tier_id"]
+            isOneToOne: false
+            referencedRelation: "warranty_tiers"
             referencedColumns: ["id"]
           },
         ]
@@ -1471,6 +2112,13 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "receipt_items_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
         ]
       }
       recurring_schedules: {
@@ -1517,37 +2165,171 @@ export type Database = {
           },
         ]
       }
-      suppliers: {
+      safety_notes: {
         Row: {
-          account_number: string | null
+          archived_at: string | null
+          body: string | null
           category: string | null
           created_at: string
           id: string
+          is_active: boolean
+          severity: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          severity?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          severity?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sops: {
+        Row: {
+          archived_at: string | null
+          archived_reason: string | null
+          body: string | null
+          category: string | null
+          created_at: string
+          effective_from: string | null
+          effective_to: string | null
+          id: string
+          is_active: boolean
+          name: string
+          source_module: string | null
+          source_record_id: string | null
+          steps: Json
+          superseded_by_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string
+          version_number: number
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          body?: string | null
+          category?: string | null
+          created_at?: string
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          source_module?: string | null
+          source_record_id?: string | null
+          steps?: Json
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Update: {
+          archived_at?: string | null
+          archived_reason?: string | null
+          body?: string | null
+          category?: string | null
+          created_at?: string
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          source_module?: string | null
+          source_record_id?: string | null
+          steps?: Json
+          superseded_by_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sops_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "sops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          account_number: string | null
+          archived_at: string | null
+          archived_reason: string | null
+          category: string | null
+          created_at: string
+          id: string
+          is_active: boolean
           name: string
           normalized_name: string
           notes: string | null
+          source_module: string | null
+          source_record_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
           updated_at: string
           website: string | null
         }
         Insert: {
           account_number?: string | null
+          archived_at?: string | null
+          archived_reason?: string | null
           category?: string | null
           created_at?: string
           id?: string
+          is_active?: boolean
           name: string
           normalized_name: string
           notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           updated_at?: string
           website?: string | null
         }
         Update: {
           account_number?: string | null
+          archived_at?: string | null
+          archived_reason?: string | null
           category?: string | null
           created_at?: string
           id?: string
+          is_active?: boolean
           name?: string
           normalized_name?: string
           notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
           updated_at?: string
           website?: string | null
         }
@@ -1592,6 +2374,27 @@ export type Database = {
         }
         Relationships: []
       }
+      tags: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1613,9 +2416,130 @@ export type Database = {
         }
         Relationships: []
       }
+      warranty_tiers: {
+        Row: {
+          archived_at: string | null
+          coverage: string | null
+          created_at: string
+          duration_months: number | null
+          effective_from: string | null
+          effective_to: string | null
+          id: string
+          is_active: boolean
+          name: string
+          superseded_by_id: string | null
+          updated_at: string
+          version_number: number
+        }
+        Insert: {
+          archived_at?: string | null
+          coverage?: string | null
+          created_at?: string
+          duration_months?: number | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          superseded_by_id?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Update: {
+          archived_at?: string | null
+          coverage?: string | null
+          created_at?: string
+          duration_months?: number | null
+          effective_from?: string | null
+          effective_to?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          superseded_by_id?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warranty_tiers_superseded_by_id_fkey"
+            columns: ["superseded_by_id"]
+            isOneToOne: false
+            referencedRelation: "warranty_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      library_quality_flags: {
+        Row: {
+          flags: string[] | null
+          id: string | null
+          kind: string | null
+          name: string | null
+        }
+        Relationships: []
+      }
+      vendors: {
+        Row: {
+          account_number: string | null
+          archived_at: string | null
+          archived_reason: string | null
+          category: string | null
+          created_at: string | null
+          id: string | null
+          is_active: boolean | null
+          name: string | null
+          normalized_name: string | null
+          notes: string | null
+          source_module: string | null
+          source_record_id: string | null
+          sync_notes: string | null
+          sync_status: string | null
+          synced_at: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          account_number?: string | null
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          name?: string | null
+          normalized_name?: string | null
+          notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          account_number?: string | null
+          archived_at?: string | null
+          archived_reason?: string | null
+          category?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          name?: string | null
+          normalized_name?: string | null
+          notes?: string | null
+          source_module?: string | null
+          source_record_id?: string | null
+          sync_notes?: string | null
+          sync_status?: string | null
+          synced_at?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
