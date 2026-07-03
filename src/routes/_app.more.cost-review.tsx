@@ -131,49 +131,132 @@ const KIND_OPTIONS: Array<{ label: string; value: string }> = [
   { label: "Assemblies", value: "assembly" },
 ];
 
+// Impact counts per changed entity — cheap read of dependency_map for the
+// visible rows only. Keeps the table honest without a new view/table.
+function useImpactCounts(rows: CostChangeRow[]) {
+  const fetchImpact = useServerFn(getEntityImpact);
+  const keys = useMemo(() => rows.map((r) => `${r.entity_kind}:${r.entity_id}`).slice(0, 60), [rows]);
+  const { data } = useQuery({
+    queryKey: ["cost-impact-counts", keys],
+    enabled: keys.length > 0,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const out = new Map<string, number>();
+      // Fan out but cap concurrency — keep it simple: sequential in small batches.
+      for (const k of keys) {
+        const [kind, id] = k.split(":");
+        try {
+          const imp = await fetchImpact({ data: { entity_kind: kind, entity_id: id } });
+          out.set(k, imp.assemblies.length + imp.quote_modules.length + imp.draft_quotes.length);
+        } catch { out.set(k, 0); }
+      }
+      return out;
+    },
+  });
+  return data ?? new Map<string, number>();
+}
+
 function ChangesTab() {
   const [kind, setKind] = useState<string>("");
   const fetchChanges = useServerFn(listCostChanges);
   const { data, isLoading, error } = useQuery({
     queryKey: ["cost-changes", kind],
-    queryFn: () => fetchChanges({ data: { entity_kind: kind || undefined, limit: 200 } }),
+    queryFn: () => fetchChanges({ data: { entity_kind: kind || undefined, limit: 500 } }),
   });
-  return (
-    <div className="pt-4 space-y-3">
-      <div className="flex gap-1 overflow-x-auto">
-        {KIND_OPTIONS.map((o) => (
-          <button key={o.value} onClick={() => setKind(o.value)}
-            className={`text-[11px] px-2.5 py-1 rounded-full border whitespace-nowrap ${kind === o.value ? "bg-primary text-primary-foreground border-transparent" : "bg-secondary border-border text-muted-foreground"}`}>
-            {o.label}
-          </button>
-        ))}
-      </div>
-      {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> :
-       error ? <ErrorBox err={error as Error} /> :
-       (data ?? []).length === 0 ? <Empty text="No cost changes recorded." /> :
-       (data ?? []).map((c) => <ChangeRow key={c.history_id} c={c} />)}
-    </div>
-  );
-}
 
-function ChangeRow({ c }: { c: CostChangeRow }) {
-  const up = (c.pct_change ?? 0) > 0;
-  const down = (c.pct_change ?? 0) < 0;
-  return (
-    <div className="surface rounded-xl p-3 border border-border">
-      <div className="flex items-start justify-between gap-3">
+  const rows = data ?? [];
+  const impact = useImpactCounts(rows);
+
+  const summary = useMemo(() => {
+    let up = 0, down = 0, sumUp = 0, sumDown = 0;
+    for (const r of rows) {
+      if ((r.pct_change ?? 0) > 0) { up++; sumUp += r.pct_change ?? 0; }
+      else if ((r.pct_change ?? 0) < 0) { down++; sumDown += r.pct_change ?? 0; }
+    }
+    return { total: rows.length, up, down, avgUp: up ? sumUp / up : 0, avgDown: down ? sumDown / down : 0 };
+  }, [rows]);
+
+  const columns: VirtualTableColumn<CostChangeRow>[] = [
+    {
+      key: "entity", header: "Entity", width: "minmax(180px,1.6fr)",
+      cell: (c) => (
         <div className="min-w-0">
           <p className="text-sm font-medium truncate">{c.entity_name ?? c.entity_id.slice(0, 8)}</p>
-          <p className="text-[11px] text-muted-foreground">{c.entity_kind} · {c.cost_type}{c.unit ? ` / ${c.unit}` : ""}</p>
-          {c.supplier_name && <p className="text-[11px] text-muted-foreground">Supplier: {c.supplier_name}</p>}
+          <p className="text-[10px] text-muted-foreground truncate">{c.entity_kind} · {c.cost_type}{c.unit ? ` / ${c.unit}` : ""}</p>
         </div>
-        <div className="text-right shrink-0">
-          <p className="text-sm font-semibold">{fmt(c.current_amount, c.currency)}</p>
-          <p className="text-[11px] text-muted-foreground">was {fmt(c.previous_amount, c.currency)}</p>
-          <p className={`text-[11px] font-medium ${up ? "text-destructive" : down ? "text-primary" : "text-muted-foreground"}`}>{pct(c.pct_change)}</p>
+      ),
+    },
+    {
+      key: "previous", header: "Previous", width: "110px", align: "right",
+      cell: (c) => <span className="text-xs text-muted-foreground">{fmt(c.previous_amount, c.currency)}</span>,
+    },
+    {
+      key: "current", header: "Current", width: "110px", align: "right",
+      cell: (c) => <span className="text-sm font-semibold">{fmt(c.current_amount, c.currency)}</span>,
+    },
+    {
+      key: "pct", header: "Δ %", width: "80px", align: "right",
+      cell: (c) => {
+        const p = c.pct_change;
+        if (p == null) return <span className="text-xs text-muted-foreground">—</span>;
+        const tone = p > 0 ? "text-destructive" : p < 0 ? "text-success" : "text-muted-foreground";
+        return <span className={`text-xs font-medium ${tone}`}>{pct(p)}</span>;
+      },
+    },
+    {
+      key: "source", header: "Source", width: "120px",
+      cell: (c) => (
+        <div className="min-w-0">
+          <p className="text-xs truncate">{c.source ?? "manual"}</p>
+          {c.supplier_name && <p className="text-[10px] text-muted-foreground truncate">{c.supplier_name}</p>}
         </div>
-      </div>
-      <p className="text-[10px] text-muted-foreground mt-1">{new Date(c.effective_from).toLocaleString()} · {c.source ?? "manual"}</p>
+      ),
+    },
+    {
+      key: "effective", header: "Effective", width: "140px",
+      cell: (c) => <span className="text-[11px] text-muted-foreground tabular-nums">{new Date(c.effective_from).toLocaleDateString()}</span>,
+    },
+    {
+      key: "impact", header: "Impact", width: "90px", align: "right",
+      cell: (c) => {
+        const n = impact.get(`${c.entity_kind}:${c.entity_id}`);
+        if (n == null) return <span className="text-[10px] text-muted-foreground">…</span>;
+        return n === 0
+          ? <span className="text-[11px] text-muted-foreground">0</span>
+          : <StatusPill tone={n > 5 ? "warning" : "info"}>{n} deps</StatusPill>;
+      },
+    },
+  ];
+
+  const filterOptions = KIND_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+
+  return (
+    <div className="pt-4 space-y-3">
+      {/* Sticky summary strip + filter — stays visible while scrolling the table. */}
+      <StickyActionBar>
+        <div className="space-y-3">
+          <div className="grid grid-cols-4 gap-2">
+            <MetricCard label="Changes" value={summary.total} tone="info" icon={<Activity className="h-4 w-4" />} />
+            <MetricCard label="Increases" value={summary.up} tone="warning" icon={<TrendingUp className="h-4 w-4" />} hint={summary.up ? `avg ${summary.avgUp.toFixed(1)}%` : undefined} />
+            <MetricCard label="Decreases" value={summary.down} tone="success" icon={<TrendingDown className="h-4 w-4" />} hint={summary.down ? `avg ${summary.avgDown.toFixed(1)}%` : undefined} />
+            <MetricCard label="Filter" value={kind || "All"} tone="default" icon={<Package className="h-4 w-4" />} />
+          </div>
+          <FilterBar options={filterOptions} value={kind} onChange={setKind} />
+        </div>
+      </StickyActionBar>
+
+      <VirtualTable<CostChangeRow>
+        items={rows}
+        columns={columns}
+        getKey={(c) => c.history_id}
+        rowHeight={56}
+        height="60vh"
+        loading={isLoading}
+        error={error}
+        emptyTitle="No cost changes recorded"
+        emptyDescription="Cost history captures new prices as they arrive from library edits, doc-intake commits, or manual updates."
+      />
+      {/* TODO(ai): CommandPalette action "Explain this change" → Impact tab prefilled. */}
     </div>
   );
 }
