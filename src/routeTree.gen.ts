@@ -39,14 +39,17 @@ import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templat
 import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
 import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-library'
 import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
+import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
+import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
+import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.knowledge-graph'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
@@ -215,6 +218,11 @@ const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
   path: '/more/system-map',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreSystemEventsRoute = AppMoreSystemEventsRouteImport.update({
+  id: '/more/system-events',
+  path: '/more/system-events',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreSupplierHubRoute = AppMoreSupplierHubRouteImport.update({
   id: '/more/supplier-hub',
   path: '/more/supplier-hub',
@@ -235,6 +243,11 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   path: '/more/messages',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreMaterialsRoute = AppMoreMaterialsRouteImport.update({
+  id: '/more/materials',
+  path: '/more/materials',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
   id: '/more/logic',
   path: '/more/logic',
@@ -253,6 +266,11 @@ const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
 const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
   id: '/more/leads',
   path: '/more/leads',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreKnowledgeGraphRoute = AppMoreKnowledgeGraphRouteImport.update({
+  id: '/more/knowledge-graph',
+  path: '/more/knowledge-graph',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreIpArchiveRoute = AppMoreIpArchiveRouteImport.update({
@@ -345,14 +363,17 @@ export interface FileRoutesByFullPath {
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
+  '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
+  '/more/system-events': typeof AppMoreSystemEventsRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/task-library': typeof AppMoreTaskLibraryRoute
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
@@ -397,14 +418,17 @@ export interface FileRoutesByTo {
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
   '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
+  '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
+  '/more/system-events': typeof AppMoreSystemEventsRoute
   '/more/system-map': typeof AppMoreSystemMapRoute
   '/more/task-library': typeof AppMoreTaskLibraryRoute
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
@@ -452,14 +476,17 @@ export interface FileRoutesById {
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/_app/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
   '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
+  '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
+  '/_app/more/system-events': typeof AppMoreSystemEventsRoute
   '/_app/more/system-map': typeof AppMoreSystemMapRoute
   '/_app/more/task-library': typeof AppMoreTaskLibraryRoute
   '/_app/more/template-library': typeof AppMoreTemplateLibraryRoute
@@ -507,14 +534,17 @@ export interface FileRouteTypes {
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
+    | '/more/knowledge-graph'
     | '/more/leads'
     | '/more/library'
     | '/more/live-quotes'
     | '/more/logic'
+    | '/more/materials'
     | '/more/messages'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
+    | '/more/system-events'
     | '/more/system-map'
     | '/more/task-library'
     | '/more/template-library'
@@ -559,14 +589,17 @@ export interface FileRouteTypes {
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
+    | '/more/knowledge-graph'
     | '/more/leads'
     | '/more/library'
     | '/more/live-quotes'
     | '/more/logic'
+    | '/more/materials'
     | '/more/messages'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
+    | '/more/system-events'
     | '/more/system-map'
     | '/more/task-library'
     | '/more/template-library'
@@ -613,14 +646,17 @@ export interface FileRouteTypes {
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
+    | '/_app/more/knowledge-graph'
     | '/_app/more/leads'
     | '/_app/more/library'
     | '/_app/more/live-quotes'
     | '/_app/more/logic'
+    | '/_app/more/materials'
     | '/_app/more/messages'
     | '/_app/more/relationships'
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
+    | '/_app/more/system-events'
     | '/_app/more/system-map'
     | '/_app/more/task-library'
     | '/_app/more/template-library'
@@ -874,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSystemMapRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/system-events': {
+      id: '/_app/more/system-events'
+      path: '/more/system-events'
+      fullPath: '/more/system-events'
+      preLoaderRoute: typeof AppMoreSystemEventsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/supplier-hub': {
       id: '/_app/more/supplier-hub'
       path: '/more/supplier-hub'
@@ -902,6 +945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreMessagesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/materials': {
+      id: '/_app/more/materials'
+      path: '/more/materials'
+      fullPath: '/more/materials'
+      preLoaderRoute: typeof AppMoreMaterialsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/logic': {
       id: '/_app/more/logic'
       path: '/more/logic'
@@ -928,6 +978,13 @@ declare module '@tanstack/react-router' {
       path: '/more/leads'
       fullPath: '/more/leads'
       preLoaderRoute: typeof AppMoreLeadsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/knowledge-graph': {
+      id: '/_app/more/knowledge-graph'
+      path: '/more/knowledge-graph'
+      fullPath: '/more/knowledge-graph'
+      preLoaderRoute: typeof AppMoreKnowledgeGraphRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/ip-archive': {
@@ -1052,14 +1109,17 @@ interface AppRouteChildren {
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
+  AppMoreKnowledgeGraphRoute: typeof AppMoreKnowledgeGraphRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
   AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
+  AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
+  AppMoreSystemEventsRoute: typeof AppMoreSystemEventsRoute
   AppMoreSystemMapRoute: typeof AppMoreSystemMapRoute
   AppMoreTaskLibraryRoute: typeof AppMoreTaskLibraryRoute
   AppMoreTemplateLibraryRoute: typeof AppMoreTemplateLibraryRoute
@@ -1087,14 +1147,17 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
+  AppMoreKnowledgeGraphRoute: AppMoreKnowledgeGraphRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
   AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
+  AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
+  AppMoreSystemEventsRoute: AppMoreSystemEventsRoute,
   AppMoreSystemMapRoute: AppMoreSystemMapRoute,
   AppMoreTaskLibraryRoute: AppMoreTaskLibraryRoute,
   AppMoreTemplateLibraryRoute: AppMoreTemplateLibraryRoute,

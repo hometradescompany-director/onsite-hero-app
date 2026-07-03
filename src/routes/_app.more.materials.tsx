@@ -45,7 +45,9 @@ function MaterialsPage() {
   }, [materials]);
 
   const filterOptions = useMemo(() => {
-    const base = [{ value: "__all", label: "All", count: materials.length }];
+    const base: { value: string; label: string; count?: number }[] = [
+      { value: "__all", label: "All", count: materials.length },
+    ];
     for (const c of catData?.categories ?? []) base.push({ value: c, label: c });
     return base;
   }, [catData, materials.length]);
