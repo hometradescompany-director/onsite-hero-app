@@ -123,6 +123,31 @@ function DashboardTab() {
 }
 
 /* -------------------------------- Cost Changes ------------------------------- */
+
+// Compact row used by the dashboard's biggest-mover sections. The Changes tab
+// itself renders via VirtualTable.
+function ChangeRow({ c }: { c: CostChangeRow }) {
+  const up = (c.pct_change ?? 0) > 0;
+  const down = (c.pct_change ?? 0) < 0;
+  return (
+    <div className="surface rounded-xl p-3 border border-border">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium truncate">{c.entity_name ?? c.entity_id.slice(0, 8)}</p>
+          <p className="text-[11px] text-muted-foreground">{c.entity_kind} · {c.cost_type}{c.unit ? ` / ${c.unit}` : ""}</p>
+          {c.supplier_name && <p className="text-[11px] text-muted-foreground">Supplier: {c.supplier_name}</p>}
+        </div>
+        <div className="text-right shrink-0">
+          <p className="text-sm font-semibold">{fmt(c.current_amount, c.currency)}</p>
+          <p className="text-[11px] text-muted-foreground">was {fmt(c.previous_amount, c.currency)}</p>
+          <p className={`text-[11px] font-medium ${up ? "text-destructive" : down ? "text-primary" : "text-muted-foreground"}`}>{pct(c.pct_change)}</p>
+        </div>
+      </div>
+      <p className="text-[10px] text-muted-foreground mt-1">{new Date(c.effective_from).toLocaleString()} · {c.source ?? "manual"}</p>
+    </div>
+  );
+}
+
 const KIND_OPTIONS: Array<{ label: string; value: string }> = [
   { label: "All", value: "" },
   { label: "Materials", value: "material" },
