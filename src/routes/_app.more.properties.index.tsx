@@ -1,6 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Building2, Plus } from "lucide-react";
+// Properties Index — Property OS front door. Premium visual + virtualized
+// so it stays smooth as the portfolio scales into thousands of sites.
+
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Building2, Plus, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { FloatingAddButton } from "@/components/FloatingAddButton";
 import { Button } from "@/components/ui/button";
@@ -9,6 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { listProperties, createProperty } from "@/modules/properties/lib/properties.functions";
 import { formatPropertyAddress, type PropertyRow } from "@/modules/properties/types";
 import { toast } from "sonner";
+import { MetricCard, ModuleCard, SearchBar, StickyActionBar } from "@/components/htc-ui";
+import { VirtualCardList } from "@/components/virtual";
 
 export const Route = createFileRoute("/_app/more/properties/")({ component: PropertiesIndex });
 
@@ -22,11 +27,20 @@ function PropertiesIndex() {
   const load = () => listProperties().then(setItems).catch((e) => toast.error(e.message));
   useEffect(() => { void load(); }, []);
 
-  const filtered = (items ?? []).filter((p) => {
-    if (!q.trim()) return true;
+  const filtered = useMemo(() => {
+    const rows = items ?? [];
+    if (!q.trim()) return rows;
     const s = q.toLowerCase();
-    return [p.address_line1, p.suburb, p.state, p.postcode].some((v) => v?.toLowerCase().includes(s));
-  });
+    return rows.filter((p) =>
+      [p.address_line1, p.suburb, p.state, p.postcode].some((v) => v?.toLowerCase().includes(s)),
+    );
+  }, [items, q]);
+
+  const stats = useMemo(() => {
+    const rows = items ?? [];
+    const suburbs = new Set(rows.map((r) => r.suburb).filter(Boolean)).size;
+    return { total: rows.length, suburbs, visible: filtered.length };
+  }, [items, filtered.length]);
 
   const onCreate = async () => {
     if (!form.address_line1.trim()) { toast.error("Address required"); return; }
@@ -40,34 +54,41 @@ function PropertiesIndex() {
   };
 
   return (
-    <div>
-      <PageHeader title="Properties" subtitle="Sites · timelines · health" back="/more" />
-      <div className="px-4 pt-4 space-y-3">
-        <Input placeholder="Search address, suburb, postcode" value={q} onChange={(e) => setQ(e.target.value)} />
-        {items === null ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : filtered.length === 0 ? (
-          <div className="surface rounded-2xl border border-border p-6 text-center">
-            <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground mb-3">No properties yet.</p>
-            <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" /> Add property</Button>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {filtered.map((p) => (
-              <Link key={p.id} to="/more/properties/$id" params={{ id: p.id }}
-                className="flex items-center gap-3 surface rounded-2xl p-4 border border-border shadow-card">
-                <div className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground">
+    <div className="pb-16">
+      <PageHeader title="Properties" subtitle="Sites · timelines · health · long-term memory" back="/more" />
+      <div className="px-4 pt-4 space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <MetricCard label="Sites" value={stats.total} icon={<Building2 className="h-4 w-4" />} tone="info" />
+          <MetricCard label="Suburbs" value={stats.suburbs} icon={<MapPin className="h-4 w-4" />} tone="default" />
+          <MetricCard label="Visible" value={stats.visible} tone="default" />
+        </div>
+
+        <StickyActionBar>
+          <SearchBar value={q} onChange={setQ} placeholder="Search address, suburb, postcode…" />
+        </StickyActionBar>
+
+        <VirtualCardList<PropertyRow>
+          items={filtered}
+          getKey={(p) => p.id}
+          estimateSize={92}
+          height="60vh"
+          loading={items === null}
+          emptyTitle="No properties yet"
+          emptyDescription="Add your first property to start building its timeline."
+          emptyAction={<Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" /> Add property</Button>}
+          renderItem={(p) => (
+            <ModuleCard
+              title={p.address_line1}
+              subtitle={formatPropertyAddress(p)}
+              onClick={() => nav({ to: "/more/properties/$id", params: { id: p.id } })}
+              meta={
+                <div className="grid place-items-center h-10 w-10 rounded-xl gradient-primary text-primary-foreground shrink-0">
                   <Building2 className="h-5 w-5" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{p.address_line1}</p>
-                  <p className="text-xs text-muted-foreground truncate">{formatPropertyAddress(p)}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+              }
+            />
+          )}
+        />
       </div>
 
       <FloatingAddButton onClick={() => setOpen(true)} label="Add property" />

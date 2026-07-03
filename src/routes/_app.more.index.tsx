@@ -50,6 +50,8 @@ const PILLARS: Pillar[] = [
       { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
       { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
       { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },
+      { to: "/more/assemblies", label: "Assemblies", desc: "SOP-backed build blocks · live-priced", icon: Layers },
+      { to: "/more/quote-modules", label: "Quote Modules", desc: "Reusable priced bundles · live-priced", icon: Layers },
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
       { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
       { to: "/more/task-library", label: "Task Library", desc: "Unified SOPs + templates · one record per task", icon: BookOpen },
