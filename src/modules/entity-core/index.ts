@@ -15,7 +15,13 @@ export {
   listAttachments, createAttachment, deleteAttachment,
 } from "./lib/attachments.functions";
 export { searchEntities } from "./lib/search.functions";
+export {
+  findCustomerDuplicates, createCustomer,
+  findPropertyDuplicates,
+  type DuplicateMatch,
+} from "./lib/entities.functions";
 export { NotesPanel } from "./components/NotesPanel";
 export { AttachmentsPanel } from "./components/AttachmentsPanel";
 export { RelationshipsPanel } from "./components/RelationshipsPanel";
 export { LinkOrCreateDialog } from "./components/LinkOrCreateDialog";
+
