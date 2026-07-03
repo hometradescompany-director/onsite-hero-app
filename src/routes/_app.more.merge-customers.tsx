@@ -39,7 +39,7 @@ function MergeCustomersPage() {
   const runSearch = async (q: string, setter: (c: Candidate[]) => void) => {
     if (!q.trim()) return setter([]);
     try {
-      const res = await search({ data: { kinds: ["customer"], q, limit: 8 } });
+      const res = await search({ data: { kind: "customer", q, limit: 8 } });
       setter(res.map((r) => ({ id: r.id, label: r.label, sublabel: r.sublabel })));
     } catch (e) { toast.error((e as Error).message); }
   };
