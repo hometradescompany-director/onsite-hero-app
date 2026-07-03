@@ -49,6 +49,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
       { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
       { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
+      { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
       { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
       { to: "/more/task-library", label: "Task Library", desc: "Unified SOPs + templates · one record per task", icon: BookOpen },
