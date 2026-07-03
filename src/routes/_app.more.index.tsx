@@ -62,7 +62,9 @@ const PILLARS: Pillar[] = [
     tagline: "Observe · measure · forecast",
     items: [
       { to: "/more/intelligence", label: "Intelligence", desc: "System pulse · pillar KPIs · event feed", icon: Activity },
+      { to: "/more/cost-review", label: "Cost Review", desc: "Price history · impact · draft-quote hygiene", icon: TrendingUp },
       { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
+
     ],
   },
   {

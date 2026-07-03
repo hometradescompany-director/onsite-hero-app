@@ -51,6 +51,7 @@ import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-arch
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
+import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
@@ -274,6 +275,11 @@ const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   path: '/more/finance',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
+  id: '/more/cost-review',
+  path: '/more/cost-review',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
   id: '/more/communications',
   path: '/more/communications',
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -439,6 +447,7 @@ export interface FileRoutesById {
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
+  '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -493,6 +502,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/communications'
+    | '/more/cost-review'
     | '/more/finance'
     | '/more/intelligence'
     | '/more/invoices'
@@ -544,6 +554,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/communications'
+    | '/more/cost-review'
     | '/more/finance'
     | '/more/intelligence'
     | '/more/invoices'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
     | '/_app/more/communications'
+    | '/_app/more/cost-review'
     | '/_app/more/finance'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
@@ -946,6 +958,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreFinanceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/cost-review': {
+      id: '/_app/more/cost-review'
+      path: '/more/cost-review'
+      fullPath: '/more/cost-review'
+      preLoaderRoute: typeof AppMoreCostReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/communications': {
       id: '/_app/more/communications'
       path: '/more/communications'
@@ -1028,6 +1047,7 @@ interface AppRouteChildren {
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
+  AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
@@ -1062,6 +1082,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
+  AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,

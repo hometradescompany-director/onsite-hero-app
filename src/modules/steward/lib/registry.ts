@@ -68,9 +68,17 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "message.received",
   // ---- People
   "employee.added",
+  // ---- Cost review / price impact
+  "quote.price_warning_created",
+  "quote.recalculated",
+  "quote.snapshot_preserved",
+  "quote.duplicated_with_current_pricing",
+  "cost.impact_reviewed",
+  "margin.warning_created",
   // ---- System
   "system.boot",
   "system.error",
+
 ];
 
 const KNOWN_SET: ReadonlySet<string> = new Set(KNOWN_EVENT_NAMES);
