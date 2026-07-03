@@ -1,14 +1,19 @@
+// Customer detail — LEGACY route reading src/lib/store.ts (Zustand).
+// DOCTRINE (see src/modules/relationships/DOCTRINE.md):
+//   Zustand is read-only until the record is imported to the canonical
+//   `customers` table. Universal panels (notes/attachments/relationships)
+//   only appear once the user explicitly imports the record via the
+//   ImportLegacyCustomerDialog — no silent bridging.
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
-import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Upload, AlertTriangle } from "lucide-react";
+import { useState } from "react";
 import { recordEvent } from "@/modules/steward";
 import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
-import { ensureDbCustomer } from "@/modules/customers/lib/bridge.functions";
-import { toast } from "sonner";
+import { ImportLegacyCustomerDialog } from "@/modules/customers/components/ImportLegacyCustomerDialog";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
@@ -27,21 +32,19 @@ function CustomerDetail() {
   const leads = useStore((s) => s.leads.filter((l) => l.customerId === id));
   const quotes = useStore((s) => s.quotes.filter((q) => q.customerId === id));
 
-  // Bridge the legacy Zustand id → real DB customers uuid so the universal
-  // spine (notes, attachments, relationships) can link this customer to
-  // properties/quotes/jobs/invoices. The universal tables all use uuid.
-  const [dbId, setDbId] = useState<string | null>(null);
-  const [bridging, setBridging] = useState(true);
-  const bridge = useServerFn(ensureDbCustomer);
-  useEffect(() => {
-    let cancelled = false;
-    setBridging(true);
-    bridge({ data: { legacy_id: id, name: c.name, phone: c.phone, email: c.email, address: c.address } })
-      .then((r) => { if (!cancelled) setDbId(r.id); })
-      .catch((e) => { if (!cancelled) toast.error(`Bridge failed: ${e.message}`); })
-      .finally(() => { if (!cancelled) setBridging(false); });
-    return () => { cancelled = true; };
-  }, [id, c.name, c.phone, c.email, c.address, bridge]);
+  // Read-only: has this legacy slug been imported already? We stash the
+  // resolved DB uuid in sessionStorage keyed by legacy slug so nav within
+  // the session skips the dialog.
+  const storageKey = `htc:legacy-customer-import:${id}`;
+  const [dbId, setDbId] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : window.sessionStorage.getItem(storageKey),
+  );
+  const [importOpen, setImportOpen] = useState(false);
+  const onImported = (uuid: string) => {
+    setDbId(uuid);
+    try { window.sessionStorage.setItem(storageKey, uuid); } catch { /* ignore */ }
+  };
+
 
 
   return (
