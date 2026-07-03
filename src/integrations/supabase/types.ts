@@ -559,6 +559,48 @@ export type Database = {
           },
         ]
       }
+      entity_attachments: {
+        Row: {
+          caption: string | null
+          category: string
+          created_at: string
+          entity_id: string
+          entity_kind: string
+          file_name: string | null
+          file_type: string | null
+          file_url: string
+          id: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          caption?: string | null
+          category?: string
+          created_at?: string
+          entity_id: string
+          entity_kind: string
+          file_name?: string | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          caption?: string | null
+          category?: string
+          created_at?: string
+          entity_id?: string
+          entity_kind?: string
+          file_name?: string | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       entity_attributes: {
         Row: {
           confidence: number | null
@@ -607,6 +649,42 @@ export type Database = {
           unit?: string | null
           updated_at?: string
           value?: Json | null
+        }
+        Relationships: []
+      }
+      entity_notes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_kind: string
+          id: string
+          note_text: string
+          note_type: string
+          pinned: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          entity_id: string
+          entity_kind: string
+          id?: string
+          note_text: string
+          note_type?: string
+          pinned?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          entity_id?: string
+          entity_kind?: string
+          id?: string
+          note_text?: string
+          note_type?: string
+          pinned?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
