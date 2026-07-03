@@ -98,15 +98,38 @@ function CustomerDetail() {
             </Link>
           ))}
         </Block>
-        <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
-          <Database className="h-3 w-3" />
-          {bridging ? (<><Loader2 className="h-3 w-3 animate-spin" /> Syncing to database…</>) :
-            dbId ? <>Linked to database record <span className="font-mono">{dbId.slice(0,8)}</span></> :
-            <span className="text-destructive">Not synced — linking disabled</span>}
-        </div>
+        {dbId ? (
+          <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
+            <Database className="h-3 w-3 text-emerald-500" />
+            <span>Linked to database record <span className="font-mono">{dbId.slice(0, 8)}</span></span>
+          </div>
+        ) : (
+          <div className="surface rounded-2xl border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">Local legacy record</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Notes, files and links require a database record. Import to unlock linking to properties, quotes and jobs.
+                </p>
+              </div>
+            </div>
+            <Button size="sm" className="w-full" onClick={() => setImportOpen(true)}>
+              <Upload className="h-4 w-4 mr-1" /> Import to database
+            </Button>
+          </div>
+        )}
         {dbId && <RelationshipsPanel kind="customer" id={dbId} linkables={["property", "quote", "job", "invoice"]} />}
         {dbId && <NotesPanel entity_kind="customer" entity_id={dbId} />}
         {dbId && <AttachmentsPanel entity_kind="customer" entity_id={dbId} />}
+
+        <ImportLegacyCustomerDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          legacy={{ legacy_id: id, name: c.name, phone: c.phone, email: c.email, address: c.address }}
+          onImported={onImported}
+        />
+
 
 
 
