@@ -1,12 +1,13 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Activity, Building2, Wrench, Users, Boxes } from "lucide-react";
+import { Activity, Building2, Wrench, Users, Boxes, StickyNote, Paperclip, Link2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { getProperty, getPropertyTimeline, upsertPropertyComponent } from "@/modules/properties/lib/properties.functions";
 import { PropertyAssetsTab } from "@/modules/properties/components/PropertyAssetsTab";
+import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
 import {
   PROPERTY_COMPONENT_KINDS, formatPropertyAddress,
   type PropertyRow, type PropertyTimelineEntry,
