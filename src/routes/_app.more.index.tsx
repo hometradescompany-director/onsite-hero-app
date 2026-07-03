@@ -47,6 +47,8 @@ const PILLARS: Pillar[] = [
     items: [
       { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
       { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
+      { to: "/more/property-os", label: "Property OS", desc: "Assets · condition · warranty · linked work", icon: Building2 },
+      { to: "/more/job-timeline", label: "Job Timeline", desc: "All job events across the Hub · virtualized", icon: Activity },
       { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
       { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
       { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },

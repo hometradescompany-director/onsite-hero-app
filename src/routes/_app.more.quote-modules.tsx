@@ -102,7 +102,7 @@ function QuoteModulesPage() {
         <VirtualCardList<QuoteModuleRow>
           items={items}
           getKey={(m) => m.id}
-          estimateSize={112}
+          estimateSize={156}
           height="65vh"
           loading={isLoading}
           error={error}
@@ -119,11 +119,15 @@ function ModuleRowCard({ m }: { m: QuoteModuleRow }) {
   const price = m.current_cost ?? m.default_price;
   const stale = m.current_cost == null && m.default_price != null;
   const missing = price == null;
+  const missingDesc = !m.summary || m.summary.trim().length === 0;
+  const noAssemblies = m.assemblies_count === 0;
+  const missingWarranty = !m.warranty_tier_id;
+  const anyWarning = missing || missingDesc || noAssemblies || missingWarranty || !m.is_active;
   return (
     <ModuleCard
       title={m.name}
       subtitle={[m.category, `v${m.version_number}`].filter(Boolean).join(" · ") || undefined}
-      warning={missing}
+      warning={anyWarning}
       meta={
         <div className="text-right">
           <p className="text-base font-bold tabular-nums">{fmt(price)}</p>
@@ -131,22 +135,33 @@ function ModuleRowCard({ m }: { m: QuoteModuleRow }) {
         </div>
       }
     >
-      {m.summary && (
+      {m.summary ? (
         <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{m.summary}</p>
+      ) : (
+        <p className="text-xs text-warning mb-2">No customer-facing description</p>
       )}
       <div className="flex items-center gap-2 flex-wrap">
+        <StatusPill tone={noAssemblies ? "warning" : "muted"}>{m.assemblies_count} assemblies</StatusPill>
+        {m.items_count > m.assemblies_count && (
+          <StatusPill tone="muted">{m.items_count} items</StatusPill>
+        )}
+        {m.warranty_tier_name ? (
+          <StatusPill tone="info">
+            <ShieldCheck className="h-3 w-3" />
+            {m.warranty_tier_name}
+          </StatusPill>
+        ) : (
+          <StatusPill tone="warning">No warranty</StatusPill>
+        )}
+        <StatusPill tone={m.is_active ? "success" : "muted"}>
+          {m.is_active ? "Active" : "Inactive"}
+        </StatusPill>
         {missing && <StatusPill tone="danger">Missing cost</StatusPill>}
         {stale && <StatusPill tone="warning">Legacy price</StatusPill>}
         {m.current_cost != null && (
           <StatusPill tone="success">
             <TrendingUp className="h-3 w-3" />
             Live
-          </StatusPill>
-        )}
-        {m.warranty_tier_id && (
-          <StatusPill tone="info">
-            <ShieldCheck className="h-3 w-3" />
-            Warranty
           </StatusPill>
         )}
         {m.sync_status && m.sync_status !== "synced" && (
@@ -156,3 +171,4 @@ function ModuleRowCard({ m }: { m: QuoteModuleRow }) {
     </ModuleCard>
   );
 }
+// TODO(ai): expose "Add to quote" as a CommandPalette action for module cards.
