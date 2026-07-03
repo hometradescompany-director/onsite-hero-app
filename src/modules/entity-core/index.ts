@@ -20,6 +20,7 @@ export {
   findPropertyDuplicates,
   type DuplicateMatch,
 } from "./lib/entities.functions";
+export { mergeCustomers, type MergeResult } from "./lib/merge.functions";
 export { NotesPanel } from "./components/NotesPanel";
 export { AttachmentsPanel } from "./components/AttachmentsPanel";
 export { RelationshipsPanel } from "./components/RelationshipsPanel";
