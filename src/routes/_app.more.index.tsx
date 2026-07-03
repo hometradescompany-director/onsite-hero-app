@@ -49,6 +49,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
       { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
       { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
+      { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
       { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
       { to: "/more/task-library", label: "Task Library", desc: "Unified SOPs + templates · one record per task", icon: BookOpen },
@@ -63,6 +64,8 @@ const PILLARS: Pillar[] = [
     items: [
       { to: "/more/intelligence", label: "Intelligence", desc: "System pulse · pillar KPIs · event feed", icon: Activity },
       { to: "/more/cost-review", label: "Cost Review", desc: "Price history · impact · draft-quote hygiene", icon: TrendingUp },
+      { to: "/more/knowledge-graph", label: "Knowledge Graph", desc: "Every relationship the Hub knows about", icon: Network },
+      { to: "/more/system-events", label: "System Events", desc: "Steward spine · live stream", icon: Activity },
       { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
 
     ],
