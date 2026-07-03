@@ -43,6 +43,7 @@ import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.syst
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
+import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
@@ -56,6 +57,7 @@ import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.inte
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
+import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
@@ -238,6 +240,11 @@ const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
   path: '/more/relationships',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreQuoteModulesRoute = AppMoreQuoteModulesRouteImport.update({
+  id: '/more/quote-modules',
+  path: '/more/quote-modules',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   id: '/more/messages',
   path: '/more/messages',
@@ -303,6 +310,11 @@ const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
   path: '/more/communications',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
+  id: '/more/assemblies',
+  path: '/more/assemblies',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppJobsIdRoute = AppJobsIdRouteImport.update({
   id: '/jobs/$id',
   path: '/jobs/$id',
@@ -357,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -370,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -412,6 +426,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalIndexRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -425,6 +440,7 @@ export interface FileRoutesByTo {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -470,6 +486,7 @@ export interface FileRoutesById {
   '/portal/': typeof PortalIndexRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
@@ -483,6 +500,7 @@ export interface FileRoutesById {
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -528,6 +546,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/assemblies'
     | '/more/communications'
     | '/more/cost-review'
     | '/more/finance'
@@ -541,6 +560,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/materials'
     | '/more/messages'
+    | '/more/quote-modules'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
@@ -583,6 +603,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/assemblies'
     | '/more/communications'
     | '/more/cost-review'
     | '/more/finance'
@@ -596,6 +617,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/materials'
     | '/more/messages'
+    | '/more/quote-modules'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
@@ -640,6 +662,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
+    | '/_app/more/assemblies'
     | '/_app/more/communications'
     | '/_app/more/cost-review'
     | '/_app/more/finance'
@@ -653,6 +676,7 @@ export interface FileRouteTypes {
     | '/_app/more/logic'
     | '/_app/more/materials'
     | '/_app/more/messages'
+    | '/_app/more/quote-modules'
     | '/_app/more/relationships'
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
@@ -938,6 +962,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreRelationshipsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/quote-modules': {
+      id: '/_app/more/quote-modules'
+      path: '/more/quote-modules'
+      fullPath: '/more/quote-modules'
+      preLoaderRoute: typeof AppMoreQuoteModulesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/messages': {
       id: '/_app/more/messages'
       path: '/more/messages'
@@ -1029,6 +1060,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreCommunicationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/assemblies': {
+      id: '/_app/more/assemblies'
+      path: '/more/assemblies'
+      fullPath: '/more/assemblies'
+      preLoaderRoute: typeof AppMoreAssembliesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/jobs/$id': {
       id: '/_app/jobs/$id'
       path: '/jobs/$id'
@@ -1103,6 +1141,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
@@ -1116,6 +1155,7 @@ interface AppRouteChildren {
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
@@ -1141,6 +1181,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
@@ -1154,6 +1195,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
