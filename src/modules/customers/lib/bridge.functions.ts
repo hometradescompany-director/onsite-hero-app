@@ -52,6 +52,7 @@ export const ensureDbCustomer = createServerFn({ method: "POST" })
     const insertPayload: Record<string, unknown> = { name: name || "Unnamed" };
     if (phone) insertPayload.phone = phone;
     if (email) insertPayload.email = email;
+    if (data.address) insertPayload.address = data.address;
     const { data: row, error } = await supa
       .from("customers").insert(insertPayload as never).select("id").single();
     if (error) throw error;
