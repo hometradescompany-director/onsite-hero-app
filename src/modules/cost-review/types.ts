@@ -41,7 +41,7 @@ export interface CostWarning {
   message: string;
   severity: "info" | "warning" | "critical";
   detected_at: string;
-  metadata?: Record<string, unknown>;
+  metadata?: { [k: string]: string | number | boolean | null };
 }
 
 export interface ImpactSummary {
