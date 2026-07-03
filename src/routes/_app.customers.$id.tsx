@@ -75,6 +75,10 @@ function CustomerDetail() {
             </Link>
           ))}
         </Block>
+        <RelationshipsPanel kind="customer" id={id} linkables={["property", "quote", "job", "invoice"]} />
+        <NotesPanel entity_kind="customer" entity_id={id} />
+        <AttachmentsPanel entity_kind="customer" entity_id={id} />
+
 
         <button
           onClick={() => { if (confirm("Delete customer?")) { store.set((s) => ({ ...s, customers: s.customers.filter((x) => x.id !== id) })); recordEvent({ name: "customer.deleted", pillar: "communications", cellKind: "customer", cellId: id, payload: { name: c.name } }); router.navigate({ to: "/customers" }); } }}
