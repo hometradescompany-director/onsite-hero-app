@@ -291,6 +291,78 @@ export type Database = {
           },
         ]
       }
+      cost_history: {
+        Row: {
+          amount: number
+          changed_by: string | null
+          cost_type: string
+          created_at: string
+          currency: string
+          effective_from: string
+          effective_to: string | null
+          entity_id: string
+          entity_kind: string
+          id: string
+          metadata: Json
+          reason: string | null
+          source: string | null
+          source_ref: string | null
+          supplier_id: string | null
+          unit: string | null
+        }
+        Insert: {
+          amount: number
+          changed_by?: string | null
+          cost_type: string
+          created_at?: string
+          currency?: string
+          effective_from?: string
+          effective_to?: string | null
+          entity_id: string
+          entity_kind: string
+          id?: string
+          metadata?: Json
+          reason?: string | null
+          source?: string | null
+          source_ref?: string | null
+          supplier_id?: string | null
+          unit?: string | null
+        }
+        Update: {
+          amount?: number
+          changed_by?: string | null
+          cost_type?: string
+          created_at?: string
+          currency?: string
+          effective_from?: string
+          effective_to?: string | null
+          entity_id?: string
+          entity_kind?: string
+          id?: string
+          metadata?: Json
+          reason?: string | null
+          source?: string | null
+          source_ref?: string | null
+          supplier_id?: string | null
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_history_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_history_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_properties: {
         Row: {
           created_at: string
@@ -486,6 +558,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      entity_attributes: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          created_by: string | null
+          data_type: string
+          effective_from: string | null
+          effective_to: string | null
+          entity_id: string
+          entity_kind: string
+          id: string
+          key: string
+          source: string | null
+          unit: string | null
+          updated_at: string
+          value: Json | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          data_type?: string
+          effective_from?: string | null
+          effective_to?: string | null
+          entity_id: string
+          entity_kind: string
+          id?: string
+          key: string
+          source?: string | null
+          unit?: string | null
+          updated_at?: string
+          value?: Json | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          data_type?: string
+          effective_from?: string | null
+          effective_to?: string | null
+          entity_id?: string
+          entity_kind?: string
+          id?: string
+          key?: string
+          source?: string | null
+          unit?: string | null
+          updated_at?: string
+          value?: Json | null
+        }
+        Relationships: []
+      }
+      entity_relationships: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          from_id: string
+          from_kind: string
+          id: string
+          metadata: Json
+          relation: string
+          strength: number | null
+          to_id: string
+          to_kind: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          from_id: string
+          from_kind: string
+          id?: string
+          metadata?: Json
+          relation: string
+          strength?: number | null
+          to_id: string
+          to_kind: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          from_id?: string
+          from_kind?: string
+          id?: string
+          metadata?: Json
+          relation?: string
+          strength?: number | null
+          to_id?: string
+          to_kind?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       entity_tags: {
         Row: {
@@ -2471,6 +2636,58 @@ export type Database = {
       }
     }
     Views: {
+      current_costs: {
+        Row: {
+          amount: number | null
+          cost_type: string | null
+          currency: string | null
+          effective_from: string | null
+          entity_id: string | null
+          entity_kind: string | null
+          source: string | null
+          supplier_id: string | null
+          unit: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_history_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_history_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dependency_map: {
+        Row: {
+          from_id: string | null
+          from_kind: string | null
+          relation: string | null
+          to_id: string | null
+          to_kind: string | null
+        }
+        Relationships: []
+      }
+      knowledge_graph_edges: {
+        Row: {
+          created_at: string | null
+          from_id: string | null
+          from_kind: string | null
+          id: string | null
+          metadata: Json | null
+          relation: string | null
+          to_id: string | null
+          to_kind: string | null
+        }
+        Relationships: []
+      }
       library_quality_flags: {
         Row: {
           flags: string[] | null
@@ -2583,7 +2800,15 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "tradie" | "customer"
+      app_role:
+        | "admin"
+        | "tradie"
+        | "customer"
+        | "office"
+        | "estimator"
+        | "installer"
+        | "apprentice"
+        | "supplier"
       comm_channel:
         | "sms"
         | "mms"
@@ -2777,7 +3002,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "tradie", "customer"],
+      app_role: [
+        "admin",
+        "tradie",
+        "customer",
+        "office",
+        "estimator",
+        "installer",
+        "apprentice",
+        "supplier",
+      ],
       comm_channel: [
         "sms",
         "mms",
