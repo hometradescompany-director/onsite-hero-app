@@ -420,10 +420,12 @@ export type Database = {
       customers: {
         Row: {
           address: string | null
+          archived_at: string | null
           created_at: string
           created_by: string | null
           email: string | null
           id: string
+          merged_into_id: string | null
           name: string
           notes: string | null
           phone: string | null
@@ -432,10 +434,12 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          archived_at?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
           id?: string
+          merged_into_id?: string | null
           name: string
           notes?: string | null
           phone?: string | null
@@ -444,17 +448,27 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          archived_at?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
           id?: string
+          merged_into_id?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
           updated_at?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "customers_merged_into_id_fkey"
+            columns: ["merged_into_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       document_uploads: {
         Row: {
@@ -2845,6 +2859,10 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      merge_customers: {
+        Args: { _source: string; _target: string }
+        Returns: Json
+      }
       normalize_address: { Args: { addr: string }; Returns: string }
       normalize_phone: { Args: { p: string }; Returns: string }
       resolve_or_create_property: {

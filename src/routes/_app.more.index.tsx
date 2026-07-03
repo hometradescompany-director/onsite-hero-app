@@ -18,6 +18,7 @@ import {
   Building2,
   Phone,
   Heart,
+  GitMerge,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -69,6 +70,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/intelligence", label: "Intelligence", desc: "System pulse · pillar KPIs · event feed", icon: Activity },
       { to: "/more/cost-review", label: "Cost Review", desc: "Price history · impact · draft-quote hygiene", icon: TrendingUp },
       { to: "/more/legacy-import", label: "Legacy Import", desc: "Migrate mock customers to canonical DB · dedup", icon: Inbox },
+      { to: "/more/merge-customers", label: "Merge Customers", desc: "Admin · resolve duplicates · archive source", icon: GitMerge },
       { to: "/more/knowledge-graph", label: "Knowledge Graph", desc: "Every relationship the Hub knows about", icon: Network },
       { to: "/more/system-events", label: "System Events", desc: "Steward spine · live stream", icon: Activity },
       { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },

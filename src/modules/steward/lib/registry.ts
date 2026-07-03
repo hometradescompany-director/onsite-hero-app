@@ -87,6 +87,7 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "relationship.updated",
   "entity.manual_created",
   "entity.manual_updated",
+  "entity.merged",
   // ---- System
   "system.boot",
   "system.error",
