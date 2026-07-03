@@ -5,6 +5,7 @@ import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
 import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { recordEvent } from "@/modules/steward";
+import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
