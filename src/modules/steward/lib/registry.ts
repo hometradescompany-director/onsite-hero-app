@@ -75,6 +75,18 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "quote.duplicated_with_current_pricing",
   "cost.impact_reviewed",
   "margin.warning_created",
+  // ---- Universal entity-core (notes, attachments, relationships)
+  "note.created",
+  "note.updated",
+  "note.deleted",
+  "attachment.created",
+  "attachment.updated",
+  "attachment.deleted",
+  "relationship.linked",
+  "relationship.unlinked",
+  "relationship.updated",
+  "entity.manual_created",
+  "entity.manual_updated",
   // ---- System
   "system.boot",
   "system.error",

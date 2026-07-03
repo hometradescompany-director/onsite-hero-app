@@ -5,6 +5,7 @@ import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
 import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { recordEvent } from "@/modules/steward";
+import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
 
 export const Route = createFileRoute("/_app/customers/$id")({
   component: CustomerDetail,
@@ -74,6 +75,10 @@ function CustomerDetail() {
             </Link>
           ))}
         </Block>
+        <RelationshipsPanel kind="customer" id={id} linkables={["property", "quote", "job", "invoice"]} />
+        <NotesPanel entity_kind="customer" entity_id={id} />
+        <AttachmentsPanel entity_kind="customer" entity_id={id} />
+
 
         <button
           onClick={() => { if (confirm("Delete customer?")) { store.set((s) => ({ ...s, customers: s.customers.filter((x) => x.id !== id) })); recordEvent({ name: "customer.deleted", pillar: "communications", cellKind: "customer", cellId: id, payload: { name: c.name } }); router.navigate({ to: "/customers" }); } }}
