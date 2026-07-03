@@ -7,6 +7,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type JobTimelineTone = "default" | "success" | "warning" | "danger" | "info";
 
+export type TimelineJson =
+  | string | number | boolean | null
+  | TimelineJson[]
+  | { [k: string]: TimelineJson };
+
 export interface JobTimelineEntry {
   id: string;
   at: string;                 // ISO
@@ -19,7 +24,7 @@ export interface JobTimelineEntry {
   tone: JobTimelineTone;
   label: string;
   detail: string | null;
-  payload: unknown;
+  payload: { [k: string]: TimelineJson };
 }
 
 const NAME_TO_TONE: Array<[RegExp, JobTimelineTone]> = [
@@ -80,7 +85,7 @@ export const listJobTimeline = createServerFn({ method: "GET" })
     const out: JobTimelineEntry[] = events.map((e) => {
       const isJob = e.cell_kind === "job";
       const jobId = isJob ? (e.cell_id as string | null) : null;
-      const payload = (e.payload ?? {}) as Record<string, unknown>;
+      const payload = (e.payload ?? {}) as { [k: string]: TimelineJson };
       let detail: string | null = null;
       if (typeof payload.amount === "number") detail = `$${(payload.amount as number).toFixed(2)}`;
       else if (typeof payload.status === "string") detail = String(payload.status);

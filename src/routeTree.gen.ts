@@ -44,6 +44,7 @@ import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.suppl
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
+import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
@@ -51,6 +52,7 @@ import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-q
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.knowledge-graph'
+import { Route as AppMoreJobTimelineRouteImport } from './routes/_app.more.job-timeline'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
@@ -245,6 +247,11 @@ const AppMoreQuoteModulesRoute = AppMoreQuoteModulesRouteImport.update({
   path: '/more/quote-modules',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMorePropertyOsRoute = AppMorePropertyOsRouteImport.update({
+  id: '/more/property-os',
+  path: '/more/property-os',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   id: '/more/messages',
   path: '/more/messages',
@@ -278,6 +285,11 @@ const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
 const AppMoreKnowledgeGraphRoute = AppMoreKnowledgeGraphRouteImport.update({
   id: '/more/knowledge-graph',
   path: '/more/knowledge-graph',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreJobTimelineRoute = AppMoreJobTimelineRouteImport.update({
+  id: '/more/job-timeline',
+  path: '/more/job-timeline',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreIpArchiveRoute = AppMoreIpArchiveRouteImport.update({
@@ -376,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
@@ -383,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
@@ -433,6 +447,7 @@ export interface FileRoutesByTo {
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/library': typeof AppMoreLibraryRoute
@@ -440,6 +455,7 @@ export interface FileRoutesByTo {
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
@@ -493,6 +509,7 @@ export interface FileRoutesById {
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
+  '/_app/more/job-timeline': typeof AppMoreJobTimelineRoute
   '/_app/more/knowledge-graph': typeof AppMoreKnowledgeGraphRoute
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
@@ -500,6 +517,7 @@ export interface FileRoutesById {
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
@@ -553,6 +571,7 @@ export interface FileRouteTypes {
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
+    | '/more/job-timeline'
     | '/more/knowledge-graph'
     | '/more/leads'
     | '/more/library'
@@ -560,6 +579,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/materials'
     | '/more/messages'
+    | '/more/property-os'
     | '/more/quote-modules'
     | '/more/relationships'
     | '/more/services'
@@ -610,6 +630,7 @@ export interface FileRouteTypes {
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
+    | '/more/job-timeline'
     | '/more/knowledge-graph'
     | '/more/leads'
     | '/more/library'
@@ -617,6 +638,7 @@ export interface FileRouteTypes {
     | '/more/logic'
     | '/more/materials'
     | '/more/messages'
+    | '/more/property-os'
     | '/more/quote-modules'
     | '/more/relationships'
     | '/more/services'
@@ -669,6 +691,7 @@ export interface FileRouteTypes {
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
+    | '/_app/more/job-timeline'
     | '/_app/more/knowledge-graph'
     | '/_app/more/leads'
     | '/_app/more/library'
@@ -676,6 +699,7 @@ export interface FileRouteTypes {
     | '/_app/more/logic'
     | '/_app/more/materials'
     | '/_app/more/messages'
+    | '/_app/more/property-os'
     | '/_app/more/quote-modules'
     | '/_app/more/relationships'
     | '/_app/more/services'
@@ -969,6 +993,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreQuoteModulesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/property-os': {
+      id: '/_app/more/property-os'
+      path: '/more/property-os'
+      fullPath: '/more/property-os'
+      preLoaderRoute: typeof AppMorePropertyOsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/messages': {
       id: '/_app/more/messages'
       path: '/more/messages'
@@ -1016,6 +1047,13 @@ declare module '@tanstack/react-router' {
       path: '/more/knowledge-graph'
       fullPath: '/more/knowledge-graph'
       preLoaderRoute: typeof AppMoreKnowledgeGraphRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/job-timeline': {
+      id: '/_app/more/job-timeline'
+      path: '/more/job-timeline'
+      fullPath: '/more/job-timeline'
+      preLoaderRoute: typeof AppMoreJobTimelineRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/ip-archive': {
@@ -1148,6 +1186,7 @@ interface AppRouteChildren {
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
+  AppMoreJobTimelineRoute: typeof AppMoreJobTimelineRoute
   AppMoreKnowledgeGraphRoute: typeof AppMoreKnowledgeGraphRoute
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
@@ -1155,6 +1194,7 @@ interface AppRouteChildren {
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
@@ -1188,6 +1228,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
+  AppMoreJobTimelineRoute: AppMoreJobTimelineRoute,
   AppMoreKnowledgeGraphRoute: AppMoreKnowledgeGraphRoute,
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
@@ -1195,6 +1236,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
