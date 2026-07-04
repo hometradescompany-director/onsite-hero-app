@@ -9,7 +9,7 @@ import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
 import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Upload, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { recordEvent } from "@/modules/steward";
 import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
 import { ImportLegacyCustomerDialog } from "@/modules/customers/components/ImportLegacyCustomerDialog";
@@ -61,7 +61,7 @@ function CustomerDetail() {
           </div>
         </div>
 
-        <PortalLinkCard customerId={id} />
+        <PortalLinkCard dbId={dbId} />
 
         <Block title="Jobs">
           {jobs.length === 0 ? <Empty msg="No jobs yet." /> : jobs.map((j) => (
@@ -167,27 +167,90 @@ function Empty({ msg }: { msg: string }) {
   return <div className="text-xs text-muted-foreground px-1">{msg}</div>;
 }
 
-function PortalLinkCard({ customerId }: { customerId: string }) {
+function PortalLinkCard({ dbId }: { dbId: string | null }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== "undefined" ? `${window.location.origin}/portal/${customerId}` : "";
+  const [token, setToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [rotating, setRotating] = useState(false);
+
+  useEffect(() => {
+    if (!dbId) { setToken(null); return; }
+    let cancelled = false;
+    setLoading(true);
+    import("@/integrations/supabase/client").then(({ supabase }) =>
+      supabase.from("customers").select("public_token").eq("id", dbId).single().then(({ data }) => {
+        if (cancelled) return;
+        setToken((data as { public_token?: string } | null)?.public_token ?? null);
+        setLoading(false);
+      }),
+    );
+    return () => { cancelled = true; };
+  }, [dbId]);
+
+  const url = token && typeof window !== "undefined" ? `${window.location.origin}/portal/c/${token}` : "";
   const copy = async () => {
+    if (!url) return;
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
   };
+  const rotate = async () => {
+    if (!dbId) return;
+    if (!window.confirm("Rotate this customer's portal link? The previous link will stop working.")) return;
+    setRotating(true);
+    try {
+      const { rotateCustomerPortalToken } = await import("@/modules/customer-portal/lib/portal.functions");
+      const { token: newToken } = await rotateCustomerPortalToken({ data: { customerId: dbId } });
+      setToken(newToken);
+    } catch (e) {
+      window.alert("Could not rotate link: " + (e instanceof Error ? e.message : String(e)));
+    } finally {
+      setRotating(false);
+    }
+  };
+
   return (
     <div className="surface rounded-2xl p-4 border border-border shadow-card">
       <div className="flex items-center gap-2 mb-2">
         <Link2 className="h-4 w-4 text-primary" />
         <p className="text-sm font-semibold">Customer portal</p>
       </div>
-      <p className="text-[11px] text-muted-foreground mb-3">Share this private link with the customer. They'll need to sign in with the email on their customer record to see jobs, quotes, photos, messages and warranties.</p>
-      <div className="flex gap-2">
-        <button onClick={copy} className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">
-          {copied ? "Copied!" : "Copy portal link"}
-        </button>
-        <Link to="/portal/$customerId" params={{ customerId } as any} target="_blank" className="px-3 py-2.5 rounded-xl bg-secondary border border-border text-sm font-medium inline-flex items-center gap-1">
-          Open <ExternalLink className="h-3.5 w-3.5" />
-        </Link>
-      </div>
+      {!dbId ? (
+        <p className="text-[11px] text-muted-foreground">
+          Import this customer to the database (button above) to generate a private portal share link.
+        </p>
+      ) : (
+        <>
+          <p className="text-[11px] text-muted-foreground mb-3">
+            Share this private link — no login needed. They'll see jobs, quotes, invoices, photos and documents.
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={copy}
+              disabled={!token || loading}
+              className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
+            >
+              {loading ? "Loading…" : copied ? "Copied!" : "Copy portal link"}
+            </button>
+            {token && (
+              <a
+                href={`/portal/c/${token}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2.5 rounded-xl bg-secondary border border-border text-sm font-medium inline-flex items-center gap-1"
+              >
+                Open <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+          <button
+            onClick={rotate}
+            disabled={rotating || !token}
+            className="mt-2 text-[11px] text-muted-foreground hover:text-foreground underline disabled:opacity-50"
+          >
+            {rotating ? "Rotating…" : "Rotate link (invalidate previous)"}
+          </button>
+        </>
+      )}
     </div>
   );
 }
+

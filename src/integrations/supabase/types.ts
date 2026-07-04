@@ -474,6 +474,7 @@ export type Database = {
           name: string
           notes: string | null
           phone: string | null
+          public_token: string
           updated_at: string
           user_id: string | null
         }
@@ -488,6 +489,7 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string | null
+          public_token?: string
           updated_at?: string
           user_id?: string | null
         }
@@ -502,6 +504,7 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          public_token?: string
           updated_at?: string
           user_id?: string | null
         }
@@ -3500,6 +3503,16 @@ export type Database = {
           _ua: string
         }
         Returns: Json
+      }
+      portal_customer_documents: { Args: { _token: string }; Returns: Json }
+      portal_customer_get: { Args: { _token: string }; Returns: Json }
+      portal_customer_invoices: { Args: { _token: string }; Returns: Json }
+      portal_customer_jobs: { Args: { _token: string }; Returns: Json }
+      portal_customer_photos: { Args: { _token: string }; Returns: Json }
+      portal_customer_quotes: { Args: { _token: string }; Returns: Json }
+      portal_customer_rotate_token: {
+        Args: { _customer_id: string }
+        Returns: string
       }
       portal_decline_quote: {
         Args: {
