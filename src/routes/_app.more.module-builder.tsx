@@ -52,7 +52,7 @@ function ModuleBuilderPage() {
       />
       <div className="px-4 pt-4 grid gap-4 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-2">
-          <SectionHeader label="Modules" title={`${data.modules.length} available`} />
+          <SectionHeader eyebrow="Modules" title={`${data.modules.length} available`} />
           {data.modules.map((m) => (
             <button
               key={m.id}
