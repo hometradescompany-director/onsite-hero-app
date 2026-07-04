@@ -116,8 +116,9 @@ export const requestApproval = createServerFn({ method: "POST" })
       entity_type: data.entity_type,
       entity_id: data.entity_id,
       request_reason: data.reason,
-      payload: data.payload,
+      payload: data.payload as any,
     }).select("*").single();
+
     if (error) throw new Error(error.message);
     await adminEmitEvents([{
       name: "approval.requested", pillar: "steward",
@@ -283,7 +284,8 @@ export const removeUserRole = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     await adminEmitEvents([{
       name: "role.removed", pillar: "steward", cellKind: "user", cellId: row?.user_id ?? undefined,
-      payload: { role: row?.role, user_role_id: data.user_role_id },
+      payload: { role: (row?.role as string) ?? null, user_role_id: data.user_role_id },
     }], { actorUserId: context.userId });
+
     return { ok: true };
   });
