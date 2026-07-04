@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob } from "@/components/StatusBadge";
 import { Camera, MapPin, MessageSquare, Phone, Trash2 } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
+import { PermissionButton } from "@/modules/permissions";
 
 const JOB_STATUS_EVENT: Record<string, string> = {
   "Scheduled": "job.scheduled",
