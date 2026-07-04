@@ -34,8 +34,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
       setUser(s?.user ?? null);
-      // defer to avoid deadlock
-      setTimeout(() => { void loadRoles(s?.user?.id); }, 0);
+      // Keep loading=true across auth transitions until roles are resolved,
+      // so downstream navigation (staff vs customer) doesn't race on empty roles.
+      setLoading(true);
+      // defer supabase call to avoid deadlock inside the auth callback
+      setTimeout(() => {
+        void loadRoles(s?.user?.id).finally(() => setLoading(false));
+      }, 0);
     });
     void supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);

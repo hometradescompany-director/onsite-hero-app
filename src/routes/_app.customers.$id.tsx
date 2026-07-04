@@ -179,7 +179,7 @@ function PortalLinkCard({ customerId }: { customerId: string }) {
         <Link2 className="h-4 w-4 text-primary" />
         <p className="text-sm font-semibold">Customer portal</p>
       </div>
-      <p className="text-[11px] text-muted-foreground mb-3">Share this private link — no login needed. They'll see jobs, quotes, photos, messages and warranties.</p>
+      <p className="text-[11px] text-muted-foreground mb-3">Share this private link with the customer. They'll need to sign in with the email on their customer record to see jobs, quotes, photos, messages and warranties.</p>
       <div className="flex gap-2">
         <button onClick={copy} className="flex-1 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold">
           {copied ? "Copied!" : "Copy portal link"}
