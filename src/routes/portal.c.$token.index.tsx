@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Hammer, FileText, Receipt, Image as ImageIcon, ShieldCheck } from "lucide-react";
 import {
   getCustomerPortal,
   getCustomerPortalInvoices,
   getCustomerPortalQuotes,
+  recordCustomerPortalView,
 } from "@/modules/customer-portal/lib/portal.functions";
 
 export const Route = createFileRoute("/portal/c/$token/")({
