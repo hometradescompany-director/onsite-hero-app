@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      approval_requests: {
+        Row: {
+          approver_id: string | null
+          decided_at: string | null
+          decision_reason: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          payload: Json
+          permission_key: string
+          request_reason: string | null
+          requested_at: string
+          requested_by: string
+          status: string
+        }
+        Insert: {
+          approver_id?: string | null
+          decided_at?: string | null
+          decision_reason?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          payload?: Json
+          permission_key: string
+          request_reason?: string | null
+          requested_at?: string
+          requested_by: string
+          status?: string
+        }
+        Update: {
+          approver_id?: string | null
+          decided_at?: string | null
+          decision_reason?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          payload?: Json
+          permission_key?: string
+          request_reason?: string | null
+          requested_at?: string
+          requested_by?: string
+          status?: string
+        }
+        Relationships: []
+      }
       assemblies: {
         Row: {
           archived_at: string | null
@@ -1669,6 +1714,81 @@ export type Database = {
           },
         ]
       }
+      permission_checks: {
+        Row: {
+          actor_id: string | null
+          actor_type: string
+          allowed: boolean
+          checked_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          permission_key: string
+          reason: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          actor_type?: string
+          allowed: boolean
+          checked_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          permission_key: string
+          reason?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          actor_type?: string
+          allowed?: boolean
+          checked_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          permission_key?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      permissions: {
+        Row: {
+          action: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          key: string
+          module: string
+          requires_approval: boolean
+          risk_level: string
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          key: string
+          module: string
+          requires_approval?: boolean
+          risk_level?: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          key?: string
+          module?: string
+          requires_approval?: boolean
+          risk_level?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pricing_templates: {
         Row: {
           archived_at: string | null
@@ -2422,6 +2542,74 @@ export type Database = {
           },
         ]
       }
+      role_permissions: {
+        Row: {
+          conditions_json: Json
+          created_at: string
+          id: string
+          permission_id: string
+          requires_approval: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          conditions_json?: Json
+          created_at?: string
+          id?: string
+          permission_id: string
+          requires_approval?: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          conditions_json?: Json
+          created_at?: string
+          id?: string
+          permission_id?: string
+          requires_approval?: boolean | null
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          is_system_role: boolean
+          name: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_system_role?: boolean
+          name: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_system_role?: boolean
+          name?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       safety_notes: {
         Row: {
           archived_at: string | null
@@ -2657,18 +2845,27 @@ export type Database = {
           created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
+          scope_id: string | null
+          scope_type: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
+          scope_id?: string | null
+          scope_type?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          scope_id?: string | null
+          scope_type?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -2851,6 +3048,14 @@ export type Database = {
       }
     }
     Functions: {
+      has_permission: {
+        Args: { _permission_key: string; _user_id: string }
+        Returns: {
+          allowed: boolean
+          reason: string
+          requires_approval: boolean
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
