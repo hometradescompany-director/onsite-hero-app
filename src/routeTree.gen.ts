@@ -71,6 +71,7 @@ import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
+import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as PortalCTokenJobsRouteImport } from './routes/portal.c.$token.jobs'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
@@ -391,6 +392,11 @@ const AppMoreDocumentIntakeIndexRoute =
     path: '/more/document-intake/',
     getParentRoute: () => AppRoute,
   } as any)
+const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
+  id: '/quotes',
+  path: '/quotes',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
 const PortalCTokenJobsRoute = PortalCTokenJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
+  '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
@@ -548,6 +555,7 @@ export interface FileRoutesByTo {
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
+  '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
@@ -618,6 +626,7 @@ export interface FileRoutesById {
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
+  '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
@@ -688,6 +697,7 @@ export interface FileRouteTypes {
     | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/portal/c/$token/jobs'
+    | '/portal/c/$token/quotes'
     | '/more/document-intake/'
     | '/more/properties/'
     | '/portal/c/$token/'
@@ -754,6 +764,7 @@ export interface FileRouteTypes {
     | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/portal/c/$token/jobs'
+    | '/portal/c/$token/quotes'
     | '/more/document-intake'
     | '/more/properties'
     | '/portal/c/$token'
@@ -823,6 +834,7 @@ export interface FileRouteTypes {
     | '/_app/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
     | '/portal/c/$token/jobs'
+    | '/portal/c/$token/quotes'
     | '/_app/more/document-intake/'
     | '/_app/more/properties/'
     | '/portal/c/$token/'
@@ -1278,6 +1290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDocumentIntakeIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/portal/c/$token/quotes': {
+      id: '/portal/c/$token/quotes'
+      path: '/quotes'
+      fullPath: '/portal/c/$token/quotes'
+      preLoaderRoute: typeof PortalCTokenQuotesRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
     '/portal/c/$token/jobs': {
       id: '/portal/c/$token/jobs'
       path: '/jobs'
@@ -1464,11 +1483,13 @@ const PortalCustomerIdRouteWithChildren =
 
 interface PortalCTokenRouteChildren {
   PortalCTokenJobsRoute: typeof PortalCTokenJobsRoute
+  PortalCTokenQuotesRoute: typeof PortalCTokenQuotesRoute
   PortalCTokenIndexRoute: typeof PortalCTokenIndexRoute
 }
 
 const PortalCTokenRouteChildren: PortalCTokenRouteChildren = {
   PortalCTokenJobsRoute: PortalCTokenJobsRoute,
+  PortalCTokenQuotesRoute: PortalCTokenQuotesRoute,
   PortalCTokenIndexRoute: PortalCTokenIndexRoute,
 }
 
