@@ -9,3 +9,4 @@ export {
 } from "./lib/permissions.functions";
 export { usePermission } from "./hooks/usePermission";
 export { PermissionGate } from "./components/PermissionGate";
+export { PermissionButton } from "./components/PermissionButton";
