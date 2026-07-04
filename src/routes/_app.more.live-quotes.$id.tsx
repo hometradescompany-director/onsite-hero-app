@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { publishQuoteToPortal } from "@/modules/quotes/portal/lib/portal.functions";
+import { publishQuoteToPortal } from "@/modules/customer-portal/lib/quote-portal.functions";
 import { Copy, ExternalLink, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";

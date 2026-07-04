@@ -9,7 +9,7 @@ import {
   getPortalQuote, updatePortalSelection, requestPortalChanges,
   issuePortalOtp, acceptPortalQuote, declinePortalQuote,
   type PortalQuotePayload, type PortalInstance, type PortalOptionGroup,
-} from "@/modules/quotes/portal/lib/portal.functions";
+} from "@/modules/customer-portal/lib/quote-portal.functions";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
