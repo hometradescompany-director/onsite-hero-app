@@ -27,6 +27,11 @@ function PortalHome() {
   const loadHome = useServerFn(getCustomerPortal);
   const loadQuotes = useServerFn(getCustomerPortalQuotes);
   const loadInvoices = useServerFn(getCustomerPortalInvoices);
+  const recordView = useServerFn(recordCustomerPortalView);
+
+  useEffect(() => {
+    recordView({ data: { token } }).catch(() => {});
+  }, [token, recordView]);
 
   const home = useSuspenseQuery({
     queryKey: ["portal-customer", token],
