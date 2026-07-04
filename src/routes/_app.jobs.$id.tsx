@@ -160,14 +160,14 @@ function PhotoGroup({ title, photos, onAdd, onRemove }: { title: string; photos:
     <div className="surface rounded-2xl p-4 border border-border shadow-card">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">{title} photos</p>
-        <button onClick={onAdd} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+        <PermissionButton permission="job.upload_photo" entityType="job" onAction={onAdd} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
           <Camera className="h-4 w-4" /> Add
-        </button>
+        </PermissionButton>
       </div>
       {photos.length === 0 ? (
-        <button onClick={onAdd} className="w-full aspect-[4/3] grid place-items-center rounded-xl border border-dashed border-border text-muted-foreground text-sm">
+        <PermissionButton permission="job.upload_photo" entityType="job" onAction={onAdd} className="w-full aspect-[4/3] grid place-items-center rounded-xl border border-dashed border-border text-muted-foreground text-sm">
           <span className="flex flex-col items-center gap-2"><Camera className="h-6 w-6" />Tap to capture</span>
-        </button>
+        </PermissionButton>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
