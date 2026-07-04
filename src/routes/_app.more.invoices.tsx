@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Plus } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
+import { PermissionButton } from "@/modules/permissions";
 
 export const Route = createFileRoute("/_app/more/invoices")({ component: InvoicesPage });
 
@@ -18,7 +19,7 @@ function InvoicesPage() {
   return (
     <div>
       <PageHeader title="Invoices" subtitle={`${fmtMoney(totalUnpaid)} unpaid`} back="/more"
-        right={<button onClick={() => setAdding(true)} className="grid place-items-center h-9 w-9 rounded-full gradient-primary text-primary-foreground shadow-glow"><Plus className="h-5 w-5" /></button>} />
+        right={<PermissionButton permission="invoice.create" onAction={() => setAdding(true)} className="grid place-items-center h-9 w-9 rounded-full gradient-primary text-primary-foreground shadow-glow"><Plus className="h-5 w-5" /></PermissionButton>} />
       <div className="px-4 pt-4 space-y-2">
         {adding && <NewInvoice customers={customers} onClose={() => setAdding(false)} />}
         {invoices.map((i) => {
@@ -39,15 +40,19 @@ function InvoicesPage() {
                   <p className="text-[11px] text-muted-foreground">Deposit paid: {fmtMoney(i.depositPaid)}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => {
+                  <PermissionButton
+                    permission="invoice.send"
+                    entityType="invoice"
+                    entityId={i.id}
+                    approvalReason={`Record payment for ${i.number}`}
+                    onAction={() => {
                       const amt = parseFloat(prompt("Amount paid?", String(balance)) || "0");
                       if (!amt) return;
                       const fullyPaid = i.depositPaid + amt >= i.amount;
                       store.set((s) => ({ ...s, invoices: s.invoices.map((x) => x.id === i.id ? { ...x, depositPaid: x.depositPaid + amt, paid: x.depositPaid + amt >= x.amount } : x) }));
                       recordEvent({ name: fullyPaid ? "invoice.paid" : "invoice.payment_received", pillar: "operations", cellKind: "invoice", cellId: i.id, payload: { number: i.number, amount: amt, total: i.amount } });
                     }}
-                    className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-semibold">Record payment</button>
+                    className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-semibold">Record payment</PermissionButton>
                 </div>
               </div>
             </div>

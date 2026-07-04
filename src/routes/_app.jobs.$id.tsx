@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob } from "@/components/StatusBadge";
 import { Camera, MapPin, MessageSquare, Phone, Trash2 } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
+import { PermissionButton } from "@/modules/permissions";
 
 const JOB_STATUS_EVENT: Record<string, string> = {
   "Scheduled": "job.scheduled",
@@ -74,17 +75,24 @@ function JobDetail() {
             <span className="text-xs text-muted-foreground">{fmtDate(job.scheduledFor)} · {fmtTime(job.scheduledFor)}</span>
           </div>
           <div className="grid grid-cols-5 gap-1.5">
-            {JOB_STATUSES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatus(s)}
-                className={`text-[10px] font-medium py-1.5 rounded-lg border transition ${
-                  job.status === s ? "gradient-primary text-primary-foreground border-transparent" : "bg-secondary border-border text-muted-foreground"
-                }`}
-              >
-                {s.split(" ")[0]}
-              </button>
-            ))}
+            {JOB_STATUSES.map((s) => {
+              const permKey = s === "Completed" ? "job.complete" : "job.schedule";
+              return (
+                <PermissionButton
+                  key={s}
+                  permission={permKey}
+                  entityType="job"
+                  entityId={id}
+                  approvalReason={`Set job "${job.title}" to ${s}`}
+                  onAction={() => setStatus(s)}
+                  className={`text-[10px] font-medium py-1.5 rounded-lg border transition ${
+                    job.status === s ? "gradient-primary text-primary-foreground border-transparent" : "bg-secondary border-border text-muted-foreground"
+                  }`}
+                >
+                  {s.split(" ")[0]}
+                </PermissionButton>
+              );
+            })}
           </div>
         </div>
 
@@ -152,14 +160,14 @@ function PhotoGroup({ title, photos, onAdd, onRemove }: { title: string; photos:
     <div className="surface rounded-2xl p-4 border border-border shadow-card">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">{title} photos</p>
-        <button onClick={onAdd} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+        <PermissionButton permission="job.upload_photo" entityType="job" onAction={onAdd} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
           <Camera className="h-4 w-4" /> Add
-        </button>
+        </PermissionButton>
       </div>
       {photos.length === 0 ? (
-        <button onClick={onAdd} className="w-full aspect-[4/3] grid place-items-center rounded-xl border border-dashed border-border text-muted-foreground text-sm">
+        <PermissionButton permission="job.upload_photo" entityType="job" onAction={onAdd} className="w-full aspect-[4/3] grid place-items-center rounded-xl border border-dashed border-border text-muted-foreground text-sm">
           <span className="flex flex-col items-center gap-2"><Camera className="h-6 w-6" />Tap to capture</span>
-        </button>
+        </PermissionButton>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
