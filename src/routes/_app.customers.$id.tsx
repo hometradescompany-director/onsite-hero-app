@@ -61,7 +61,7 @@ function CustomerDetail() {
           </div>
         </div>
 
-        <PortalLinkCard customerId={id} />
+        <PortalLinkCard dbId={dbId} />
 
         <Block title="Jobs">
           {jobs.length === 0 ? <Empty msg="No jobs yet." /> : jobs.map((j) => (
