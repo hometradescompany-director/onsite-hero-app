@@ -99,10 +99,30 @@ function QuoteDetail() {
         <Block title="Warranty & limits"><Body text={q.warranty} /></Block>
 
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setStatus("Sent")} className="inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold"><Send className="h-4 w-4" /> Mark sent</button>
-          <button onClick={() => setStatus("Accepted")} className="inline-flex items-center justify-center gap-2 py-3 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold"><CheckCircle2 className="h-4 w-4" /> Accept</button>
+          <PermissionButton
+            permission="quote.send"
+            entityType="quote"
+            entityId={id}
+            approvalReason={`Send quote ${q.number} (${fmtMoney(total)})`}
+            onAction={() => setStatus("Sent")}
+            className="inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold"
+          ><Send className="h-4 w-4" /> Mark sent</PermissionButton>
+          <PermissionButton
+            permission="quote.update"
+            entityType="quote"
+            entityId={id}
+            onAction={() => setStatus("Accepted")}
+            className="inline-flex items-center justify-center gap-2 py-3 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold"
+          ><CheckCircle2 className="h-4 w-4" /> Accept</PermissionButton>
         </div>
-        <button onClick={convertToInvoice} className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold"><FileText className="h-4 w-4 text-primary" /> Convert to invoice</button>
+        <PermissionButton
+          permission="invoice.create"
+          entityType="quote"
+          entityId={id}
+          onAction={convertToInvoice}
+          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary border border-border text-sm font-semibold"
+        ><FileText className="h-4 w-4 text-primary" /> Convert to invoice</PermissionButton>
+
 
         <button onClick={() => { if (confirm("Delete quote?")) { store.set((s) => ({ ...s, quotes: s.quotes.filter((x) => x.id !== id) })); recordEvent({ name: "quote.deleted", pillar: "operations", cellKind: "quote", cellId: id, payload: { number: q.number } }); router.navigate({ to: "/quotes" }); } }}
           className="w-full text-sm text-destructive py-3 inline-flex items-center justify-center gap-2"><Trash2 className="h-4 w-4" /> Delete</button>
