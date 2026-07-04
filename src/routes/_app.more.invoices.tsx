@@ -19,7 +19,7 @@ function InvoicesPage() {
   return (
     <div>
       <PageHeader title="Invoices" subtitle={`${fmtMoney(totalUnpaid)} unpaid`} back="/more"
-        right={<button onClick={() => setAdding(true)} className="grid place-items-center h-9 w-9 rounded-full gradient-primary text-primary-foreground shadow-glow"><Plus className="h-5 w-5" /></button>} />
+        right={<PermissionButton permission="invoice.create" onAction={() => setAdding(true)} className="grid place-items-center h-9 w-9 rounded-full gradient-primary text-primary-foreground shadow-glow"><Plus className="h-5 w-5" /></PermissionButton>} />
       <div className="px-4 pt-4 space-y-2">
         {adding && <NewInvoice customers={customers} onClose={() => setAdding(false)} />}
         {invoices.map((i) => {
