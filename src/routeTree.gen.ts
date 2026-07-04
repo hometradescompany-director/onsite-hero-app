@@ -45,6 +45,7 @@ import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
+import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
 import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
@@ -254,6 +255,11 @@ const AppMorePropertyOsRoute = AppMorePropertyOsRouteImport.update({
   path: '/more/property-os',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
+  id: '/more/permissions',
+  path: '/more/permissions',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
   id: '/more/messages',
   path: '/more/messages',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
+  '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
@@ -535,6 +543,7 @@ export interface FileRoutesById {
   '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
+  '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
@@ -599,6 +608,7 @@ export interface FileRouteTypes {
     | '/more/materials'
     | '/more/merge-customers'
     | '/more/messages'
+    | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
     | '/more/relationships'
@@ -660,6 +670,7 @@ export interface FileRouteTypes {
     | '/more/materials'
     | '/more/merge-customers'
     | '/more/messages'
+    | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
     | '/more/relationships'
@@ -723,6 +734,7 @@ export interface FileRouteTypes {
     | '/_app/more/materials'
     | '/_app/more/merge-customers'
     | '/_app/more/messages'
+    | '/_app/more/permissions'
     | '/_app/more/property-os'
     | '/_app/more/quote-modules'
     | '/_app/more/relationships'
@@ -1024,6 +1036,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMorePropertyOsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/permissions': {
+      id: '/_app/more/permissions'
+      path: '/more/permissions'
+      fullPath: '/more/permissions'
+      preLoaderRoute: typeof AppMorePermissionsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/messages': {
       id: '/_app/more/messages'
       path: '/more/messages'
@@ -1234,6 +1253,7 @@ interface AppRouteChildren {
   AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
+  AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
@@ -1278,6 +1298,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
+  AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,

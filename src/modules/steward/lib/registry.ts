@@ -88,9 +88,23 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "entity.manual_created",
   "entity.manual_updated",
   "entity.merged",
+  // ---- Mr Permissions
+  "permission.checked",
+  "permission.denied",
+  "role.created",
+  "role.updated",
+  "role.assigned",
+  "role.removed",
+  "approval.requested",
+  "approval.approved",
+  "approval.rejected",
+  "ai.action_blocked",
+  "ai.action_approved",
   // ---- System
   "system.boot",
   "system.error",
+
+
 
 ];
 
