@@ -65,7 +65,7 @@ export const getConstructionModuleTree = createServerFn({ method: "GET" })
 
     const allGroups: any[] = groupsRes.data ?? [];
     const groupIds = new Set(allGroups.map((g) => g.id));
-    const options: any[] = (optsRes.data ?? []).filter((o) => groupIds.has(o.option_group_id));
+    const options: any[] = (optsRes.data ?? []).filter((o: any) => groupIds.has(o.option_group_id));
 
     // Build option nodes indexed by group
     const optsByGroup = new Map<string, OptionNode[]>();
