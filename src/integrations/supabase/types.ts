@@ -1714,6 +1714,139 @@ export type Database = {
           },
         ]
       }
+      module_option_groups: {
+        Row: {
+          created_at: string
+          help_text: string | null
+          id: string
+          kind: string
+          max_selections: number | null
+          min_selections: number
+          name: string
+          parent_option_id: string | null
+          position: number
+          quote_module_id: string
+          required: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          help_text?: string | null
+          id?: string
+          kind?: string
+          max_selections?: number | null
+          min_selections?: number
+          name: string
+          parent_option_id?: string | null
+          position?: number
+          quote_module_id: string
+          required?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          help_text?: string | null
+          id?: string
+          kind?: string
+          max_selections?: number | null
+          min_selections?: number
+          name?: string
+          parent_option_id?: string | null
+          position?: number
+          quote_module_id?: string
+          required?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "module_option_groups_parent_option_fk"
+            columns: ["parent_option_id"]
+            isOneToOne: false
+            referencedRelation: "module_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "module_option_groups_quote_module_id_fkey"
+            columns: ["quote_module_id"]
+            isOneToOne: false
+            referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      module_options: {
+        Row: {
+          assembly_id: string | null
+          created_at: string
+          description: string | null
+          hours_delta: number
+          id: string
+          is_active: boolean
+          is_default: boolean
+          label: string
+          meta: Json
+          option_group_id: string
+          position: number
+          price_delta: number
+          updated_at: string
+          warranty_tier_id: string | null
+        }
+        Insert: {
+          assembly_id?: string | null
+          created_at?: string
+          description?: string | null
+          hours_delta?: number
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          label: string
+          meta?: Json
+          option_group_id: string
+          position?: number
+          price_delta?: number
+          updated_at?: string
+          warranty_tier_id?: string | null
+        }
+        Update: {
+          assembly_id?: string | null
+          created_at?: string
+          description?: string | null
+          hours_delta?: number
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          label?: string
+          meta?: Json
+          option_group_id?: string
+          position?: number
+          price_delta?: number
+          updated_at?: string
+          warranty_tier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "module_options_assembly_id_fkey"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "assemblies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "module_options_option_group_id_fkey"
+            columns: ["option_group_id"]
+            isOneToOne: false
+            referencedRelation: "module_option_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "module_options_warranty_tier_id_fkey"
+            columns: ["warranty_tier_id"]
+            isOneToOne: false
+            referencedRelation: "warranty_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permission_checks: {
         Row: {
           actor_id: string | null
@@ -2178,6 +2311,76 @@ export type Database = {
           },
         ]
       }
+      quote_module_instances: {
+        Row: {
+          cached_at: string | null
+          cached_hours: number | null
+          cached_total: number | null
+          created_at: string
+          id: string
+          label: string | null
+          line_item_id: string | null
+          notes: string | null
+          position: number
+          quantity: number
+          quote_id: string
+          quote_module_id: string
+          updated_at: string
+        }
+        Insert: {
+          cached_at?: string | null
+          cached_hours?: number | null
+          cached_total?: number | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          line_item_id?: string | null
+          notes?: string | null
+          position?: number
+          quantity?: number
+          quote_id: string
+          quote_module_id: string
+          updated_at?: string
+        }
+        Update: {
+          cached_at?: string | null
+          cached_hours?: number | null
+          cached_total?: number | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          line_item_id?: string | null
+          notes?: string | null
+          position?: number
+          quantity?: number
+          quote_id?: string
+          quote_module_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_module_instances_line_item_id_fkey"
+            columns: ["line_item_id"]
+            isOneToOne: false
+            referencedRelation: "quote_line_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_module_instances_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_module_instances_quote_module_id_fkey"
+            columns: ["quote_module_id"]
+            isOneToOne: false
+            referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_module_items: {
         Row: {
           assembly_id: string | null
@@ -2225,6 +2428,61 @@ export type Database = {
             columns: ["quote_module_id"]
             isOneToOne: false
             referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_module_option_selections: {
+        Row: {
+          created_at: string
+          custom_value: string | null
+          id: string
+          instance_id: string
+          option_group_id: string
+          option_id: string
+          quantity: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_value?: string | null
+          id?: string
+          instance_id: string
+          option_group_id: string
+          option_id: string
+          quantity?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_value?: string | null
+          id?: string
+          instance_id?: string
+          option_group_id?: string
+          option_id?: string
+          quantity?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_module_option_selections_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "quote_module_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_module_option_selections_option_group_id_fkey"
+            columns: ["option_group_id"]
+            isOneToOne: false
+            referencedRelation: "module_option_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_module_option_selections_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "module_options"
             referencedColumns: ["id"]
           },
         ]
