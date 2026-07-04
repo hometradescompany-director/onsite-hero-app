@@ -40,96 +40,196 @@
   --font-display: var(--font-display);
 }
 
+/* -----------------------------------------------------------------
+ * HTC Hub — Design Tokens
+ * Direction: Graphite + Signal Blue · dark-first · alive & dense
+ * Reference register: Apple × Linear × Arc × Tesla × Palantir
+ * ----------------------------------------------------------------- */
+
 :root {
   --radius: 0.875rem;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "InterVariable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Light — clean slate + amber accent */
-  --background: oklch(0.985 0.004 250);
-  --foreground: oklch(0.22 0.02 250);
-  --surface: oklch(0.97 0.005 250);
+  /* Light — quiet paper for reading, same signal-blue accent */
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.20 0.02 260);
+  --surface: oklch(0.975 0.004 250);
   --surface-elevated: oklch(1 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 250);
+  --card-foreground: oklch(0.20 0.02 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 250);
-  --primary: oklch(0.55 0.16 35);
-  --primary-foreground: oklch(0.99 0.005 80);
-  --secondary: oklch(0.95 0.008 250);
-  --secondary-foreground: oklch(0.25 0.02 250);
-  --muted: oklch(0.94 0.008 250);
-  --muted-foreground: oklch(0.5 0.015 250);
-  --accent: oklch(0.93 0.02 250);
-  --accent-foreground: oklch(0.25 0.04 35);
-  --destructive: oklch(0.62 0.21 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.62 0.14 155);
+  --popover-foreground: oklch(0.20 0.02 260);
+  --primary: oklch(0.58 0.18 262);          /* signal blue */
+  --primary-foreground: oklch(0.99 0.005 255);
+  --secondary: oklch(0.96 0.006 250);
+  --secondary-foreground: oklch(0.22 0.02 260);
+  --muted: oklch(0.94 0.007 250);
+  --muted-foreground: oklch(0.48 0.014 258);
+  --accent: oklch(0.94 0.02 258);
+  --accent-foreground: oklch(0.25 0.05 262);
+  --destructive: oklch(0.62 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.68 0.15 155);
   --success-foreground: oklch(0.99 0 0);
   --warning: oklch(0.78 0.14 70);
   --warning-foreground: oklch(0.18 0.02 70);
-  --info: oklch(0.6 0.12 230);
+  --info: oklch(0.62 0.14 232);
   --info-foreground: oklch(0.99 0 0);
   --border: oklch(0.88 0.008 250 / 60%);
   --input: oklch(0.94 0.008 250);
-  --ring: oklch(0.55 0.16 35 / 50%);
+  --ring: oklch(0.58 0.18 262 / 55%);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.16 40), oklch(0.55 0.17 25));
-  --gradient-surface: linear-gradient(180deg, oklch(0.97 0.005 250), oklch(1 0 0));
-  --shadow-card: 0 1px 0 0 oklch(0 0 0 / 4%) inset, 0 6px 20px -10px oklch(0.3 0.04 250 / 18%);
-  --shadow-glow: 0 10px 30px -10px oklch(0.55 0.16 35 / 30%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.19 258), oklch(0.5 0.22 275));
+  --gradient-surface: linear-gradient(180deg, oklch(0.98 0.004 250), oklch(1 0 0));
+  --gradient-mesh:
+    radial-gradient(60% 40% at 10% 0%, oklch(0.58 0.18 262 / 8%), transparent 60%),
+    radial-gradient(50% 40% at 100% 20%, oklch(0.7 0.16 200 / 8%), transparent 60%);
+  --shadow-card: 0 1px 0 0 oklch(0 0 0 / 4%) inset, 0 6px 20px -10px oklch(0.3 0.04 260 / 18%);
+  --shadow-glow: 0 10px 30px -12px oklch(0.58 0.18 262 / 30%);
+  --shadow-elev: 0 20px 60px -20px oklch(0.3 0.04 260 / 20%);
+  --hairline: inset 0 0 0 1px oklch(0.2 0.02 258 / 8%);
 }
 
 .dark {
-  /* Premium dark — graphite + amber accent */
-  --background: oklch(0.16 0.012 250);
-  --foreground: oklch(0.97 0.005 240);
-  --surface: oklch(0.205 0.013 250);
-  --surface-elevated: oklch(0.235 0.014 250);
-  --card: oklch(0.205 0.013 250);
-  --card-foreground: oklch(0.97 0.005 240);
-  --popover: oklch(0.22 0.013 250);
-  --popover-foreground: oklch(0.97 0.005 240);
-  --primary: oklch(0.78 0.14 70);
-  --primary-foreground: oklch(0.18 0.02 70);
-  --secondary: oklch(0.27 0.015 250);
+  /* Dark — graphite + signal blue */
+  --background: oklch(0.155 0.011 258);
+  --foreground: oklch(0.965 0.004 240);
+  --surface: oklch(0.195 0.013 258);
+  --surface-elevated: oklch(0.225 0.014 258);
+  --card: oklch(0.195 0.013 258);
+  --card-foreground: oklch(0.965 0.004 240);
+  --popover: oklch(0.21 0.013 258);
+  --popover-foreground: oklch(0.965 0.004 240);
+  --primary: oklch(0.72 0.16 258);          /* electric signal blue */
+  --primary-foreground: oklch(0.12 0.02 258);
+  --secondary: oklch(0.26 0.014 258);
   --secondary-foreground: oklch(0.96 0.005 240);
-  --muted: oklch(0.25 0.012 250);
-  --muted-foreground: oklch(0.68 0.015 250);
-  --accent: oklch(0.3 0.02 250);
+  --muted: oklch(0.24 0.012 258);
+  --muted-foreground: oklch(0.68 0.014 258);
+  --accent: oklch(0.3 0.03 262);
   --accent-foreground: oklch(0.97 0.005 240);
-  --destructive: oklch(0.62 0.21 25);
+  --destructive: oklch(0.65 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.7 0.15 155);
+  --success: oklch(0.75 0.16 155);
   --success-foreground: oklch(0.15 0.02 155);
-  --warning: oklch(0.78 0.14 70);
+  --warning: oklch(0.82 0.15 75);
   --warning-foreground: oklch(0.18 0.02 70);
-  --info: oklch(0.7 0.12 230);
+  --info: oklch(0.75 0.13 230);
   --info-foreground: oklch(0.15 0.02 230);
-  --border: oklch(0.3 0.012 250 / 60%);
-  --input: oklch(0.27 0.013 250);
-  --ring: oklch(0.78 0.14 70 / 60%);
+  --border: oklch(0.32 0.012 258 / 55%);
+  --input: oklch(0.27 0.013 258);
+  --ring: oklch(0.72 0.16 258 / 60%);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.78 0.14 70), oklch(0.7 0.16 45));
-  --gradient-surface: linear-gradient(180deg, oklch(0.22 0.013 250), oklch(0.18 0.012 250));
-  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 4%) inset, 0 8px 24px -12px oklch(0 0 0 / 50%);
-  --shadow-glow: 0 8px 32px -8px oklch(0.78 0.14 70 / 35%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.75 0.17 258), oklch(0.55 0.2 280));
+  --gradient-surface: linear-gradient(180deg, oklch(0.22 0.013 258), oklch(0.17 0.012 258));
+  --gradient-mesh:
+    radial-gradient(55% 40% at 8% 0%, oklch(0.72 0.16 258 / 14%), transparent 60%),
+    radial-gradient(45% 35% at 100% 10%, oklch(0.7 0.16 200 / 10%), transparent 60%),
+    radial-gradient(40% 40% at 60% 100%, oklch(0.5 0.2 300 / 10%), transparent 65%);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 5%) inset, 0 8px 28px -14px oklch(0 0 0 / 55%);
+  --shadow-glow: 0 10px 40px -10px oklch(0.72 0.16 258 / 45%);
+  --shadow-elev: 0 24px 80px -24px oklch(0 0 0 / 60%);
+  --hairline: inset 0 0 0 1px oklch(1 0 0 / 6%);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html, body { background-color: var(--color-background); color: var(--color-foreground); -webkit-tap-highlight-color: transparent; }
-  body { font-family: var(--font-display); font-feature-settings: "cv11", "ss01"; }
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-tap-highlight-color: transparent;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-display);
+    font-feature-settings: "cv11", "ss01", "ss03";
+    background-image: var(--gradient-mesh);
+    background-attachment: fixed;
+  }
   h1, h2, h3, h4 { letter-spacing: -0.02em; }
+  h1 { letter-spacing: -0.035em; }
+}
+
+/* -----------------------------------------------------------------
+ * Motion — every animation has intention
+ * ----------------------------------------------------------------- */
+@keyframes htc-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.015); opacity: 0.98; }
+}
+@keyframes htc-pulse-dot {
+  0%   { box-shadow: 0 0 0 0   oklch(0.72 0.16 258 / 55%); }
+  70%  { box-shadow: 0 0 0 10px oklch(0.72 0.16 258 / 0%); }
+  100% { box-shadow: 0 0 0 0   oklch(0.72 0.16 258 / 0%); }
+}
+@keyframes htc-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes htc-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes htc-mesh-drift {
+  0%   { transform: translate3d(0,0,0); }
+  50%  { transform: translate3d(-1.2%, 0.8%, 0); }
+  100% { transform: translate3d(0,0,0); }
 }
 
 @layer utilities {
   .surface { background: var(--surface); }
   .surface-elevated { background: var(--surface-elevated); }
   .gradient-primary { background: var(--gradient-primary); }
+  .gradient-mesh { background-image: var(--gradient-mesh); }
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-glow { box-shadow: var(--shadow-glow); }
+  .shadow-elev { box-shadow: var(--shadow-elev); }
+  .hairline { box-shadow: var(--hairline); }
   .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
   .safe-top { padding-top: max(env(safe-area-inset-top), 0.5rem); }
+
+  /* Glass surfaces — the core visual language */
+  .glass {
+    background: color-mix(in oklab, var(--surface) 62%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--surface-elevated) 78%, transparent);
+    backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+    box-shadow: var(--hairline), var(--shadow-elev);
+  }
+  .glass-nav {
+    background: color-mix(in oklab, var(--background) 70%, transparent);
+    backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  /* Live signal — Steward pulse */
+  .pulse-dot {
+    animation: htc-pulse-dot 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .animate-breathe { animation: htc-breathe 6s ease-in-out infinite; }
+  .animate-rise { animation: htc-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--foreground) 8%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: htc-shimmer 1.8s linear infinite;
+  }
+
+  /* Numeric readouts — tabular figures for aliveness without jitter */
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+  /* Hairline separator for dense info rows */
+  .divider-hairline { border-color: color-mix(in oklab, var(--border) 60%, transparent); }
 }
 
 /* Customer portal — lighter, friendlier theme */

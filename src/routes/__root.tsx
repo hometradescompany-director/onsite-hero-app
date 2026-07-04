@@ -48,11 +48,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#1a1d24" },
-      { title: "Home Trades Co — Jobs CRM" },
-      { name: "description", content: "Mobile CRM for residential maintenance and renovation jobs." },
+      { name: "theme-color", content: "#0f1216" },
+      { title: "HTC Hub — Operating system for construction" },
+      {
+        name: "description",
+        content:
+          "HTC Hub is the event-driven operating system for residential construction: properties, jobs, quotes, customers and the Steward event spine — alive, connected, engineered.",
+      },
+      { property: "og:title", content: "HTC Hub — Operating system for construction" },
+      { property: "og:description", content: "Alive, connected, engineered. The procedural OS for residential trades." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
+      },
+      { rel: "stylesheet", href: appCss },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -60,19 +76,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Dark-first: default to dark unless the user explicitly picked light.
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    const saved = localStorage.getItem('htc-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = saved || (prefersDark ? 'dark' : 'light');
+    var saved = localStorage.getItem('htc-theme');
+    var theme = saved || 'dark';
     if (theme === 'dark') document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a1d24' : '#f5f5f7');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f1216' : '#f6f7fa');
   } catch (e) {}
 })();
 `;
+
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
