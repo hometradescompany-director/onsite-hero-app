@@ -1,7 +1,8 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Home, Users, FileText, Hammer, Sparkles } from "lucide-react";
+import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { toast } from "sonner";
 
 const tabs = [
   { to: "/dashboard", label: "Today", icon: Home },
@@ -11,20 +12,73 @@ const tabs = [
   { to: "/more", label: "More", icon: Sparkles },
 ];
 
+// Fires the same shortcut the CommandPalette listens for, so external
+// affordances (search button, quick-create button) open the palette.
+function openPalette() {
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+}
+
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) => (to === "/dashboard" ? path === "/dashboard" : path.startsWith(to));
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <main className="flex-1 pb-24">
+      {/* Global glass top bar — universal search, notifications, quick create */}
+      <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
+        <div className="max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
+          <div className="flex items-center gap-1.5 pr-1">
+            <span className="grid place-items-center h-8 w-8 rounded-xl gradient-primary text-primary-foreground shadow-glow">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <span className="font-bold tracking-tight text-[15px]">HTC</span>
+          </div>
+          <button
+            onClick={openPalette}
+            className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition"
+            aria-label="Search HTC Hub"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="flex-1 text-left truncate">Search everything…</span>
+            <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/60 border border-border/60">⌘K</kbd>
+          </button>
+          <button
+            onClick={() => toast.info("Notifications inbox — coming next", { description: "Steward will surface priority events here." })}
+            className="relative grid place-items-center h-9 w-9 rounded-xl glass text-muted-foreground hover:text-foreground transition"
+            aria-label="Notifications"
+          >
+            <Bell className="h-4 w-4" />
+            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary pulse-dot" />
+          </button>
+          <button
+            onClick={openPalette}
+            className="grid place-items-center h-9 w-9 rounded-xl gradient-primary text-primary-foreground shadow-glow active:scale-95 transition"
+            aria-label="Quick create"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 pb-28">
         <Outlet />
       </main>
 
       <ThemeToggle />
       <CommandPalette />
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 safe-bottom border-t border-border bg-background/85 backdrop-blur-xl">
+      {/* Aaron — the ambient AI presence. Quiet, always available. */}
+      <button
+        onClick={() => toast("Aaron is warming up", { description: "Ambient AI assistant · full presence in Phase 2." })}
+        className="fixed bottom-24 right-4 z-40 h-12 w-12 rounded-full glass-strong grid place-items-center text-primary hover:text-primary-foreground hover:bg-primary/90 hover:border-primary transition-all shadow-glow active:scale-95"
+        aria-label="Ask Aaron"
+      >
+        <Bot className="h-5 w-5" />
+        <span className="sr-only">Aaron — HTC Hub AI</span>
+      </button>
+
+      {/* Bottom tab bar — glass, breathes with active tab */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 safe-bottom border-t border-border/60 glass-nav">
         <ul className="grid grid-cols-5 max-w-md mx-auto">
           {tabs.map((t) => {
             const active = isActive(t.to);
@@ -38,8 +92,8 @@ export function AppShell() {
                   }`}
                 >
                   <span
-                    className={`grid place-items-center h-9 w-9 rounded-xl transition-all ${
-                      active ? "gradient-primary text-primary-foreground shadow-glow" : "bg-transparent"
+                    className={`grid place-items-center h-9 w-9 rounded-xl transition-all duration-300 ${
+                      active ? "gradient-primary text-primary-foreground shadow-glow scale-105" : "bg-transparent"
                     }`}
                   >
                     <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
