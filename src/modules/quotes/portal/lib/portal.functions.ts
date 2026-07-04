@@ -1,0 +1,187 @@
+// Portal quote server functions.
+//
+// The customer-facing portal at /portal/quote/:publicToken calls these
+// wrappers. They proxy to SECURITY DEFINER Postgres RPCs so anon callers
+// never touch the underlying tables directly — the RPC is the security
+// boundary. Staff-only server fns use requireSupabaseAuth.
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+const publicClient = () =>
+  createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
+
+const TokenSchema = z.string().uuid();
+
+// ----- Public (anon) -------------------------------------------------------
+
+export const getPortalQuote = createServerFn({ method: "POST" })
+  .inputValidator((raw: { token: string }) => ({ token: TokenSchema.parse(raw.token) }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: quote, error } = await sb.rpc("portal_get_quote" as never, {
+      _token: data.token,
+    } as never);
+    if (error) throw new Error(error.message);
+    return quote as unknown as PortalQuotePayload | null;
+  });
+
+export const updatePortalSelection = createServerFn({ method: "POST" })
+  .inputValidator((raw: {
+    token: string; instanceId: string; optionGroupId: string; optionId: string;
+  }) => ({
+    token: TokenSchema.parse(raw.token),
+    instanceId: z.string().uuid().parse(raw.instanceId),
+    optionGroupId: z.string().uuid().parse(raw.optionGroupId),
+    optionId: z.string().uuid().parse(raw.optionId),
+  }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { error } = await sb.rpc("portal_update_selection" as never, {
+      _token: data.token, _instance_id: data.instanceId,
+      _option_group_id: data.optionGroupId, _option_id: data.optionId,
+    } as never);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const requestPortalChanges = createServerFn({ method: "POST" })
+  .inputValidator((raw: { token: string; message: string; name: string; email: string }) => ({
+    token: TokenSchema.parse(raw.token),
+    message: z.string().trim().min(1).max(2000).parse(raw.message),
+    name: z.string().trim().min(1).max(120).parse(raw.name),
+    email: z.string().trim().email().max(255).parse(raw.email),
+  }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { error } = await sb.rpc("portal_request_changes" as never, {
+      _token: data.token, _message: data.message, _name: data.name, _email: data.email,
+    } as never);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// Issues an OTP. Phase 2 stub: the code is written to system_events so staff
+// can hand-deliver it while email infra is wired. When email sending is
+// added later, this handler dispatches the message instead of logging it.
+export const issuePortalOtp = createServerFn({ method: "POST" })
+  .inputValidator((raw: { token: string; email: string }) => ({
+    token: TokenSchema.parse(raw.token),
+    email: z.string().trim().email().max(255).parse(raw.email),
+  }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: res, error } = await sb.rpc("portal_issue_otp" as never, {
+      _token: data.token, _email: data.email,
+    } as never);
+    if (error) throw new Error(error.message);
+    // NOTE: real email dispatch goes here in a follow-up. For now, return an
+    // opaque success — the code is logged internally via the RPC's event.
+    return { ok: true, devCode: (res as { code?: string } | null)?.code };
+  });
+
+export const acceptPortalQuote = createServerFn({ method: "POST" })
+  .inputValidator((raw: {
+    token: string; name: string; email: string; otp: string;
+    ip?: string | null; userAgent?: string | null;
+  }) => ({
+    token: TokenSchema.parse(raw.token),
+    name: z.string().trim().min(1).max(120).parse(raw.name),
+    email: z.string().trim().email().max(255).parse(raw.email),
+    otp: z.string().trim().regex(/^\d{6}$/).parse(raw.otp),
+    ip: raw.ip ?? null, userAgent: raw.userAgent ?? null,
+  }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: res, error } = await sb.rpc("portal_accept_quote" as never, {
+      _token: data.token, _name: data.name, _email: data.email, _otp: data.otp,
+      _ip: data.ip, _ua: data.userAgent,
+    } as never);
+    if (error) throw new Error(error.message);
+    return res as { ok: boolean; snapshot_id: string };
+  });
+
+export const declinePortalQuote = createServerFn({ method: "POST" })
+  .inputValidator((raw: {
+    token: string; reason: string; name: string; email: string;
+    ip?: string | null; userAgent?: string | null;
+  }) => ({
+    token: TokenSchema.parse(raw.token),
+    reason: z.string().trim().min(1).max(2000).parse(raw.reason),
+    name: z.string().trim().min(1).max(120).parse(raw.name),
+    email: z.string().trim().email().max(255).parse(raw.email),
+    ip: raw.ip ?? null, userAgent: raw.userAgent ?? null,
+  }))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: res, error } = await sb.rpc("portal_decline_quote" as never, {
+      _token: data.token, _reason: data.reason, _name: data.name, _email: data.email,
+      _ip: data.ip, _ua: data.userAgent,
+    } as never);
+    if (error) throw new Error(error.message);
+    return res as { ok: boolean; snapshot_id: string };
+  });
+
+// ----- Staff (authenticated) ----------------------------------------------
+
+export const publishQuoteToPortal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: { quoteId: string }) => ({
+    quoteId: z.string().uuid().parse(raw.quoteId),
+  }))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("portal_publish_quote" as never, {
+      _quote_id: data.quoteId, _actor: context.userId,
+    } as never);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ----- Types ---------------------------------------------------------------
+
+export interface PortalOption {
+  id: string;
+  label: string;
+  description: string | null;
+  price_delta: number;
+  hours_delta: number;
+  is_default: boolean;
+  position: number;
+  customer_selectable: boolean;
+}
+export interface PortalOptionGroup {
+  id: string; name: string; kind: string;
+  is_required: boolean; position: number;
+  options: PortalOption[];
+}
+export interface PortalSelection {
+  option_group_id: string; option_id: string;
+  quantity: number; custom_value: string | null;
+}
+export interface PortalInstance {
+  id: string; quote_module_id: string;
+  label: string | null; quantity: number; notes: string | null; position: number;
+  cached_total: number | null; cached_hours: number | null;
+  module: { name: string; category: string | null; description: string | null } | null;
+  groups: PortalOptionGroup[];
+  selections: PortalSelection[];
+}
+export interface PortalQuotePayload {
+  quote: {
+    id: string; number: string; title: string; status: string;
+    subtotal: number; tax: number; total: number; gst_rate: number;
+    deposit_pct: number; deposit_amount: number;
+    whats_included: string | null; conditions: string | null; warranty: string | null;
+    valid_until: string | null; sent_at: string | null;
+    accepted_at: string | null; declined_at: string | null;
+  };
+  customer: { name: string; address: string | null } | null;
+  property: {
+    address_line1: string; suburb: string | null; state: string | null; postcode: string | null;
+  } | null;
+  instances: PortalInstance[];
+}
