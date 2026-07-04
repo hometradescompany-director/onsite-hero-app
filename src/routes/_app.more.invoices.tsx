@@ -40,15 +40,19 @@ function InvoicesPage() {
                   <p className="text-[11px] text-muted-foreground">Deposit paid: {fmtMoney(i.depositPaid)}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => {
+                  <PermissionButton
+                    permission="invoice.send"
+                    entityType="invoice"
+                    entityId={i.id}
+                    approvalReason={`Record payment for ${i.number}`}
+                    onAction={() => {
                       const amt = parseFloat(prompt("Amount paid?", String(balance)) || "0");
                       if (!amt) return;
                       const fullyPaid = i.depositPaid + amt >= i.amount;
                       store.set((s) => ({ ...s, invoices: s.invoices.map((x) => x.id === i.id ? { ...x, depositPaid: x.depositPaid + amt, paid: x.depositPaid + amt >= x.amount } : x) }));
                       recordEvent({ name: fullyPaid ? "invoice.paid" : "invoice.payment_received", pillar: "operations", cellKind: "invoice", cellId: i.id, payload: { number: i.number, amount: amt, total: i.amount } });
                     }}
-                    className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-semibold">Record payment</button>
+                    className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-semibold">Record payment</PermissionButton>
                 </div>
               </div>
             </div>
