@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Plus } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
+import { PermissionButton } from "@/modules/permissions";
 
 export const Route = createFileRoute("/_app/more/invoices")({ component: InvoicesPage });
 
