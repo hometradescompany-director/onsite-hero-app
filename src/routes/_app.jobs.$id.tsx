@@ -75,17 +75,24 @@ function JobDetail() {
             <span className="text-xs text-muted-foreground">{fmtDate(job.scheduledFor)} · {fmtTime(job.scheduledFor)}</span>
           </div>
           <div className="grid grid-cols-5 gap-1.5">
-            {JOB_STATUSES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatus(s)}
-                className={`text-[10px] font-medium py-1.5 rounded-lg border transition ${
-                  job.status === s ? "gradient-primary text-primary-foreground border-transparent" : "bg-secondary border-border text-muted-foreground"
-                }`}
-              >
-                {s.split(" ")[0]}
-              </button>
-            ))}
+            {JOB_STATUSES.map((s) => {
+              const permKey = s === "Completed" ? "job.complete" : "job.schedule";
+              return (
+                <PermissionButton
+                  key={s}
+                  permission={permKey}
+                  entityType="job"
+                  entityId={id}
+                  approvalReason={`Set job "${job.title}" to ${s}`}
+                  onAction={() => setStatus(s)}
+                  className={`text-[10px] font-medium py-1.5 rounded-lg border transition ${
+                    job.status === s ? "gradient-primary text-primary-foreground border-transparent" : "bg-secondary border-border text-muted-foreground"
+                  }`}
+                >
+                  {s.split(" ")[0]}
+                </PermissionButton>
+              );
+            })}
           </div>
         </div>
 
