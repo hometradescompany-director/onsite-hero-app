@@ -55,6 +55,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },
       { to: "/more/assemblies", label: "Assemblies", desc: "SOP-backed build blocks · live-priced", icon: Layers },
       { to: "/more/quote-modules", label: "Quote Modules", desc: "Reusable priced bundles · live-priced", icon: Layers },
+      { to: "/more/module-builder", label: "Module Builder", desc: "Configure Construction Modules · live tree · nested options", icon: Layers },
       { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
       { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
       { to: "/more/task-library", label: "Task Library", desc: "Unified SOPs + templates · one record per task", icon: BookOpen },
