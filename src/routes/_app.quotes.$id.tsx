@@ -9,6 +9,7 @@ import {
   type QuoteSections,
 } from "@/modules/trade-assistant/tools/improve-quote-wording";
 import { recordEvent } from "@/modules/steward";
+import { PermissionButton } from "@/modules/permissions";
 
 export const Route = createFileRoute("/_app/quotes/$id")({
   component: QuoteDetail,
