@@ -95,26 +95,12 @@ function StaffQuoteEditor() {
     <div>
       <PageHeader title={quote.title} subtitle={`${quote.number} · ${quote.status}`} back="/more/live-quotes" />
       <div className="px-4 pt-4 space-y-4">
-        <div className="surface rounded-2xl p-4 border border-border shadow-card flex items-center justify-between">
+        <div className="surface rounded-2xl p-4 border border-border shadow-card flex items-center justify-between gap-3 flex-wrap">
           <div>
             <p className="text-xs text-muted-foreground">Total</p>
             <p className="text-2xl font-semibold">{fmtMoney(total)}</p>
           </div>
-          <div className="flex gap-2">
-            {quote.customer && (
-              <Link
-                to="/portal/$customerId/quotes/$quoteId"
-                params={{ customerId: quote.customer.id, quoteId: quote.id }}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold"
-              >
-                <Eye className="h-3.5 w-3.5" /> Preview
-              </Link>
-            )}
-            <button onClick={sendToCustomer} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl gradient-primary text-primary-foreground text-xs font-semibold">
-              <Send className="h-3.5 w-3.5" /> Mark sent
-            </button>
-          </div>
+          <PortalActions quoteId={id} status={quote.status as string} onPublished={reload} />
         </div>
 
         <section className="space-y-2">
