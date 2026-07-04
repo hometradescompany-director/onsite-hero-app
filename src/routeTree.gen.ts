@@ -73,6 +73,7 @@ import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.p
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as PortalCTokenJobsRouteImport } from './routes/portal.c.$token.jobs'
+import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
 import { Route as PortalCustomerIdQuotesQuoteIdRouteImport } from './routes/portal.$customerId.quotes.$quoteId'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
@@ -402,6 +403,11 @@ const PortalCTokenJobsRoute = PortalCTokenJobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => PortalCTokenRoute,
 } as any)
+const PortalCTokenInvoicesRoute = PortalCTokenInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
 const PortalCustomerIdQuotesQuoteIdRoute =
   PortalCustomerIdQuotesQuoteIdRouteImport.update({
     id: '/$quoteId',
@@ -487,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
@@ -554,6 +561,7 @@ export interface FileRoutesByTo {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
@@ -625,6 +633,7 @@ export interface FileRoutesById {
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/$customerId/quotes/$quoteId': typeof PortalCustomerIdQuotesQuoteIdRoute
+  '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
@@ -696,6 +705,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/quotes'
     | '/more/document-intake/'
@@ -763,6 +773,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/quotes'
     | '/more/document-intake'
@@ -833,6 +844,7 @@ export interface FileRouteTypes {
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
     | '/portal/$customerId/quotes/$quoteId'
+    | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/quotes'
     | '/_app/more/document-intake/'
@@ -1304,6 +1316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalCTokenJobsRouteImport
       parentRoute: typeof PortalCTokenRoute
     }
+    '/portal/c/$token/invoices': {
+      id: '/portal/c/$token/invoices'
+      path: '/invoices'
+      fullPath: '/portal/c/$token/invoices'
+      preLoaderRoute: typeof PortalCTokenInvoicesRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
     '/portal/$customerId/quotes/$quoteId': {
       id: '/portal/$customerId/quotes/$quoteId'
       path: '/$quoteId'
@@ -1482,12 +1501,14 @@ const PortalCustomerIdRouteWithChildren =
   PortalCustomerIdRoute._addFileChildren(PortalCustomerIdRouteChildren)
 
 interface PortalCTokenRouteChildren {
+  PortalCTokenInvoicesRoute: typeof PortalCTokenInvoicesRoute
   PortalCTokenJobsRoute: typeof PortalCTokenJobsRoute
   PortalCTokenQuotesRoute: typeof PortalCTokenQuotesRoute
   PortalCTokenIndexRoute: typeof PortalCTokenIndexRoute
 }
 
 const PortalCTokenRouteChildren: PortalCTokenRouteChildren = {
+  PortalCTokenInvoicesRoute: PortalCTokenInvoicesRoute,
   PortalCTokenJobsRoute: PortalCTokenJobsRoute,
   PortalCTokenQuotesRoute: PortalCTokenQuotesRoute,
   PortalCTokenIndexRoute: PortalCTokenIndexRoute,
