@@ -173,23 +173,19 @@ function PortalLinkCard({ dbId }: { dbId: string | null }) {
   const [loading, setLoading] = useState(false);
   const [rotating, setRotating] = useState(false);
 
-  // Lazy-load token once we know the DB uuid.
-  useState(() => {
-    if (!dbId || typeof window === "undefined") return undefined;
+  useEffect(() => {
+    if (!dbId) { setToken(null); return; }
+    let cancelled = false;
     setLoading(true);
     import("@/integrations/supabase/client").then(({ supabase }) =>
-      supabase
-        .from("customers")
-        .select("public_token")
-        .eq("id", dbId)
-        .single()
-        .then(({ data }) => {
-          setToken((data as { public_token?: string } | null)?.public_token ?? null);
-          setLoading(false);
-        }),
+      supabase.from("customers").select("public_token").eq("id", dbId).single().then(({ data }) => {
+        if (cancelled) return;
+        setToken((data as { public_token?: string } | null)?.public_token ?? null);
+        setLoading(false);
+      }),
     );
-    return undefined;
-  });
+    return () => { cancelled = true; };
+  }, [dbId]);
 
   const url = token && typeof window !== "undefined" ? `${window.location.origin}/portal/c/${token}` : "";
   const copy = async () => {
