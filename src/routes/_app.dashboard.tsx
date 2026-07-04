@@ -49,7 +49,7 @@ function MissionControl() {
   const depositsOutstanding = jobs.reduce((a, j) => a + Math.max(0, j.depositRequired - j.depositReceived), 0);
   const openLeadValue = leads.filter((l) => l.stage !== "Won" && l.stage !== "Lost").reduce((a, l) => a + l.value, 0);
   const unpaidInvoices = invoices.filter((i) => !i.paid).reduce((a, i) => a + (i.amount - i.depositPaid), 0);
-  const activeJobs = jobs.filter((j) => j.status !== "Completed" && j.status !== "Cancelled").length;
+  const activeJobs = jobs.filter((j) => j.status !== "Invoiced" && j.status !== "On hold").length;
 
   const name = user?.email?.split("@")[0]?.split(".")[0] ?? "";
   const displayName = name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
