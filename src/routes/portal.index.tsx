@@ -1,41 +1,32 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useAuth } from "@/features/auth/AuthProvider";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+// Portal landing — no active token.
+// v1 uses opaque share-link tokens (`/portal/c/:token`); there is no
+// self-service portal home. The legacy signed-in redirect was removed
+// alongside the legacy `/portal/$customerId` tree in Sprint C.
+import { createFileRoute } from "@tanstack/react-router";
+import { ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/portal/")({
-  head: () => ({ meta: [{ title: "Customer portal — Home Trades Co" }] }),
-  component: PortalIndex,
+  head: () => ({
+    meta: [
+      { title: "Customer portal — Home Trades Co" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: PortalLanding,
 });
 
-function PortalIndex() {
-  const nav = useNavigate();
-  const { user, loading, isStaff } = useAuth();
-  const [msg, setMsg] = useState("Loading your portal…");
-
-  useEffect(() => {
-    if (loading) return;
-    if (!user) { nav({ to: "/login" }); return; }
-    if (isStaff) { nav({ to: "/dashboard" }); return; }
-    void (async () => {
-      const { data, error } = await supabase
-        .from("customers")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (error) { toast.error(error.message); setMsg("Could not load portal."); return; }
-      if (data?.id) {
-        nav({ to: "/portal/$customerId", params: { customerId: data.id } });
-      } else {
-        setMsg("Your account isn't linked to a customer record yet. Your tradesperson will link you shortly — please check back, or contact us.");
-      }
-    })();
-  }, [user, loading, isStaff, nav]);
-
+function PortalLanding() {
   return (
-    <div className="min-h-screen grid place-items-center bg-background px-6">
-      <div className="max-w-sm text-center text-sm text-muted-foreground">{msg}</div>
+    <div className="min-h-screen portal-theme grid place-items-center px-6">
+      <div className="max-w-sm text-center space-y-4">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <ShieldCheck className="h-6 w-6" />
+        </div>
+        <h1 className="text-xl font-semibold">Your portal is by invitation</h1>
+        <p className="text-sm text-muted-foreground">
+          Your tradesperson will send you a private link. Open it on any device — no login required.
+        </p>
+      </div>
     </div>
   );
 }
