@@ -3510,6 +3510,10 @@ export type Database = {
       portal_customer_jobs: { Args: { _token: string }; Returns: Json }
       portal_customer_photos: { Args: { _token: string }; Returns: Json }
       portal_customer_quotes: { Args: { _token: string }; Returns: Json }
+      portal_customer_record_view: {
+        Args: { _token: string }
+        Returns: undefined
+      }
       portal_customer_rotate_token: {
         Args: { _customer_id: string }
         Returns: string
