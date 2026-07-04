@@ -30,6 +30,18 @@ export const getCustomerPortal = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => (await callRpc("portal_customer_get", data.token)) as CustomerPortalHome | null);
 
+// Fire-and-forget analytics; never throws to caller.
+export const recordCustomerPortalView = createServerFn({ method: "POST" })
+  .inputValidator(parseToken)
+  .handler(async ({ data }) => {
+    try {
+      await callRpc("portal_customer_record_view", data.token);
+    } catch (e) {
+      console.warn("[portal] record_view failed", (e as Error).message);
+    }
+    return { ok: true };
+  });
+
 export const getCustomerPortalJobs = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => (await callRpc("portal_customer_jobs", data.token)) as PortalJob[] | null);
