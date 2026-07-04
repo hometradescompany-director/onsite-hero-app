@@ -2905,6 +2905,8 @@ export type Database = {
         | "installer"
         | "apprentice"
         | "supplier"
+        | "owner"
+        | "ai_agent"
       comm_channel:
         | "sms"
         | "mms"
@@ -3107,6 +3109,8 @@ export const Constants = {
         "installer",
         "apprentice",
         "supplier",
+        "owner",
+        "ai_agent",
       ],
       comm_channel: [
         "sms",
