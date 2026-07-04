@@ -104,8 +104,10 @@ const PILLARS: Pillar[] = [
     items: [
       { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
       { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
+      { to: "/more/permissions", label: "Mr Permissions", desc: "Roles · matrix · approvals · audit · AI gates", icon: Shield },
     ],
   },
+
 ];
 
 function MorePage() {
