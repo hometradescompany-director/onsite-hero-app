@@ -9,7 +9,7 @@ import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge, toneForJob, toneForLead } from "@/components/StatusBadge";
 import { Mail, MapPin, Phone, Trash2, Link2, ExternalLink, Database, Upload, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { recordEvent } from "@/modules/steward";
 import { NotesPanel, AttachmentsPanel, RelationshipsPanel } from "@/modules/entity-core";
 import { ImportLegacyCustomerDialog } from "@/modules/customers/components/ImportLegacyCustomerDialog";
