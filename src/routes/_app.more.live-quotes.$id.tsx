@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { publishQuoteToPortal } from "@/modules/quotes/portal/lib/portal.functions";
+import { Copy, ExternalLink, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -95,26 +98,12 @@ function StaffQuoteEditor() {
     <div>
       <PageHeader title={quote.title} subtitle={`${quote.number} · ${quote.status}`} back="/more/live-quotes" />
       <div className="px-4 pt-4 space-y-4">
-        <div className="surface rounded-2xl p-4 border border-border shadow-card flex items-center justify-between">
+        <div className="surface rounded-2xl p-4 border border-border shadow-card flex items-center justify-between gap-3 flex-wrap">
           <div>
             <p className="text-xs text-muted-foreground">Total</p>
             <p className="text-2xl font-semibold">{fmtMoney(total)}</p>
           </div>
-          <div className="flex gap-2">
-            {quote.customer && (
-              <Link
-                to="/portal/$customerId/quotes/$quoteId"
-                params={{ customerId: quote.customer.id, quoteId: quote.id }}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold"
-              >
-                <Eye className="h-3.5 w-3.5" /> Preview
-              </Link>
-            )}
-            <button onClick={sendToCustomer} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl gradient-primary text-primary-foreground text-xs font-semibold">
-              <Send className="h-3.5 w-3.5" /> Mark sent
-            </button>
-          </div>
+          <PortalActions quoteId={id} status={quote.status as string} onPublished={reload} />
         </div>
 
         <section className="space-y-2">
@@ -272,5 +261,66 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <span className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1 block">{label}</span>
       {children}
     </label>
+  );
+}
+
+function PortalActions({ quoteId, status, onPublished }: {
+  quoteId: string; status: string; onPublished: () => Promise<void> | void;
+}) {
+  const [token, setToken] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const publish = useServerFn(publishQuoteToPortal);
+
+  useEffect(() => {
+    void supabase.from("quotes").select("public_token").eq("id", quoteId).maybeSingle()
+      .then(({ data }) => setToken((data as { public_token?: string } | null)?.public_token ?? null));
+  }, [quoteId]);
+
+  const url = token ? `${typeof window !== "undefined" ? window.location.origin : ""}/portal/quote/${token}` : null;
+  const published = ["sent","viewed","changes_requested","accepted","declined"].includes(status);
+
+  const handlePublish = async () => {
+    try {
+      setBusy(true);
+      await publish({ data: { quoteId } });
+      toast.success(published ? "Portal link refreshed" : "Published to customer portal");
+      await onPublished();
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+
+  const copyUrl = async () => {
+    if (!url) return;
+    await navigator.clipboard.writeText(url);
+    toast.success("Portal link copied");
+  };
+
+  return (
+    <div className="flex gap-2 flex-wrap items-center">
+      {published && url && (
+        <>
+          <button onClick={copyUrl} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold">
+            <Copy className="h-3.5 w-3.5" /> Copy link
+          </button>
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-xs font-semibold">
+            <ExternalLink className="h-3.5 w-3.5" /> Preview as customer
+          </a>
+        </>
+      )}
+      <button
+        disabled={busy}
+        onClick={handlePublish}
+        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl gradient-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"
+      >
+        <Radio className="h-3.5 w-3.5" /> {published ? "Republish" : "Publish to portal"}
+      </button>
+      <button
+        disabled
+        title="PDF export coming soon"
+        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-muted-foreground opacity-60 cursor-not-allowed"
+      >
+        Export PDF
+      </button>
+    </div>
   );
 }

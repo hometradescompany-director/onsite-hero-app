@@ -1778,6 +1778,8 @@ export type Database = {
         Row: {
           assembly_id: string | null
           created_at: string
+          customer_selectable: boolean
+          customer_visible: boolean
           description: string | null
           hours_delta: number
           id: string
@@ -1794,6 +1796,8 @@ export type Database = {
         Insert: {
           assembly_id?: string | null
           created_at?: string
+          customer_selectable?: boolean
+          customer_visible?: boolean
           description?: string | null
           hours_delta?: number
           id?: string
@@ -1810,6 +1814,8 @@ export type Database = {
         Update: {
           assembly_id?: string | null
           created_at?: string
+          customer_selectable?: boolean
+          customer_visible?: boolean
           description?: string | null
           hours_delta?: number
           id?: string
@@ -1921,6 +1927,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      portal_otp_challenges: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          quote_id: string
+        }
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          quote_id: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          quote_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_otp_challenges_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pricing_templates: {
         Row: {
@@ -2229,6 +2276,7 @@ export type Database = {
           assembly_id: string | null
           description: string
           id: string
+          is_cache: boolean
           materials: Json
           media: Json
           optional_upgrades: Json
@@ -2237,6 +2285,7 @@ export type Database = {
           quote_id: string
           quote_module_id: string | null
           sop_included: string[]
+          source_instance_id: string | null
           source_library_id: string | null
           source_library_kind: string | null
           synced_at: string | null
@@ -2250,6 +2299,7 @@ export type Database = {
           assembly_id?: string | null
           description: string
           id?: string
+          is_cache?: boolean
           materials?: Json
           media?: Json
           optional_upgrades?: Json
@@ -2258,6 +2308,7 @@ export type Database = {
           quote_id: string
           quote_module_id?: string | null
           sop_included?: string[]
+          source_instance_id?: string | null
           source_library_id?: string | null
           source_library_kind?: string | null
           synced_at?: string | null
@@ -2271,6 +2322,7 @@ export type Database = {
           assembly_id?: string | null
           description?: string
           id?: string
+          is_cache?: boolean
           materials?: Json
           media?: Json
           optional_upgrades?: Json
@@ -2279,6 +2331,7 @@ export type Database = {
           quote_id?: string
           quote_module_id?: string | null
           sop_included?: string[]
+          source_instance_id?: string | null
           source_library_id?: string | null
           source_library_kind?: string | null
           synced_at?: string | null
@@ -2307,6 +2360,13 @@ export type Database = {
             columns: ["quote_module_id"]
             isOneToOne: false
             referencedRelation: "quote_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_line_items_source_instance_id_fkey"
+            columns: ["source_instance_id"]
+            isOneToOne: false
+            referencedRelation: "quote_module_instances"
             referencedColumns: ["id"]
           },
         ]
@@ -2568,6 +2628,65 @@ export type Database = {
           },
         ]
       }
+      quote_snapshots: {
+        Row: {
+          accepted_by_email: string | null
+          accepted_by_name: string | null
+          accepted_ip: string | null
+          accepted_user_agent: string | null
+          created_at: string
+          deposit_amount: number | null
+          gst_amount: number | null
+          id: string
+          kind: string
+          module_defs_version: string | null
+          quote_id: string
+          snapshot: Json
+          subtotal: number | null
+          total: number | null
+        }
+        Insert: {
+          accepted_by_email?: string | null
+          accepted_by_name?: string | null
+          accepted_ip?: string | null
+          accepted_user_agent?: string | null
+          created_at?: string
+          deposit_amount?: number | null
+          gst_amount?: number | null
+          id?: string
+          kind: string
+          module_defs_version?: string | null
+          quote_id: string
+          snapshot: Json
+          subtotal?: number | null
+          total?: number | null
+        }
+        Update: {
+          accepted_by_email?: string | null
+          accepted_by_name?: string | null
+          accepted_ip?: string | null
+          accepted_user_agent?: string | null
+          created_at?: string
+          deposit_amount?: number | null
+          gst_amount?: number | null
+          id?: string
+          kind?: string
+          module_defs_version?: string | null
+          quote_id?: string
+          snapshot?: Json
+          subtotal?: number | null
+          total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_snapshots_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_versions: {
         Row: {
           change_summary: string | null
@@ -2601,14 +2720,26 @@ export type Database = {
       quotes: {
         Row: {
           accepted_at: string | null
+          accepted_snapshot_id: string | null
           category: Database["public"]["Enums"]["service_category"] | null
           conditions: string | null
           created_at: string
           created_by: string | null
           customer_id: string
+          decline_reason: string | null
+          declined_at: string | null
+          deposit_amount: number
+          deposit_pct: number
+          first_viewed_at: string | null
+          gst_rate: number
           id: string
+          last_viewed_at: string | null
+          locked_at: string | null
           number: string
           property_id: string | null
+          public_token: string | null
+          revision_of_quote_id: string | null
+          sent_at: string | null
           status: Database["public"]["Enums"]["quote_status"]
           subtotal: number
           tax: number
@@ -2621,14 +2752,26 @@ export type Database = {
         }
         Insert: {
           accepted_at?: string | null
+          accepted_snapshot_id?: string | null
           category?: Database["public"]["Enums"]["service_category"] | null
           conditions?: string | null
           created_at?: string
           created_by?: string | null
           customer_id: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          deposit_amount?: number
+          deposit_pct?: number
+          first_viewed_at?: string | null
+          gst_rate?: number
           id?: string
+          last_viewed_at?: string | null
+          locked_at?: string | null
           number?: string
           property_id?: string | null
+          public_token?: string | null
+          revision_of_quote_id?: string | null
+          sent_at?: string | null
           status?: Database["public"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number
@@ -2641,14 +2784,26 @@ export type Database = {
         }
         Update: {
           accepted_at?: string | null
+          accepted_snapshot_id?: string | null
           category?: Database["public"]["Enums"]["service_category"] | null
           conditions?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          deposit_amount?: number
+          deposit_pct?: number
+          first_viewed_at?: string | null
+          gst_rate?: number
           id?: string
+          last_viewed_at?: string | null
+          locked_at?: string | null
           number?: string
           property_id?: string | null
+          public_token?: string | null
+          revision_of_quote_id?: string | null
+          sent_at?: string | null
           status?: Database["public"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number
@@ -2672,6 +2827,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_revision_of_quote_id_fkey"
+            columns: ["revision_of_quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
         ]
@@ -3328,6 +3490,55 @@ export type Database = {
       }
       normalize_address: { Args: { addr: string }; Returns: string }
       normalize_phone: { Args: { p: string }; Returns: string }
+      portal_accept_quote: {
+        Args: {
+          _email: string
+          _ip: string
+          _name: string
+          _otp: string
+          _token: string
+          _ua: string
+        }
+        Returns: Json
+      }
+      portal_decline_quote: {
+        Args: {
+          _email: string
+          _ip: string
+          _name: string
+          _reason: string
+          _token: string
+          _ua: string
+        }
+        Returns: Json
+      }
+      portal_get_quote: { Args: { _token: string }; Returns: Json }
+      portal_issue_otp: {
+        Args: { _email: string; _token: string }
+        Returns: Json
+      }
+      portal_publish_quote: {
+        Args: { _actor: string; _quote_id: string }
+        Returns: Json
+      }
+      portal_request_changes: {
+        Args: {
+          _email: string
+          _message: string
+          _name: string
+          _token: string
+        }
+        Returns: Json
+      }
+      portal_update_selection: {
+        Args: {
+          _instance_id: string
+          _option_group_id: string
+          _option_id: string
+          _token: string
+        }
+        Returns: Json
+      }
       resolve_or_create_property: {
         Args: {
           _address_line1: string
@@ -3428,7 +3639,15 @@ export type Database = {
         | "request_changes"
         | "ask_question"
         | "revision_published"
-      quote_status: "draft" | "sent" | "accepted" | "declined" | "expired"
+      quote_status:
+        | "draft"
+        | "sent"
+        | "accepted"
+        | "declined"
+        | "expired"
+        | "viewed"
+        | "changes_requested"
+        | "superseded"
       service_category:
         | "roofing"
         | "guttering"
@@ -3640,7 +3859,16 @@ export const Constants = {
         "ask_question",
         "revision_published",
       ],
-      quote_status: ["draft", "sent", "accepted", "declined", "expired"],
+      quote_status: [
+        "draft",
+        "sent",
+        "accepted",
+        "declined",
+        "expired",
+        "viewed",
+        "changes_requested",
+        "superseded",
+      ],
       service_category: [
         "roofing",
         "guttering",

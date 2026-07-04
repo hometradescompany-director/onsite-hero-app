@@ -100,12 +100,16 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "approval.rejected",
   "ai.action_blocked",
   "ai.action_approved",
+  // ---- Portal quote (Phase 2)
+  "quote.portal_published",
+  "quote.portal_viewed",
+  "quote.option_selected_by_customer",
+  "quote.change_requested",
+  "quote.snapshot_locked",
+  "quote.revision_created",
   // ---- System
   "system.boot",
   "system.error",
-
-
-
 ];
 
 const KNOWN_SET: ReadonlySet<string> = new Set(KNOWN_EVENT_NAMES);
