@@ -62,6 +62,7 @@ import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
+import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$token.property'
 import { Route as PortalCTokenPhotosRouteImport } from './routes/portal.c.$token.photos'
 import { Route as PortalCTokenJobsRouteImport } from './routes/portal.c.$token.jobs'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -335,6 +336,11 @@ const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
   path: '/quotes',
   getParentRoute: () => PortalCTokenRoute,
 } as any)
+const PortalCTokenPropertyRoute = PortalCTokenPropertyRouteImport.update({
+  id: '/property',
+  path: '/property',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
 const PortalCTokenPhotosRoute = PortalCTokenPhotosRouteImport.update({
   id: '/photos',
   path: '/photos',
@@ -427,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
+  '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
@@ -487,6 +494,7 @@ export interface FileRoutesByTo {
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
+  '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
+  '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
@@ -613,6 +622,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/photos'
+    | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/more/document-intake/'
     | '/more/properties/'
@@ -673,6 +683,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/photos'
+    | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/more/document-intake'
     | '/more/properties'
@@ -735,6 +746,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
     | '/portal/c/$token/photos'
+    | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/_app/more/document-intake/'
     | '/_app/more/properties/'
@@ -1127,6 +1139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalCTokenQuotesRouteImport
       parentRoute: typeof PortalCTokenRoute
     }
+    '/portal/c/$token/property': {
+      id: '/portal/c/$token/property'
+      path: '/property'
+      fullPath: '/portal/c/$token/property'
+      preLoaderRoute: typeof PortalCTokenPropertyRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
     '/portal/c/$token/photos': {
       id: '/portal/c/$token/photos'
       path: '/photos'
@@ -1289,6 +1308,7 @@ interface PortalCTokenRouteChildren {
   PortalCTokenInvoicesRoute: typeof PortalCTokenInvoicesRoute
   PortalCTokenJobsRoute: typeof PortalCTokenJobsRoute
   PortalCTokenPhotosRoute: typeof PortalCTokenPhotosRoute
+  PortalCTokenPropertyRoute: typeof PortalCTokenPropertyRoute
   PortalCTokenQuotesRoute: typeof PortalCTokenQuotesRoute
   PortalCTokenIndexRoute: typeof PortalCTokenIndexRoute
 }
@@ -1298,6 +1318,7 @@ const PortalCTokenRouteChildren: PortalCTokenRouteChildren = {
   PortalCTokenInvoicesRoute: PortalCTokenInvoicesRoute,
   PortalCTokenJobsRoute: PortalCTokenJobsRoute,
   PortalCTokenPhotosRoute: PortalCTokenPhotosRoute,
+  PortalCTokenPropertyRoute: PortalCTokenPropertyRoute,
   PortalCTokenQuotesRoute: PortalCTokenQuotesRoute,
   PortalCTokenIndexRoute: PortalCTokenIndexRoute,
 }
