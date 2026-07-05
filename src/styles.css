@@ -232,35 +232,78 @@
   .divider-hairline { border-color: color-mix(in oklab, var(--border) 60%, transparent); }
 }
 
-/* Customer portal — lighter, friendlier theme */
+/* Customer portal — "Mission Control": dark, glassmorphic, cinematic */
 .portal-theme {
-  --background: oklch(0.985 0.004 80);
-  --foreground: oklch(0.22 0.02 250);
-  --surface: oklch(1 0 0);
-  --surface-elevated: oklch(0.99 0.005 80);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 250);
-  --primary: oklch(0.55 0.16 35);
-  --primary-foreground: oklch(0.99 0.005 80);
-  --secondary: oklch(0.96 0.01 80);
-  --secondary-foreground: oklch(0.25 0.02 250);
-  --muted: oklch(0.95 0.008 80);
-  --muted-foreground: oklch(0.5 0.015 250);
-  --accent: oklch(0.93 0.02 60);
-  --accent-foreground: oklch(0.25 0.04 35);
-  --border: oklch(0.88 0.008 80 / 80%);
-  --input: oklch(0.94 0.008 80);
-  --ring: oklch(0.55 0.16 35 / 50%);
-  --success: oklch(0.62 0.14 155);
-  --success-foreground: oklch(0.99 0 0);
-  --info: oklch(0.6 0.12 230);
-  --info-foreground: oklch(0.99 0 0);
-  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.16 40), oklch(0.55 0.17 25));
-  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 60%) inset, 0 6px 20px -10px oklch(0.3 0.04 250 / 18%);
-  --shadow-glow: 0 10px 30px -10px oklch(0.55 0.16 35 / 30%);
+  --background: oklch(0.14 0.02 258);
+  --foreground: oklch(0.97 0.005 250);
+  --surface: oklch(0.19 0.022 258);
+  --surface-elevated: oklch(0.235 0.028 258);
+  --card: oklch(0.19 0.022 258);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.21 0.024 258);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.72 0.16 235);
+  --primary-foreground: oklch(0.12 0.02 258);
+  --secondary: oklch(0.26 0.024 258);
+  --secondary-foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.23 0.022 258);
+  --muted-foreground: oklch(0.7 0.02 250);
+  --accent: oklch(0.32 0.06 235);
+  --accent-foreground: oklch(0.97 0.005 250);
+  --border: oklch(0.35 0.03 258 / 60%);
+  --input: oklch(0.26 0.024 258);
+  --ring: oklch(0.72 0.16 235 / 55%);
+  --success: oklch(0.78 0.19 145);
+  --success-foreground: oklch(0.12 0.02 258);
+  --info: oklch(0.72 0.16 235);
+  --info-foreground: oklch(0.12 0.02 258);
+  --warning: oklch(0.82 0.16 85);
+  --destructive: oklch(0.66 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --gradient-primary: linear-gradient(135deg, oklch(0.72 0.16 235), oklch(0.78 0.19 145));
+  --gradient-mesh:
+    radial-gradient(1200px 700px at 20% -10%, oklch(0.32 0.09 235 / 55%), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, oklch(0.28 0.09 195 / 45%), transparent 65%),
+    radial-gradient(700px 500px at 50% 100%, oklch(0.24 0.07 260 / 60%), transparent 70%);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 6%) inset, 0 10px 40px -18px oklch(0 0 0 / 60%);
+  --shadow-glow: 0 0 0 1px oklch(0.72 0.16 235 / 25%), 0 20px 60px -20px oklch(0.72 0.16 235 / 40%);
   background: var(--background);
+  background-image: var(--gradient-mesh);
+  background-attachment: fixed;
   color: var(--foreground);
   min-height: 100vh;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.portal-theme .glass {
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 100%, transparent);
+}
+.portal-theme .glass-strong {
+  background: color-mix(in oklab, var(--surface-elevated) 75%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid color-mix(in oklab, var(--border) 100%, transparent);
+}
+.portal-theme .hairline { border-color: color-mix(in oklab, var(--border) 70%, transparent); }
+.portal-theme .text-signal { color: oklch(0.85 0.18 200); }
+.portal-theme .text-lime { color: oklch(0.86 0.2 140); }
+
+@keyframes portal-pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+.portal-theme .pulse-ring { animation: portal-pulse-ring 3.6s ease-in-out infinite; }
+
+@keyframes portal-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
+}
+.portal-theme .scanline::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent, oklch(0.72 0.16 235 / 22%), transparent);
+  height: 22%;
+  animation: portal-scan 7s linear infinite;
+  pointer-events: none;
 }
