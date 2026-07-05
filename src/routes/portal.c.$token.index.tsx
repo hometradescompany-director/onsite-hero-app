@@ -1,26 +1,32 @@
+// Home control centre — the first thing customers see.
+// Layered stack: hero stage · health ring + next actions · timeline preview.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense, useEffect } from "react";
-import { Hammer, FileText, Receipt, Image as ImageIcon, ShieldCheck } from "lucide-react";
+import { Suspense, useEffect, useMemo } from "react";
+import { AlertCircle, ArrowRight, Calendar, CheckCircle2, FileText, Receipt } from "lucide-react";
 import {
   getCustomerPortal,
   getCustomerPortalInvoices,
   getCustomerPortalQuotes,
   recordCustomerPortalView,
 } from "@/modules/customer-portal/lib/portal.functions";
+import { PortalHeroStage } from "@/modules/customer-portal/components/PortalHeroStage";
+import { PropertyHealthRing } from "@/modules/customer-portal/components/PropertyHealthRing";
 
 export const Route = createFileRoute("/portal/c/$token/")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: () => (
-    <Suspense fallback={<div className="text-sm text-muted-foreground">Loading…</div>}>
+    <Suspense fallback={<div className="text-sm text-muted-foreground py-12 text-center">Loading control centre…</div>}>
       <PortalHome />
     </Suspense>
   ),
 });
 
 const fmtMoney = (n: number | null | undefined) =>
-  typeof n === "number" ? `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : "—";
+  typeof n === "number"
+    ? new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(n)
+    : "—";
 
 function PortalHome() {
   const { token } = Route.useParams();
@@ -29,9 +35,7 @@ function PortalHome() {
   const loadInvoices = useServerFn(getCustomerPortalInvoices);
   const recordView = useServerFn(recordCustomerPortalView);
 
-  useEffect(() => {
-    recordView({ data: { token } }).catch(() => {});
-  }, [token, recordView]);
+  useEffect(() => { recordView({ data: { token } }).catch(() => {}); }, [token, recordView]);
 
   const home = useSuspenseQuery({
     queryKey: ["portal-customer", token],
@@ -49,53 +53,175 @@ function PortalHome() {
     staleTime: 30_000,
   }).data ?? [];
 
-  const pendingQuote = quotes.find((q) => q.status === "sent" || q.status === "viewed");
   const owing = invoices.reduce((a, i) => a + Math.max(0, Number(i.balance_due ?? i.total ?? 0)), 0);
+  const pendingQuote = quotes.find((q) => q.status === "sent" || q.status === "viewed");
+  const overdueInvoice = invoices.find((i) => i.balance_due && Number(i.balance_due) > 0);
+
+  // Rough health derivation — replace with server-computed once modelled.
+  const score = useMemo(() => {
+    let s = 92;
+    if (pendingQuote) s -= 6;
+    if (overdueInvoice) s -= 14;
+    if (home.counts.jobs > 3) s -= 4;
+    return Math.max(35, s);
+  }, [pendingQuote, overdueInvoice, home.counts.jobs]);
+
+  const first = home.customer.name.split(" ")[0] ?? home.customer.name;
+  const address = home.customer.address ?? home.properties[0]?.address_line1 ?? null;
+
+  const actions: Array<{ icon: any; tone: string; label: string; sub: string; to: string }> = [];
+  if (pendingQuote?.public_token) {
+    actions.push({
+      icon: FileText, tone: "text-[var(--primary)]",
+      label: "Review your quote",
+      sub: `${pendingQuote.title} · ${fmtMoney(Number(pendingQuote.total))}`,
+      to: `/portal/quote/${pendingQuote.public_token}`,
+    });
+  }
+  if (owing > 0) {
+    actions.push({
+      icon: Receipt, tone: "text-[var(--warning)]",
+      label: `${fmtMoney(owing)} outstanding`,
+      sub: `${invoices.filter((i) => Number(i.balance_due ?? 0) > 0).length} invoice${invoices.length === 1 ? "" : "s"} awaiting payment`,
+      to: `/portal/c/${token}/invoices`,
+    });
+  }
+  if (home.counts.jobs > 0 && actions.length < 3) {
+    actions.push({
+      icon: Calendar, tone: "text-[var(--success)]",
+      label: "Track your projects",
+      sub: `${home.counts.jobs} on record · latest updates inside`,
+      to: `/portal/c/${token}/jobs`,
+    });
+  }
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-3xl bg-[var(--surface)] border border-border shadow-card p-5">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your portal</p>
-        <h2 className="text-lg font-semibold mt-1">Welcome back</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          {home.counts.jobs} job{home.counts.jobs === 1 ? "" : "s"} · {home.counts.quotes} quote{home.counts.quotes === 1 ? "" : "s"} · {home.counts.invoices} invoice{home.counts.invoices === 1 ? "" : "s"} on record
-        </p>
-      </section>
+    <div className="space-y-4">
+      <PortalHeroStage firstName={first} addressLine={address}>
+        <div className="flex items-end justify-between gap-3 pt-6">
+          <div className="text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+            Property snapshot
+          </div>
+          <Link
+            to="/portal/c/$token/property"
+            params={{ token } as any}
+            className="text-[11px] uppercase tracking-widest text-signal inline-flex items-center gap-1 glass px-2.5 py-1 rounded-full"
+          >
+            Open twin <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+      </PortalHeroStage>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Tile to="/portal/c/$token/quotes" icon={FileText} label="Quotes"
-          value={pendingQuote ? "Action needed" : `${quotes.length} on file`} highlight={!!pendingQuote} />
-        <Tile to="/portal/c/$token/invoices" icon={Receipt} label="Balance"
-          value={owing > 0 ? `${fmtMoney(owing)} owing` : "All paid"} highlight={owing > 0} />
-        <Tile to="/portal/c/$token/photos" icon={ImageIcon} label="Photos" value="View gallery" />
-        <Tile to="/portal/c/$token/documents" icon={ShieldCheck} label="Docs & warranty" value="View files" />
-      </div>
-
-      <Link to="/portal/c/$token/jobs" params={{ token } as any}
-        className="flex items-center justify-between rounded-2xl bg-[var(--surface)] border border-border p-4">
-        <div className="flex items-center gap-3">
-          <span className="h-9 w-9 rounded-xl bg-[var(--accent)] grid place-items-center text-[var(--accent-foreground)]">
-            <Hammer className="h-4 w-4" />
-          </span>
-          <div>
-            <p className="text-sm font-medium">All your jobs</p>
-            <p className="text-[11px] text-muted-foreground">{home.counts.jobs} on record</p>
+      {/* Health + counts */}
+      <section className="glass-strong rounded-3xl p-4 grid grid-cols-[auto_1fr] gap-4 items-center">
+        <PropertyHealthRing score={score} />
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Property health index</p>
+          <p className="text-sm font-semibold mt-1">Everything is holding well.</p>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            <Stat label="Projects" value={home.counts.jobs} />
+            <Stat label="Quotes" value={home.counts.quotes} />
+            <Stat label="Invoices" value={home.counts.invoices} />
           </div>
         </div>
-        <span className="text-xs text-muted-foreground">View →</span>
-      </Link>
+      </section>
+
+      {/* Priority actions */}
+      <section>
+        <SectionEyebrow title="Next actions" hint={actions.length === 0 ? "You're all clear" : `${actions.length} to review`} />
+        {actions.length === 0 ? (
+          <div className="glass rounded-2xl p-5 flex items-center gap-3">
+            <CheckCircle2 className="h-5 w-5 text-[var(--success)]" />
+            <div>
+              <p className="text-sm font-semibold">Nothing needs you right now.</p>
+              <p className="text-xs text-muted-foreground">We'll ping you the moment something changes.</p>
+            </div>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {actions.map((a) => (
+              <li key={a.label}>
+                <Link
+                  to={a.to as any}
+                  params={{ token } as any}
+                  className="glass-strong rounded-2xl p-4 flex items-center gap-3 active:scale-[0.99] transition-transform"
+                >
+                  <span className={`h-10 w-10 rounded-xl glass grid place-items-center ${a.tone}`}>
+                    <a.icon className="h-5 w-5" />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold truncate">{a.label}</p>
+                    <p className="text-xs text-muted-foreground truncate">{a.sub}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Timeline preview stub — will pull from system_events next pass */}
+      <section>
+        <SectionEyebrow title="Recent activity" />
+        <div className="glass rounded-2xl divide-y divide-[color-mix(in_oklab,var(--border)_50%,transparent)]">
+          {invoices.slice(0, 2).map((i) => (
+            <TimelineRow
+              key={i.id}
+              icon={Receipt}
+              title={`Invoice ${i.number ?? ""}`.trim()}
+              sub={`${i.status} · ${fmtMoney(Number(i.total))}`}
+              tone="text-signal"
+            />
+          ))}
+          {quotes.slice(0, 2).map((q) => (
+            <TimelineRow
+              key={q.id}
+              icon={FileText}
+              title={q.title}
+              sub={`${q.status} · quote ${q.number ?? ""}`.trim()}
+              tone="text-signal"
+            />
+          ))}
+          {invoices.length === 0 && quotes.length === 0 && (
+            <div className="p-5 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+              <AlertCircle className="h-4 w-4" /> Nothing to show yet.
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
 
-function Tile({ to, icon: Icon, label, value, highlight }: any) {
-  const { token } = Route.useParams();
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <Link to={to} params={{ token } as any}
-      className={`rounded-2xl border p-4 bg-[var(--surface)] ${highlight ? "border-[var(--primary)]/50 shadow-glow" : "border-border"}`}>
-      <Icon className={`h-4 w-4 ${highlight ? "text-[var(--primary)]" : "text-muted-foreground"}`} />
-      <p className="text-[11px] uppercase tracking-wider text-muted-foreground mt-2">{label}</p>
-      <p className={`text-sm font-semibold mt-0.5 ${highlight ? "text-[var(--primary)]" : ""}`}>{value}</p>
-    </Link>
+    <div className="glass rounded-xl px-3 py-2">
+      <p className="text-lg font-bold tabular-nums leading-none">{value}</p>
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">{label}</p>
+    </div>
+  );
+}
+
+function SectionEyebrow({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="flex items-baseline justify-between mb-2 px-1">
+      <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{title}</p>
+      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
+function TimelineRow({ icon: Icon, title, sub, tone }: { icon: any; title: string; sub: string; tone?: string }) {
+  return (
+    <div className="p-4 flex items-center gap-3">
+      <span className={`h-8 w-8 rounded-lg glass grid place-items-center ${tone ?? "text-muted-foreground"}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium truncate">{title || "—"}</p>
+        <p className="text-[11px] text-muted-foreground truncate">{sub}</p>
+      </div>
+    </div>
   );
 }
