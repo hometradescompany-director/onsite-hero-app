@@ -35,6 +35,7 @@ import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.syst
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
+import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
 import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
@@ -199,6 +200,11 @@ const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
 const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
   id: '/more/relationships',
   path: '/more/relationships',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreRegistryRoute = AppMoreRegistryRouteImport.update({
+  id: '/more/registry',
+  path: '/more/registry',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreQuoteModulesRoute = AppMoreQuoteModulesRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
+  '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
+  '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -541,6 +549,7 @@ export interface FileRoutesById {
   '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
+  '/_app/more/registry': typeof AppMoreRegistryRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
@@ -606,6 +615,7 @@ export interface FileRouteTypes {
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
+    | '/more/registry'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
@@ -669,6 +679,7 @@ export interface FileRouteTypes {
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
+    | '/more/registry'
     | '/more/relationships'
     | '/more/services'
     | '/more/supplier-hub'
@@ -732,6 +743,7 @@ export interface FileRouteTypes {
     | '/_app/more/permissions'
     | '/_app/more/property-os'
     | '/_app/more/quote-modules'
+    | '/_app/more/registry'
     | '/_app/more/relationships'
     | '/_app/more/services'
     | '/_app/more/supplier-hub'
@@ -960,6 +972,13 @@ declare module '@tanstack/react-router' {
       path: '/more/relationships'
       fullPath: '/more/relationships'
       preLoaderRoute: typeof AppMoreRelationshipsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/registry': {
+      id: '/_app/more/registry'
+      path: '/more/registry'
+      fullPath: '/more/registry'
+      preLoaderRoute: typeof AppMoreRegistryRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/quote-modules': {
@@ -1253,6 +1272,7 @@ interface AppRouteChildren {
   AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
+  AppMoreRegistryRoute: typeof AppMoreRegistryRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
@@ -1299,6 +1319,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
+  AppMoreRegistryRoute: AppMoreRegistryRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,

@@ -107,6 +107,12 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "quote.change_requested",
   "quote.snapshot_locked",
   "quote.revision_created",
+  // ---- Registry Framework
+  "registry.defined",
+  "registry.promoted",
+  "registry.provenance_recorded",
+  "registry.subscription_changed",
+  "registry.doctrine_violation_detected",
   // ---- System
   "system.boot",
   "system.error",
