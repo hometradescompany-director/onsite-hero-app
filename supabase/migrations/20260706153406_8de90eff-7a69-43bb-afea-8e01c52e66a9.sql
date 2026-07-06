@@ -1,0 +1,1 @@
+ALTER VIEW public.registry_health SET (security_invoker = true);
