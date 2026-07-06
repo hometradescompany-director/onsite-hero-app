@@ -75,10 +75,10 @@ function RegistryConsole() {
 
       <div className="px-4 pt-4 space-y-5">
         <div className="grid grid-cols-4 gap-2.5">
-          <MetricCard label="Live" value={counts.live} icon={<ShieldCheck className="h-4 w-4" />} tone="success" />
-          <MetricCard label="Contract" value={counts.contract} icon={<Sparkles className="h-4 w-4" />} tone="info" />
-          <MetricCard label="Planned" value={counts.planned} icon={<Activity className="h-4 w-4" />} />
-          <MetricCard label="Violations" value={violations.data?.missing?.length ?? 0} icon={<AlertTriangle className="h-4 w-4" />} tone="warning" />
+          <MetricCard label="Live" value={counts.live} icon={ShieldCheck} tone="success" />
+          <MetricCard label="Contract" value={counts.contract} icon={Sparkles} tone="info" />
+          <MetricCard label="Planned" value={counts.planned} icon={Activity} />
+          <MetricCard label="Violations" value={violations.data?.missing?.length ?? 0} icon={AlertTriangle} tone="warning" />
         </div>
 
         {PILLARS.map((p) => {
