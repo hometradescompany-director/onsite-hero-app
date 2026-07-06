@@ -225,12 +225,15 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
 
             <section>
               <SectionHeader eyebrow="Recent" title="Events" live />
-              <EventStream
-                items={(events.data?.events ?? []).map((e) => ({
-                  id: e.id, title: e.name, subtitle: `${e.pillar} · ${e.cell_kind ?? "—"}`, at: e.occurred_at,
-                }))}
-                emptyLabel="No events yet"
-              />
+              <div className="space-y-1.5">
+                {(events.data?.events ?? []).length === 0 && <p className="text-xs text-muted-foreground px-1">No events yet.</p>}
+                {(events.data?.events ?? []).map((e: any) => (
+                  <div key={e.id} className="surface rounded-xl border border-border px-3 py-2 text-xs">
+                    <p className="font-mono truncate">{e.name}</p>
+                    <p className="text-[10px] text-muted-foreground">{e.pillar} · {new Date(e.occurred_at).toLocaleString()}</p>
+                  </div>
+                ))}
+              </div>
             </section>
 
             <section>
