@@ -2965,6 +2965,141 @@ export type Database = {
           },
         ]
       }
+      registry_definitions: {
+        Row: {
+          created_at: string
+          description: string | null
+          duties: Json
+          event_prefix: string | null
+          kind: string
+          name: string
+          owner_module: string | null
+          permission_keys: string[]
+          pillar: string
+          promoted_at: string | null
+          status: string
+          table_names: string[]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duties?: Json
+          event_prefix?: string | null
+          kind: string
+          name: string
+          owner_module?: string | null
+          permission_keys?: string[]
+          pillar: string
+          promoted_at?: string | null
+          status: string
+          table_names?: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duties?: Json
+          event_prefix?: string | null
+          kind?: string
+          name?: string
+          owner_module?: string | null
+          permission_keys?: string[]
+          pillar?: string
+          promoted_at?: string | null
+          status?: string
+          table_names?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      registry_provenance: {
+        Row: {
+          actor_user_id: string | null
+          captured_at: string
+          confidence: number | null
+          created_at: string
+          entity_id: string
+          entity_kind: string
+          id: string
+          metadata: Json
+          source: string
+          source_ref: string | null
+        }
+        Insert: {
+          actor_user_id?: string | null
+          captured_at?: string
+          confidence?: number | null
+          created_at?: string
+          entity_id: string
+          entity_kind: string
+          id?: string
+          metadata?: Json
+          source: string
+          source_ref?: string | null
+        }
+        Update: {
+          actor_user_id?: string | null
+          captured_at?: string
+          confidence?: number | null
+          created_at?: string
+          entity_id?: string
+          entity_kind?: string
+          id?: string
+          metadata?: Json
+          source?: string
+          source_ref?: string | null
+        }
+        Relationships: []
+      }
+      registry_subscriptions: {
+        Row: {
+          created_at: string
+          event_pattern: string
+          handler: string | null
+          id: string
+          is_active: boolean
+          notes: string | null
+          registry_kind: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          event_pattern: string
+          handler?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          registry_kind: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_pattern?: string
+          handler?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          registry_kind?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registry_subscriptions_registry_kind_fkey"
+            columns: ["registry_kind"]
+            isOneToOne: false
+            referencedRelation: "registry_definitions"
+            referencedColumns: ["kind"]
+          },
+          {
+            foreignKeyName: "registry_subscriptions_registry_kind_fkey"
+            columns: ["registry_kind"]
+            isOneToOne: false
+            referencedRelation: "registry_health"
+            referencedColumns: ["kind"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           conditions_json: Json
@@ -3406,6 +3541,39 @@ export type Database = {
           id: string | null
           kind: string | null
           name: string | null
+        }
+        Relationships: []
+      }
+      registry_health: {
+        Row: {
+          event_count: number | null
+          event_prefix: string | null
+          kind: string | null
+          last_event_at: string | null
+          pillar: string | null
+          provenance_count: number | null
+          status: string | null
+          subscription_count: number | null
+        }
+        Insert: {
+          event_count?: never
+          event_prefix?: string | null
+          kind?: string | null
+          last_event_at?: never
+          pillar?: string | null
+          provenance_count?: never
+          status?: string | null
+          subscription_count?: never
+        }
+        Update: {
+          event_count?: never
+          event_prefix?: string | null
+          kind?: string | null
+          last_event_at?: never
+          pillar?: string | null
+          provenance_count?: never
+          status?: string | null
+          subscription_count?: never
         }
         Relationships: []
       }
