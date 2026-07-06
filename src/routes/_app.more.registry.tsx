@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
-import { HtcCard, MetricCard, SectionHeader, LivePulse, EventStream } from "@/components/htc";
+import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
 import { Activity, ShieldCheck, AlertTriangle, Sparkles, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import {
