@@ -5,14 +5,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
-import { Activity, ShieldCheck, AlertTriangle, Sparkles, Plus, X } from "lucide-react";
+import { Activity, ShieldCheck, AlertTriangle, Sparkles, Plus, X, ArrowUpRight, Search } from "lucide-react";
 import { toast } from "sonner";
 import {
   listRegistries, getRegistryDetail, getRegistryHealth,
-  listTablesMissingEventTriggers, listProvenance, listSubscriptions,
-  syncRegistryManifest, birthRegistry,
+  listTablesMissingEventTriggers, listProvenance, listSubscriptions, upsertSubscription,
+  syncRegistryManifest, birthRegistry, graduateRegistry,
   REGISTRY_MANIFEST, scoreContract, DUTY_KEYS, complianceRatio,
-  type RegistryDefinition, type RegistryHealthRow,
+  type RegistryDefinition, type RegistryHealthRow, type RegistryStatus,
 } from "@/modules/registry";
 import { listRecentSystemEvents } from "@/modules/steward";
 
@@ -26,12 +26,15 @@ const STATUS_TONE: Record<RegistryDefinition["status"], string> = {
 };
 
 const PILLARS: RegistryDefinition["pillar"][] = ["operations","intelligence","communications","strategy","steward"];
+const FILTERS: (RegistryStatus | "all")[] = ["all","live","contract","partial","planned"];
 
 function RegistryConsole() {
   const fetchHealth = useServerFn(getRegistryHealth);
   const fetchViolations = useServerFn(listTablesMissingEventTriggers);
   const [selected, setSelected] = useState<string | null>(null);
   const [birthOpen, setBirthOpen] = useState(false);
+  const [filter, setFilter] = useState<RegistryStatus | "all">("all");
+  const [query, setQuery] = useState("");
 
   const health = useQuery({
     queryKey: ["registry-health"],
@@ -57,6 +60,25 @@ function RegistryConsole() {
     return c;
   }, []);
 
+  const globalCompliance = useMemo(() => {
+    let green = 0, total = 0;
+    for (const r of REGISTRY_MANIFEST) {
+      if (r.status === "planned") continue;
+      const cr = complianceRatio(r);
+      green += cr.green; total += cr.total;
+    }
+    return { green, total, pct: total ? Math.round((green / total) * 100) : 0 };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return REGISTRY_MANIFEST.filter((r) => {
+      if (filter !== "all" && r.status !== filter) return false;
+      if (!q) return true;
+      return r.kind.includes(q) || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q);
+    });
+  }, [filter, query]);
+
   return (
     <div className="pb-16">
       <PageHeader
@@ -81,8 +103,41 @@ function RegistryConsole() {
           <MetricCard label="Violations" value={violations.data?.missing?.length ?? 0} icon={AlertTriangle} tone="warning" />
         </div>
 
+        <HtcCard variant="glass" className="p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Global compliance</p>
+            <p className="text-2xl font-semibold tabular-nums">{globalCompliance.pct}<span className="text-sm text-muted-foreground">%</span></p>
+          </div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-400 to-primary transition-all"
+                 style={{ width: `${globalCompliance.pct}%` }} />
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-2 tabular-nums">
+            {globalCompliance.green} / {globalCompliance.total} duties fulfilled across {REGISTRY_MANIFEST.length - counts.planned} non-planned registries.
+          </p>
+        </HtcCard>
+
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search registries…"
+                   className="w-full bg-muted rounded-full pl-9 pr-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary/40" />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {FILTERS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)}
+                    className={`text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border transition ${
+                      filter === f ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground"
+                    }`}>
+              {f}
+            </button>
+          ))}
+        </div>
+
         {PILLARS.map((p) => {
-          const rows = REGISTRY_MANIFEST.filter((r) => r.pillar === p);
+          const rows = filtered.filter((r) => r.pillar === p);
           if (!rows.length) return null;
           return (
             <section key={p}>
@@ -104,8 +159,9 @@ function RegistryConsole() {
         {violations.data?.missing?.length ? (
           <HtcCard variant="glass" className="p-4">
             <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold mb-2">Doctrine violations</p>
+            <p className="text-[11px] text-muted-foreground mb-2">Public tables emitting no events. Attach a trigger, or promote to a registry with an explicit `emits[]` contract.</p>
             <ul className="text-xs space-y-1 text-muted-foreground">
-              {violations.data.missing.map((t) => <li key={t}>· {t}</li>)}
+              {violations.data.missing.map((t) => <li key={t} className="font-mono">· {t}</li>)}
             </ul>
           </HtcCard>
         ) : null}
@@ -168,10 +224,13 @@ function ComplianceRing({ scores, ratio }: { scores: Record<string, "green"|"amb
 }
 
 function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }) {
+  const qc = useQueryClient();
   const getDetail = useServerFn(getRegistryDetail);
   const listSubs = useServerFn(listSubscriptions);
   const listProv = useServerFn(listProvenance);
   const listEvents = useServerFn(listRecentSystemEvents);
+  const graduate = useServerFn(graduateRegistry);
+  const addSub = useServerFn(upsertSubscription);
 
   const detail = useQuery({ queryKey: ["registry", kind], queryFn: () => getDetail({ data: { kind } }) });
   const subs = useQuery({ queryKey: ["registry-subs", kind], queryFn: () => listSubs({ data: { registry_kind: kind } }) });
@@ -179,7 +238,29 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
   const events = useQuery({ queryKey: ["registry-events", kind], queryFn: () => listEvents({ data: { limit: 20, cellKind: kind } as any }) });
 
   const def = detail.data?.definition;
+  const runtimeStatus = (detail.data?.runtime as any)?.status as RegistryStatus | undefined;
   const scores = def ? scoreContract(def.duties) : undefined;
+  const [pattern, setPattern] = useState("");
+
+  const graduateMut = useMutation({
+    mutationFn: () => graduate({ data: { kind } }),
+    onSuccess: (r) => {
+      toast.success(r.alreadyLive ? "Already live." : `${kind} promoted to live.`);
+      qc.invalidateQueries({ queryKey: ["registry"] });
+      qc.invalidateQueries({ queryKey: ["registry-events", kind] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const addSubMut = useMutation({
+    mutationFn: () => addSub({ data: { registry_kind: kind, event_pattern: pattern.trim(), is_active: true } }),
+    onSuccess: () => {
+      toast.success("Subscription added.");
+      setPattern("");
+      qc.invalidateQueries({ queryKey: ["registry-subs", kind] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   return (
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex flex-col">
@@ -198,10 +279,17 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
             <HtcCard variant="glass" className="p-4">
               <p className="text-xs text-muted-foreground">{def.description}</p>
               <div className="grid grid-cols-3 gap-2 mt-3 text-[10px] uppercase tracking-wider text-muted-foreground">
-                <div><p className="text-foreground text-sm normal-case">{def.status}</p>status</div>
-                <div><p className="text-foreground text-sm normal-case font-mono">{def.eventPrefix || "—"}</p>prefix</div>
+                <div><p className="text-foreground text-sm normal-case">{def.status}</p>manifest</div>
+                <div><p className="text-foreground text-sm normal-case">{runtimeStatus ?? "—"}</p>runtime</div>
                 <div><p className="text-foreground text-sm normal-case">{def.ownerModule}</p>owner</div>
               </div>
+              {def.status === "contract" && runtimeStatus !== "live" && (
+                <button onClick={() => graduateMut.mutate()} disabled={graduateMut.isPending}
+                        className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold py-2 disabled:opacity-50">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  {graduateMut.isPending ? "Graduating…" : "Graduate to live"}
+                </button>
+              )}
             </HtcCard>
 
             <section>
@@ -251,7 +339,7 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
 
             <section>
               <SectionHeader eyebrow="Subscriptions" title={`${subs.data?.rows.length ?? 0} patterns`} />
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 mb-2">
                 {(subs.data?.rows ?? []).length === 0 && <p className="text-xs text-muted-foreground px-1">No subscriptions declared.</p>}
                 {(subs.data?.rows ?? []).map((s: any) => (
                   <div key={s.id} className="surface rounded-xl border border-border px-3 py-2 text-xs flex items-center justify-between">
@@ -261,6 +349,15 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
                     </span>
                   </div>
                 ))}
+              </div>
+              <div className="flex gap-1.5">
+                <input value={pattern} onChange={(e) => setPattern(e.target.value)}
+                       placeholder="event.pattern.* (admin)"
+                       className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs font-mono" />
+                <button onClick={() => addSubMut.mutate()} disabled={addSubMut.isPending || !pattern.trim()}
+                        className="rounded-lg bg-primary text-primary-foreground text-xs font-semibold px-3 disabled:opacity-50">
+                  {addSubMut.isPending ? "…" : "Add"}
+                </button>
               </div>
             </section>
 

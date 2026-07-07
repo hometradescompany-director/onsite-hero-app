@@ -16,3 +16,4 @@ export {
   getRegistryHealth, listTablesMissingEventTriggers,
 } from "./lib/health.functions";
 export { birthRegistry } from "./lib/birth.functions";
+export { setRegistryStatus, graduateRegistry } from "./lib/status.functions";
