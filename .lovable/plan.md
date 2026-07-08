@@ -23,7 +23,16 @@
 - SELECT policies on `property_assets` and `property_components` tightened to staff or the owning customer via `customer_properties` → `customers.user_id = auth.uid()`. Two error-level findings resolved.
 
 ## Explicitly still out of scope
-- No storage tables yet for any `contract` registry (AI Agents, AI Memory, Devices, Version History, Trust, Backups) — graduation moves the flag; the migration is a deliberate next step per doctrine.
+- No storage tables yet for AI Agents, AI Memory, Version History, Trust, or Backups.
 - No portal redesign.
 - No doctrine auto-fix.
 - No new event bus.
+
+## Phase 6 — Kernel + Devices graduation — DONE
+- Kernel doctrine locked at `src/modules/registry/KERNEL.md`.
+- Devices registry graduated to `live`:
+  - `src/modules/devices/` module with types, contract metadata, and server functions.
+  - `public.devices` table with RLS, grants, trigger, and indexes.
+  - Events: `device.registered`, `device.trusted`, `device.revoked`, `device.updated`, `device.seen`.
+  - Owner heartbeat endpoint; admin/owner management endpoints.
+

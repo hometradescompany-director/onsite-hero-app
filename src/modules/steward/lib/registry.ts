@@ -113,8 +113,15 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "registry.provenance_recorded",
   "registry.subscription_changed",
   "registry.doctrine_violation_detected",
+  // ---- Devices
+  "device.registered",
+  "device.trusted",
+  "device.revoked",
+  "device.updated",
+  "device.seen",
   // ---- System
   "system.boot",
+
   "system.error",
 ];
 
