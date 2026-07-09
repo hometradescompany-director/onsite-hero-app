@@ -4,7 +4,10 @@
 // A Console is the human projection of a Domain.
 // A Module is mounted into a Console via a Mount descriptor.
 
-import type { RegistryKind } from "@/modules/registry/types";
+// Registry kind is a plain string in the current framework (see
+// `RegistryDefinition.kind` in `@/modules/registry/types`). Aliased here
+// so future tightening to a union stays a one-line change.
+type RegistryKind = string;
 
 export type DomainId =
   | "operations"
