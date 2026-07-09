@@ -36,3 +36,21 @@
   - Events: `device.registered`, `device.trusted`, `device.revoked`, `device.updated`, `device.seen`.
   - Owner heartbeat endpoint; admin/owner management endpoints.
 
+## Phase 7 — Console layer, Phase A (doctrine only) — DONE
+- New layer between Operating System and Modules: **Domain → Console → Module → Entity**.
+- Terminology: "Console" (not "Workspace"); "Workspace" deprecated.
+- Domains drawn from the original five pillars — Operations, Intelligence, Communications, Steward, Strategy. Finance / Relationships / Scheduling / Inventory intentionally excluded (they are modules, not Domains).
+- Files:
+  - `src/modules/consoles/DOCTRINE.md` — doctrine + rules + non-goals.
+  - `src/modules/consoles/types.ts` — DomainDefinition, ConsoleDefinition, ConsoleModuleMount, ConsoleManifest.
+  - `src/modules/consoles/manifest.ts` — 5 Domains, one starter Console per Domain, module mounts wired to existing module folders.
+  - `src/modules/consoles/index.ts` — barrel.
+- Zero UI, zero routing, zero component moves. Purely declarative.
+
+## Console layer — not yet
+- Phase B: `<ConsoleShell>` component + `/w/$domain` route behind a flag.
+- Phase C: Operations pilot wired end-to-end.
+- Phase D: remaining Domains, one per session.
+- Phase E: nav swap + `/more/*` retirement.
+
+
