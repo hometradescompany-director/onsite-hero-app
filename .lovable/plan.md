@@ -53,4 +53,27 @@
 - Phase D: remaining Domains, one per session.
 - Phase E: nav swap + `/more/*` retirement.
 
+## Incubation Review #1 — outcome (doctrine, not code)
+Posture: indictments **promoted, not resolved**. Burden of proof raised.
+
+Agreed and captured to memory:
+- **Four Layers** (Reality / Policy / Projection / Implementation) is now the primary discriminator for doctrine eligibility. See `mem://doctrine/four-layers`.
+- **Projection question**: «Does this exist independently of an observer?» applied to Version History, Reports, Timelines, Dashboards, AI Context, possibly Invoices, possibly Consoles.
+- **entity-core**: concept demoted; implementation may remain until natural retirement. Registry is the primitive.
+- **Version History / Backups**: not doctrine. Version History is a projection over Events; Backups are operational policy.
+- **Doctrinal authority**: one source of truth, whether one file or generated chapters. Non-contradiction is the invariant.
+
+Open contradictions (do not implement around) — captured at `mem://doctrine/open-contradictions`:
+- Domain vs Console (test: can a Domain exist unobserved?).
+- Job / Quote / Invoice / Project (one lifecycle ≠ one identity; test outside residential construction first).
+- AI Memory (authoritative storage vs reconstructed context — cannot be both).
+- Attention and Intent (negative space; incubate before promoting).
+
+Standing rules added:
+- Every Incubation Review must ask, per abstraction: «Is this Reality, Policy, Projection, or Implementation?»
+- Next review must not re-litigate these indictments. It must test whether surviving primitives can **regenerate** the deleted concepts. Regeneration = doctrine. Non-regeneration = restoration.
+
+No code, tables, routes, or manifest changes this turn. Incubation Protocol enforced.
+
+
 
