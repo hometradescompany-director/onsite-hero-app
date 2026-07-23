@@ -6,16 +6,19 @@ HTC Hub is a Procedural Operating System, not a CRUD app. Spine: Operations · I
 Universal Registry Framework: every meaningful domain becomes a registry. No duplicate truth, no isolated info, every change emits an event.
 Relationship engine primitives (edges/attributes/costs) come before new columns or join tables. Entity-core primitives (notes/attachments/relationships) come before bespoke {entity}_notes tables.
 Console layer (Domain → Console → Module → Entity). "Console" not "Workspace". 5 Domains: Operations, Intelligence, Communications, Steward, Strategy.
-**Incubation Protocol v1.0 is ACTIVE.** No new features/modules/tables/routes while triggers hold. Compression work only. See mem://protocols/incubation.
-**Four Layers govern doctrine eligibility:** Reality / Policy / Projection / Implementation. Only Reality and Policy may enter doctrine. Every abstraction must answer the layer question before promotion. See mem://doctrine/four-layers.
+**Incubation Stage One is CLOSED.** Atlas has a stable constitution. Amendments must survive the Five-Gate Gauntlet: Removability, Regeneration, Independent Rediscovery, Universality, Irreducible Responsibility. See mem://doctrine/stage-one-close.
+**Salience is held under constitutional ratification** — candidate for Reality, Observation, or Bridge. Do not build against it. Do not promote it as ninth primitive of Reality until the ratification inquiry resolves.
+**Registry overload is Stage Two research** — "Registry" may be splitting into Thing (substrate) and Catalog (governance). Do not deepen schema work that assumes one primitive doing both jobs.
+**Four Layers govern doctrine eligibility:** Reality / Policy / Projection / Implementation. Only Reality and Policy may enter doctrine. See mem://doctrine/four-layers.
 **Constitutional standard:** a concept enters doctrine only if removing it makes the architecture fundamentally incapable of explaining reality. "Useful" is not enough.
 **Open contradictions are load-bearing, not to-dos.** Do not implement around Domain-vs-Console, Job/Quote/Invoice/Project identity, or AI Memory until resolved. See mem://doctrine/open-contradictions.
 
 ## Memories
-- [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait; trigger conditions, permitted/forbidden actions, exit criteria
-- [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation; the layer, projection, and regeneration tests
-- [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent — promoted, not resolved
-- [Regeneration Review #2](mem://doctrine/regeneration-review-2) — verdict: doctrine incomplete. Attention is the single regeneration failure and is a candidate ninth primitive.
-- [Salience Incubation](mem://doctrine/salience-incubation) — reframes Attention as Selection/Salience: Reality → Salience → Projection. Not promoted; next review tests regeneration and observer-universality.
-- [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate independent derivation. Verdict: Universal. Atlas survives invalidation. Salience should be promoted to primitive #9; Stage One incubation complete.
+- [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed. Salience under ratification (Reality vs Observation vs Bridge). Registry overload flagged. Five-Gate Gauntlet established.
+- [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait
+- [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation
+- [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent
+- [Regeneration Review #2](mem://doctrine/regeneration-review-2) — Attention identified as single regeneration failure
+- [Salience Incubation](mem://doctrine/salience-incubation) — Reality → Salience → Projection reframing (superseded on layer question by Stage One Close)
+- [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate derivation; responsibilities converge; Atlas survives invalidation
 
