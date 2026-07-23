@@ -75,5 +75,11 @@ Standing rules added:
 
 No code, tables, routes, or manifest changes this turn. Incubation Protocol enforced.
 
+## Stage Two — Opened
+- Doctrine posture shifted: implementation becomes the experiment; doctrine is amended only when reality exposes constitutional insufficiency that survives the Five-Gate Gauntlet.
+- Stage One Close amended: "stable constitutional process" replaces "stable constitution".
+- Stage Two Open document created at `mem://doctrine/stage-two-open`.
+
+
 
 

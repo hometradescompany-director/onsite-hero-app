@@ -14,7 +14,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Open contradictions are load-bearing, not to-dos.** Do not implement around Domain-vs-Console, Job/Quote/Invoice/Project identity, or AI Memory until resolved. See mem://doctrine/open-contradictions.
 
 ## Memories
-- [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed. Salience under ratification (Reality vs Observation vs Bridge). Registry overload flagged. Five-Gate Gauntlet established.
+- [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
+- [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
 - [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait
 - [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation
 - [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent

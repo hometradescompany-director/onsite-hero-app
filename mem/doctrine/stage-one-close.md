@@ -6,8 +6,10 @@ type: feature
 
 # Stage One — Closed under Constitutional Ratification
 
-Stage One is declared **complete**. Atlas has a stable constitution.
-Constitutions should be hard to change; from this point forward every
+Stage One is declared **complete**. Atlas has a stable constitutional process.
+A stable constitution can still be wrong; a stable constitutional process is
+what gives confidence that, over time, errors will be found and corrected
+without the system losing its identity. From this point forward every
 proposed amendment must survive the five-gate gauntlet below.
 
 ## What is ratified
@@ -109,6 +111,17 @@ identity**. A system that knows how to evolve tends to outlast
 systems that only define what they currently are.
 
 ## Carry-forward into Stage Two
+
+Stage Two does not seek new doctrine; it seeks evidence that the doctrine
+can sustain implementation across real systems. From this point onward,
+implementation becomes the experiment, and doctrine is amended only when
+implementation exposes a constitutional insufficiency that survives the
+Five-Gate Gauntlet.
+
+Stage One asked: *"What is the architecture?"* Stage Two asks: *"Can reality
+keep breaking it?"* If reality cannot break it, confidence grows. If reality
+does break it, the constitution now has a disciplined process for deciding
+whether to adapt.
 
 1. Ratification inquiry on Salience (Reality / Observation / Bridge).
 2. Registry overload investigation (Thing vs Catalog).
