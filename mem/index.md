@@ -22,4 +22,5 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Regeneration Review #2](mem://doctrine/regeneration-review-2) — Attention identified as single regeneration failure
 - [Salience Incubation](mem://doctrine/salience-incubation) — Reality → Salience → Projection reframing (superseded on layer question by Stage One Close)
 - [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate derivation; responsibilities converge; Atlas survives invalidation
+- [Conversation-as-Graph (candidate)](mem://doctrine/conversation-as-graph-incubation) — proposed comms doctrine; provisional verdict = Projection, opens Subscription/Interest as Policy question; not doctrine, no schema changes
 

@@ -54,6 +54,19 @@ Attention may be a missing Reality-layer primitive. Incubate before promoting.
 Intent persists across many Events — closer to narrative than to action.
 May be deeper than event metadata. Incubate before promoting.
 
+## 6. Subscription / Interest (from Conversation-as-Graph candidate)
+
+If «conversations are living event graphs, participants subscribe by
+identity, responsibility, interest, relationship», then "who listens to
+what, and why" is a responsibility currently scattered across Steward
+subscriptions, registry `subscribes`, Permissions, and notification prefs.
+
+Test: «Can Capability + Purpose + Relationship fully explain subscription,
+or is Subscription/Interest an irreducible Policy-layer concept?»
+
+Status: open. See mem://doctrine/conversation-as-graph-incubation.
+No schema, no "conversation" table, no comms refactor until resolved.
+
 ## Rule
 
 Next Incubation Review must not re-litigate whether these indictments are
