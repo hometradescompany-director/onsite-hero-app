@@ -17,4 +17,5 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent — promoted, not resolved
 - [Regeneration Review #2](mem://doctrine/regeneration-review-2) — verdict: doctrine incomplete. Attention is the single regeneration failure and is a candidate ninth primitive.
 - [Salience Incubation](mem://doctrine/salience-incubation) — reframes Attention as Selection/Salience: Reality → Salience → Projection. Not promoted; next review tests regeneration and observer-universality.
+- [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate independent derivation. Verdict: Universal. Atlas survives invalidation. Salience should be promoted to primitive #9; Stage One incubation complete.
 
