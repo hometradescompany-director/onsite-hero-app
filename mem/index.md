@@ -23,4 +23,5 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Salience Incubation](mem://doctrine/salience-incubation) — Reality → Salience → Projection reframing (superseded on layer question by Stage One Close)
 - [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate derivation; responsibilities converge; Atlas survives invalidation
 - [Conversation-as-Graph (candidate)](mem://doctrine/conversation-as-graph-incubation) — proposed comms doctrine; provisional verdict = Projection, opens Subscription/Interest as Policy question; not doctrine, no schema changes
+- [Arc 2 Incubation](mem://doctrine/arc-2-incubation) — nine candidates: Atlas re-centring, Incubation-as-constitutional, trust-as-measured, Threshold Observer, Knowledge Prospecting, agent lifecycle, epistemic agents, Communication Evolution agents, initial agent variation pool. None ratified; each must survive the Five-Gate Gauntlet.
 
