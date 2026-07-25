@@ -67,6 +67,21 @@ or is Subscription/Interest an irreducible Policy-layer concept?»
 Status: open. See mem://doctrine/conversation-as-graph-incubation.
 No schema, no "conversation" table, no comms refactor until resolved.
 
+## 7. Epistemic Stewardship / Regeneration Agent
+
+Convergence across three independent reasoning processes produced the idea
+of a meta-agent or sovereign function that asks:
+
+> "Why has this idea earned the right to remain?"
+
+Open question: Is this a new primitive (Reality/Policy), a Projection over
+the existing Incubation Protocol and Five-Gate Gauntlet, or an
+Implementation (agent archetype)? If it cannot be reduced to Event +
+Relationship + Capability + Intent + Salience, what does it add?
+
+Status: open. See mem://doctrine/epistemic-stewardship-incubation.
+No "epistemic_steward" table, agent, or registry until resolved.
+
 ## Rule
 
 Next Incubation Review must not re-litigate whether these indictments are

@@ -18,11 +18,12 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
 - [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait
 - [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation
-- [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent
+- [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent, Subscription/Interest, Epistemic Stewardship
 - [Regeneration Review #2](mem://doctrine/regeneration-review-2) — Attention identified as single regeneration failure
 - [Salience Incubation](mem://doctrine/salience-incubation) — Reality → Salience → Projection reframing (superseded on layer question by Stage One Close)
 - [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate derivation; responsibilities converge; Atlas survives invalidation
 - [Conversation-as-Graph (candidate)](mem://doctrine/conversation-as-graph-incubation) — proposed comms doctrine; provisional verdict = Projection, opens Subscription/Interest as Policy question; not doctrine, no schema changes
 - [Arc 2 Incubation](mem://doctrine/arc-2-incubation) — nine candidates: Atlas re-centring, Incubation-as-constitutional, trust-as-measured, Threshold Observer, Knowledge Prospecting, agent lifecycle, epistemic agents, Communication Evolution agents, initial agent variation pool. None ratified; each must survive the Five-Gate Gauntlet.
 - [Semantic Compression / Word-as-Registry (C10)](mem://doctrine/semantic-compression-incubation) — language as living registry, meanings as projections, compression by profundity not redundancy. Downstream of C3/C5/C7. No schema, no module, no simulated console in src/.
+- [Epistemic Stewardship](mem://doctrine/epistemic-stewardship-incubation) — higher-order candidate unifying C3/C4/C7; cultivates conditions for trustworthy knowledge. Held, not ratified.
 

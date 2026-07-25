@@ -173,6 +173,20 @@ mechanism (C3 + C6) must exist before any of these become real.
 
 ---
 
+## Cross-candidate convergence: Epistemic Stewardship
+
+During independent reasoning, Jarrod, ChatGPT, and Lovable converged on a
+higher-order identity that appears to unify C3 (trust-as-measured), C4
+(Threshold Observer), and C7 (Epistemic Agent Family). Proposed name:
+**Epistemic Stewardship** — a function that cultivates the conditions under
+which trustworthy knowledge survives, rather than asserting correctness.
+
+Held as a cross-cutting candidate. See
+mem://doctrine/epistemic-stewardship-incubation. Does not change the
+dependency order below; still gated by C3.
+
+---
+
 ## What this file authorises
 
 Nothing to build. It authorises future Gauntlet runs on each candidate
