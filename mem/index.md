@@ -24,4 +24,5 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Rediscovery Review #4](mem://doctrine/rediscovery-review-4) — blank-slate derivation; responsibilities converge; Atlas survives invalidation
 - [Conversation-as-Graph (candidate)](mem://doctrine/conversation-as-graph-incubation) — proposed comms doctrine; provisional verdict = Projection, opens Subscription/Interest as Policy question; not doctrine, no schema changes
 - [Arc 2 Incubation](mem://doctrine/arc-2-incubation) — nine candidates: Atlas re-centring, Incubation-as-constitutional, trust-as-measured, Threshold Observer, Knowledge Prospecting, agent lifecycle, epistemic agents, Communication Evolution agents, initial agent variation pool. None ratified; each must survive the Five-Gate Gauntlet.
+- [Semantic Compression / Word-as-Registry (C10)](mem://doctrine/semantic-compression-incubation) — language as living registry, meanings as projections, compression by profundity not redundancy. Downstream of C3/C5/C7. No schema, no module, no simulated console in src/.
 
