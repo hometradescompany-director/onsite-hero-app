@@ -1,0 +1,14 @@
+// Atlas — public barrel. One substrate, many industry projections.
+export * from "./types";
+export {
+  INDUSTRY_HUBS, getHub, getConsole, hubRegistry,
+  sharedRegistryKinds, DEFAULT_HUB_ID,
+} from "./manifest";
+export {
+  CLASSIFICATION, TIER_LABEL, TIER_ORDER, byTier, tierCounts,
+} from "./classification";
+export { COMPARISON_FINDINGS, FINDING_KIND_LABEL } from "./comparison";
+export { useActiveHub } from "./hooks/useActiveHub";
+export { HTC_HUB } from "./industries/htc";
+export { HEALTHCARE_HUB } from "./industries/healthcare";
+export { PROPERTY_STEWARDSHIP_HUB } from "./industries/property-stewardship";
