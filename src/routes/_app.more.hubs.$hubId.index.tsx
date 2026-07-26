@@ -1,5 +1,5 @@
 // Atlas — single industry hub overview: spine, consoles, registries, lexicon.
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight, Languages, ShieldAlert, Waypoints } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
