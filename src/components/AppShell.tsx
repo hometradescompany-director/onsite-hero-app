@@ -2,6 +2,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { toast } from "sonner";
 
 const tabs = [
@@ -28,10 +29,7 @@ export function AppShell() {
       <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
         <div className="max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
           <div className="flex items-center gap-1.5 pr-1">
-            <span className="grid place-items-center h-8 w-8 rounded-xl gradient-primary text-primary-foreground shadow-glow">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="font-bold tracking-tight text-[15px]">HTC</span>
+            <HubSwitcher />
           </div>
           <button
             onClick={openPalette}
