@@ -13,6 +13,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Constitutional standard:** a concept enters doctrine only if removing it makes the architecture fundamentally incapable of explaining reality. "Useful" is not enough.
 **Open contradictions are load-bearing, not to-dos.** Do not implement around Domain-vs-Console, Job/Quote/Invoice/Project identity, or AI Memory until resolved. See mem://doctrine/open-contradictions.
 **Nested sovereignty:** only sovereign identities get firmware + memory; dependent identities inherit doctrine from the sovereign above. One steward per industry to start. Held, not ratified.
+**Protocol debt is acceptable while doctrinal uncertainty is explicit.** Never write a procedure to conceal an unresolved decision. See mem://doctrine/protocol-debt.
+
 
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
