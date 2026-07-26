@@ -27,5 +27,6 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Semantic Compression / Word-as-Registry (C10)](mem://doctrine/semantic-compression-incubation) — language as living registry, meanings as projections, compression by profundity not redundancy. Downstream of C3/C5/C7. No schema, no module, no simulated console in src/.
 - [Epistemic Stewardship](mem://doctrine/epistemic-stewardship-incubation) — higher-order candidate unifying C3/C4/C7; cultivates conditions for trustworthy knowledge. Held, not ratified.
 - [Identity Coherence Budget (C11)](mem://doctrine/identity-coherence-budget) — Policy candidate: identity scope bounded by trust × attention. Implemented as pure evaluator at `src/modules/identity-coherence`. No schema, no events. Downstream of C3.
+- [Fractal Sovereignty (C12)](mem://doctrine/fractal-sovereignty) — sovereign vs dependent identities; only sovereigns carry firmware + memory; one steward per industry until load forces subdivision. Held, gated by C3 and the AI Memory contradiction.
 
 
