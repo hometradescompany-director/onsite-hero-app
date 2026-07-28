@@ -3,9 +3,11 @@ import type { HubId, IndustryHub } from "./types";
 import { HTC_HUB } from "./industries/htc";
 import { HEALTHCARE_HUB } from "./industries/healthcare";
 import { PROPERTY_STEWARDSHIP_HUB } from "./industries/property-stewardship";
+import { ECOLOGY_HUB } from "./industries/ecology";
 
 export const INDUSTRY_HUBS: IndustryHub[] = [
   HTC_HUB,
+  ECOLOGY_HUB,
   HEALTHCARE_HUB,
   PROPERTY_STEWARDSHIP_HUB,
 ];

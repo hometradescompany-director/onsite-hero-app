@@ -1,7 +1,7 @@
 // Atlas — Industry Hub Switcher.
 // Changes which industry projection the shell speaks in. Never the substrate.
 import { Link } from "@tanstack/react-router";
-import { Check, Hammer, HeartPulse, Building2, ChevronDown } from "lucide-react";
+import { Check, Hammer, HeartPulse, Building2, Leaf, ChevronDown } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import { INDUSTRY_HUBS, useActiveHub } from "@/atlas";
 import type { HubId } from "@/atlas";
@@ -11,6 +11,7 @@ const HUB_ICON: Record<string, ComponentType<{ className?: string }>> = {
   htc: Hammer,
   healthcare: HeartPulse,
   "property-stewardship": Building2,
+  ecology: Leaf,
 };
 
 const ACCENT: Record<string, string> = {

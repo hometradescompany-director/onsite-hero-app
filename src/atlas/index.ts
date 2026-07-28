@@ -12,3 +12,4 @@ export { useActiveHub } from "./hooks/useActiveHub";
 export { HTC_HUB } from "./industries/htc";
 export { HEALTHCARE_HUB } from "./industries/healthcare";
 export { PROPERTY_STEWARDSHIP_HUB } from "./industries/property-stewardship";
+export { ECOLOGY_HUB } from "./industries/ecology";
