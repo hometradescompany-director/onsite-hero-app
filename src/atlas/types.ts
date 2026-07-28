@@ -11,7 +11,7 @@
 
 import type { RegistryStatus } from "@/modules/registry/types";
 
-export type HubId = "htc" | "healthcare" | "property-stewardship";
+export type HubId = "htc" | "healthcare" | "property-stewardship" | "ecology";
 
 /**
  * A stage in an industry's continuity spine. The spine is the industry's

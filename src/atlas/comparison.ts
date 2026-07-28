@@ -94,6 +94,26 @@ export const COMPARISON_FINDINGS: ComparisonFinding[] = [
     detail: "Referral letters and inspection reports fit the pattern. Hold — generalising the extractor now would freeze a construction-shaped schema." },
   { kind: "incubating", subject: "Identity Coherence Budget fragile band", evidence: ["healthcare"],
     detail: "Care-team overload is the clearest discontinuity example available, but the fragile-band `hold` recommendation remains unresolved. Evaluator unchanged." },
+
+  // Ecology sibling — unowned, self-evolving systems.
+  { kind: "survived", subject: "Event + Observation as substrate under decade-scale lag", evidence: ["ecology"],
+    detail: "Field surveys, rainfall series and intervention trials all reduce to attributed, timestamped records. No third history mechanism was needed even across 1,000-year recharge horizons." },
+  { kind: "survived", subject: "Relationship as substrate", evidence: ["ecology"],
+    detail: "Predation, pollination and mycorrhizal exchange ARE the ecosystem. The strongest available evidence that Relationship is a primitive rather than a join table." },
+  { kind: "failed", subject: "Registry requires a responsible owning party", evidence: ["ecology"],
+    detail: "A biome has no author, owner or operator, and cannot grant or revoke capability. Registries need a steward, not an owner — and the governed identity may be unable to consent at all." },
+  { kind: "failed", subject: "Every action has a compensating event", evidence: ["ecology", "healthcare"],
+    detail: "A cleared old-growth stand and an administered medication share the property: no reversal exists. Irreversibility must be an explicit Kernel class, declared before the act." },
+  { kind: "failed", subject: "Salience ranks toward action", evidence: ["ecology"],
+    detail: "Ecological leverage inverts it: the higher the potential leverage, the higher the evidentiary bar. A high score must be able to LOWER readiness to act." },
+  { kind: "new-abstraction", subject: "Unknown (absence of knowledge as identity)", evidence: ["ecology"],
+    detail: "Critical assumptions, unknown interactions, missing monitoring and halt conditions need identity, history and provenance. Atlas records what is known and silently omits what is not." },
+  { kind: "new-abstraction", subject: "Hypothesis / superposition", evidence: ["ecology"],
+    detail: "Several mutually exclusive futures held open on purpose, collapsing only when confidence crosses a threshold. Contradiction as a valid governed state has no expression anywhere in Atlas." },
+  { kind: "new-abstraction", subject: "Provenance carrying inference method, locality and transferability", evidence: ["ecology"],
+    detail: "Aquifer structure is inferred, not observed, and evidence from one landscape may be invalid in the next. Origin and author are insufficient." },
+  { kind: "incubating", subject: "The Steward\'s First Law", evidence: ["ecology"],
+    detail: "\"The first responsibility of a steward is not to improve a system, but to understand it well enough that improvement does not become destruction.\" Candidate for inheritance by every hub. Not ratified." },
 ];
 
 export function findingsOfKind(kind: FindingKind) {
