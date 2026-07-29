@@ -15,6 +15,9 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Nested sovereignty:** only sovereign identities get firmware + memory; dependent identities inherit doctrine from the sovereign above. One steward per industry to start. Held, not ratified.
 **The Steward's First Law (candidate):** the first responsibility of a steward is not to improve a system, but to understand it well enough that improvement does not become destruction. Never assume intervention helps.
 **Protocol debt is acceptable while doctrinal uncertainty is explicit.** Never write a procedure to conceal an unresolved decision. See mem://doctrine/protocol-debt.
+**Constitution ≠ Representation.** Atlas stores reality; interfaces represent it. Skins may change appearance/interaction, never identity, continuity, provenance or history. Held under C14.
+**Continuity is cyclic, not static:** Generation → Constraint → Regulation → Transformation → Renewal → Continuity. Emerging pattern under test, not doctrine.
+**Observe regulators, not outputs.** Removing a constraint redistributes governance rather than removing it. Resources amplify a model; they never repair it.
 
 
 ## Memories
@@ -34,3 +37,4 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Fractal Sovereignty (C12)](mem://doctrine/fractal-sovereignty) — sovereign vs dependent identities; only sovereigns carry firmware + memory; one steward per industry until load forces subdivision. Held, gated by C3 and the AI Memory contradiction.
 - [Protocol Debt](mem://doctrine/protocol-debt) — when a decision may leave doctrine and become an enforceable protocol; four stabilisation tests (responsibility, evidence, transition, failure).
 - [Ecology Stewardship Hub (C13)](mem://doctrine/ecology-stewardship-hub) — fourth sibling hub; unowned self-evolving systems. Introduces Unknowns and Leverage registries, superposition of futures, irreversibility class, Steward's First Law. Declarative only, no schema.
+- [Regulatory / Transformational / Representational Architecture (C14)](mem://doctrine/regulatory-transformation-representation) — generation-regulation-transformation-renewal cycle, transformation networks, environment agency, corruption, six continuity operations, Representation Registry and skins. Incubating, no schema.
