@@ -15,6 +15,9 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Nested sovereignty:** only sovereign identities get firmware + memory; dependent identities inherit doctrine from the sovereign above. One steward per industry to start. Held, not ratified.
 **The Steward's First Law (candidate):** the first responsibility of a steward is not to improve a system, but to understand it well enough that improvement does not become destruction. Never assume intervention helps.
 **Protocol debt is acceptable while doctrinal uncertainty is explicit.** Never write a procedure to conceal an unresolved decision. See mem://doctrine/protocol-debt.
+**Constitution ≠ Representation.** Atlas stores reality; interfaces represent it. Skins may change appearance/interaction, never identity, continuity, provenance or history. Held under C14.
+**Continuity is cyclic, not static:** Generation → Constraint → Regulation → Transformation → Renewal → Continuity. Emerging pattern under test, not doctrine.
+**Observe regulators, not outputs.** Removing a constraint redistributes governance rather than removing it. Resources amplify a model; they never repair it.
 
 
 ## Memories
