@@ -106,6 +106,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
       { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
       { to: "/more/permissions", label: "Mr Permissions", desc: "Roles · matrix · approvals · audit · AI gates", icon: Shield },
+      { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
     ],
