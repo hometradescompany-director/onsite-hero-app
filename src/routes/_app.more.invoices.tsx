@@ -41,7 +41,7 @@ function InvoicesPage() {
                 </div>
                 <div className="flex gap-2">
                   <PermissionButton
-                    permission="invoice.send"
+                    permission="invoice.record_payment"
                     entityType="invoice"
                     entityId={i.id}
                     approvalReason={`Record payment for ${i.number}`}
