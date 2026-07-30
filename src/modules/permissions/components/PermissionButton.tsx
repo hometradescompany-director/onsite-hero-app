@@ -7,7 +7,7 @@
 import { ReactNode, ButtonHTMLAttributes, useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { Lock, ShieldAlert } from "lucide-react";
+import { Clock, Lock, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePermission } from "../hooks/usePermission";
 import { requestApproval } from "../lib/permissions.functions";
