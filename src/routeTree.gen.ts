@@ -63,6 +63,7 @@ import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
+import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$token.property'
 import { Route as PortalCTokenPhotosRouteImport } from './routes/portal.c.$token.photos'
@@ -74,6 +75,7 @@ import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.prop
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
+import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 
@@ -347,6 +349,11 @@ const AppMoreDocumentIntakeIndexRoute =
     path: '/more/document-intake/',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
+  id: '/more/consoles/',
+  path: '/more/consoles/',
+  getParentRoute: () => AppRoute,
+} as any)
 const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
   id: '/quotes',
   path: '/quotes',
@@ -402,6 +409,12 @@ const AppMoreDocumentIntakeIdRoute = AppMoreDocumentIntakeIdRouteImport.update({
   path: '/more/document-intake/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreConsolesConsoleIdRoute =
+  AppMoreConsolesConsoleIdRouteImport.update({
+    id: '/more/consoles/$consoleId',
+    path: '/more/consoles/$consoleId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMoreHubsHubIdIndexRoute = AppMoreHubsHubIdIndexRouteImport.update({
   id: '/more/hubs/$hubId/',
   path: '/more/hubs/$hubId/',
@@ -464,6 +477,7 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
+  '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
@@ -475,6 +489,7 @@ export interface FileRoutesByFullPath {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/more/consoles/': typeof AppMoreConsolesIndexRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs/': typeof AppMoreHubsIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
@@ -531,6 +546,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
+  '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
@@ -542,6 +558,7 @@ export interface FileRoutesByTo {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/more/consoles': typeof AppMoreConsolesIndexRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs': typeof AppMoreHubsIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
@@ -601,6 +618,7 @@ export interface FileRoutesById {
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
@@ -612,6 +630,7 @@ export interface FileRoutesById {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/_app/more/consoles/': typeof AppMoreConsolesIndexRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/hubs/': typeof AppMoreHubsIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
@@ -671,6 +690,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/more/'
     | '/quotes/'
+    | '/more/consoles/$consoleId'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
     | '/more/live-quotes/$id'
@@ -682,6 +702,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/more/consoles/'
     | '/more/document-intake/'
     | '/more/hubs/'
     | '/more/properties/'
@@ -738,6 +759,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/more'
     | '/quotes'
+    | '/more/consoles/$consoleId'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
     | '/more/live-quotes/$id'
@@ -749,6 +771,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/more/consoles'
     | '/more/document-intake'
     | '/more/hubs'
     | '/more/properties'
@@ -807,6 +830,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/'
     | '/_app/more/'
     | '/_app/quotes/'
+    | '/_app/more/consoles/$consoleId'
     | '/_app/more/document-intake/$id'
     | '/_app/more/hubs/comparison'
     | '/_app/more/live-quotes/$id'
@@ -818,6 +842,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/_app/more/consoles/'
     | '/_app/more/document-intake/'
     | '/_app/more/hubs/'
     | '/_app/more/properties/'
@@ -1219,6 +1244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDocumentIntakeIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/consoles/': {
+      id: '/_app/more/consoles/'
+      path: '/more/consoles'
+      fullPath: '/more/consoles/'
+      preLoaderRoute: typeof AppMoreConsolesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/portal/c/$token/quotes': {
       id: '/portal/c/$token/quotes'
       path: '/quotes'
@@ -1296,6 +1328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDocumentIntakeIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/consoles/$consoleId': {
+      id: '/_app/more/consoles/$consoleId'
+      path: '/more/consoles/$consoleId'
+      fullPath: '/more/consoles/$consoleId'
+      preLoaderRoute: typeof AppMoreConsolesConsoleIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/hubs/$hubId/': {
       id: '/_app/more/hubs/$hubId/'
       path: '/more/hubs/$hubId'
@@ -1365,9 +1404,11 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
   AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
+  AppMoreConsolesIndexRoute: typeof AppMoreConsolesIndexRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
   AppMoreHubsIndexRoute: typeof AppMoreHubsIndexRoute
   AppMorePropertiesIndexRoute: typeof AppMorePropertiesIndexRoute
@@ -1416,9 +1457,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppMoreConsolesConsoleIdRoute: AppMoreConsolesConsoleIdRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
   AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
+  AppMoreConsolesIndexRoute: AppMoreConsolesIndexRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
   AppMoreHubsIndexRoute: AppMoreHubsIndexRoute,
   AppMorePropertiesIndexRoute: AppMorePropertiesIndexRoute,

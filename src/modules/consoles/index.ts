@@ -6,3 +6,6 @@ export {
   getConsole,
   consolesForDomain,
 } from "./manifest";
+
+// Module bindings + salience ordering (Phase B).
+export * from "./routing";
