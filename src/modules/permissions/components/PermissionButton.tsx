@@ -27,6 +27,7 @@ export function PermissionButton({
 }: Props) {
   const { data, isLoading } = usePermission(permission);
   const askApproval = useServerFn(requestApproval);
+  const [pending, setPending] = useState(false);
 
   const denied = !isLoading && !data?.allowed;
   const needsApproval = !!data?.allowed && !!data?.requires_approval;
@@ -39,14 +40,23 @@ export function PermissionButton({
       return;
     }
     if (needsApproval) {
+      if (pending) {
+        toast.info("Already awaiting approval", {
+          description: `${permission} is with an approver. It will not run until approved.`,
+        });
+        return;
+      }
       const note = window.prompt(
-        `This action requires approval (${permission}). Add a reason for the approver:`,
+        `This action requires approval (${permission}). It will NOT run until an approver signs off. Add a reason:`,
         approvalReason ?? "",
       );
       if (note === null) return;
       try {
         await askApproval({ data: { permission_key: permission, entity_type: entityType, entity_id: entityId, reason: note } });
-        toast.success("Approval requested", { description: `${permission} is pending review.` });
+        setPending(true);
+        toast.success("Approval requested", {
+          description: "Nothing has changed yet — the action runs once an approver signs off.",
+        });
       } catch (e: any) {
         toast.error("Could not request approval", { description: e?.message ?? String(e) });
       }
@@ -57,9 +67,11 @@ export function PermissionButton({
 
   const title = denied
     ? `Denied: ${reason}`
-    : needsApproval
-      ? `Requires approval: ${permission}`
-      : undefined;
+    : pending
+      ? `Awaiting approval: ${permission} — not yet performed`
+      : needsApproval
+        ? `Requires approval before it runs: ${permission}`
+        : undefined;
 
   return (
     <button
@@ -68,15 +80,24 @@ export function PermissionButton({
       title={title}
       aria-disabled={denied || isLoading}
       data-permission={permission}
-      data-permission-state={isLoading ? "loading" : denied ? "denied" : needsApproval ? "approval" : "allowed"}
+      data-permission-state={
+        isLoading ? "loading" : denied ? "denied" : pending ? "pending-approval" : needsApproval ? "approval" : "allowed"
+      }
       className={cn(
         className,
         denied && "opacity-50 cursor-not-allowed",
-        needsApproval && "ring-1 ring-amber-500/40",
+        needsApproval && !pending && "ring-1 ring-amber-500/40",
+        pending && "ring-1 ring-amber-500/70 opacity-70",
       )}
     >
-      {denied ? <Lock className="h-3.5 w-3.5 mr-1 inline" /> : needsApproval ? <ShieldAlert className="h-3.5 w-3.5 mr-1 inline text-amber-500" /> : null}
-      {children}
+      {denied ? (
+        <Lock className="h-3.5 w-3.5 mr-1 inline" />
+      ) : pending ? (
+        <Clock className="h-3.5 w-3.5 mr-1 inline text-amber-500" />
+      ) : needsApproval ? (
+        <ShieldAlert className="h-3.5 w-3.5 mr-1 inline text-amber-500" />
+      ) : null}
+      {pending ? "Awaiting approval" : children}
     </button>
   );
 }
