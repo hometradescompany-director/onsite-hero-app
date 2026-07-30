@@ -1,8 +1,10 @@
 // Permission-aware action button.
 // - Denied: renders disabled, shows the exact reason via tooltip + toast on click.
-// - Requires approval: allows click, opens approval request, toasts confirmation.
+// - Requires approval: the action is NOT performed. An approval request is
+//   filed and the button switches to an explicit "Awaiting approval" state so
+//   the operator is never left believing the act happened.
 // - Allowed: runs the underlying action.
-import { ReactNode, ButtonHTMLAttributes } from "react";
+import { ReactNode, ButtonHTMLAttributes, useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { Lock, ShieldAlert } from "lucide-react";
