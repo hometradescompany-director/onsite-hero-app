@@ -5,13 +5,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
 
+function safeNext(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+}
+
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in — Home Trades Co CRM" }] }),
+  validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s.next) }),
   component: LoginPage,
 });
 
 function LoginPage() {
   const nav = useNavigate();
+  const { next } = Route.useSearch();
   const { user, isStaff, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,9 +27,14 @@ function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
+      if (next) {
+        window.location.href = next;
+        return;
+      }
       nav({ to: isStaff ? "/dashboard" : "/portal" });
     }
-  }, [user, isStaff, loading, nav]);
+  }, [user, isStaff, loading, nav, next]);
+
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
