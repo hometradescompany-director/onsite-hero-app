@@ -1,7 +1,7 @@
 // Atlas — Industry Hub Registry. Three industries, one substrate.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, GitCompare, Layers, Boxes, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, GitCompare, Layers, Boxes, ShieldAlert, Sprout } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { HubIcon, HubSwitcher, hubAccentClass } from "@/components/atlas/HubSwitcher";
@@ -92,7 +92,23 @@ function HubRegistryPage() {
           </div>
         </section>
 
+        <Link to="/more/hubs/genesis" className="block">
+          <HtcCard variant="elevated" interactive className="p-4 flex items-center gap-3">
+            <span className="grid place-items-center h-11 w-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
+              <Sprout className="h-5 w-5" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold">Hub Genesis</p>
+              <p className="text-[11.5px] text-muted-foreground">
+                Cores, projections, candidate hubs, nexuses, unknown frontier
+              </p>
+            </div>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+          </HtcCard>
+        </Link>
+
         <Link to="/more/hubs/comparison" className="block">
+
           <HtcCard variant="elevated" interactive className="p-4 flex items-center gap-3">
             <span className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow shrink-0">
               <GitCompare className="h-5 w-5" />

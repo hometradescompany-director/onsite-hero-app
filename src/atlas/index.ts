@@ -8,7 +8,19 @@ export {
   CLASSIFICATION, TIER_LABEL, TIER_ORDER, byTier, tierCounts,
 } from "./classification";
 export { COMPARISON_FINDINGS, FINDING_KIND_LABEL } from "./comparison";
+export {
+  HUB_CORES, getCore, coreCoherence, maturityProgress, INCUBATION_STAGES,
+} from "./core";
+export type {
+  HubCore, CoherenceMeasure, UnknownFrontier, IncubationStage, Primitive,
+} from "./core";
+export {
+  PROJECTION_QUESTIONS, projectHub, projectAll, discoverCandidates,
+  detectNexuses, hubVitality, coreGaps,
+} from "./genesis";
+export type { ProjectionNode, ProjectionRelation, HubCandidate, Nexus, HubVitality } from "./genesis";
 export { useActiveHub } from "./hooks/useActiveHub";
+
 export { HTC_HUB } from "./industries/htc";
 export { HEALTHCARE_HUB } from "./industries/healthcare";
 export { PROPERTY_STEWARDSHIP_HUB } from "./industries/property-stewardship";
