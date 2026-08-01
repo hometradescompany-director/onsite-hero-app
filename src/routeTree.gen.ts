@@ -78,6 +78,7 @@ import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$tok
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
+import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.genesis'
 import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
@@ -432,6 +433,11 @@ const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppMoreLiveQuotesRoute,
 } as any)
+const AppMoreHubsGenesisRoute = AppMoreHubsGenesisRouteImport.update({
+  id: '/more/hubs/genesis',
+  path: '/more/hubs/genesis',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreHubsComparisonRoute = AppMoreHubsComparisonRouteImport.update({
   id: '/more/hubs/comparison',
   path: '/more/hubs/comparison',
@@ -518,6 +524,7 @@ export interface FileRoutesByFullPath {
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
+  '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -592,6 +599,7 @@ export interface FileRoutesByTo {
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
+  '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -669,6 +677,7 @@ export interface FileRoutesById {
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
+  '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -746,6 +755,7 @@ export interface FileRouteTypes {
     | '/more/consoles/$consoleId'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
+    | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/portal/c/$token/documents'
@@ -820,6 +830,7 @@ export interface FileRouteTypes {
     | '/more/consoles/$consoleId'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
+    | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/portal/c/$token/documents'
@@ -896,6 +907,7 @@ export interface FileRouteTypes {
     | '/_app/more/consoles/$consoleId'
     | '/_app/more/document-intake/$id'
     | '/_app/more/hubs/comparison'
+    | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
     | '/portal/c/$token/documents'
@@ -1417,6 +1429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
       parentRoute: typeof AppMoreLiveQuotesRoute
     }
+    '/_app/more/hubs/genesis': {
+      id: '/_app/more/hubs/genesis'
+      path: '/more/hubs/genesis'
+      fullPath: '/more/hubs/genesis'
+      preLoaderRoute: typeof AppMoreHubsGenesisRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/hubs/comparison': {
       id: '/_app/more/hubs/comparison'
       path: '/more/hubs/comparison'
@@ -1510,6 +1529,7 @@ interface AppRouteChildren {
   AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
+  AppMoreHubsGenesisRoute: typeof AppMoreHubsGenesisRoute
   AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
   AppMoreConsolesIndexRoute: typeof AppMoreConsolesIndexRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
@@ -1563,6 +1583,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreConsolesConsoleIdRoute: AppMoreConsolesConsoleIdRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
+  AppMoreHubsGenesisRoute: AppMoreHubsGenesisRoute,
   AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
   AppMoreConsolesIndexRoute: AppMoreConsolesIndexRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
