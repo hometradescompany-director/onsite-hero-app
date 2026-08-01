@@ -1,7 +1,7 @@
 // Atlas — Industry Hub Registry. Three industries, one substrate.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, GitCompare, Layers, Boxes, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, GitCompare, Layers, Boxes, ShieldAlert, Sprout } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { HubIcon, HubSwitcher, hubAccentClass } from "@/components/atlas/HubSwitcher";
