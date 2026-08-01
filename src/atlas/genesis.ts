@@ -173,7 +173,7 @@ export function projectAll(): ProjectionNode[] {
  */
 export function discoverCandidates(): HubCandidate[] {
   const nodes = projectAll();
-  const declaredHubIds = new Set(INDUSTRY_HUBS.map((h) => h.id));
+  const declaredHubIds = new Set<string>(INDUSTRY_HUBS.map((h) => h.id));
   const grouped = new Map<string, ProjectionNode[]>();
 
   for (const n of nodes) {
