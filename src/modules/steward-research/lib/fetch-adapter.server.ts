@@ -228,6 +228,11 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     const seen = new Set<string>([current.toString()]);
     let res: Response | null = null;
 
+    // The origin's own name is checked before the first request; every later
+    // hop is checked again at the moment it is admitted, so a name that
+    // resolved public on hop 1 cannot be trusted on hop 2.
+    await assertHostResolvesPublic(current);
+
     // Redirects are followed manually so each hop can be re-validated before
     // any request is issued to it. Each hop is recorded either way.
     for (let hop = 0; ; hop++) {
@@ -258,10 +263,20 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       }
       const key = next.toString();
       if (seen.has(key)) refuse("Refused: redirect loop detected.", key);
+      // Re-resolve at admission time: this is the rebinding check.
+      try {
+        await assertHostResolvesPublic(next);
+      } catch (err) {
+        return refuse(
+          err instanceof Error ? err.message : "Refused: hop resolves to a private address.",
+          key,
+        );
+      }
       hops.push({ from, location, to: key, status, outcome: "followed", reason: null });
       seen.add(key);
       current = next;
     }
+
 
     // Re-validate whatever the runtime reports as the final URL.
     const finalUrl = res.url || current.toString();
