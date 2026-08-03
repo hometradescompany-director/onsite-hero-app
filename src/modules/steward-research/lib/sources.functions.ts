@@ -24,6 +24,7 @@ export const registerSource = createServerFn({ method: "POST" })
     }
 
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
+    const { assessEligibility } = await import("./eligibility");
     const result = await fetchSource(data.url);
 
     if (!result.ok || !result.hash) {
@@ -33,6 +34,28 @@ export const registerSource = createServerFn({ method: "POST" })
       );
       // No row is created for a failed retrieval.
       throw new Error(result.error ?? `Retrieval failed with HTTP ${result.status}.`);
+    }
+
+    // Format + licensing gate. Ineligible evidence is never preserved.
+    const verdict = assessEligibility({
+      contentType: result.contentType,
+      url: result.finalUrl ?? data.url,
+      linkHeader: result.linkHeader,
+      body: result.text,
+      httpStatus: result.status,
+    });
+    if (verdict.eligibility === "ineligible") {
+      await adminEmitEvents(
+        {
+          name: "research.source.refused",
+          pillar: "steward",
+          cellKind: "research_mission",
+          cellId: data.missionId,
+          payload: { url: data.url, formatKind: verdict.formatKind, reason: verdict.reason },
+        },
+        { actorUserId: context.userId },
+      );
+      throw new Error(`Ineligible evidence. ${verdict.reason}`);
     }
 
     const snapshotPath = `${data.missionId}/${result.hash}.txt`;
@@ -59,6 +82,18 @@ export const registerSource = createServerFn({ method: "POST" })
           content_type: result.contentType,
           byte_size: result.bytes,
           snapshot_path: snapshotPath,
+          format_kind: verdict.formatKind,
+          format_eligible: verdict.formatEligible,
+          license_id: verdict.license.id,
+          license_url: verdict.license.url,
+          license_detected_from: verdict.license.detectedFrom,
+          license_eligible: verdict.license.open,
+          eligibility: verdict.eligibility,
+          eligibility_reason: verdict.reason,
+          fingerprint_algo: "sha256",
+          fingerprint_status: "unverified",
+          fingerprint_observed: null,
+          fingerprint_verified_at: null,
           inspected: true,
           retrieved_at: new Date().toISOString(),
           created_by: context.userId,
@@ -70,7 +105,7 @@ export const registerSource = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     await adminEmitEvents(
-      { name: "research.source.registered", pillar: "steward", cellKind: "research_source", cellId: row.id, payload: { url: data.url, hash: result.hash }, dedupKey: `research.source.registered:${row.id}` },
+      { name: "research.source.registered", pillar: "steward", cellKind: "research_source", cellId: row.id, payload: { url: data.url, hash: result.hash, eligibility: verdict.eligibility, licenseId: verdict.license.id, formatKind: verdict.formatKind }, dedupKey: `research.source.registered:${row.id}` },
       { actorUserId: context.userId },
     );
     return { source: row };
