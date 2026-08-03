@@ -10,6 +10,8 @@ import {
   Pause, Play, ShieldAlert,
 } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
+import { MissionViews } from "./MissionViews";
+
 import {
   getMissionWorkspace, proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
   registerSource, recordClaim, recordUnknown, reconcileIdentity, proposeRelationship,
@@ -163,6 +165,21 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
           ))}
         </div>
       </HtcCard>
+
+      {/* Visual inspection: map, graph, timeline, evidence */}
+      <MissionViews
+        missionId={missionId}
+        paused={paused}
+        identities={identityList}
+        sources={sources}
+        claims={data.claims}
+        unknowns={data.unknowns}
+        models={data.models}
+        candidates={data.candidates}
+        evidence={data.evidence}
+      />
+
+
 
       {/* Boundary */}
       <section>

@@ -173,3 +173,71 @@ export const proposeRelationship = createServerFn({ method: "POST" })
     );
     return { relationship: row };
   });
+
+// ---------------------------------------------------------------------------
+// Place — an identity may carry a point in space so it can be projected on a
+// map view. Stored as a second attribute key on the same identity entity.
+// ---------------------------------------------------------------------------
+
+export const listIdentityPlaces = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { missionId: string }) => {
+    if (!input?.missionId) throw new Error("missionId required");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase
+      .from("entity_attributes")
+      .select("*")
+      .eq("entity_kind", IDENTITY_KIND)
+      .eq("key", "place")
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(error.message);
+    const scoped = (rows ?? []).filter(
+      (r) => (r.value as Record<string, unknown> | null)?.["missionId"] === data.missionId,
+    );
+    // Latest write per identity wins.
+    const byIdentity = new Map<string, { identityId: string; lat: number; lng: number; place: string | null }>();
+    for (const r of scoped) {
+      const v = (r.value ?? {}) as Record<string, unknown>;
+      byIdentity.set(r.entity_id, {
+        identityId: r.entity_id,
+        lat: Number(v["lat"]),
+        lng: Number(v["lng"]),
+        place: (v["place"] as string | undefined) ?? null,
+      });
+    }
+    return { places: Array.from(byIdentity.values()).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)) };
+  });
+
+export const setIdentityPlace = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { missionId: string; identityId: string; lat: number; lng: number; place?: string }) => {
+    if (!input?.missionId) throw new Error("missionId required");
+    if (!input?.identityId) throw new Error("An identity is required.");
+    const lat = Number(input.lat);
+    const lng = Number(input.lng);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error("Latitude must be between -90 and 90.");
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) throw new Error("Longitude must be between -180 and 180.");
+    return { ...input, lat, lng };
+  })
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("entity_attributes").insert({
+      entity_kind: IDENTITY_KIND,
+      entity_id: data.identityId,
+      key: "place",
+      data_type: "json",
+      value: { missionId: data.missionId, lat: data.lat, lng: data.lng, place: data.place ?? null },
+      source: "steward_research",
+      confidence: 0.7,
+      effective_from: new Date().toISOString(),
+      created_by: context.userId,
+    });
+    if (error) throw new Error(error.message);
+
+    await adminEmitEvents(
+      { name: "research.identity.placed", pillar: "steward", cellKind: "research_identity", cellId: data.identityId, payload: { missionId: data.missionId, lat: data.lat, lng: data.lng } },
+      { actorUserId: context.userId },
+    );
+    return { ok: true };
+  });
