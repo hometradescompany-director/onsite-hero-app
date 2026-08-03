@@ -83,26 +83,35 @@ const chainArb = fc.array(hopArb, { minLength: 1, maxLength: MAX_REDIRECTS + 3 }
 const hopUrl = (i: number) => `https://hop${i}.example/${i}`;
 const hopHost = (i: number) => `hop${i}.example`;
 
-/** Resolve a hop's Location header text plus the URL it will point at. */
-function locationFor(shape: LocationShape, index: number): { header: string | null; target: string | null } {
+/**
+ * Resolve a hop's Location header, given the URL that hop is served from.
+ * `target` is the URL the adapter would legitimately follow to, or null when
+ * the shape is one the adapter must refuse.
+ */
+function locationFor(
+  shape: LocationShape,
+  index: number,
+  from: string,
+): { header: string | null; target: string | null } {
   const next = index + 1;
   switch (shape.kind) {
     case "absolute":
       return { header: hopUrl(next), target: hopUrl(next) };
-    case "relative":
-      return { header: `/${next}`, target: `https://hop${index}.example/${next}` };
+    case "relative": {
+      const resolved = new URL(`/${next}`, from).toString();
+      return { header: `/${next}`, target: resolved };
+    }
     case "protocol-relative":
       return { header: `//${hopHost(next)}/${next}`, target: hopUrl(next) };
     case "downgrade":
       return { header: `http://${hopHost(next)}/${next}`, target: null };
     case "private-literal":
-      return { header: `https://${shape.host}/${next}`, target: null };
     case "internal-name":
       return { header: `https://${shape.host}/${next}`, target: null };
     case "non-http":
       return { header: `${shape.scheme}://${hopHost(next)}/${next}`, target: null };
     case "loop":
-      return { header: index === 0 ? ORIGIN : hopUrl(index), target: null };
+      return { header: from, target: null };
     case "missing":
       return { header: null, target: null };
     case "blank":
@@ -117,8 +126,10 @@ interface Timeline {
   events: Array<{ type: "dns" | "fetch"; target: string }>;
   /** Signals handed to retrieval requests. */
   signals: AbortSignal[];
-  /** URLs whose response body was read by the adapter. */
+  /** URLs whose response body was actually read by the adapter. */
   bodiesRead: string[];
+  /** The URLs the generated chain serves redirects from, in order. */
+  chainUrls: string[];
 }
 
 /**
@@ -148,16 +159,22 @@ function probedResponse(
 
 /** Serve a generated chain, tracing DNS, sockets, signals, and body reads. */
 function serveChain(chain: HopSpec[]): Timeline {
-  const timeline: Timeline = { events: [], signals: [], bodiesRead: [] };
+  const timeline: Timeline = { events: [], signals: [], bodiesRead: [], chainUrls: [] };
 
-  // urlFor(0) is the origin; hop i > 0 lives at hopUrl(i).
-  const urlAt = (i: number) => (i === 0 ? ORIGIN : hopUrl(i));
-  const hostAt = (i: number) => (i === 0 ? "origin.example" : hopHost(i));
-
+  // Walk the chain once so each hop is served from the URL the adapter will
+  // actually request, whatever Location shape the generator produced.
+  const routes = new Map<string, { status: number; header: string | null }>();
   const rebindingHosts = new Set<string>();
-  chain.forEach((hop, i) => {
-    if (hop.rebinds) rebindingHosts.add(hostAt(i));
-  });
+  let current = ORIGIN;
+  for (let i = 0; i < chain.length; i++) {
+    const hop = chain[i]!;
+    const { header, target } = locationFor(hop.location, i, current);
+    routes.set(current, { status: hop.status, header });
+    timeline.chainUrls.push(current);
+    if (hop.rebinds) rebindingHosts.add(new URL(current).hostname);
+    if (!target) break;
+    current = target;
+  }
 
   vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
     const raw = String(input);
@@ -176,20 +193,22 @@ function serveChain(chain: HopSpec[]): Timeline {
     timeline.events.push({ type: "fetch", target: raw });
     if (init?.signal) timeline.signals.push(init.signal as AbortSignal);
 
-    const index = chain.findIndex((_, i) => urlAt(i) === raw);
-    if (index === -1) {
+    const route = routes.get(raw);
+    if (!route) {
       // Beyond the generated chain: an honest terminal document.
       return Promise.resolve(
-        probedResponse(raw, { status: 200, headers: { "content-type": "text/html" } },
-          "<html><title>End</title></html>", timeline),
+        probedResponse(
+          raw,
+          { status: 200, headers: { "content-type": "text/html" } },
+          "<html><title>End</title></html>",
+          timeline,
+        ),
       );
     }
-    const hop = chain[index]!;
-    const { header } = locationFor(hop.location, index);
     const headers: Record<string, string> = { "content-type": "text/html" };
-    if (header !== null) headers.location = header;
+    if (route.header !== null) headers.location = route.header;
     return Promise.resolve(
-      probedResponse(raw, { status: hop.status, headers }, "<html>redirect body</html>", timeline),
+      probedResponse(raw, { status: route.status, headers }, "<html>redirect body</html>", timeline),
     );
   });
 
@@ -206,8 +225,9 @@ describe("property: generated redirect chains", () => {
 
         const fetches = timeline.events.filter((e) => e.type === "fetch").map((e) => e.target);
 
-        // I3 — a redirect body is never read. Only the terminal 200 may be.
-        const redirectUrls = new Set(fetches.slice(0, -1));
+        // I3 — a redirect body is never read. Only the terminal 200 may be,
+        // and on a refusal every response fetched was a redirect.
+        const redirectUrls = new Set(result.refused ? fetches : fetches.slice(0, -1));
         for (const read of timeline.bodiesRead) {
           expect(redirectUrls.has(read)).toBe(false);
         }
@@ -330,8 +350,8 @@ describe("property: generated redirect chains", () => {
         expect(result.refused).toBe(true);
         expect(result.error).toContain("resolves to a private address");
 
-        const rebindHost = hopHost(chain.length - 1);
-        const rebindUrl = hopUrl(chain.length - 1);
+        const rebindUrl = timeline.chainUrls.at(-1)!;
+        const rebindHost = new URL(rebindUrl).hostname;
         const lookups = timeline.events.filter((e) => e.type === "dns" && e.target === rebindHost);
         const connects = timeline.events.filter((e) => e.type === "fetch" && e.target === rebindUrl);
 
