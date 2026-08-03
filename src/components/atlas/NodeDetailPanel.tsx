@@ -203,6 +203,7 @@ export function NodeDetailPanel({
                   {([
                     { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
                     { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "markdown" as const, short: "Markdown", icon: Hash, title: "Copy the derivation formatted for docs and tickets" },
                     { format: "json" as const, short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
                   ]).map(({ format, short, icon: Icon, title }) => (
                     <button
