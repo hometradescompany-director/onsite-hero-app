@@ -1,7 +1,7 @@
 // Atlas — Projection node details panel.
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Hash, Link2, Download, X, ShieldCheck, AlertTriangle, ShieldAlert } from "lucide-react";
 
 import { toast } from "sonner";
