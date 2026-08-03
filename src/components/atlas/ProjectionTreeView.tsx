@@ -3,14 +3,15 @@
 // hubs. Every row states the derivation that produced it.
 import { useMemo, useState } from "react";
 import {
-  ChevronRight, Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom,
+  ChevronRight, Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, Search, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HtcCard } from "@/components/htc";
 import { HubIcon } from "@/components/atlas/HubSwitcher";
-import { buildProjectionTree } from "@/atlas/projection-tree";
+import { buildProjectionTree, filterProjectionTree, badgesInTree } from "@/atlas/projection-tree";
 import { NodeDetailPanel } from "@/components/atlas/NodeDetailPanel";
 import type { ProjectionTreeNode, ProjectionNodeKind } from "@/atlas/projection-tree";
+
 
 const KIND_META: Record<
   ProjectionNodeKind,
