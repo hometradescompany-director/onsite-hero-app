@@ -260,9 +260,16 @@ describe("property: generated redirect chains", () => {
           expect(result.text).toBeNull();
           expect(result.hash).toBeNull();
 
-          // I1 — the refused target was never requested.
+          // I1 — the refused target was never requested. A loop refusal is the
+          // one case where the target legitimately appears in the trail: it is
+          // a URL already fetched earlier, which is exactly why it is refused.
           const refusedTarget = result.hops.at(-1)!.to;
-          if (refusedTarget) expect(fetches).not.toContain(refusedTarget);
+          const isLoop = result.error === "Refused: redirect loop detected.";
+          if (refusedTarget && !isLoop) expect(fetches).not.toContain(refusedTarget);
+          if (refusedTarget && isLoop) {
+            // It must not be requested a second time.
+            expect(fetches.filter((u) => u === refusedTarget)).toHaveLength(1);
+          }
 
           // I2 — aborted, with the refusal as the shared reason.
           expect(timeline.signals.length).toBeGreaterThan(0);
