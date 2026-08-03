@@ -11,6 +11,13 @@ import { INDUSTRY_HUBS } from "@/atlas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/explore/tree")({
+  // Share links carry hub + node + an encoded derivation payload. All optional:
+  // the tree is a projection, so a bare visit still generates the same reality.
+  validateSearch: (search: Record<string, unknown>) => ({
+    hub: typeof search.hub === "string" ? search.hub : undefined,
+    node: typeof search.node === "string" ? search.node : undefined,
+    d: typeof search.d === "string" ? search.d : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Projection Tree Demo — Atlas Hub Genesis" },
@@ -32,7 +39,13 @@ export const Route = createFileRoute("/explore/tree")({
 });
 
 function PublicTreeDemo() {
-  const [hubId, setHubId] = useState(INDUSTRY_HUBS[0].id);
+  const search = Route.useSearch();
+  const shared = readDerivationShare(search);
+  const sharedHub =
+    shared && INDUSTRY_HUBS.some((h) => h.id === shared.hubId) ? shared.hubId : undefined;
+  const [hubId, setHubId] = useState(sharedHub ?? INDUSTRY_HUBS[0].id);
+  const focusNodeId = sharedHub === hubId ? shared?.nodeId ?? null : null;
+
 
   return (
     <div className="min-h-screen bg-background">
