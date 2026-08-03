@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { MissionViews } from "./MissionViews";
+import { AnswerConsole } from "./AnswerConsole";
 
 import {
   getMissionWorkspace, proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
@@ -178,6 +179,9 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
         candidates={data.candidates}
         evidence={data.evidence}
       />
+
+      {/* Question and answer over the accumulated record */}
+      <AnswerConsole missionId={missionId} />
 
 
 
