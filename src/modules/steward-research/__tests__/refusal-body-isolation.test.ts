@@ -134,9 +134,9 @@ describe("refusal isolation: no redirect-target body is read", () => {
     expectNoBodyRead(probes);
   });
 
-  it("reads no body when the Location header is unparseable", async () => {
+  it("reads no body when the Location header is not a valid URL", async () => {
     const probes = serveProbed({
-      "https://a.example/start": () => redirect("ht!tp://%%%broken"),
+      "https://a.example/start": () => redirect("http://"),
     });
 
     const result = await fetchSource("https://a.example/start");
