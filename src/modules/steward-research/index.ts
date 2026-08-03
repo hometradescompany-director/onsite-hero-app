@@ -11,6 +11,11 @@ export {
   proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
 } from "./lib/missions.functions";
 export { registerSource } from "./lib/sources.functions";
+export { verifySourceFingerprint } from "./lib/verification.functions";
+export {
+  classifyFormat, detectLicense, assessEligibility,
+} from "./lib/eligibility";
+export type { FormatKind, Eligibility, LicenseFinding, EligibilityVerdict } from "./lib/eligibility";
 export { recordClaim, reviseClaim, recordUnknown } from "./lib/claims.functions";
 export {
   listIdentities, reconcileIdentity, listResearchRelationships, proposeRelationship,
