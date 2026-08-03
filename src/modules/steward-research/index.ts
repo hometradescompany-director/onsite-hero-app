@@ -14,6 +14,7 @@ export { registerSource } from "./lib/sources.functions";
 export { recordClaim, reviseClaim, recordUnknown } from "./lib/claims.functions";
 export {
   listIdentities, reconcileIdentity, listResearchRelationships, proposeRelationship,
+  listIdentityPlaces, setIdentityPlace,
 } from "./lib/identities.functions";
 export { runModel } from "./lib/models.functions";
 export { submitPromotion, reviewPromotion, CANDIDATE_TYPES } from "./lib/promotion.functions";
