@@ -197,7 +197,7 @@ ${unknowns.length ? `Open unknowns already logged:\n${unknowns.map((u) => `- ${u
         name: "research.answer.composed",
         pillar: "steward",
         cellKind: "research_mission",
-        cellId: data.missionId ?? "all",
+        ...(data.missionId ? { cellId: data.missionId } : {}),
         payload: { question: data.question, cited: used.map((c) => c.claimId) },
       },
       { actorUserId: context.userId },
