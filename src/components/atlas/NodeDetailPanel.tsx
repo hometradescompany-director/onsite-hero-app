@@ -454,6 +454,50 @@ export function NodeDetailPanel({
           </div>
         )}
       </SheetContent>
+
+      <Dialog open={Boolean(exportFormat)} onOpenChange={(o) => !o && setExportFormat(null)}>
+        <DialogContent className="border-border/60 bg-background/90 backdrop-blur-2xl sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[14px] font-semibold">Export derivation</DialogTitle>
+            <DialogDescription className="text-[11.5px] text-muted-foreground">
+              Choose a filename for the {exportFormat?.toUpperCase()} export. Leave blank to use the generated default.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="export-filename" className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Filename
+              </Label>
+              <Input
+                id="export-filename"
+                value={customFilename}
+                onChange={(e) => setCustomFilename(e.target.value)}
+                placeholder={defaultFilename}
+                className="h-9 text-[12px] bg-card/40 border-border/60 focus-visible:ring-primary/30"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                Extension {exportFormat ? `.${exportFormat}` : ""} is added automatically if omitted.
+              </p>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <button
+              type="button"
+              onClick={() => setExportFormat(null)}
+              className="rounded-lg border border-border/60 px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmExport}
+              className="rounded-lg bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition"
+            >
+              Download
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Sheet>
   );
 }
