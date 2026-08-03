@@ -60,7 +60,7 @@ function PropertyPage() {
         </div>
       </header>
 
-      <PropertySystemsMap heroUrl={null} />
+      <PropertySystemsMap heroUrl={heroUrl} />
 
       <section className="glass rounded-2xl p-4">
         <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">About your twin</p>
