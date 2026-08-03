@@ -16,5 +16,7 @@ export {
   listIdentities, reconcileIdentity, listResearchRelationships, proposeRelationship,
   listIdentityPlaces, setIdentityPlace,
 } from "./lib/identities.functions";
+export { answerFromResearch } from "./lib/answers.functions";
+export type { ResearchAnswer, AnswerCitation } from "./lib/answers.functions";
 export { runModel } from "./lib/models.functions";
 export { submitPromotion, reviewPromotion, CANDIDATE_TYPES } from "./lib/promotion.functions";
