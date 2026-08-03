@@ -249,6 +249,8 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  /** The most recent response, tracked so a refusal can close it. */
+  let pending: Response | null = null;
   try {
     let current = origin;
     const seen = new Set<string>([current.toString()]);
@@ -268,6 +270,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         signal: controller.signal,
         headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
       });
+      pending = res;
       if (!REDIRECT_STATUSES.has(res.status)) break;
 
       const from = current.toString();
