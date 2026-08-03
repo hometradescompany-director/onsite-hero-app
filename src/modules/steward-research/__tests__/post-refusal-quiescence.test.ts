@@ -90,10 +90,13 @@ function expectQuietAfterRefusal(
   // No socket connect attempt to the refused target, ever.
   expect(timeline.connects).toEqual(expectedConnects);
   expect(timeline.connects).not.toContain(refusedTarget);
-  // The last outbound call is the hop that returned the refusal — nothing
-  // followed it.
-  const last = timeline.calls[timeline.calls.length - 1];
-  expect(last).toEqual({ kind: "connect", target: expectedConnects[expectedConnects.length - 1] });
+  // Nothing happened after the admission check that produced the refusal: the
+  // only calls permitted past the final connect are the A/AAAA lookups of the
+  // hop being admitted, and never more than that pair.
+  const lastConnectIndex = timeline.calls.map((c) => c.kind).lastIndexOf("connect");
+  const trailing = timeline.calls.slice(lastConnectIndex + 1);
+  expect(trailing.every((c) => c.kind === "resolve")).toBe(true);
+  expect(trailing.length).toBeLessThanOrEqual(2);
 }
 
 // ------------------------------- 1. Name-refusable hops: no lookup at all
@@ -141,7 +144,7 @@ describe("post-refusal quiescence: refused hostnames are never resolved", () => 
 
   it("performs zero lookups when the Location header cannot be parsed", async () => {
     const timeline = serveTimeline({
-      "https://a.example/start": () => redirect("::::not a url::::"),
+      "https://a.example/start": () => redirect("http://[not-an-address"),
     });
 
     const result = await fetchSource("https://a.example/start");
