@@ -8,6 +8,7 @@ import { LogIn, Sprout, ArrowUpRight } from "lucide-react";
 import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import { INDUSTRY_HUBS } from "@/atlas";
+import { readDerivationShare } from "@/atlas/derivation-share";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/explore/tree")({
@@ -101,7 +102,7 @@ function PublicTreeDemo() {
           </div>
         </header>
 
-        <ProjectionTreeView hubId={hubId} />
+        <ProjectionTreeView hubId={hubId} focusNodeId={focusNodeId} />
       </div>
     </div>
   );
