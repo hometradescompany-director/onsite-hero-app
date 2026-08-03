@@ -10,7 +10,14 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
 import { describeNode, formatDerivationText, formatDerivationMarkdown } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
-import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
+import { buildDerivationShareLink, downloadDerivation } from "@/atlas/derivation-share";
+import type { DerivationFileFormat } from "@/atlas/derivation-share";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
 
