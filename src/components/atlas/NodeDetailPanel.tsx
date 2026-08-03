@@ -159,6 +159,12 @@ export function NodeDetailPanel({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(format);
+      setPreferredFormat(format);
+      try {
+        window.localStorage.setItem(COPY_FORMAT_STORAGE_KEY, format);
+      } catch {
+        /* storage unavailable */
+      }
       setTimeout(() => setCopied(null), 1800);
       toast.success(title, { description });
     } catch {
