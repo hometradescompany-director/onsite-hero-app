@@ -10,6 +10,8 @@ import {
   Pause, Play, ShieldAlert,
 } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
+import { MissionViews } from "./MissionViews";
+
 import {
   getMissionWorkspace, proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
   registerSource, recordClaim, recordUnknown, reconcileIdentity, proposeRelationship,
