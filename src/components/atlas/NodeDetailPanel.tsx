@@ -212,9 +212,18 @@ export function NodeDetailPanel({
       });
       return;
     }
-    const result = downloadDerivation(tree, nodeId, format);
+    setExportFormat(format);
+    setCustomFilename("");
+  };
+
+  const confirmExport = () => {
+    if (!nodeId || !exportFormat) return;
+    const filename = customFilename.trim() || undefined;
+    const result = downloadDerivation(tree, nodeId, exportFormat, filename);
     if (result.ok) {
       toast.success("Derivation exported", { description: result.filename });
+      setExportFormat(null);
+      setCustomFilename("");
     } else {
       toast.error("Export failed", { description: result.reason });
     }
