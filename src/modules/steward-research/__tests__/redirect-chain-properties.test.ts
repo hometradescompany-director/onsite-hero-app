@@ -133,8 +133,10 @@ interface Timeline {
 }
 
 /**
- * Build a Response whose body records any read. Cancellation is NOT a read:
- * the adapter is allowed (and required) to destroy bodies it will not use.
+ * Build a Response that records any consumption of its body. Cancellation is
+ * NOT consumption: the adapter is allowed (and required) to destroy bodies it
+ * will not use, so only `text`/`json`/`arrayBuffer`/`blob`/`formData` calls and
+ * reader acquisition count as a read.
  */
 function probedResponse(
   url: string,
@@ -142,19 +144,29 @@ function probedResponse(
   body: string,
   timeline: Timeline,
 ): Response {
-  // highWaterMark 0 keeps the source dormant until a consumer actually reads,
-  // so `pull` firing is proof the adapter read the body (cancel never pulls).
-  const stream = new ReadableStream<Uint8Array>(
-    {
-      pull(controller) {
+  const res = new Response(body, init);
+  for (const method of ["text", "json", "arrayBuffer", "blob", "formData"] as const) {
+    const original = (res as unknown as Record<string, () => unknown>)[method]!.bind(res);
+    Object.defineProperty(res, method, {
+      configurable: true,
+      value: (...args: unknown[]) => {
         timeline.bodiesRead.push(url);
-        controller.enqueue(new TextEncoder().encode(body));
-        controller.close();
+        return (original as (...a: unknown[]) => unknown)(...args);
       },
-    },
-    new CountQueuingStrategy({ highWaterMark: 0 }),
-  );
-  return new Response(stream, init);
+    });
+  }
+  const stream = res.body;
+  if (stream) {
+    const getReader = stream.getReader.bind(stream);
+    Object.defineProperty(stream, "getReader", {
+      configurable: true,
+      value: (...args: unknown[]) => {
+        timeline.bodiesRead.push(url);
+        return (getReader as (...a: unknown[]) => ReadableStreamDefaultReader)(...args);
+      },
+    });
+  }
+  return res;
 }
 
 /** Serve a generated chain, tracing DNS, sockets, signals, and body reads. */
