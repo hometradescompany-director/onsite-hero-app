@@ -218,7 +218,11 @@ export function NodeDetailPanel({
 
   const confirmExport = () => {
     if (!nodeId || !exportFormat) return;
-    const filename = customFilename.trim() || undefined;
+    let filename = customFilename.trim() || defaultFilename;
+    const ext = `.${exportFormat}`;
+    if (!filename.toLowerCase().endsWith(ext)) {
+      filename = `${filename}${ext}`;
+    }
     const result = downloadDerivation(tree, nodeId, exportFormat, filename);
     if (result.ok) {
       toast.success("Derivation exported", { description: result.filename });
