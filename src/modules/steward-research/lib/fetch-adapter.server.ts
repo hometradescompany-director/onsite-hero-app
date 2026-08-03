@@ -258,10 +258,17 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       const from = current.toString();
       const location = res.headers.get("location");
       const status = res.status;
+      const redirectRes = res;
       const refuse = (reason: string, to: string | null = null): never => {
         hops.push({ from, location, to, status, outcome: "refused", reason });
+        // Destroy the in-flight redirect stream explicitly. Aborting the
+        // controller is necessary but not sufficient: the response object is
+        // already in hand, so its body must be cancelled so no bytes of the
+        // refused hop are ever buffered or left open.
+        closeStream(redirectRes);
         throw new Error(reason);
       };
+
 
       if (hop >= MAX_REDIRECTS) {
         refuse(`Refused: more than ${MAX_REDIRECTS} redirects.`);
