@@ -52,26 +52,56 @@ export interface FetchResult {
   /** Ordered audit trail of every redirect hop observed. */
   hops: RedirectHop[];
   error?: string;
+  /** True when the failure was an adapter refusal rather than a transport error. */
+  refused?: boolean;
 }
 
+
+/**
+ * The single error type every refusal uses. A refusal is always a
+ * `RetrievalRefusedError` whose `reason` is the human-readable refusal string,
+ * and that same instance is used as the AbortController's abort reason, so a
+ * downstream caller can identify a refusal by type rather than by string
+ * matching, and the aborted signal carries the same reason as the result.
+ */
+export class RetrievalRefusedError extends Error {
+  override readonly name = "RetrievalRefusedError";
+  readonly reason: string;
+  /** The hop URL the refusal is attributable to, when known. */
+  readonly url: string | null;
+  constructor(reason: string, url: string | null = null) {
+    super(reason);
+    this.reason = reason;
+    this.url = url;
+  }
+}
+
+/** True when a thrown value or abort reason is an adapter refusal. */
+export function isRetrievalRefusal(value: unknown): value is RetrievalRefusedError {
+  return value instanceof RetrievalRefusedError;
+}
+
+function refusal(reason: string, url: string | null = null): RetrievalRefusedError {
+  return new RetrievalRefusedError(reason, url);
+}
 
 export function assertSafeUrl(raw: string): URL {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new Error("Not a valid URL.");
+    throw refusal("Not a valid URL.", raw);
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new Error("Only http and https URLs may be retrieved.");
+    throw refusal("Only http and https URLs may be retrieved.", raw);
   }
   const host = url.hostname;
   if (BLOCKED_HOST_PATTERNS.some((p) => p.test(host))) {
-    throw new Error("Refused: private or internal hosts cannot be retrieved.");
+    throw refusal("Refused: private or internal hosts cannot be retrieved.", raw);
   }
   const literal = stripBrackets(host);
   if (isIpLiteral(literal) && isPrivateAddress(literal)) {
-    throw new Error("Refused: private or internal hosts cannot be retrieved.");
+    throw refusal("Refused: private or internal hosts cannot be retrieved.", raw);
   }
   return url;
 }
@@ -180,15 +210,16 @@ export async function assertHostResolvesPublic(url: URL): Promise<void> {
   const host = stripBrackets(url.hostname);
   if (isIpLiteral(host)) {
     if (isPrivateAddress(host)) {
-      throw new Error("Refused: private or internal hosts cannot be retrieved.");
+      throw refusal("Refused: private or internal hosts cannot be retrieved.", url.toString());
     }
     return;
   }
   const { addresses } = await resolveHostAddresses(host);
   const offending = addresses.find(isPrivateAddress);
   if (offending) {
-    throw new Error(
+    throw refusal(
       `Refused: ${host} resolves to a private address (${offending}).`,
+      url.toString(),
     );
   }
 }
@@ -213,18 +244,18 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
  */
 export function resolveRedirectTarget(from: URL, location: string | null): URL {
   if (!location || !location.trim()) {
-    throw new Error("Refused: redirect response carried no Location header.");
+    throw refusal("Refused: redirect response carried no Location header.", from.toString());
   }
   let next: URL;
   try {
     next = new URL(location, from);
   } catch {
-    throw new Error("Refused: redirect Location is not a valid URL.");
+    throw refusal("Refused: redirect Location is not a valid URL.", from.toString());
   }
   // assertSafeUrl enforces scheme and private-host rules on the hop itself.
   assertSafeUrl(next.toString());
   if (from.protocol === "https:" && next.protocol === "http:") {
-    throw new Error("Refused: redirect downgrades https to http.");
+    throw refusal("Refused: redirect downgrades https to http.", next.toString());
   }
   return next;
 }
@@ -284,7 +315,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         // already in hand, so its body must be cancelled so no bytes of the
         // refused hop are ever buffered or left open.
         closeStream(redirectRes);
-        throw new Error(reason);
+        throw refusal(reason, to ?? from);
       };
 
 
@@ -341,7 +372,12 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // tears down the still-open response stream of the hop that triggered the
     // refusal and guarantees no further request can be issued on this
     // operation — the signal is already aborted before any I/O could start.
-    if (!controller.signal.aborted) controller.abort();
+    // Abort WITH the refusal as the reason, so the signal and the returned
+    // result agree on why the operation stopped.
+    const cause = isRetrievalRefusal(err)
+      ? err
+      : refusal(err instanceof Error ? err.message : "Retrieval failed.");
+    if (!controller.signal.aborted) controller.abort(cause);
     // Belt and braces: anything still open on this operation is destroyed.
     closeStream(pending);
     return {
@@ -355,7 +391,8 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       linkHeader: null,
       finalUrl: null,
       hops,
-      error: err instanceof Error ? err.message : "Retrieval failed.",
+      error: cause.reason,
+      refused: isRetrievalRefusal(err),
     };
   } finally {
     clearTimeout(timer);
