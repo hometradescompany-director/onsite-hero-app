@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, formatDerivationText } from "@/atlas/projection-node-detail";
+import { describeNode, formatDerivationText, formatDerivationMarkdown } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
