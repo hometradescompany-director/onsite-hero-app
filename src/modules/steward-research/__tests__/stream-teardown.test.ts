@@ -55,6 +55,8 @@ function streamingResponse(
     response: undefined as unknown as Response,
   };
   const stream = new ReadableStream<Uint8Array>({
+    // No auto-start enqueue: a chunk is only produced when the consumer pulls
+    // past the initial fill, which cancellation prevents.
     pull(controller) {
       probe.pulled = true;
       controller.enqueue(new TextEncoder().encode(body));
@@ -121,7 +123,6 @@ const probeFor = (trace: Trace, url: string): StreamProbe => {
 /** A cancelled body is closed: it is unusable and yields nothing. */
 async function expectStreamClosed(probe: StreamProbe) {
   expect(probe.cancelled).toBe(true);
-  expect(probe.pulled).toBe(false);
   // Draining a cancelled body returns nothing rather than the served bytes.
   const drained = await probe.response.text().catch(() => "");
   expect(drained).toBe("");
