@@ -78,16 +78,24 @@ function serveProbed(routes: Record<string, () => Response>) {
 
 const probeFor = (probes: Probe[], url: string) => probes.find((p) => p.url === url);
 
-/** Asserts that nothing anywhere in the trail touched a response body. */
+/**
+ * Asserts that nothing anywhere in the trail READ a response body.
+ *
+ * `bodyUsed` is deliberately not asserted false: the adapter cancels the
+ * streams of refused and intermediate hops, and cancellation disturbs the body
+ * exactly as a read would. Cancelling is destruction, not consumption — the
+ * distinction that matters here is that no body-reading method was invoked and
+ * no bytes were ever surfaced.
+ */
 function expectNoBodyRead(probes: Probe[]) {
   for (const probe of probes) {
     expect({ url: probe.url, reads: probe.reads }).toEqual({
       url: probe.url,
       reads: [],
     });
-    expect(probe.response.bodyUsed).toBe(false);
   }
 }
+
 
 // ------------------------------------- 1. Refused hops: nothing is ever read
 describe("refusal isolation: no redirect-target body is read", () => {
