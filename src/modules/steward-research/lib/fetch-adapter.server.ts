@@ -22,6 +22,24 @@ const BLOCKED_HOST_PATTERNS = [
   /\.local$/i,
 ];
 
+/**
+ * One redirect hop, recorded for audit. Every hop the adapter observes is
+ * recorded exactly once — whether it was followed or refused — so the reason a
+ * chain stopped is always attributable to a specific URL.
+ */
+export interface RedirectHop {
+  /** The URL that returned the redirect response. */
+  from: string;
+  /** Raw Location header, verbatim. */
+  location: string | null;
+  /** Absolute resolved target, when it could be resolved and admitted. */
+  to: string | null;
+  status: number;
+  outcome: "followed" | "refused";
+  /** Refusal reason; null when the hop was followed. */
+  reason: string | null;
+}
+
 export interface FetchResult {
   ok: boolean;
   status: number | null;
@@ -31,8 +49,11 @@ export interface FetchResult {
   text: string | null;
   linkHeader: string | null;
   finalUrl: string | null;
+  /** Ordered audit trail of every redirect hop observed. */
+  hops: RedirectHop[];
   error?: string;
 }
+
 
 export function assertSafeUrl(raw: string): URL {
   let url: URL;
@@ -87,6 +108,7 @@ export function resolveRedirectTarget(from: URL, location: string | null): URL {
 }
 
 export async function fetchSource(raw: string): Promise<FetchResult> {
+  const hops: RedirectHop[] = [];
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -96,7 +118,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     let res: Response | null = null;
 
     // Redirects are followed manually so each hop can be re-validated before
-    // any request is issued to it.
+    // any request is issued to it. Each hop is recorded either way.
     for (let hop = 0; ; hop++) {
       res = await fetch(current.toString(), {
         method: "GET",
@@ -105,12 +127,27 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
       });
       if (!REDIRECT_STATUSES.has(res.status)) break;
+
+      const from = current.toString();
+      const location = res.headers.get("location");
+      const status = res.status;
+      const refuse = (reason: string, to: string | null = null): never => {
+        hops.push({ from, location, to, status, outcome: "refused", reason });
+        throw new Error(reason);
+      };
+
       if (hop >= MAX_REDIRECTS) {
-        throw new Error(`Refused: more than ${MAX_REDIRECTS} redirects.`);
+        refuse(`Refused: more than ${MAX_REDIRECTS} redirects.`);
       }
-      const next = resolveRedirectTarget(current, res.headers.get("location"));
+      let next: URL;
+      try {
+        next = resolveRedirectTarget(current, location);
+      } catch (err) {
+        return refuse(err instanceof Error ? err.message : "Refused: redirect rejected.");
+      }
       const key = next.toString();
-      if (seen.has(key)) throw new Error("Refused: redirect loop detected.");
+      if (seen.has(key)) refuse("Refused: redirect loop detected.", key);
+      hops.push({ from, location, to: key, status, outcome: "followed", reason: null });
       seen.add(key);
       current = next;
     }
@@ -132,6 +169,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       text,
       linkHeader: res.headers.get("link"),
       finalUrl,
+      hops,
     };
   } catch (err) {
     return {
@@ -143,12 +181,14 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       text: null,
       linkHeader: null,
       finalUrl: null,
+      hops,
       error: err instanceof Error ? err.message : "Retrieval failed.",
     };
   } finally {
     clearTimeout(timer);
   }
 }
+
 
 /** Crude title extraction so a source is identifiable without opening it. */
 
