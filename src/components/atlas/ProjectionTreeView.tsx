@@ -172,7 +172,11 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
   return (
     <div className="space-y-3">
       <HtcCard variant="glass" className="p-4">
-        <div className="flex items-start gap-2.5">
+        <button
+          type="button"
+          onClick={() => setSelectedId(tree.root.id)}
+          className="w-full text-left flex items-start gap-2.5 rounded-xl hover:opacity-90 transition"
+        >
           <span className={cn("shrink-0 grid place-items-center h-8 w-8 rounded-xl border", meta.tone)}>
             <HubIcon hubId={hubId} className="h-4 w-4" />
           </span>
@@ -183,10 +187,8 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
               <p className="text-[11px] text-muted-foreground leading-snug mt-1">{tree.root.owns}</p>
             )}
           </div>
-        </div>
+        </button>
 
-        <div className="grid grid-cols-4 gap-2 mt-3">
-          {(["domain", "registry", "system", "adjacent-hub"] as ProjectionNodeKind[]).map((k) => (
             <div key={k} className="rounded-lg border border-border/50 bg-muted/20 px-2 py-1.5">
               <p className="num text-[15px] font-semibold tabular-nums leading-none">{tree.counts[k]}</p>
               <p className="text-[8.5px] uppercase tracking-wider text-muted-foreground mt-1">
