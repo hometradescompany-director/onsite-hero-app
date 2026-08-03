@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { MapPin, Building2 } from "lucide-react";
 import { getCustomerPortal } from "@/modules/customer-portal/lib/portal.functions";
 import { PropertySystemsMap } from "@/modules/customer-portal/components/PropertySystemsMap";
+import { usePropertyHero } from "@/modules/customer-portal/hooks/usePropertyHero";
 
 export const Route = createFileRoute("/portal/c/$token/property")({
   head: () => ({
@@ -36,6 +37,11 @@ function PropertyPage() {
   const meta = primary
     ? [primary.suburb, primary.state, primary.postcode].filter(Boolean).join(" ")
     : "";
+  const fullAddress = primary
+    ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
+    : home.customer.address;
+  const { heroUrl } = usePropertyHero(fullAddress, "twin");
+
 
   return (
     <div className="space-y-4">
@@ -54,7 +60,7 @@ function PropertyPage() {
         </div>
       </header>
 
-      <PropertySystemsMap heroUrl={null} />
+      <PropertySystemsMap heroUrl={heroUrl} />
 
       <section className="glass rounded-2xl p-4">
         <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">About your twin</p>
