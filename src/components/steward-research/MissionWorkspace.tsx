@@ -170,8 +170,8 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
         <HtcCard className="p-4 space-y-3">
           {boundary ? (
             <div className="space-y-2 text-xs">
-              <p className="text-muted-foreground">Inside: <span className="text-foreground">{(boundary.inside ?? []).join(", ") || "—"}</span></p>
-              <p className="text-muted-foreground">Outside: <span className="text-foreground">{(boundary.outside ?? []).join(", ") || "—"}</span></p>
+              <p className="text-muted-foreground">Inside: <span className="text-foreground">{(boundary.inside as string[] | null ?? []).join(", ") || "—"}</span></p>
+              <p className="text-muted-foreground">Outside: <span className="text-foreground">{(boundary.outside as string[] | null ?? []).join(", ") || "—"}</span></p>
               <p className="text-muted-foreground">{boundary.rationale}</p>
               <p className="text-[11px]">
                 Review: <span className="capitalize font-medium">{boundary.review_status}</span>
