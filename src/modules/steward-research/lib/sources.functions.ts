@@ -1,0 +1,77 @@
+// Steward Research — source registration through the guarded fetch adapter.
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+
+export const registerSource = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { missionId: string; url: string; publisher?: string }) => {
+    if (!input?.missionId) throw new Error("missionId required");
+    if (!input?.url?.trim()) throw new Error("A URL is required.");
+    return { missionId: input.missionId, url: input.url.trim(), publisher: input.publisher?.trim() || null };
+  })
+  .handler(async ({ data, context }) => {
+    // A paused run performs no retrieval.
+    const { data: run } = await context.supabase
+      .from("research_runs")
+      .select("id, paused")
+      .eq("mission_id", data.missionId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (run?.paused) {
+      throw new Error("Run is paused. Resume before retrieving sources.");
+    }
+
+    const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
+    const result = await fetchSource(data.url);
+
+    if (!result.ok || !result.hash) {
+      await adminEmitEvents(
+        { name: "research.source.fetch_failed", pillar: "steward", cellKind: "research_mission", cellId: data.missionId, payload: { url: data.url, error: result.error ?? `HTTP ${result.status}` } },
+        { actorUserId: context.userId },
+      );
+      // No row is created for a failed retrieval.
+      throw new Error(result.error ?? `Retrieval failed with HTTP ${result.status}.`);
+    }
+
+    const snapshotPath = `${data.missionId}/${result.hash}.txt`;
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage
+        .from("research-snapshots")
+        .upload(snapshotPath, new Blob([result.text ?? ""], { type: "text/plain" }), { upsert: true });
+    } catch (err) {
+      console.warn("[research] snapshot upload failed", err);
+    }
+
+    const { data: row, error } = await context.supabase
+      .from("research_sources")
+      .upsert(
+        {
+          mission_id: data.missionId,
+          url: data.url,
+          title: extractTitle(result.text),
+          publisher: data.publisher,
+          provenance_mode: "direct_fetch",
+          http_status: result.status,
+          content_hash: result.hash,
+          content_type: result.contentType,
+          byte_size: result.bytes,
+          snapshot_path: snapshotPath,
+          inspected: true,
+          retrieved_at: new Date().toISOString(),
+          created_by: context.userId,
+        },
+        { onConflict: "mission_id,content_hash" },
+      )
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+
+    await adminEmitEvents(
+      { name: "research.source.registered", pillar: "steward", cellKind: "research_source", cellId: row.id, payload: { url: data.url, hash: result.hash }, dedupKey: `research.source.registered:${row.id}` },
+      { actorUserId: context.userId },
+    );
+    return { source: row };
+  });

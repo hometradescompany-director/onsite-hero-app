@@ -3100,6 +3100,512 @@ export type Database = {
           },
         ]
       }
+      research_boundaries: {
+        Row: {
+          created_at: string
+          id: string
+          inside: Json
+          mission_id: string
+          outside: Json
+          rationale: string
+          review_status: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inside?: Json
+          mission_id: string
+          outside?: Json
+          rationale?: string
+          review_status?: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inside?: Json
+          mission_id?: string
+          outside?: Json
+          rationale?: string
+          review_status?: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_boundaries_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_capabilities: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          label: string
+          notes: string | null
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          label: string
+          notes?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          label?: string
+          notes?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      research_claim_versions: {
+        Row: {
+          changed_by: string | null
+          claim_id: string
+          confidence: number
+          created_at: string
+          dimensions: Json
+          epistemic_class: Database["public"]["Enums"]["research_epistemic_class"]
+          id: string
+          statement: string
+          version: number
+        }
+        Insert: {
+          changed_by?: string | null
+          claim_id: string
+          confidence?: number
+          created_at?: string
+          dimensions?: Json
+          epistemic_class: Database["public"]["Enums"]["research_epistemic_class"]
+          id?: string
+          statement: string
+          version: number
+        }
+        Update: {
+          changed_by?: string | null
+          claim_id?: string
+          confidence?: number
+          created_at?: string
+          dimensions?: Json
+          epistemic_class?: Database["public"]["Enums"]["research_epistemic_class"]
+          id?: string
+          statement?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_claim_versions_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "research_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_claims: {
+        Row: {
+          confidence: number
+          created_at: string
+          created_by: string | null
+          dimensions: Json
+          epistemic_class: Database["public"]["Enums"]["research_epistemic_class"]
+          id: string
+          mission_id: string
+          statement: string
+          superseded_by: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          created_by?: string | null
+          dimensions?: Json
+          epistemic_class?: Database["public"]["Enums"]["research_epistemic_class"]
+          id?: string
+          mission_id: string
+          statement: string
+          superseded_by?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          created_by?: string | null
+          dimensions?: Json
+          epistemic_class?: Database["public"]["Enums"]["research_epistemic_class"]
+          id?: string
+          mission_id?: string
+          statement?: string
+          superseded_by?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_claims_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_claims_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "research_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_evidence_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          excerpt: string | null
+          id: string
+          mission_id: string
+          source_id: string
+          target_id: string
+          target_kind: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          mission_id: string
+          source_id: string
+          target_id: string
+          target_kind: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          mission_id?: string
+          source_id?: string
+          target_id?: string
+          target_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_evidence_links_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_evidence_links_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "research_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_missions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          question: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          question: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          question?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      research_model_runs: {
+        Row: {
+          assumptions: Json
+          conditional: boolean
+          counter_model: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          mission_id: string
+          scenario: string
+          trajectory: Json
+        }
+        Insert: {
+          assumptions?: Json
+          conditional?: boolean
+          counter_model?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id: string
+          scenario: string
+          trajectory?: Json
+        }
+        Update: {
+          assumptions?: Json
+          conditional?: boolean
+          counter_model?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id?: string
+          scenario?: string
+          trajectory?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_model_runs_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_promotion_candidates: {
+        Row: {
+          candidate_type: string
+          created_at: string
+          created_by: string | null
+          id: string
+          mission_id: string
+          proposal: Json
+          review_status: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          candidate_type: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id: string
+          proposal?: Json
+          review_status?: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id?: string
+          proposal?: Json
+          review_status?: Database["public"]["Enums"]["research_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_promotion_candidates_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_runs: {
+        Row: {
+          checkpoint: Json
+          created_at: string
+          id: string
+          mission_id: string
+          paused: boolean
+          stage: Database["public"]["Enums"]["research_run_stage"]
+          started_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          checkpoint?: Json
+          created_at?: string
+          id?: string
+          mission_id: string
+          paused?: boolean
+          stage?: Database["public"]["Enums"]["research_run_stage"]
+          started_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          checkpoint?: Json
+          created_at?: string
+          id?: string
+          mission_id?: string
+          paused?: boolean
+          stage?: Database["public"]["Enums"]["research_run_stage"]
+          started_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_runs_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_sources: {
+        Row: {
+          byte_size: number | null
+          content_hash: string | null
+          content_type: string | null
+          created_at: string
+          created_by: string | null
+          http_status: number | null
+          id: string
+          inspected: boolean
+          mission_id: string
+          provenance_mode: Database["public"]["Enums"]["research_provenance_mode"]
+          publisher: string | null
+          retrieved_at: string | null
+          snapshot_path: string | null
+          title: string | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          byte_size?: number | null
+          content_hash?: string | null
+          content_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          http_status?: number | null
+          id?: string
+          inspected?: boolean
+          mission_id: string
+          provenance_mode?: Database["public"]["Enums"]["research_provenance_mode"]
+          publisher?: string | null
+          retrieved_at?: string | null
+          snapshot_path?: string | null
+          title?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          byte_size?: number | null
+          content_hash?: string | null
+          content_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          http_status?: number | null
+          id?: string
+          inspected?: boolean
+          mission_id?: string
+          provenance_mode?: Database["public"]["Enums"]["research_provenance_mode"]
+          publisher?: string | null
+          retrieved_at?: string | null
+          snapshot_path?: string | null
+          title?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_sources_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_unknowns: {
+        Row: {
+          blocking: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          mission_id: string
+          question: string
+          reason: string | null
+          resolved: boolean
+          updated_at: string
+        }
+        Insert: {
+          blocking?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id: string
+          question: string
+          reason?: string | null
+          resolved?: boolean
+          updated_at?: string
+        }
+        Update: {
+          blocking?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id?: string
+          question?: string
+          reason?: string | null
+          resolved?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_unknowns_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           conditions_json: Json
@@ -3833,6 +4339,28 @@ export type Database = {
         | "viewed"
         | "changes_requested"
         | "superseded"
+      research_epistemic_class:
+        | "observed"
+        | "reported"
+        | "inferred"
+        | "modelled"
+        | "speculative"
+      research_provenance_mode:
+        | "direct_fetch"
+        | "human_entry"
+        | "model_inference"
+      research_review_status: "pending" | "accepted" | "rejected" | "returned"
+      research_run_stage:
+        | "mission"
+        | "boundary"
+        | "sources"
+        | "claims"
+        | "identities"
+        | "relationships"
+        | "unknowns"
+        | "models"
+        | "promotion"
+        | "complete"
       service_category:
         | "roofing"
         | "guttering"
@@ -4053,6 +4581,31 @@ export const Constants = {
         "viewed",
         "changes_requested",
         "superseded",
+      ],
+      research_epistemic_class: [
+        "observed",
+        "reported",
+        "inferred",
+        "modelled",
+        "speculative",
+      ],
+      research_provenance_mode: [
+        "direct_fetch",
+        "human_entry",
+        "model_inference",
+      ],
+      research_review_status: ["pending", "accepted", "rejected", "returned"],
+      research_run_stage: [
+        "mission",
+        "boundary",
+        "sources",
+        "claims",
+        "identities",
+        "relationships",
+        "unknowns",
+        "models",
+        "promotion",
+        "complete",
       ],
       service_category: [
         "roofing",
