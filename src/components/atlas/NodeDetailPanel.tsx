@@ -10,7 +10,14 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
 import { describeNode, formatDerivationText, formatDerivationMarkdown } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
-import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
+import { buildDerivationShareLink, downloadDerivation } from "@/atlas/derivation-share";
+import type { DerivationFileFormat } from "@/atlas/derivation-share";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
 
@@ -142,7 +149,7 @@ export function NodeDetailPanel({
     }
   };
 
-  const handleDownload = () => {
+  const handleExport = (format: DerivationFileFormat) => {
     if (!nodeId) return;
     const check = validateNodeDerivation(tree, nodeId);
     if (!check.ok) {
@@ -151,13 +158,14 @@ export function NodeDetailPanel({
       });
       return;
     }
-    const result = downloadDerivationJson(tree, nodeId);
+    const result = downloadDerivation(tree, nodeId, format);
     if (result.ok) {
-      toast.success("Derivation downloaded", { description: result.filename });
+      toast.success("Derivation exported", { description: result.filename });
     } else {
-      toast.error("Download failed", { description: result.reason });
+      toast.error("Export failed", { description: result.reason });
     }
   };
+
 
 
   return (
@@ -222,15 +230,41 @@ export function NodeDetailPanel({
                       {copied === format ? "Copied" : short}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={handleDownload}
-                    title="Download the derivation chain as a .json file"
-                    className="flex items-center gap-1 rounded-lg border border-border/60 bg-card/40 px-2 py-1 text-[10px] font-semibold text-muted-foreground transition hover:text-foreground hover:border-primary/40"
-                  >
-                    <Download className="h-3 w-3" />
-                    Download
-                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        title="Export the derivation as a file"
+                        className="flex items-center gap-1 rounded-lg border border-border/60 bg-card/40 px-2 py-1 text-[10px] font-semibold text-muted-foreground transition hover:text-foreground hover:border-primary/40"
+                      >
+                        <Download className="h-3 w-3" />
+                        Export
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="min-w-44 border-border/60 bg-background/90 backdrop-blur-2xl"
+                    >
+                      {([
+                        { format: "json" as const, label: "Export .json", hint: "Structured payload" },
+                        { format: "txt" as const, label: "Export .txt", hint: "Readable chain" },
+                        { format: "md" as const, label: "Export .md", hint: "Docs and tickets" },
+                      ]).map(({ format, label, hint }) => (
+                        <DropdownMenuItem
+                          key={format}
+                          onSelect={() => handleExport(format)}
+                          className="text-[11.5px] gap-2"
+                        >
+                          <Download className="h-3 w-3 text-muted-foreground" />
+                          <span className="flex-1">{label}</span>
+                          <span className="text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                            {hint}
+                          </span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+
                 </div>
               </div>
 

@@ -2,7 +2,11 @@
 // A link is a projection, not a record: it carries the hub, the node and an
 // encoded copy of the derivation snippet so a recipient opens the same panel
 // state even before their client rebuilds the tree. Nothing is stored.
-import { buildDerivationSnippet } from "@/atlas/projection-node-detail";
+import {
+  buildDerivationSnippet,
+  formatDerivationText,
+  formatDerivationMarkdown,
+} from "@/atlas/projection-node-detail";
 import type { DerivationSnippet } from "@/atlas/projection-node-detail";
 import type { ProjectionTree } from "@/atlas/projection-tree";
 
@@ -102,6 +106,54 @@ export function downloadDerivationJson(
 
   const blob = new Blob([JSON.stringify(snippet, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  return { ok: true, filename: name };
+}
+
+/** File formats a derivation can leave the Hub as. */
+export type DerivationFileFormat = "json" | "txt" | "md";
+
+const FILE_META: Record<DerivationFileFormat, { ext: string; mime: string }> = {
+  json: { ext: "json", mime: "application/json" },
+  txt: { ext: "txt", mime: "text/plain" },
+  md: { ext: "md", mime: "text/markdown" },
+};
+
+/**
+ * Download the derivation in the chosen format. The payload is generated at
+ * call time from the tree — the file is a projection, never a stored artefact.
+ */
+export function downloadDerivation(
+  tree: ProjectionTree,
+  nodeId: string,
+  format: DerivationFileFormat = "json",
+  filename?: string,
+): { ok: true; filename: string } | { ok: false; reason: string } {
+  const snippet = buildDerivationSnippet(tree, nodeId);
+  if (!snippet) return { ok: false, reason: "Node not found in tree." };
+  if (typeof document === "undefined" || typeof URL === "undefined") {
+    return { ok: false, reason: "Download is only available in the browser." };
+  }
+
+  let body: string | undefined;
+  if (format === "json") body = JSON.stringify(snippet, null, 2);
+  else if (format === "txt") body = formatDerivationText(tree, nodeId);
+  else body = formatDerivationMarkdown(tree, nodeId);
+  if (!body) return { ok: false, reason: "Derivation could not be rendered." };
+
+  const meta = FILE_META[format];
+  const safeHub = (snippet.hub.name ?? snippet.hub.id).replace(/[^a-z0-9_-]/gi, "-");
+  const safeNode = snippet.node.label.replace(/[^a-z0-9_-]/gi, "-");
+  const defaultName = `${safeHub}_${safeNode}_${snippet.node.id.replace(/:/g, "-")}_derivation.${meta.ext}`;
+  const name = filename?.trim() || defaultName;
+
+  const url = URL.createObjectURL(new Blob([body], { type: meta.mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
