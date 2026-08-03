@@ -159,8 +159,9 @@ export function NodeDetailPanel({
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
                 <div className="flex items-center gap-1">
                   {([
-                    { format: "pretty" as const, label: "Copy derivation (pretty)", short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
-                    { format: "json" as const, label: "Copy derivation", short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
+                    { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
+                    { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "json" as const, short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
                   ]).map(({ format, short, icon: Icon, title }) => (
                     <button
                       key={format}
