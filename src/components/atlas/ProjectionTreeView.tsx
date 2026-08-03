@@ -247,5 +247,3 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
     </div>
   );
 }
-
-}
