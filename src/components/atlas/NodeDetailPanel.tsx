@@ -2,13 +2,14 @@
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
 import { useState } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, X } from "lucide-react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
 import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
+import { buildDerivationShareLink } from "@/atlas/derivation-share";
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
@@ -76,28 +77,42 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState<"json" | "pretty" | null>(null);
+  const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
 
-  const copyDerivation = async (format: "json" | "pretty") => {
+  const copyDerivation = async (format: "json" | "pretty" | "link") => {
     if (!nodeId) return;
     const snippet = buildDerivationSnippet(tree, nodeId);
     if (!snippet) return;
-    const text =
-      format === "pretty"
-        ? formatDerivationText(tree, nodeId)
-        : JSON.stringify(snippet, null, 2);
+
+    let text: string | undefined;
+    let description = `${snippet.chain.length} steps from Core to ${snippet.node.label}.`;
+    let title = "Derivation chain copied";
+
+    if (format === "link") {
+      const share = buildDerivationShareLink(tree, nodeId);
+      text = share?.url;
+      title = "Shareable link copied";
+      description = share?.includedPayload
+        ? "Opens this node's panel with the derivation payload attached."
+        : "Derivation too large to embed — the link still reopens this node.";
+    } else if (format === "pretty") {
+      text = formatDerivationText(tree, nodeId);
+      title = "Derivation copied as text";
+    } else {
+      text = JSON.stringify(snippet, null, 2);
+    }
     if (!text) return;
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(format);
       setTimeout(() => setCopied(null), 1800);
-      toast.success(format === "pretty" ? "Derivation copied as text" : "Derivation chain copied", {
-        description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
-      });
+      toast.success(title, { description });
     } catch {
       toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
     }
   };
+
 
 
 
@@ -144,8 +159,9 @@ export function NodeDetailPanel({
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
                 <div className="flex items-center gap-1">
                   {([
-                    { format: "pretty" as const, label: "Copy derivation (pretty)", short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
-                    { format: "json" as const, label: "Copy derivation", short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
+                    { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
+                    { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "json" as const, short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
                   ]).map(({ format, short, icon: Icon, title }) => (
                     <button
                       key={format}

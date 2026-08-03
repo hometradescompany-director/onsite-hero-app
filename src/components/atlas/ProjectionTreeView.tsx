@@ -170,7 +170,27 @@ function readExpanded(hubId: string): Set<string> {
   }
 }
 
-export function ProjectionTreeView({ hubId }: { hubId: string }) {
+/** Ancestor ids of a node, so a shared link opens with its lineage revealed. */
+function lineageOf(root: ProjectionTreeNode, nodeId: string): string[] {
+  const path: string[] = [];
+  const walk = (n: ProjectionTreeNode, trail: string[]): boolean => {
+    if (n.id === nodeId) {
+      path.push(...trail);
+      return true;
+    }
+    return n.children.some((c) => walk(c, [...trail, n.id]));
+  };
+  walk(root, []);
+  return path;
+}
+
+export function ProjectionTreeView({
+  hubId,
+  focusNodeId,
+}: {
+  hubId: string;
+  focusNodeId?: string | null;
+}) {
   const tree = useMemo(() => buildProjectionTree(hubId), [hubId]);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -182,10 +202,14 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
   const hydratedHub = useRef<string | null>(null);
   useEffect(() => {
     hydratedHub.current = null;
-    setExpanded(readExpanded(hubId));
-    setSelectedId(null);
+    const restored = readExpanded(hubId);
+    const focus = focusNodeId ?? null;
+    if (focus) (tree ? lineageOf(tree.root, focus) : []).forEach((id) => restored.add(id));
+    setExpanded(restored);
+    setSelectedId(focus);
     hydratedHub.current = hubId;
-  }, [hubId]);
+  }, [hubId, focusNodeId, tree]);
+
 
   useEffect(() => {
     if (hydratedHub.current !== hubId) return;
