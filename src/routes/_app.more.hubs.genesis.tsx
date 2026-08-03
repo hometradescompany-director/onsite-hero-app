@@ -52,6 +52,7 @@ function HubGenesisPage() {
 
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
+  const nexusCores = useMemo(detectNexusCores, []);
   const vitality = useMemo(hubVitality, []);
   const projections = useMemo(projectAll, []);
   const frontiers = useMemo(
