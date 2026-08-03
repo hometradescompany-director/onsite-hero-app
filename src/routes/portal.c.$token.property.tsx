@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { MapPin, Building2 } from "lucide-react";
 import { getCustomerPortal } from "@/modules/customer-portal/lib/portal.functions";
 import { PropertySystemsMap } from "@/modules/customer-portal/components/PropertySystemsMap";
+import { usePropertyHero } from "@/modules/customer-portal/hooks/usePropertyHero";
 
 export const Route = createFileRoute("/portal/c/$token/property")({
   head: () => ({
