@@ -376,3 +376,69 @@ export function buildDerivationSnippet(
     },
   };
 }
+
+/**
+ * The same derivation chain rendered for human eyes: the generation read as a
+ * sentence-by-sentence descent from Core to node, followed by fields, rules
+ * and maintained relationships. Sharing format, never a stored artefact.
+ */
+export function formatDerivationText(tree: ProjectionTree, nodeId: string): string | undefined {
+  const snippet = buildDerivationSnippet(tree, nodeId);
+  const detail = describeNode(tree, nodeId);
+  if (!snippet || !detail) return undefined;
+
+  const lines: string[] = [];
+  const rule = (n: number) => "─".repeat(n);
+
+  lines.push(`ATLAS · DERIVATION`);
+  lines.push(rule(52));
+  lines.push(`${detail.kindLabel}${snippet.node.badge ? ` · ${snippet.node.badge}` : ""}: ${snippet.node.label}`);
+  lines.push(`Hub: ${snippet.hub.name ?? snippet.hub.id}`);
+  if (snippet.node.owns) lines.push(`Owns: ${snippet.node.owns}`);
+  lines.push(`Node id: ${snippet.node.id}`);
+  lines.push("");
+
+  lines.push(`CHAIN (${snippet.chain.length} steps from Core)`);
+  lines.push(rule(52));
+  snippet.chain.forEach((step, i) => {
+    const indent = "  ".repeat(step.depth);
+    const arrow = i === 0 ? "" : "└─ ";
+    lines.push(`${indent}${arrow}[${step.kind}] ${step.label}${step.badge ? ` (${step.badge})` : ""}`);
+    lines.push(`${indent}   ↳ ${step.derivation}`);
+  });
+  lines.push("");
+
+  const fieldEntries = Object.entries(snippet.fields);
+  if (fieldEntries.length) {
+    lines.push("CORE FIELDS");
+    lines.push(rule(52));
+    const pad = Math.max(...fieldEntries.map(([k]) => k.length));
+    fieldEntries.forEach(([k, v]) => lines.push(`${k.padEnd(pad)}  ${v}`));
+    lines.push("");
+  }
+
+  lines.push("DERIVATION RULES");
+  lines.push(rule(52));
+  snippet.rules.forEach((r, i) => lines.push(`${i + 1}. ${r}`));
+
+  const groups: Array<[string, DerivationSnippet["links"][string]]> = [
+    ["Domains", snippet.links.domains],
+    ["Registries", snippet.links.registries],
+    ["Systems", snippet.links.systems],
+    ["Adjacent hubs", snippet.links.adjacentHubs],
+  ];
+  const populated = groups.filter(([, g]) => g.length);
+  if (populated.length) {
+    lines.push("");
+    lines.push("RELATIONSHIPS");
+    lines.push(rule(52));
+    populated.forEach(([title, group]) => {
+      lines.push(`${title}:`);
+      group.forEach((l) => lines.push(`  • ${l.label} — ${l.relation}`));
+    });
+  }
+
+  lines.push("");
+  lines.push(`Generated ${snippet.generatedAt} · projection only, derived at render time.`);
+  return lines.join("\n");
+}

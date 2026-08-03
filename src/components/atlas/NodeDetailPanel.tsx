@@ -2,12 +2,12 @@
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
 import { useState } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, X } from "lucide-react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, buildDerivationSnippet } from "@/atlas/projection-node-detail";
+import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
@@ -76,24 +76,30 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"json" | "pretty" | null>(null);
 
-  const copyDerivation = async () => {
+  const copyDerivation = async (format: "json" | "pretty") => {
     if (!nodeId) return;
     const snippet = buildDerivationSnippet(tree, nodeId);
     if (!snippet) return;
-    const json = JSON.stringify(snippet, null, 2);
+    const text =
+      format === "pretty"
+        ? formatDerivationText(tree, nodeId)
+        : JSON.stringify(snippet, null, 2);
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(json);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-      toast.success("Derivation chain copied", {
+      await navigator.clipboard.writeText(text);
+      setCopied(format);
+      setTimeout(() => setCopied(null), 1800);
+      toast.success(format === "pretty" ? "Derivation copied as text" : "Derivation chain copied", {
         description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
       });
     } catch {
       toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
     }
   };
+
+
 
 
 
@@ -136,20 +142,28 @@ export function NodeDetailPanel({
             <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
-                <button
-                  type="button"
-                  onClick={copyDerivation}
-                  title="Copy the full derivation chain as JSON"
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
-                    copied
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                      : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
-                  )}
-                >
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? "Copied" : "Copy derivation"}
-                </button>
+                <div className="flex items-center gap-1">
+                  {([
+                    { format: "pretty" as const, label: "Copy derivation (pretty)", short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "json" as const, label: "Copy derivation", short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
+                  ]).map(({ format, short, icon: Icon, title }) => (
+                    <button
+                      key={format}
+                      type="button"
+                      onClick={() => void copyDerivation(format)}
+                      title={title}
+                      className={cn(
+                        "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
+                        copied === format
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                          : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
+                      )}
+                    >
+                      {copied === format ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
+                      {copied === format ? "Copied" : short}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
