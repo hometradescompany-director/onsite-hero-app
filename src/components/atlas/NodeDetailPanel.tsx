@@ -1,11 +1,13 @@
 // Atlas — Projection node details panel.
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, X } from "lucide-react";
+import { useState } from "react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, X } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode } from "@/atlas/projection-node-detail";
+import { describeNode, buildDerivationSnippet } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
@@ -74,6 +76,26 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
+  const [copied, setCopied] = useState(false);
+
+  const copyDerivation = async () => {
+    if (!nodeId) return;
+    const snippet = buildDerivationSnippet(tree, nodeId);
+    if (!snippet) return;
+    const json = JSON.stringify(snippet, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+      toast.success("Derivation chain copied", {
+        description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
+      });
+    } catch {
+      toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
+    }
+  };
+
+
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
@@ -112,7 +134,24 @@ export function NodeDetailPanel({
             </SheetHeader>
 
             <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
-              <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Derivation</p>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
+                <button
+                  type="button"
+                  onClick={copyDerivation}
+                  title="Copy the full derivation chain as JSON"
+                  className={cn(
+                    "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
+                    copied
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                      : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
+                  )}
+                >
+                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copied ? "Copied" : "Copy derivation"}
+                </button>
+              </div>
+
               <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
             </div>
 

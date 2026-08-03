@@ -297,3 +297,82 @@ export function describeNode(tree: ProjectionTree, nodeId: string): NodeDetail |
     links,
   };
 }
+
+/**
+ * The derivation chain of a node: every ancestor from the Core down, each
+ * restating the rule that generated the step. Structured for sharing and
+ * debugging — a projection of the generation, never a stored artefact.
+ */
+export interface DerivationSnippet {
+  atlas: "projection-derivation";
+  version: 1;
+  generatedAt: string;
+  hub: { id: string; name?: string };
+  node: {
+    id: string;
+    kind: ProjectionNodeKind;
+    label: string;
+    badge?: string;
+    owns?: string;
+  };
+  chain: Array<{
+    depth: number;
+    id: string;
+    kind: ProjectionNodeKind;
+    label: string;
+    badge?: string;
+    derivation: string;
+  }>;
+  fields: Record<string, string>;
+  rules: string[];
+  links: Record<string, Array<{ label: string; relation: string; nodeId?: string }>>;
+}
+
+export function buildDerivationSnippet(
+  tree: ProjectionTree,
+  nodeId: string,
+): DerivationSnippet | undefined {
+  const detail = describeNode(tree, nodeId);
+  if (!detail) return undefined;
+
+  const { byId, parents } = indexTree(tree);
+  const lineage: ProjectionTreeNode[] = [];
+  let cursor: ProjectionTreeNode | undefined = byId.get(nodeId);
+  while (cursor) {
+    lineage.unshift(cursor);
+    cursor = parents.get(cursor.id);
+  }
+
+  const linkGroup = (group: NodeLink[]) =>
+    group.map((l) => ({ label: l.label, relation: l.relation, ...(l.nodeId ? { nodeId: l.nodeId } : {}) }));
+
+  return {
+    atlas: "projection-derivation",
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    hub: { id: tree.hubId, name: getHub(tree.hubId)?.name },
+    node: {
+      id: detail.node.id,
+      kind: detail.node.kind,
+      label: detail.node.label,
+      ...(detail.node.badge ? { badge: detail.node.badge } : {}),
+      ...(detail.owns ? { owns: detail.owns } : {}),
+    },
+    chain: lineage.map((n, depth) => ({
+      depth,
+      id: n.id,
+      kind: n.kind,
+      label: n.label,
+      ...(n.badge ? { badge: n.badge } : {}),
+      derivation: n.derivation,
+    })),
+    fields: Object.fromEntries(detail.fields.map((f) => [f.label, f.value])),
+    rules: detail.rules,
+    links: {
+      domains: linkGroup(detail.links.domains),
+      registries: linkGroup(detail.links.registries),
+      systems: linkGroup(detail.links.systems),
+      adjacentHubs: linkGroup(detail.links.adjacentHubs),
+    },
+  };
+}
