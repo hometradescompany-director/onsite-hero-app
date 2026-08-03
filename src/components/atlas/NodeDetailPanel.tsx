@@ -107,6 +107,8 @@ export function NodeDetailPanel({
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
   const [copied, setCopied] = useState<CopyFormat | null>(null);
   const [preferredFormat, setPreferredFormat] = useState<CopyFormat | null>(null);
+  const [exportFormat, setExportFormat] = useState<DerivationFileFormat | null>(null);
+  const [customFilename, setCustomFilename] = useState("");
 
   // Read the last used copy format after hydration to avoid SSR mismatch.
   useEffect(() => {
@@ -119,6 +121,17 @@ export function NodeDetailPanel({
       /* storage unavailable */
     }
   }, []);
+
+  const defaultFilename = useMemo(() => {
+    if (!nodeId) return "";
+    const snippet = buildDerivationSnippet(tree, nodeId);
+    if (!snippet) return "";
+    const ext = exportFormat ?? "json";
+    const safeHub = (snippet.hub.name ?? snippet.hub.id).replace(/[^a-z0-9_-]/gi, "-");
+    const safeNode = snippet.node.label.replace(/[^a-z0-9_-]/gi, "-");
+    return `${safeHub}_${safeNode}_${snippet.node.id.replace(/:/g, "-")}_derivation.${ext}`;
+  }, [tree, nodeId, exportFormat]);
+
   const validation = useMemo(
     () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
     [tree, nodeId, detail],
