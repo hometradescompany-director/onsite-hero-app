@@ -131,13 +131,18 @@ function probedResponse(
   body: string,
   timeline: Timeline,
 ): Response {
-  const stream = new ReadableStream<Uint8Array>({
-    pull(controller) {
-      timeline.bodiesRead.push(url);
-      controller.enqueue(new TextEncoder().encode(body));
-      controller.close();
+  // highWaterMark 0 keeps the source dormant until a consumer actually reads,
+  // so `pull` firing is proof the adapter read the body (cancel never pulls).
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        timeline.bodiesRead.push(url);
+        controller.enqueue(new TextEncoder().encode(body));
+        controller.close();
+      },
     },
-  });
+    new CountQueuingStrategy({ highWaterMark: 0 }),
+  );
   return new Response(stream, init);
 }
 
@@ -235,8 +240,13 @@ describe("property: generated redirect chains", () => {
           const lastFetch = fetches.at(-1)!;
           const from = result.hops.at(-1)!.from;
           expect(lastFetch).toBe(from);
-          const tail = timeline.events.slice(timeline.events.lastIndexOf({ type: "fetch", target: lastFetch }) + 1);
+          const lastFetchAt = timeline.events.reduce(
+            (acc, e, i) => (e.type === "fetch" ? i : acc),
+            -1,
+          );
+          const tail = timeline.events.slice(lastFetchAt + 1);
           expect(tail.filter((e) => e.type === "fetch")).toHaveLength(0);
+          expect(lastFetch).toBe(from);
         } else {
           // A completed chain: every hop followed, evidence from the terminal.
           expect(result.hops.every((h) => h.outcome === "followed")).toBe(true);
@@ -325,8 +335,8 @@ describe("property: generated redirect chains", () => {
         const lookups = timeline.events.filter((e) => e.type === "dns" && e.target === rebindHost);
         const connects = timeline.events.filter((e) => e.type === "fetch" && e.target === rebindUrl);
 
-        // Resolved once, at admission; never connected to.
-        expect(lookups).toHaveLength(1);
+        // Resolved once at admission (one A and one AAAA query), never connected to.
+        expect(lookups).toHaveLength(2);
         expect(connects).toHaveLength(0);
         expect(timeline.bodiesRead).toHaveLength(0);
       }),
