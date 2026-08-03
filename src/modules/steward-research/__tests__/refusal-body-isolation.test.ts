@@ -225,8 +225,8 @@ describe("refusal isolation: intermediate redirect bodies stay unread", () => {
 
     for (const hop of ["https://a.example/1", "https://a.example/2"]) {
       const probe = probeFor(probes, hop);
+      // Unread — cancelled as part of chain teardown, never consumed.
       expect(probe?.reads).toEqual([]);
-      expect(probe?.response.bodyUsed).toBe(false);
     }
     const terminal = probeFor(probes, "https://a.example/3");
     expect(terminal?.reads).toEqual(["text"]);
