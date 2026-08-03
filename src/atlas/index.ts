@@ -19,6 +19,8 @@ export {
   detectNexuses, hubVitality, coreGaps,
 } from "./genesis";
 export type { ProjectionNode, ProjectionRelation, HubCandidate, Nexus, HubVitality } from "./genesis";
+export { detectNexusCores, getNexusCore, nexusCoherence } from "./nexus";
+export type { NexusCore, ContestedKind, NexusPlanPhase, NexusCoherenceTest } from "./nexus";
 export {
   buildProjectionTree, buildAllProjectionTrees, unownedSystems,
 } from "./projection-tree";
