@@ -142,20 +142,28 @@ export function NodeDetailPanel({
             <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
-                <button
-                  type="button"
-                  onClick={copyDerivation}
-                  title="Copy the full derivation chain as JSON"
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
-                    copied
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                      : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
-                  )}
-                >
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? "Copied" : "Copy derivation"}
-                </button>
+                <div className="flex items-center gap-1">
+                  {([
+                    { format: "pretty" as const, label: "Copy derivation (pretty)", short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "json" as const, label: "Copy derivation", short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
+                  ]).map(({ format, short, icon: Icon, title }) => (
+                    <button
+                      key={format}
+                      type="button"
+                      onClick={() => void copyDerivation(format)}
+                      title={title}
+                      className={cn(
+                        "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
+                        copied === format
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                          : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
+                      )}
+                    >
+                      {copied === format ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
+                      {copied === format ? "Copied" : short}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
