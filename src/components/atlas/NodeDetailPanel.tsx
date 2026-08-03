@@ -23,6 +23,10 @@ import type { DerivationIssue } from "@/atlas/derivation-schema";
 
 type CopyFormat = "json" | "pretty" | "markdown" | "link";
 
+const COPY_FORMATS: CopyFormat[] = ["json", "pretty", "markdown", "link"];
+const COPY_FORMAT_STORAGE_KEY = "atlas.derivation.copyFormat";
+
+
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
