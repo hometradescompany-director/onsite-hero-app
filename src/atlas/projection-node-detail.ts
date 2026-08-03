@@ -1,0 +1,299 @@
+// Atlas — Projection node detail.
+//
+// The tree shows that generation happened. This module explains a single
+// generated node: the core fields it carries, the derivation rules that class
+// of node obeys, and the links reality maintains from it to other generated
+// identities (domains, registries, systems, adjacent hubs).
+//
+// Projection only (see mem://doctrine/four-layers). Nothing is authored here
+// and nothing is stored — every field is derived at call time from the Core,
+// the hub manifest and the tree that generated the node.
+
+import { getHub } from "./manifest";
+import { getCore } from "./core";
+import { discoverCandidates } from "./genesis";
+import type { ProjectionTree, ProjectionTreeNode, ProjectionNodeKind } from "./projection-tree";
+
+export interface NodeField {
+  label: string;
+  value: string;
+  /** Rendered as a monospace/registry-ish value rather than prose. */
+  mono?: boolean;
+}
+
+export interface NodeLink {
+  /** Target node id inside the same tree, when the target is generated here. */
+  nodeId?: string;
+  kind: ProjectionNodeKind;
+  label: string;
+  /** Why this link exists — relationships are first-class, never decoration. */
+  relation: string;
+}
+
+export interface NodeDetail {
+  node: ProjectionTreeNode;
+  kindLabel: string;
+  /** What this identity owns, in one line. */
+  owns?: string;
+  /** Core fields carried by the node. */
+  fields: NodeField[];
+  /** The rules that generate every node of this kind, in order of application. */
+  rules: string[];
+  /** This node's own derivation, restated as evidence. */
+  derivation: string;
+  links: {
+    domains: NodeLink[];
+    registries: NodeLink[];
+    systems: NodeLink[];
+    adjacentHubs: NodeLink[];
+  };
+}
+
+const KIND_LABEL: Record<ProjectionNodeKind, string> = {
+  core: "Core",
+  domain: "Domain",
+  registry: "Registry",
+  system: "System",
+  frontier: "Frontier",
+  "adjacent-hub": "Adjacent hub",
+};
+
+/** Generation rules per kind — doctrine, not description. */
+const RULES: Record<ProjectionNodeKind, string[]> = {
+  core: [
+    "A Core is declared once and never generated; everything below it is.",
+    "A Core generates one domain per direction it is answerable for.",
+    "A Core generates a system for every spine stage no registry owns.",
+    "A Core generates an adjacent hub wherever reality points past its boundary.",
+    "A Core generates a frontier for every unknown it admits to holding.",
+  ],
+  domain: [
+    "A domain is a Core responsibility made operable — never a menu group.",
+    "Consoles declare domain membership, because a console is how a domain is entered.",
+    "A domain generates a registry for every kind its consoles surface.",
+    "A domain owns no data; the registries beneath it do.",
+  ],
+  registry: [
+    "A registry exists when an identity must persist, change and be answered for.",
+    "Every registry declares one spine stage it primarily serves.",
+    "Every registry emits under a single event prefix; state is never written silently.",
+    "A registry generates a system for each relationship it maintains.",
+  ],
+  system: [
+    "A system is a relationship crossing out of a registry, not a screen.",
+    "Internal — the relationship closes inside this hub's boundary.",
+    "Shared — another hub declares the kind; the crossing needs a contract.",
+    "Unowned / unregistered — reality moves through it and nothing stewards it.",
+  ],
+  frontier: [
+    "A frontier is an admitted unknown; it generates questions, not structure.",
+    "A frontier is terminal by design — it may not grow children until it closes.",
+    "A frontier closes only on evidence, never on assertion.",
+  ],
+  "adjacent-hub": [
+    "An adjacent hub is proposed only when it can answer identity, continuity, events and stewardship.",
+    "Evidence must originate outside the boundary of the hub that noticed it.",
+    "Discovery is not promotion — every candidate enters at observe and creates nothing.",
+  ],
+};
+
+interface ParsedId {
+  hubId: string;
+  registryKind?: string;
+  domainId?: string;
+  systemKind?: string;
+  candidateId?: string;
+}
+
+function parseId(id: string): ParsedId {
+  const [hubId, a, b, c] = id.split(":");
+  if (a === "reg") return { hubId, registryKind: b };
+  if (a === "dom") return { hubId, domainId: b };
+  if (b === "sys") return { hubId, registryKind: a, systemKind: c };
+  if (a === "adj") return { hubId, candidateId: b };
+  return { hubId };
+}
+
+function indexTree(tree: ProjectionTree) {
+  const byId = new Map<string, ProjectionTreeNode>();
+  const parents = new Map<string, ProjectionTreeNode>();
+  const walk = (n: ProjectionTreeNode) => {
+    byId.set(n.id, n);
+    n.children.forEach((c) => {
+      parents.set(c.id, n);
+      walk(c);
+    });
+  };
+  walk(tree.root);
+  return { byId, parents };
+}
+
+const empty = () => ({ domains: [], registries: [], systems: [], adjacentHubs: [] });
+
+/**
+ * Describe one node of a projection tree: fields, generation rules and the
+ * relationships it maintains with the rest of the generation.
+ */
+export function describeNode(tree: ProjectionTree, nodeId: string): NodeDetail | undefined {
+  const { byId, parents } = indexTree(tree);
+  const node = byId.get(nodeId);
+  if (!node) return undefined;
+
+  const hub = getHub(tree.hubId);
+  const core = getCore(tree.hubId);
+  const parsed = parseId(node.id);
+  const fields: NodeField[] = [];
+  const links = empty() as NodeDetail["links"];
+
+  const parent = parents.get(node.id);
+  if (parent) {
+    const target: NodeLink = {
+      nodeId: parent.id,
+      kind: parent.kind,
+      label: parent.label,
+      relation: `Generated this ${KIND_LABEL[node.kind].toLowerCase()}.`,
+    };
+    if (parent.kind === "domain") links.domains.push(target);
+    else if (parent.kind === "registry") links.registries.push(target);
+  }
+
+  if (node.kind === "core" && core) {
+    fields.push(
+      { label: "Maturity", value: core.maturity, mono: true },
+      { label: "Continuity horizon", value: core.continuityHorizon },
+      { label: "Leans on", value: core.leansOn.join(", "), mono: true },
+      { label: "Inside boundary", value: core.boundaries.inside.join(" · ") },
+      { label: "Outside boundary", value: core.boundaries.outside.join(" · ") },
+      { label: "Irreducible responsibilities", value: core.responsibilities.join(" · ") },
+    );
+    links.domains = node.children
+      .filter((c) => c.kind === "domain")
+      .map((c) => ({ nodeId: c.id, kind: c.kind, label: c.label, relation: "Direction this Core is answerable for." }));
+    links.adjacentHubs = node.children
+      .filter((c) => c.kind === "adjacent-hub")
+      .map((c) => ({ nodeId: c.id, kind: c.kind, label: c.label, relation: c.badge ?? "adjacent" }));
+  }
+
+  if (node.kind === "domain" && hub) {
+    const consoles = hub.consoles.filter((c) => c.domainId === parsed.domainId);
+    fields.push(
+      { label: "Domain id", value: parsed.domainId ?? "—", mono: true },
+      { label: "Entered through", value: consoles.map((c) => c.name).join(" · ") || "—" },
+      { label: "Purpose", value: consoles[0]?.purpose ?? "—" },
+      {
+        label: "Subscribes to",
+        value: [...new Set(consoles.flatMap((c) => c.subscribedEventPatterns))].join(" ") || "—",
+        mono: true,
+      },
+      { label: "What needs attention", value: consoles[0]?.answers.attention ?? "—" },
+      { label: "What happens next", value: consoles[0]?.answers.next ?? "—" },
+    );
+    links.registries = node.children.map((c) => ({
+      nodeId: c.id,
+      kind: c.kind,
+      label: c.label,
+      relation: "Owns an identity this domain cannot answer without.",
+    }));
+  }
+
+  if (node.kind === "registry" && hub) {
+    const reg = hub.registries.find((r) => r.kind === parsed.registryKind);
+    const stage = hub.spine.find((s) => s.id === reg?.spineStageId);
+    if (reg) {
+      fields.push(
+        { label: "Kind", value: reg.kind, mono: true },
+        { label: "Status", value: reg.status, mono: true },
+        { label: "Event prefix", value: `${reg.eventPrefix}*`, mono: true },
+        { label: "Spine stage", value: stage ? `${stage.name} — ${stage.owns}` : reg.spineStageId },
+        { label: "Emits", value: stage?.emits.join(" · ") ?? "—", mono: true },
+        { label: "Pressure on the substrate", value: reg.pressure },
+      );
+      links.systems = node.children.map((c) => ({
+        nodeId: c.id,
+        kind: c.kind,
+        label: c.label,
+        relation: c.badge ?? "relationship",
+      }));
+      links.domains.push(
+        ...hub.consoles
+          .filter((c) => c.registryKinds.includes(reg.kind))
+          .map((c) => ({
+            nodeId: `${hub.id}:dom:${c.domainId}`,
+            kind: "domain" as const,
+            label: c.domainId.replace(/[-_]/g, " "),
+            relation: `Surfaced through ${c.name}.`,
+          }))
+          .filter((l, i, arr) => arr.findIndex((x) => x.nodeId === l.nodeId) === i),
+      );
+    }
+  }
+
+  if (node.kind === "system" && hub) {
+    const target = hub.registries.find((r) => r.kind === parsed.systemKind);
+    fields.push(
+      { label: "Relationship", value: parsed.systemKind ?? node.label, mono: true },
+      { label: "Crossing", value: node.badge ?? "—", mono: true },
+      {
+        label: "Consequence",
+        value:
+          node.badge === "unowned" || node.badge === "unregistered"
+            ? "Generation outran stewardship: reality moves through this system with nobody answerable for it."
+            : node.badge === "shared"
+              ? "The relationship leaves the boundary and must be governed by a contract, not an assumption."
+              : "The relationship closes inside this hub, so continuity is locally guaranteed.",
+      },
+    );
+    if (target) {
+      links.registries.push({
+        nodeId: `${hub.id}:reg:${target.kind}`,
+        kind: "registry",
+        label: target.name,
+        relation: "Registry on the other side of this relationship.",
+      });
+    }
+  }
+
+  if (node.kind === "adjacent-hub") {
+    const candidate = discoverCandidates().find((c) => c.id === parsed.candidateId);
+    if (candidate) {
+      fields.push(
+        { label: "Relation", value: candidate.relation, mono: true },
+        { label: "Stewardship score", value: candidate.stewardshipScore.toFixed(2), mono: true },
+        { label: "Identity", value: candidate.constitutional.identity },
+        { label: "Continuity", value: candidate.constitutional.continuity },
+        { label: "Events", value: candidate.constitutional.events },
+        { label: "Stewardship", value: candidate.constitutional.stewardship },
+      );
+      links.adjacentHubs.push(
+        ...candidate.originHubIds
+          .filter((h) => h !== tree.hubId)
+          .map((h) => ({
+            kind: "adjacent-hub" as const,
+            label: getHub(h)?.name ?? h,
+            relation: "Also points at this identity from outside its own boundary.",
+          })),
+      );
+    }
+  }
+
+  if (node.kind === "frontier" && core) {
+    const frontier = core.frontiers.find((f) => node.id.endsWith(`:frontier:${f.id}`));
+    if (frontier) {
+      fields.push(
+        { label: "Question", value: frontier.question },
+        { label: "Obstruction", value: frontier.obstruction },
+        { label: "Closes when", value: frontier.resolves },
+      );
+    }
+  }
+
+  return {
+    node,
+    kindLabel: KIND_LABEL[node.kind],
+    owns: node.owns,
+    fields,
+    rules: RULES[node.kind],
+    derivation: node.derivation,
+    links,
+  };
+}
