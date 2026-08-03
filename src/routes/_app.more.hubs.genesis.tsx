@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
+import { NexusCoreCard } from "@/components/atlas/NexusCoreCard";
+import { detectNexusCores } from "@/atlas/nexus";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
   discoverCandidates, detectNexuses, hubVitality, projectAll,
@@ -50,6 +52,7 @@ function HubGenesisPage() {
 
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
+  const nexusCores = useMemo(detectNexusCores, []);
   const vitality = useMemo(hubVitality, []);
   const projections = useMemo(projectAll, []);
   const frontiers = useMemo(
@@ -183,8 +186,22 @@ function HubGenesisPage() {
         )}
 
         {lens === "nexus" && (
-          <section>
-            <SectionHeader eyebrow="Convergence" title="Nexus formation" />
+          <section className="space-y-6">
+            <div>
+              <SectionHeader eyebrow="Convergence" title="Nexus cores" />
+              <div className="space-y-2.5">
+                {nexusCores.map((n) => (
+                  <NexusCoreCard key={n.id} core={n} />
+                ))}
+                {!nexusCores.length && (
+                  <HtcCard variant="quiet" className="p-4 text-[12px] text-muted-foreground">
+                    No convergence is strong enough to justify its own identity.
+                  </HtcCard>
+                )}
+              </div>
+            </div>
+
+            <SectionHeader eyebrow="Pairwise" title="Detected convergences" />
             <div className="space-y-2.5">
               {nexuses.map((n) => (
                 <HtcCard key={n.id} variant="glass" className="p-4">
