@@ -18,6 +18,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
 import { TraceGraphView } from "@/components/atlas/TraceGraphView";
