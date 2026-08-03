@@ -96,7 +96,7 @@ describe("refusal error type", () => {
 
   it("classifies every redirect-resolution failure as a refusal", () => {
     const from = new URL("https://example.org/a");
-    const cases: Array<string | null> = [null, "   ", "::::", "http://example.org/b", "http://127.0.0.1/b"];
+    const cases: Array<string | null> = [null, "   ", "https://[bad", "http://example.org/b", "http://127.0.0.1/b"];
     for (const location of cases) {
       let thrown: unknown;
       try {
