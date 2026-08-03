@@ -465,3 +465,81 @@ export function formatDerivationText(tree: ProjectionTree, nodeId: string): stri
   lines.push(`Generated ${snippet.generatedAt} · projection only, derived at render time.`);
   return lines.join("\n");
 }
+
+/**
+ * The derivation rendered as Markdown, for docs, PRs and tickets. Same
+ * evidence as the text form — chain, fields, rules, relationships and their
+ * identifiers — but structured so a tracker renders it natively.
+ */
+export function formatDerivationMarkdown(tree: ProjectionTree, nodeId: string): string | undefined {
+  const snippet = buildDerivationSnippet(tree, nodeId);
+  const detail = describeNode(tree, nodeId);
+  if (!snippet || !detail) return undefined;
+
+  const md: string[] = [];
+  const code = (s: string) => `\`${s}\``;
+
+  md.push(`# ${detail.kindLabel}: ${snippet.node.label}`);
+  md.push("");
+  md.push(`**Hub:** ${snippet.hub.name ?? snippet.hub.id} (${code(snippet.hub.id)})  `);
+  md.push(`**Node id:** ${code(snippet.node.id)}  `);
+  if (snippet.node.badge) md.push(`**Badge:** ${snippet.node.badge}  `);
+  if (snippet.node.owns) md.push(`**Owns:** ${snippet.node.owns}  `);
+  md.push("");
+  md.push(`> ${detail.derivation}`);
+  md.push("");
+
+  md.push(`## Derivation chain (${snippet.chain.length} steps from Core)`);
+  md.push("");
+  md.push("| Depth | Kind | Node | Id | Generated because |");
+  md.push("| --- | --- | --- | --- | --- |");
+  snippet.chain.forEach((step) => {
+    const label = `${step.label}${step.badge ? ` (${step.badge})` : ""}`;
+    md.push(`| ${step.depth} | ${step.kind} | ${label} | ${code(step.id)} | ${step.derivation} |`);
+  });
+  md.push("");
+
+  const fieldEntries = Object.entries(snippet.fields);
+  if (fieldEntries.length) {
+    md.push("## Core fields");
+    md.push("");
+    md.push("| Field | Value |");
+    md.push("| --- | --- |");
+    fieldEntries.forEach(([k, v]) => md.push(`| ${k} | ${v} |`));
+    md.push("");
+  }
+
+  md.push("## Derivation rules");
+  md.push("");
+  snippet.rules.forEach((r, i) => md.push(`${i + 1}. ${r}`));
+  md.push("");
+
+  const groups: Array<[string, DerivationSnippet["links"][string]]> = [
+    ["Domains", snippet.links.domains],
+    ["Registries", snippet.links.registries],
+    ["Systems", snippet.links.systems],
+    ["Adjacent hubs", snippet.links.adjacentHubs],
+  ];
+  const populated = groups.filter(([, g]) => g.length);
+  if (populated.length) {
+    md.push("## Relationships");
+    md.push("");
+    populated.forEach(([title, group]) => {
+      md.push(`### ${title}`);
+      md.push("");
+      group.forEach((l) => {
+        const trace = l.nodeId
+          ? `[${code(l.nodeId)}](${SHARE_TRACE_PATH}?hub=${snippet.hub.id}&node=${encodeURIComponent(l.nodeId)})`
+          : "_not generated in this tree_";
+        md.push(`- **${l.label}** — ${l.relation}  `);
+        md.push(`  Source: ${trace}`);
+      });
+      md.push("");
+    });
+  }
+
+  md.push("---");
+  md.push("");
+  md.push(`_Generated ${snippet.generatedAt} · projection only, derived at render time._`);
+  return md.join("\n");
+}

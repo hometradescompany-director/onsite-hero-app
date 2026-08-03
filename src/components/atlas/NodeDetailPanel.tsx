@@ -2,17 +2,19 @@
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
 import { useState, useMemo } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, Download, X, ShieldCheck, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Hash, Link2, Download, X, ShieldCheck, AlertTriangle, ShieldAlert } from "lucide-react";
 
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, formatDerivationText } from "@/atlas/projection-node-detail";
+import { describeNode, formatDerivationText, formatDerivationMarkdown } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
+
+type CopyFormat = "json" | "pretty" | "markdown" | "link";
 
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
@@ -81,13 +83,13 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
+  const [copied, setCopied] = useState<CopyFormat | null>(null);
   const validation = useMemo(
     () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
     [tree, nodeId, detail],
   );
 
-  const copyDerivation = async (format: "json" | "pretty" | "link") => {
+  const copyDerivation = async (format: CopyFormat) => {
     if (!nodeId) return;
     const check = validateNodeDerivation(tree, nodeId);
     if (!check.ok) {
@@ -116,10 +118,15 @@ export function NodeDetailPanel({
     } else if (format === "pretty") {
       text = formatDerivationText(tree, nodeId);
       title = "Derivation copied as text";
+    } else if (format === "markdown") {
+      text = formatDerivationMarkdown(tree, nodeId);
+      title = "Derivation copied as Markdown";
+      description = `Ready to paste into docs or a ticket. ${description}`;
     } else {
       text = JSON.stringify(snippet, null, 2);
     }
     if (!text) return;
+
 
     if (check.warnings.length) {
       description += ` ${check.warnings.length} warning${check.warnings.length === 1 ? "" : "s"}.`;
@@ -196,6 +203,7 @@ export function NodeDetailPanel({
                   {([
                     { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
                     { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
+                    { format: "markdown" as const, short: "Markdown", icon: Hash, title: "Copy the derivation formatted for docs and tickets" },
                     { format: "json" as const, short: "JSON", icon: Copy, title: "Copy the full derivation chain as JSON" },
                   ]).map(({ format, short, icon: Icon, title }) => (
                     <button
