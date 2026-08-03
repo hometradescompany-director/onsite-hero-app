@@ -377,10 +377,14 @@ export function buildDerivationSnippet(
   };
 }
 
+/** Path a trace line points at; mirrors SHARE_PATH in derivation-share. */
+const SHARE_TRACE_PATH = "/explore/tree";
+
 /**
  * The same derivation chain rendered for human eyes: the generation read as a
  * sentence-by-sentence descent from Core to node, followed by fields, rules
- * and maintained relationships. Sharing format, never a stored artefact.
+ * and maintained relationships, each carrying its node id so a reader can
+ * trace the source. Sharing format, never a stored artefact.
  */
 export function formatDerivationText(tree: ProjectionTree, nodeId: string): string | undefined {
   const snippet = buildDerivationSnippet(tree, nodeId);
