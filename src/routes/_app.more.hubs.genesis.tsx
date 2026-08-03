@@ -41,10 +41,11 @@ const RELATION_TONE: Record<string, string> = {
   frontier: "bg-muted text-muted-foreground border-border",
 };
 
-type Lens = "candidates" | "nexus" | "cores" | "frontier";
+type Lens = "candidates" | "tree" | "nexus" | "cores" | "frontier";
 
 function HubGenesisPage() {
   const [lens, setLens] = useState<Lens>("candidates");
+  const [treeHubId, setTreeHubId] = useState<string>(INDUSTRY_HUBS[0].id);
 
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
