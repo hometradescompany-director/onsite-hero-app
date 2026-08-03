@@ -8,9 +8,12 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
+import { describeNode, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
+import { validateNodeDerivation } from "@/atlas/derivation-schema";
+import type { DerivationIssue } from "@/atlas/derivation-schema";
+
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
