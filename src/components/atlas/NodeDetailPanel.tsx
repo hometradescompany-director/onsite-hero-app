@@ -14,6 +14,8 @@ import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/deriva
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
 
+type CopyFormat = "json" | "pretty" | "markdown" | "link";
+
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
