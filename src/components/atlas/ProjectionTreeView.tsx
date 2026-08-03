@@ -1,7 +1,7 @@
 // Atlas — Projection Tree view.
 // One Core, recursively generating domains, registries, systems and adjacent
 // hubs. Every row states the derivation that produced it.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronRight, Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, Search, X,
 } from "lucide-react";
@@ -155,6 +155,21 @@ function TreeRow({
 }
 
 
+// Expand/collapse is navigation memory, not reality: persisted per hub so the
+// lens survives refresh and tab switching. Read after hydration only.
+const EXPAND_STORAGE_PREFIX = "atlas.projection-tree.expanded.";
+
+function readExpanded(hubId: string): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(EXPAND_STORAGE_PREFIX + hubId);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? new Set(parsed.filter((v) => typeof v === "string")) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 export function ProjectionTreeView({ hubId }: { hubId: string }) {
   const tree = useMemo(() => buildProjectionTree(hubId), [hubId]);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
@@ -162,6 +177,28 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
   const [query, setQuery] = useState("");
   const [kinds, setKinds] = useState<ProjectionNodeKind[]>([]);
   const [badges, setBadges] = useState<string[]>([]);
+
+  // Hydrate this hub's remembered expansion, then persist every change.
+  const hydratedHub = useRef<string | null>(null);
+  useEffect(() => {
+    hydratedHub.current = null;
+    setExpanded(readExpanded(hubId));
+    setSelectedId(null);
+    hydratedHub.current = hubId;
+  }, [hubId]);
+
+  useEffect(() => {
+    if (hydratedHub.current !== hubId) return;
+    try {
+      window.localStorage.setItem(
+        EXPAND_STORAGE_PREFIX + hubId,
+        JSON.stringify([...expanded]),
+      );
+    } catch {
+      /* storage unavailable — expansion stays in-memory */
+    }
+  }, [hubId, expanded]);
+
 
   const badgeOptions = useMemo(() => (tree ? badgesInTree(tree) : []), [tree]);
   const view = useMemo(
