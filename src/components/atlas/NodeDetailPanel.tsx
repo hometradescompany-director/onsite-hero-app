@@ -241,12 +241,14 @@ export function NodeDetailPanel({
                       key={format}
                       type="button"
                       onClick={() => void copyDerivation(format)}
-                      title={title}
+                      title={preferredFormat === format ? `${title} (last used)` : title}
                       className={cn(
                         "flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition",
                         copied === format
                           ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                          : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
+                          : preferredFormat === format
+                            ? "border-primary/50 bg-primary/10 text-foreground hover:border-primary/70"
+                            : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40",
                       )}
                     >
                       {copied === format ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
