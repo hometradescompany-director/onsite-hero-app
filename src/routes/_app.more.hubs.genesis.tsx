@@ -46,7 +46,7 @@ const RELATION_TONE: Record<string, string> = {
   frontier: "bg-muted text-muted-foreground border-border",
 };
 
-type Lens = "candidates" | "tree" | "nexus" | "cores" | "frontier";
+type Lens = "candidates" | "incubation" | "tree" | "nexus" | "cores" | "frontier";
 
 function HubGenesisPage() {
   const [lens, setLens] = useState<Lens>("candidates");
