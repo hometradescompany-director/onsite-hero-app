@@ -21,4 +21,5 @@ export const RESEARCH_EVENT_NAMES: ReadonlyArray<string> = [
   "research.promotion.submitted",
   "research.promotion.reviewed",
   "research.capability.refused",
+  "research.answer.composed",
 ];
