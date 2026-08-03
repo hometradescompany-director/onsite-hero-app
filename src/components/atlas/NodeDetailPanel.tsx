@@ -227,7 +227,69 @@ export function NodeDetailPanel({
               </div>
 
               <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
+
+              {validation && (
+                <div
+                  className={cn(
+                    "mt-2.5 rounded-lg border px-2.5 py-2",
+                    validation.errors.length
+                      ? "border-destructive/40 bg-destructive/10"
+                      : validation.warnings.length
+                        ? "border-amber-500/35 bg-amber-500/10"
+                        : "border-emerald-500/30 bg-emerald-500/10",
+                  )}
+                >
+                  <div className="flex items-center gap-1.5">
+                    {validation.errors.length ? (
+                      <ShieldAlert className="h-3 w-3 text-destructive" />
+                    ) : validation.warnings.length ? (
+                      <AlertTriangle className="h-3 w-3 text-amber-400" />
+                    ) : (
+                      <ShieldCheck className="h-3 w-3 text-emerald-400" />
+                    )}
+                    <p
+                      className={cn(
+                        "text-[10px] font-semibold uppercase tracking-[0.14em]",
+                        validation.errors.length
+                          ? "text-destructive"
+                          : validation.warnings.length
+                            ? "text-amber-400"
+                            : "text-emerald-400",
+                      )}
+                    >
+                      {validation.errors.length
+                        ? `Schema invalid · ${validation.errors.length} error${validation.errors.length === 1 ? "" : "s"}`
+                        : validation.warnings.length
+                          ? `Schema valid · ${validation.warnings.length} warning${validation.warnings.length === 1 ? "" : "s"}`
+                          : "Schema valid"}
+                    </p>
+                  </div>
+                  {validation.issues.length > 0 && (
+                    <ul className="mt-1.5 space-y-1">
+                      {validation.issues.map((issue: DerivationIssue, i: number) => (
+                        <li key={`${issue.path}-${i}`} className="flex items-start gap-1.5 text-[10.5px] leading-snug">
+                          <code
+                            className={cn(
+                              "shrink-0 rounded px-1 py-px font-mono text-[9.5px]",
+                              issue.severity === "error"
+                                ? "bg-destructive/20 text-destructive"
+                                : "bg-amber-500/20 text-amber-300",
+                            )}
+                          >
+                            {issue.path}
+                          </code>
+                          <span className="text-muted-foreground">{issue.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {validation.errors.length > 0 && (
+                    <p className="mt-1.5 text-[10px] text-destructive/80">Export is blocked until these fields are valid.</p>
+                  )}
+                </div>
+              )}
             </div>
+
 
             {detail.fields.length > 0 && (
               <div>
