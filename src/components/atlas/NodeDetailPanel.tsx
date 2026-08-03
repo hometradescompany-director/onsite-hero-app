@@ -76,6 +76,26 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
+  const [copied, setCopied] = useState(false);
+
+  const copyDerivation = async () => {
+    if (!nodeId) return;
+    const snippet = buildDerivationSnippet(tree, nodeId);
+    if (!snippet) return;
+    const json = JSON.stringify(snippet, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+      toast.success("Derivation chain copied", {
+        description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
+      });
+    } catch {
+      toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
+    }
+  };
+
+
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
