@@ -2,14 +2,14 @@
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
 import { useState } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, X } from "lucide-react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, Download, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
 import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
-import { buildDerivationShareLink } from "@/atlas/derivation-share";
+import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
@@ -113,10 +113,15 @@ export function NodeDetailPanel({
     }
   };
 
-
-
-
-
+  const handleDownload = () => {
+    if (!nodeId) return;
+    const result = downloadDerivationJson(tree, nodeId);
+    if (result.ok) {
+      toast.success("Derivation downloaded", { description: result.filename });
+    } else {
+      toast.error("Download failed", { description: result.reason });
+    }
+  };
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
@@ -157,7 +162,7 @@ export function NodeDetailPanel({
             <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap justify-end">
                   {([
                     { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
                     { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
@@ -179,6 +184,15 @@ export function NodeDetailPanel({
                       {copied === format ? "Copied" : short}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    title="Download the derivation chain as a .json file"
+                    className="flex items-center gap-1 rounded-lg border border-border/60 bg-card/40 px-2 py-1 text-[10px] font-semibold text-muted-foreground transition hover:text-foreground hover:border-primary/40"
+                  >
+                    <Download className="h-3 w-3" />
+                    Download
+                  </button>
                 </div>
               </div>
 

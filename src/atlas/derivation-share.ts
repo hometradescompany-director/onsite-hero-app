@@ -82,3 +82,32 @@ export function readDerivationShare(search: {
     ...(snippet ? { snippet } : {}),
   };
 }
+
+/** Trigger a browser download of the derivation snippet as a JSON file. */
+export function downloadDerivationJson(
+  tree: ProjectionTree,
+  nodeId: string,
+  filename?: string,
+): { ok: true; filename: string } | { ok: false; reason: string } {
+  const snippet = buildDerivationSnippet(tree, nodeId);
+  if (!snippet) return { ok: false, reason: "Node not found in tree." };
+  if (typeof document === "undefined" || typeof URL === "undefined") {
+    return { ok: false, reason: "Download is only available in the browser." };
+  }
+
+  const safeHub = (snippet.hub.name ?? snippet.hub.id).replace(/[^a-z0-9_-]/gi, "-");
+  const safeNode = snippet.node.label.replace(/[^a-z0-9_-]/gi, "-");
+  const defaultName = `${safeHub}_${safeNode}_${snippet.node.id.replace(/:/g, "-")}_derivation.json`;
+  const name = filename?.trim() || defaultName;
+
+  const blob = new Blob([JSON.stringify(snippet, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  return { ok: true, filename: name };
+}
