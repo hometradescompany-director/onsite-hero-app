@@ -189,6 +189,8 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
           </div>
         </button>
 
+        <div className="grid grid-cols-4 gap-2 mt-3">
+          {(["domain", "registry", "system", "adjacent-hub"] as ProjectionNodeKind[]).map((k) => (
             <div key={k} className="rounded-lg border border-border/50 bg-muted/20 px-2 py-1.5">
               <p className="num text-[15px] font-semibold tabular-nums leading-none">{tree.counts[k]}</p>
               <p className="text-[8.5px] uppercase tracking-wider text-muted-foreground mt-1">
@@ -226,10 +228,24 @@ export function ProjectionTreeView({ hubId }: { hubId: string }) {
             node={c}
             expanded={expanded}
             onToggle={toggle}
+            onSelect={setSelectedId}
+            selectedId={selectedId}
             last={i === tree.root.children.length - 1}
           />
         ))}
       </ul>
+
+      <NodeDetailPanel
+        tree={tree}
+        nodeId={selectedId}
+        onSelect={(id) => {
+          setSelectedId(id);
+          setExpanded((prev) => new Set(prev).add(id));
+        }}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
+  );
+
   );
 }
