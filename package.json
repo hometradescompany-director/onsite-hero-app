@@ -9,7 +9,11 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:steward-research": "vitest run src/modules/steward-research --coverage"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.50.0",
