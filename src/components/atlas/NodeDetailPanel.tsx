@@ -76,28 +76,42 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState<"json" | "pretty" | null>(null);
+  const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
 
-  const copyDerivation = async (format: "json" | "pretty") => {
+  const copyDerivation = async (format: "json" | "pretty" | "link") => {
     if (!nodeId) return;
     const snippet = buildDerivationSnippet(tree, nodeId);
     if (!snippet) return;
-    const text =
-      format === "pretty"
-        ? formatDerivationText(tree, nodeId)
-        : JSON.stringify(snippet, null, 2);
+
+    let text: string | undefined;
+    let description = `${snippet.chain.length} steps from Core to ${snippet.node.label}.`;
+    let title = "Derivation chain copied";
+
+    if (format === "link") {
+      const share = buildDerivationShareLink(tree, nodeId);
+      text = share?.url;
+      title = "Shareable link copied";
+      description = share?.includedPayload
+        ? "Opens this node's panel with the derivation payload attached."
+        : "Derivation too large to embed — the link still reopens this node.";
+    } else if (format === "pretty") {
+      text = formatDerivationText(tree, nodeId);
+      title = "Derivation copied as text";
+    } else {
+      text = JSON.stringify(snippet, null, 2);
+    }
     if (!text) return;
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(format);
       setTimeout(() => setCopied(null), 1800);
-      toast.success(format === "pretty" ? "Derivation copied as text" : "Derivation chain copied", {
-        description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
-      });
+      toast.success(title, { description });
     } catch {
       toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
     }
   };
+
 
 
 
