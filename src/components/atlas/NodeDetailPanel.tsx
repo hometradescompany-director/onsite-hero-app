@@ -2,14 +2,14 @@
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
 import { useState } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, X } from "lucide-react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, Download, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
 import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
-import { buildDerivationShareLink } from "@/atlas/derivation-share";
+import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
