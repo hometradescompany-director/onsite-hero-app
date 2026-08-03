@@ -6,6 +6,8 @@
 
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 15_000;
+/** Redirect hops we are willing to follow before refusing the chain. */
+export const MAX_REDIRECTS = 5;
 
 const BLOCKED_HOST_PATTERNS = [
   /^localhost$/i,
