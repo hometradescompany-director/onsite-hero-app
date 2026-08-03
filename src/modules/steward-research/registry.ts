@@ -13,6 +13,8 @@ export const RESEARCH_EVENT_NAMES: ReadonlyArray<string> = [
   "research.source.registered",
   "research.source.fetch_failed",
   "research.source.refused",
+  "research.source.redirect_followed",
+  "research.source.redirect_refused",
   "research.source.fingerprint_verified",
   "research.source.fingerprint_mismatch",
   "research.claim.recorded",
