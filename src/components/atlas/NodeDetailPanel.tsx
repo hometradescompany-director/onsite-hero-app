@@ -402,6 +402,8 @@ export function NodeDetailPanel({
               </ol>
             </div>
 
+            {nodeId && <TraceGraphView tree={tree} nodeId={nodeId} onSelect={onSelect} />}
+
             <div className="space-y-3">
               <LinkGroup title="Domains" links={detail.links.domains} onSelect={onSelect} />
               <LinkGroup title="Registries" links={detail.links.registries} onSelect={onSelect} />
