@@ -299,7 +299,9 @@ describe("property: generated redirect chains", () => {
           expect(result.hops.length).toBeLessThanOrEqual(MAX_REDIRECTS);
           expect(result.error).toBeUndefined();
           expect(timeline.signals.every((s) => !s.aborted)).toBe(true);
-          expect(timeline.bodiesRead).toEqual([fetches.at(-1)]);
+          // Reading via `text()` also acquires a reader, so dedupe: the point
+          // is that the terminal document is the ONLY body ever consumed.
+          expect([...new Set(timeline.bodiesRead)]).toEqual([fetches.at(-1)]);
         }
       }),
       { numRuns: 300 },
