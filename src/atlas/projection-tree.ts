@@ -234,3 +234,102 @@ export function unownedSystems(tree: ProjectionTree): ProjectionTreeNode[] {
 export function projectionPressure(hubId: string): number {
   return projectHub(getHub(hubId)!).length;
 }
+
+// ---------------------------------------------------------------------------
+// Search & filters.
+//
+// Finding is a Projection concern: filtering never mutates the generation, it
+// only narrows what a steward is currently attending to. A node survives when
+// it matches, and its ancestors survive because a generated identity is
+// meaningless without the lineage that produced it.
+// ---------------------------------------------------------------------------
+
+export interface ProjectionFilter {
+  /** Free text matched against label, owns, derivation and badge. */
+  query?: string;
+  /** Kinds to keep. Empty/undefined keeps every kind. */
+  kinds?: ProjectionNodeKind[];
+  /** Status badges to keep (live, shared, unowned, observe, …). */
+  badges?: string[];
+}
+
+export interface FilteredProjectionTree extends ProjectionTree {
+  /** Ids of nodes that matched directly, as opposed to surviving as lineage. */
+  matchedIds: Set<string>;
+  /** Ids that must be expanded for every match to be visible. */
+  ancestorIds: Set<string>;
+  /** True when no filter is applied. */
+  unfiltered: boolean;
+}
+
+function matchesFilter(n: ProjectionTreeNode, f: ProjectionFilter): boolean {
+  const q = f.query?.trim().toLowerCase();
+  if (q) {
+    const haystack = [n.label, n.owns, n.derivation, n.badge]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    if (!q.split(/\s+/).every((term) => haystack.includes(term))) return false;
+  }
+  if (f.kinds?.length && !f.kinds.includes(n.kind)) return false;
+  if (f.badges?.length && !(n.badge && f.badges.includes(n.badge))) return false;
+  return true;
+}
+
+/** Every distinct status badge present in a tree, for filter chips. */
+export function badgesInTree(tree: ProjectionTree): string[] {
+  const set = new Set<string>();
+  const walk = (n: ProjectionTreeNode) => {
+    if (n.badge) set.add(n.badge);
+    n.children.forEach(walk);
+  };
+  walk(tree.root);
+  return [...set].sort();
+}
+
+/**
+ * Narrow a projection tree to the nodes a steward is looking for, keeping the
+ * lineage of every match so the derivation path stays readable.
+ */
+export function filterProjectionTree(
+  tree: ProjectionTree,
+  filter: ProjectionFilter,
+): FilteredProjectionTree {
+  const active =
+    Boolean(filter.query?.trim()) || Boolean(filter.kinds?.length) || Boolean(filter.badges?.length);
+
+  const matchedIds = new Set<string>();
+  const ancestorIds = new Set<string>();
+
+  if (!active) {
+    return { ...tree, matchedIds, ancestorIds, unfiltered: true };
+  }
+
+  const prune = (n: ProjectionTreeNode): ProjectionTreeNode | undefined => {
+    const kids = n.children.map(prune).filter((c): c is ProjectionTreeNode => Boolean(c));
+    const self = matchesFilter(n, filter);
+    if (self) matchedIds.add(n.id);
+    if (!self && kids.length === 0) return undefined;
+    if (kids.length) ancestorIds.add(n.id);
+    return { ...n, children: kids };
+  };
+
+  const rootKids = tree.root.children
+    .map(prune)
+    .filter((c): c is ProjectionTreeNode => Boolean(c));
+
+  const root: ProjectionTreeNode = { ...tree.root, children: rootKids };
+
+  const counts: Record<ProjectionNodeKind, number> = {
+    core: 0, domain: 0, registry: 0, system: 0, frontier: 0, "adjacent-hub": 0,
+  };
+  let maxDepth = 0;
+  const walk = (n: ProjectionTreeNode) => {
+    counts[n.kind] += 1;
+    maxDepth = Math.max(maxDepth, n.depth);
+    n.children.forEach(walk);
+  };
+  walk(root);
+
+  return { hubId: tree.hubId, root, counts, maxDepth, matchedIds, ancestorIds, unfiltered: false };
+}
