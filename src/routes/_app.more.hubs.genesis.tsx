@@ -55,6 +55,8 @@ function HubGenesisPage() {
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
   const nexusCores = useMemo(detectNexusCores, []);
+  const queue = useMemo(incubationQueue, []);
+  const summary = useMemo(() => incubationSummary(queue), [queue]);
   const vitality = useMemo(hubVitality, []);
   const projections = useMemo(projectAll, []);
   const frontiers = useMemo(
@@ -64,6 +66,7 @@ function HubGenesisPage() {
 
   const LENSES: { id: Lens; label: string; n: number }[] = [
     { id: "candidates", label: "Candidates", n: candidates.length },
+    { id: "incubation", label: "Incubation", n: queue.length },
     { id: "tree", label: "Tree", n: INDUSTRY_HUBS.length },
     { id: "nexus", label: "Nexuses", n: nexuses.length },
     { id: "cores", label: "Cores", n: HUB_CORES.length },
