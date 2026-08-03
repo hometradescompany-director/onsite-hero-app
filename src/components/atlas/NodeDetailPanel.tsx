@@ -76,24 +76,30 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"json" | "pretty" | null>(null);
 
-  const copyDerivation = async () => {
+  const copyDerivation = async (format: "json" | "pretty") => {
     if (!nodeId) return;
     const snippet = buildDerivationSnippet(tree, nodeId);
     if (!snippet) return;
-    const json = JSON.stringify(snippet, null, 2);
+    const text =
+      format === "pretty"
+        ? formatDerivationText(tree, nodeId)
+        : JSON.stringify(snippet, null, 2);
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(json);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-      toast.success("Derivation chain copied", {
+      await navigator.clipboard.writeText(text);
+      setCopied(format);
+      setTimeout(() => setCopied(null), 1800);
+      toast.success(format === "pretty" ? "Derivation copied as text" : "Derivation chain copied", {
         description: `${snippet.chain.length} steps from Core to ${snippet.node.label}.`,
       });
     } catch {
       toast.error("Clipboard unavailable", { description: "Copy blocked by the browser." });
     }
   };
+
+
 
 
 
