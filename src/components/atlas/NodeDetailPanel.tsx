@@ -134,9 +134,16 @@ export function NodeDetailPanel({
 
     if (format === "link") {
       const share = buildDerivationShareLink(tree, nodeId);
-      text = share?.url;
+      if (!share) return;
+      if (!share.ok) {
+        toast.error("Link blocked — derivation failed validation", {
+          description: share.reason,
+        });
+        return;
+      }
+      text = share.url;
       title = "Shareable link copied";
-      description = share?.includedPayload
+      description = share.includedPayload
         ? "Opens this node's panel with the derivation payload attached."
         : "Derivation too large to embed — the link still reopens this node.";
     } else if (format === "pretty") {

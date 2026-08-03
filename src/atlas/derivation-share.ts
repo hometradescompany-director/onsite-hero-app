@@ -9,6 +9,8 @@ import {
 } from "@/atlas/projection-node-detail";
 import type { DerivationSnippet } from "@/atlas/projection-node-detail";
 import type { ProjectionTree } from "@/atlas/projection-tree";
+import { validateNodeDerivation } from "@/atlas/derivation-schema";
+import type { DerivationIssue } from "@/atlas/derivation-schema";
 
 export const SHARE_PATH = "/explore/tree";
 
@@ -40,6 +42,8 @@ export interface DerivationShare {
 
 /**
  * Encode the selected node's derivation into an absolute, openable URL.
+ * The snippet is schema-validated first: a link is a projection of the
+ * derivation, so an invalid derivation must never become a shareable artefact.
  * The payload is dropped when it would push the link past a shareable length —
  * hub + node alone still reopen the same panel, since the tree is derived.
  */
@@ -47,9 +51,24 @@ export function buildDerivationShareLink(
   tree: ProjectionTree,
   nodeId: string,
   origin?: string,
-): { url: string; includedPayload: boolean; snippet: DerivationSnippet } | undefined {
+):
+  | { ok: true; url: string; includedPayload: boolean; snippet: DerivationSnippet; warnings: DerivationIssue[] }
+  | { ok: false; errors: DerivationIssue[]; reason: string }
+  | undefined {
   const snippet = buildDerivationSnippet(tree, nodeId);
   if (!snippet) return undefined;
+
+  const check = validateNodeDerivation(tree, nodeId);
+  if (!check.ok) {
+    return {
+      ok: false,
+      errors: check.errors,
+      reason: `${check.errors.length} invalid field${check.errors.length === 1 ? "" : "s"}: ${check.errors
+        .slice(0, 3)
+        .map((i) => i.path)
+        .join(", ")}`,
+    };
+  }
 
   const base =
     origin ?? (typeof window !== "undefined" ? window.location.origin : "");
@@ -61,7 +80,7 @@ export function buildDerivationShareLink(
   const includedPayload = encoded.length <= 6000;
   if (includedPayload) url.searchParams.set("d", encoded);
 
-  return { url: url.toString(), includedPayload, snippet };
+  return { ok: true, url: url.toString(), includedPayload, snippet, warnings: check.warnings };
 }
 
 /** Read a share link's state back. Unknown or corrupt payloads degrade quietly. */
