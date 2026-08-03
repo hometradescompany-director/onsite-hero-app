@@ -95,3 +95,7 @@ Every migration is additive and guarded (`if not exists`). A matching `-- ROLLBA
 
 ### Not in the slice
 Observatory map, system graph, timeline, model laboratory, multiple adapters, scheduled jobs, the SEQ demonstration ingestion itself, and the demonstration-area candidate comparison — which comes back to you for approval as its own step after the slice is verified.
+
+### Standing constraint (added at your instruction)
+Every existing Atlas route, component, visual pattern and working behaviour is preserved unless a change is explicitly listed above. If implementation reveals a conflict that this inspection did not identify, work stops and the conflict is returned to you for a decision — it is never resolved by replacing existing architecture.
+
