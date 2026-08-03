@@ -1,85 +1,97 @@
-# Universal Registry Framework — implementation log
+# Atlas Steward — Inspection Report and First Slice Proposal
 
-## Phase 1–3 — DONE
-- Spine at `src/modules/registry/` (doctrine, types, contract scoring, manifest, validator).
-- Runtime tables (`registry_definitions`, `registry_provenance`, `registry_subscriptions`) + `registry_health` view.
-- Server fns: manifest sync, provenance record/list, subscription list/upsert, health, birth.
-- Console at `/_authenticated/more/registry` with pillar grid, seven-duty compliance rings, drawer, birth wizard.
-- Retrofit stubs added to all live modules.
+No files were changed, no migrations run, nothing installed. Everything below was read from the live project and database.
 
-## Phase 5 — Depth pass (this arc)
-- Manifest expanded with 25 additional `planned` registries drawn from doctrine (sessions, organisations, vehicles, purchase_orders, schedules, skills, qualifications, licences, insurance, compliance, risks, hazards, incidents, defects, inspections, maintenance, notifications, vulnerabilities, configurations, integrations, secrets, api_keys, metrics, analytics, apprentices, guild_lessons).
-- New server fns `setRegistryStatus` and `graduateRegistry` (admin/owner). Runtime status now editable and diverges from manifest visibly.
-- Console gains:
-  - Global compliance rail (green/total across non-planned registries).
-  - Search input + status filter chips.
-  - Manifest vs runtime status shown side-by-side on the drawer.
-  - "Graduate to live" button on contract registries.
-  - Inline subscription add form on the drawer (admin).
-  - Doctrine-violation panel with human hint.
-- Retrofit stubs added to previously-missing modules: `cost-review`, `intelligence`, `business-rules`, `construction-modules`, `dashboard`, `finance`, `pricing`, `services`, `settings`, `trade-assistant`, `customer-portal`.
+## 1. What exists today
 
-## Security
-- SELECT policies on `property_assets` and `property_components` tightened to staff or the owning customer via `customer_properties` → `customers.user_id = auth.uid()`. Two error-level findings resolved.
+**Routes / navigation.** 74 route files. Staff app under `_app.*` (dashboard, customers, jobs, quotes, ~40 `/more/*` consoles including `registry`, `relationships`, `system-events`, `knowledge-graph`, `system-map`, `intelligence`, `permissions`, `hubs/*`, `consoles/*`). Public customer portal under `portal.c.$token.*`. Auth routes (`login`, `signup`, `reset-password`). MCP surface: `mcp.ts`, `[.mcp]/list-tools`, `[.mcp]/invoke-tool/$tool`, OAuth consent + protected-resource routes. One public API route: `api/public/twilio-sms.ts`.
 
-## Explicitly still out of scope
-- No storage tables yet for AI Agents, AI Memory, Version History, Trust, or Backups.
-- No portal redesign.
-- No doctrine auto-fix.
-- No new event bus.
+**Atlas layer (`src/atlas/`).** Declarative TypeScript only — no tables. `types.ts` (IndustryHub, HubRegistry, HubConsole, spine stages), `core.ts` + `genesis.ts` (Hub Core, projection engine), `nexus.ts`, `projection-tree.ts`, `projection-node-detail.ts`, `trace-graph.ts`, `derivation-schema.ts` (Zod), `derivation-share.ts`, `incubation.ts`, `classification.ts`, four industry hubs (htc, healthcare, property-stewardship, ecology).
 
-## Phase 6 — Kernel + Devices graduation — DONE
-- Kernel doctrine locked at `src/modules/registry/KERNEL.md`.
-- Devices registry graduated to `live`:
-  - `src/modules/devices/` module with types, contract metadata, and server functions.
-  - `public.devices` table with RLS, grants, trigger, and indexes.
-  - Events: `device.registered`, `device.trusted`, `device.revoked`, `device.updated`, `device.seen`.
-  - Owner heartbeat endpoint; admin/owner management endpoints.
+**Registry framework (`src/modules/registry/`).** `manifest.ts` is the canonical list of registries with a four-rung status ladder (live/partial/contract/planned) and a seven-duty contract. Runtime mirror table `registry_definitions` exists but currently holds **0 rows** — the manifest has never been synced. Server fns for birth, health, manifest sync, provenance, status, subscriptions.
 
-## Phase 7 — Console layer, Phase A (doctrine only) — DONE
-- New layer between Operating System and Modules: **Domain → Console → Module → Entity**.
-- Terminology: "Console" (not "Workspace"); "Workspace" deprecated.
-- Domains drawn from the original five pillars — Operations, Intelligence, Communications, Steward, Strategy. Finance / Relationships / Scheduling / Inventory intentionally excluded (they are modules, not Domains).
-- Files:
-  - `src/modules/consoles/DOCTRINE.md` — doctrine + rules + non-goals.
-  - `src/modules/consoles/types.ts` — DomainDefinition, ConsoleDefinition, ConsoleModuleMount, ConsoleManifest.
-  - `src/modules/consoles/manifest.ts` — 5 Domains, one starter Console per Domain, module mounts wired to existing module folders.
-  - `src/modules/consoles/index.ts` — barrel.
-- Zero UI, zero routing, zero component moves. Purely declarative.
+**Event spine (`src/modules/steward/`).** `system_events` (128 rows) with `name`, `pillar`, `actor_user_id`, `cell_kind`, `cell_id`, `payload` jsonb, `occurred_at`, `dedup_key`. Append-only in practice: SELECT policy for staff only; writes go through service-role `adminEmitEvents`. This is a working, reusable, deduplicated audit spine.
 
-## Console layer — not yet
-- Phase B: `<ConsoleShell>` component + `/w/$domain` route behind a flag.
-- Phase C: Operations pilot wired end-to-end.
-- Phase D: remaining Domains, one per session.
-- Phase E: nav swap + `/more/*` retirement.
+**Relationship / attribute engine (`src/modules/relationships/`).** `entity_relationships` (from_kind/from_id → to_kind/to_id, `relation`, `strength`, `metadata` jsonb), `entity_attributes` (key/value/unit/`source`/`confidence`/`effective_from`/`effective_to`), `cost_history`. Entity-core adds `entity_notes`, `entity_attachments`, `entity_tags`.
 
-## Incubation Review #1 — outcome (doctrine, not code)
-Posture: indictments **promoted, not resolved**. Burden of proof raised.
+**Authority.** `permissions` (23 keys, e.g. `ai_agent.execute`, `ai_agent.suggest`, `quote.send`), `roles`, `role_permissions`, `user_roles` (separate table, `app_role` enum includes `ai_agent`), `approval_requests`, `permission_checks`, `has_role`/`has_permission`/`is_staff` security-definer functions, `PermissionGate`/`PermissionButton`/`usePermission`. A default-deny capability registry with human approval already exists.
 
-Agreed and captured to memory:
-- **Four Layers** (Reality / Policy / Projection / Implementation) is now the primary discriminator for doctrine eligibility. See `mem://doctrine/four-layers`.
-- **Projection question**: «Does this exist independently of an observer?» applied to Version History, Reports, Timelines, Dashboards, AI Context, possibly Invoices, possibly Consoles.
-- **entity-core**: concept demoted; implementation may remain until natural retirement. Registry is the primitive.
-- **Version History / Backups**: not doctrine. Version History is a projection over Events; Backups are operational policy.
-- **Doctrinal authority**: one source of truth, whether one file or generated chapters. Non-contradiction is the invariant.
+**Security posture.** RLS enabled on every table inspected; policies gate on `is_staff(auth.uid())` or `has_role(...)`. No anon-readable staff data. Customer portal reads run through `portal_*` security-definer RPCs keyed on a token. Storage: 6 buckets — `job-photos` and `avatars` public, `job-documents`, `inspiration-uploads`, `document-intake`, `entity-attachments` private.
 
-Open contradictions (do not implement around) — captured at `mem://doctrine/open-contradictions`:
-- Domain vs Console (test: can a Domain exist unobserved?).
-- Job / Quote / Invoice / Project (one lifecycle ≠ one identity; test outside residential construction first).
-- AI Memory (authoritative storage vs reconstructed context — cannot be both).
-- Attention and Intent (negative space; incubate before promoting).
+**Integrations.** Lovable Cloud (Supabase) only. AI calls go through the Lovable AI Gateway from server functions (`document-intake/lib/extract.functions.ts`, `trade-assistant/.../server.functions.ts`); `src/features/integrations/ai.ts` is a throwing stub. Stripe/Twilio are stubs. MCP server exposes 7 read tools.
 
-Standing rules added:
-- Every Incubation Review must ask, per abstraction: «Is this Reality, Policy, Projection, or Implementation?»
-- Next review must not re-litigate these indictments. It must test whether surviving primitives can **regenerate** the deleted concepts. Regeneration = doctrine. Non-regeneration = restoration.
+**Visualisation.** `recharts` and a hand-rolled SVG `TraceGraphView` only. **No map library is installed** (no Leaflet, Mapbox or Google Maps), and no Maps connector is wired.
 
-No code, tables, routes, or manifest changes this turn. Incubation Protocol enforced.
+## 2. Conflicts between the specification and reality
 
-## Stage Two — Opened
-- Doctrine posture shifted: implementation becomes the experiment; doctrine is amended only when reality exposes constitutional insufficiency that survives the Five-Gate Gauntlet.
-- Stage One Close amended: "stable constitutional process" replaces "stable constitution".
-- Stage Two Open document created at `mem://doctrine/stage-two-open`.
+1. **No live web retrieval exists.** The AI Gateway does not browse. Nothing in the app can search the internet. The only honest first capability is: a human supplies a URL, a server function fetches it directly, records status/headers/content hash, and stores a snapshot. "Source plan generated / sources collected" cannot mean autonomous search in slice 1.
+2. **"Observatory Map" cannot ship in slice 1** — no map dependency, no tiles provider, no Maps credential. Deferred, declared as NOT CURRENTLY IMPLEMENTED rather than prohibited.
+3. **Hubs and nexuses are declarative TypeScript in Atlas, not rows.** Research-derived hubs/nexuses must not be written into `src/atlas/` automatically. They live as research artefacts and promotion candidates only.
+4. **Name collision.** "Steward" is already a pillar/domain (governance + event spine). The research agent must be named distinctly in code (`steward-research`) to avoid overloading the existing module.
+5. **Project memory says registry overload is unresolved Stage Two research** and Salience is under ratification. This work must not silently ratify either; it is Implementation-layer, not doctrine.
+6. **Spec target volumes** (20 identities, 30 relationships…) conflict with the anti-fabrication rule. Targets are reported as achieved-vs-target with gaps logged in Unknowns.
 
+## 3. Data-integrity and security concerns found
 
+- `registry_definitions` has 0 rows while the manifest declares dozens — the runtime registry console is reading an empty mirror. Sync before relying on it.
+- Explicit table `GRANT`s could not be confirmed from the read role; every new table must ship `GRANT` statements alongside RLS in the same migration.
+- `entity_relationships` has no effective-date or verification columns; research relationships need them. Adding nullable columns is additive and safe, but touches a production table used by live features — proposed as a separate, reversible migration step, not bundled with new tables.
+- Fetching arbitrary user-supplied URLs server-side is an SSRF surface: needs scheme allowlist, private-IP blocking, size and timeout caps, and no redirect-following to internal hosts.
 
+## 4. Reuse decisions (no Atlas 2)
 
+| Requirement | Reused existing structure |
+|---|---|
+| Research run audit history | `system_events` + `adminEmitEvents` with a `research.*` prefix and `dedup_key` for retry-safety |
+| Relationships | `entity_relationships` with new `relation` types (`DEPENDS_ON`, `SUPPLIES`, …) and evidence in `metadata` |
+| Aliases / attributes | `entity_attributes` (`alias` keys, existing `source`/`confidence`/effective dates) |
+| Provenance | `registry_provenance` |
+| Authority envelope | `permissions` + `role_permissions` + `approval_requests` + `has_permission` |
+| Registry ladder for the 25 SEQ domains | `registry_definitions` + `REGISTRY_MANIFEST` (status `contract`/`planned`) |
+| Attachments / snapshots | private storage bucket pattern already used by `document-intake` |
+| UI shell, glassmorphism, node panel, trace graph | `AppShell`, `src/components/htc/*`, `NodeDetailPanel`, `TraceGraphView` |
+
+Genuinely new (cannot be carried safely by existing structures, because they need their own lifecycle, versioning and review state): research missions, boundaries, sources, claims, unknowns, model runs, promotion candidates.
+
+## 5. Proposed first vertical slice
+
+One authenticated staff user completes, end to end, on a single console route: create mission → Steward proposes boundary → human approves → register one real public URL that is actually fetched and hashed → extract one stored claim with an epistemic class and confidence dimensions → reconcile two identities via aliases → propose one evidence-backed relationship → record one unknown → generate one conditional trajectory plus one counter-model → submit a promotion candidate → accept/reject/return it → pause and resume the run → reload the browser and recover everything.
+
+No map, no graph, no timeline, no adapters beyond the single direct-fetch adapter, no autonomous search, no doctrine promotion.
+
+### Files to modify
+- `src/modules/registry/manifest.ts` — declare the 25 SEQ domain registries at `planned`/`contract` and the research registries.
+- `src/modules/steward/lib/registry.ts` — add `research.*` event names.
+- `src/routes/_app.more.index.tsx` — one nav entry for the console.
+- `src/modules/permissions/lib/permissions.functions.ts` — only if the capability catalog needs a lister for the authority panel (read-only change).
+
+### Files to create
+- `src/modules/steward-research/DOCTRINE.md`, `types.ts`, `index.ts`, `registry.ts`
+- `lib/missions.functions.ts`, `lib/sources.functions.ts`, `lib/claims.functions.ts`, `lib/identities.functions.ts`, `lib/models.functions.ts`, `lib/promotion.functions.ts`, `lib/run.functions.ts`
+- `lib/fetch-adapter.server.ts` (SSRF-guarded direct fetch + hash + snapshot)
+- `lib/epistemics.ts` (pure confidence-dimension scoring), `lib/counter-model.ts`
+- `components/` — `StewardVoice`, `MissionCard`, `BoundaryApproval`, `ResearchLoopRail`, `EvidenceLibrary`, `ClaimCard`, `UnknownsPanel`, `TrajectoryPanel`, `PromotionBoard`, `AuthorityEnvelopePanel`
+- `src/routes/_app.more.steward.tsx`
+
+### Database objects to create (additive only, each with GRANT + RLS + staff policies)
+`research_missions`, `research_boundaries`, `research_runs`, `research_sources`, `research_claims`, `research_claim_versions`, `research_evidence_links`, `research_unknowns`, `research_model_runs`, `research_promotion_candidates`, `research_capabilities`; enums for provenance mode, epistemic class, run stage, review status; one private storage bucket `research-snapshots`. No existing table is renamed, dropped or repurposed. The nullable-column addition to `entity_relationships` is proposed separately and only if the slice proves it necessary.
+
+### Migration and rollback
+Every migration is additive and guarded (`if not exists`). A matching `-- ROLLBACK` block is recorded in the module DOCTRINE for each migration (drop new tables/enums/bucket in reverse order). No data in existing tables is touched, so rollback restores the exact prior state. After migration, existing features are re-checked: dashboard, quotes, jobs, registry console, system events, customer portal.
+
+### Acceptance tests for the slice
+1. Mission created, visible after full page reload.
+2. Boundary proposal cannot advance the run until a human approves it; approval is recorded as an event.
+3. A registered source records HTTP status, content hash, retrieval timestamp and `inspected = true` only after a successful fetch; a bad URL and a blocked private-IP URL both fail visibly without creating a source row.
+4. A claim stores its epistemic class and per-dimension confidence, and the displayed aggregate is reproducible from the dimensions.
+5. Editing a claim creates a new version linked by `SUPERSEDES`; the original row still exists.
+6. Two aliases resolve to one identity without creating a duplicate.
+7. A relationship without at least one evidence link cannot be submitted.
+8. A trajectory renders with a counter-model beside it and is labelled conditional, never as a warning.
+9. Promotion candidate can be accepted, rejected or returned with reviewer notes; doctrine-type candidates are blocked outright in this slice.
+10. Pause stops new retrievals, records a checkpoint event, blocks promotion; resume continues without duplicate source rows.
+11. Prohibited capability request returns CONSTITUTIONALLY PROHIBITED; the map returns NOT CURRENTLY IMPLEMENTED — the two are visually distinct.
+12. Signed-out user gets no research data (RLS verified by direct query as anon).
+
+### Not in the slice
+Observatory map, system graph, timeline, model laboratory, multiple adapters, scheduled jobs, the SEQ demonstration ingestion itself, and the demonstration-area candidate comparison — which comes back to you for approval as its own step after the slice is verified.
