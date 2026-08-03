@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
+import { NexusCoreCard } from "@/components/atlas/NexusCoreCard";
+import { detectNexusCores } from "@/atlas/nexus";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
   discoverCandidates, detectNexuses, hubVitality, projectAll,
