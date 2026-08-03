@@ -69,8 +69,119 @@ export function assertSafeUrl(raw: string): URL {
   if (BLOCKED_HOST_PATTERNS.some((p) => p.test(host))) {
     throw new Error("Refused: private or internal hosts cannot be retrieved.");
   }
+  const literal = stripBrackets(host);
+  if (isIpLiteral(literal) && isPrivateAddress(literal)) {
+    throw new Error("Refused: private or internal hosts cannot be retrieved.");
+  }
   return url;
 }
+
+// --------------------------------------------------------------- DNS guard
+//
+// Name-based checks alone do not survive DNS rebinding: `evil.example` can
+// answer with a public address while the origin URL is admitted, then answer
+// with 127.0.0.1 by the time a later hop is requested. The hostname never
+// changes, so every string-level rule still passes.
+//
+// The Worker runtime has no socket-level resolver and `fetch` gives us no way
+// to pin an address, so the guard we can honestly enforce is: resolve the
+// hostname over DoH immediately before EACH hop is requested, and refuse the
+// hop when any answer is a private address. That closes the rebinding window
+// to the gap between our lookup and the runtime's own, rather than leaving it
+// open for the whole chain.
+//
+// Resolver unavailability is fail-open by design: a DoH outage must not turn
+// every retrieval into a refusal. A resolver answer containing a private
+// address is fail-closed, always.
+
+/** DoH endpoint used for hop-time address checks. */
+export const DOH_ENDPOINT = "https://dns.google/resolve";
+
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+
+function stripBrackets(host: string): string {
+  return host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+}
+
+export function isIpLiteral(host: string): boolean {
+  return IPV4.test(host) || host.includes(":");
+}
+
+/** True for loopback, link-local, unique-local, and RFC1918 space. */
+export function isPrivateAddress(address: string): boolean {
+  const ip = stripBrackets((address ?? "").trim()).toLowerCase();
+  const v4 = ip.match(IPV4);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    return false;
+  }
+  if (!ip.includes(":")) return false;
+  if (ip === "::" || ip === "::1") return true;
+  if (/^f[cd]/.test(ip)) return true;      // fc00::/7 unique-local
+  if (/^fe[89ab]/.test(ip)) return true;   // fe80::/10 link-local
+  if (ip.startsWith("::ffff:")) return isPrivateAddress(ip.slice(7)); // v4-mapped
+  return false;
+}
+
+export interface HostResolution {
+  /** Addresses the resolver returned; empty when the lookup was inconclusive. */
+  addresses: string[];
+  /** True when the resolver answered at all. */
+  resolved: boolean;
+}
+
+/** Resolve A and AAAA records for a hostname over DoH. Never throws. */
+export async function resolveHostAddresses(host: string): Promise<HostResolution> {
+  const addresses: string[] = [];
+  let resolved = false;
+  for (const type of ["A", "AAAA"]) {
+    try {
+      const res = await fetch(`${DOH_ENDPOINT}?name=${encodeURIComponent(host)}&type=${type}`, {
+        headers: { accept: "application/dns-json" },
+      });
+      if (!res.ok) continue;
+      const body = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
+      if (!body || !Array.isArray(body.Answer)) continue;
+      resolved = true;
+      for (const answer of body.Answer) {
+        // 1 = A, 28 = AAAA. CNAME answers carry names, not addresses.
+        if (answer?.data && (answer.type === 1 || answer.type === 28)) {
+          addresses.push(String(answer.data).trim());
+        }
+      }
+    } catch {
+      // Resolver unreachable — inconclusive, not a refusal.
+    }
+  }
+  return { addresses, resolved };
+}
+
+/**
+ * Refuse a URL whose hostname currently resolves to a private address.
+ * Called immediately before every request, including each redirect hop.
+ */
+export async function assertHostResolvesPublic(url: URL): Promise<void> {
+  const host = stripBrackets(url.hostname);
+  if (isIpLiteral(host)) {
+    if (isPrivateAddress(host)) {
+      throw new Error("Refused: private or internal hosts cannot be retrieved.");
+    }
+    return;
+  }
+  const { addresses } = await resolveHostAddresses(host);
+  const offending = addresses.find(isPrivateAddress);
+  if (offending) {
+    throw new Error(
+      `Refused: ${host} resolves to a private address (${offending}).`,
+    );
+  }
+}
+
 
 async function sha256Hex(input: string): Promise<string> {
   const buf = new TextEncoder().encode(input);
