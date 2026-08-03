@@ -38,6 +38,7 @@ function TreeRow({
   onToggle,
   onSelect,
   selectedId,
+  matchedIds,
   last,
 }: {
   node: ProjectionTreeNode;
@@ -45,6 +46,7 @@ function TreeRow({
   onToggle: (id: string) => void;
   onSelect: (id: string) => void;
   selectedId: string | null;
+  matchedIds: Set<string>;
   last: boolean;
 }) {
   const meta = KIND_META[node.kind];
@@ -52,6 +54,8 @@ function TreeRow({
   const open = expanded.has(node.id);
   const hasKids = node.children.length > 0;
   const selected = selectedId === node.id;
+  const matched = matchedIds.has(node.id);
+
 
   return (
     <li className="relative pl-5">
