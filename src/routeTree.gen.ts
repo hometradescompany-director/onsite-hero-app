@@ -9,102 +9,91 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PortalIndexRouteImport } from './routes/portal.index'
-import { Route as ExploreTreeRouteImport } from './routes/explore.tree'
-import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
-import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
-import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
-import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
-import { Route as AppCustomersIndexRouteImport } from './routes/_app.customers.index'
-import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
-import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
-import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twilio-sms'
-import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
-import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
-import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
-import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
-import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
-import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-library'
-import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
-import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
-import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
-import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
-import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
-import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
-import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
-import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
-import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
-import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
-import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
-import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
-import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
-import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
-import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
-import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
-import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
-import { Route as AppMoreLegacyImportRouteImport } from './routes/_app.more.legacy-import'
-import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
-import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.knowledge-graph'
-import { Route as AppMoreJobTimelineRouteImport } from './routes/_app.more.job-timeline'
-import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
-import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
-import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
-import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
-import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
-import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
-import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
-import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
-import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as ExploreTreeRouteImport } from './routes/explore.tree'
+import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
-import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
-import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
-import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AppCustomersIndexRouteImport } from './routes/_app.customers.index'
+import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
+import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
+import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
+import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
+import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
+import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
+import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
+import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
+import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
+import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
+import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
+import { Route as AppMoreJobTimelineRouteImport } from './routes/_app.more.job-timeline'
+import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.knowledge-graph'
+import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
+import { Route as AppMoreLegacyImportRouteImport } from './routes/_app.more.legacy-import'
+import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
+import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
+import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
+import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
+import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
+import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
+import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
+import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
+import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
+import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
+import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
+import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
+import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
+import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
+import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
+import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
+import { Route as AppMoreSystemMapRouteImport } from './routes/_app.more.system-map'
+import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-library'
+import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
+import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
+import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
+import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
+import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
+import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
+import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twilio-sms'
+import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
+import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
-import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
-import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$token.property'
-import { Route as PortalCTokenPhotosRouteImport } from './routes/portal.c.$token.photos'
-import { Route as PortalCTokenMoreRouteImport } from './routes/portal.c.$token.more'
-import { Route as PortalCTokenJobsRouteImport } from './routes/portal.c.$token.jobs'
-import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
-import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
-import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
-import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
-import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.genesis'
-import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
-import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
+import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
+import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
+import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
+import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
+import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.genesis'
+import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
+import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
+import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
+import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
+import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
+import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
+import { Route as PortalCTokenJobsRouteImport } from './routes/portal.c.$token.jobs'
+import { Route as PortalCTokenMoreRouteImport } from './routes/portal.c.$token.more'
+import { Route as PortalCTokenPhotosRouteImport } from './routes/portal.c.$token.photos'
+import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$token.property'
+import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -112,13 +101,46 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const ExploreTreeRoute = ExploreTreeRouteImport.update({
+  id: '/explore/tree',
+  path: '/explore/tree',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
@@ -126,242 +148,10 @@ const PortalIndexRoute = PortalIndexRouteImport.update({
   path: '/portal/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ExploreTreeRoute = ExploreTreeRouteImport.update({
-  id: '/explore/tree',
-  path: '/explore/tree',
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AppRoute,
-} as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
-  id: '/quotes/',
-  path: '/quotes/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
-  id: '/more/',
-  path: '/more/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
-  id: '/jobs/',
-  path: '/jobs/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
-  id: '/customers/',
-  path: '/customers/',
-  getParentRoute: () => AppRoute,
-} as any)
-const PortalQuotePublicTokenRoute = PortalQuotePublicTokenRouteImport.update({
-  id: '/portal/quote/$publicToken',
-  path: '/portal/quote/$publicToken',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalCTokenRoute = PortalCTokenRouteImport.update({
-  id: '/portal/c/$token',
-  path: '/portal/c/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTwilioSmsRoute = ApiPublicTwilioSmsRouteImport.update({
-  id: '/api/public/twilio-sms',
-  path: '/api/public/twilio-sms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppQuotesNewRoute = AppQuotesNewRouteImport.update({
-  id: '/quotes/new',
-  path: '/quotes/new',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppQuotesIdRoute = AppQuotesIdRouteImport.update({
-  id: '/quotes/$id',
-  path: '/quotes/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreVendorsRoute = AppMoreVendorsRouteImport.update({
-  id: '/more/vendors',
-  path: '/more/vendors',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
-  id: '/more/templates',
-  path: '/more/templates',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreTemplateLibraryRoute = AppMoreTemplateLibraryRouteImport.update({
-  id: '/more/template-library',
-  path: '/more/template-library',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreTaskLibraryRoute = AppMoreTaskLibraryRouteImport.update({
-  id: '/more/task-library',
-  path: '/more/task-library',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
-  id: '/more/system-map',
-  path: '/more/system-map',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreSystemEventsRoute = AppMoreSystemEventsRouteImport.update({
-  id: '/more/system-events',
-  path: '/more/system-events',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreSupplierHubRoute = AppMoreSupplierHubRouteImport.update({
-  id: '/more/supplier-hub',
-  path: '/more/supplier-hub',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreStewardResearchRoute = AppMoreStewardResearchRouteImport.update({
-  id: '/more/steward-research',
-  path: '/more/steward-research',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
-  id: '/more/services',
-  path: '/more/services',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
-  id: '/more/relationships',
-  path: '/more/relationships',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreRegistryRoute = AppMoreRegistryRouteImport.update({
-  id: '/more/registry',
-  path: '/more/registry',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreQuoteModulesRoute = AppMoreQuoteModulesRouteImport.update({
-  id: '/more/quote-modules',
-  path: '/more/quote-modules',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMorePropertyOsRoute = AppMorePropertyOsRouteImport.update({
-  id: '/more/property-os',
-  path: '/more/property-os',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
-  id: '/more/permissions',
-  path: '/more/permissions',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
-  id: '/more/module-builder',
-  path: '/more/module-builder',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
-  id: '/more/messages',
-  path: '/more/messages',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreMergeCustomersRoute = AppMoreMergeCustomersRouteImport.update({
-  id: '/more/merge-customers',
-  path: '/more/merge-customers',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreMaterialsRoute = AppMoreMaterialsRouteImport.update({
-  id: '/more/materials',
-  path: '/more/materials',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
-  id: '/more/logic',
-  path: '/more/logic',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
-  id: '/more/live-quotes',
-  path: '/more/live-quotes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
-  id: '/more/library',
-  path: '/more/library',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLegacyImportRoute = AppMoreLegacyImportRouteImport.update({
-  id: '/more/legacy-import',
-  path: '/more/legacy-import',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
-  id: '/more/leads',
-  path: '/more/leads',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreKnowledgeGraphRoute = AppMoreKnowledgeGraphRouteImport.update({
-  id: '/more/knowledge-graph',
-  path: '/more/knowledge-graph',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreJobTimelineRoute = AppMoreJobTimelineRouteImport.update({
-  id: '/more/job-timeline',
-  path: '/more/job-timeline',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreIpArchiveRoute = AppMoreIpArchiveRouteImport.update({
-  id: '/more/ip-archive',
-  path: '/more/ip-archive',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
-  id: '/more/invoices',
-  path: '/more/invoices',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
-  id: '/more/intelligence',
-  path: '/more/intelligence',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
-  id: '/more/finance',
-  path: '/more/finance',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
-  id: '/more/cost-review',
-  path: '/more/cost-review',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
-  id: '/more/communications',
-  path: '/more/communications',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
-  id: '/more/assemblies',
-  path: '/more/assemblies',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppJobsIdRoute = AppJobsIdRouteImport.update({
-  id: '/jobs/$id',
-  path: '/jobs/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
-  id: '/customers/$id',
-  path: '/customers/$id',
-  getParentRoute: () => AppRoute,
 } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
@@ -369,95 +159,224 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
+const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersIdRoute = AppCustomersIdRouteImport.update({
+  id: '/customers/$id',
+  path: '/customers/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJobsIndexRoute = AppJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJobsIdRoute = AppJobsIdRouteImport.update({
+  id: '/jobs/$id',
+  path: '/jobs/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
+  id: '/more/',
+  path: '/more/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
+  id: '/more/assemblies',
+  path: '/more/assemblies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
+  id: '/more/communications',
+  path: '/more/communications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
+  id: '/more/cost-review',
+  path: '/more/cost-review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
+  id: '/more/finance',
+  path: '/more/finance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
+  id: '/more/intelligence',
+  path: '/more/intelligence',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreInvoicesRoute = AppMoreInvoicesRouteImport.update({
+  id: '/more/invoices',
+  path: '/more/invoices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreIpArchiveRoute = AppMoreIpArchiveRouteImport.update({
+  id: '/more/ip-archive',
+  path: '/more/ip-archive',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreJobTimelineRoute = AppMoreJobTimelineRouteImport.update({
+  id: '/more/job-timeline',
+  path: '/more/job-timeline',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreKnowledgeGraphRoute = AppMoreKnowledgeGraphRouteImport.update({
+  id: '/more/knowledge-graph',
+  path: '/more/knowledge-graph',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLeadsRoute = AppMoreLeadsRouteImport.update({
+  id: '/more/leads',
+  path: '/more/leads',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLegacyImportRoute = AppMoreLegacyImportRouteImport.update({
+  id: '/more/legacy-import',
+  path: '/more/legacy-import',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
+  id: '/more/library',
+  path: '/more/library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
+  id: '/more/live-quotes',
+  path: '/more/live-quotes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
+  id: '/more/logic',
+  path: '/more/logic',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreMaterialsRoute = AppMoreMaterialsRouteImport.update({
+  id: '/more/materials',
+  path: '/more/materials',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreMergeCustomersRoute = AppMoreMergeCustomersRouteImport.update({
+  id: '/more/merge-customers',
+  path: '/more/merge-customers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
+  id: '/more/messages',
+  path: '/more/messages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
+  id: '/more/module-builder',
+  path: '/more/module-builder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
+  id: '/more/permissions',
+  path: '/more/permissions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMorePropertyOsRoute = AppMorePropertyOsRouteImport.update({
+  id: '/more/property-os',
+  path: '/more/property-os',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreQuoteModulesRoute = AppMoreQuoteModulesRouteImport.update({
+  id: '/more/quote-modules',
+  path: '/more/quote-modules',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreRegistryRoute = AppMoreRegistryRouteImport.update({
+  id: '/more/registry',
+  path: '/more/registry',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
+  id: '/more/relationships',
+  path: '/more/relationships',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
+  id: '/more/services',
+  path: '/more/services',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreStewardResearchRoute = AppMoreStewardResearchRouteImport.update({
+  id: '/more/steward-research',
+  path: '/more/steward-research',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreSupplierHubRoute = AppMoreSupplierHubRouteImport.update({
+  id: '/more/supplier-hub',
+  path: '/more/supplier-hub',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreSystemEventsRoute = AppMoreSystemEventsRouteImport.update({
+  id: '/more/system-events',
+  path: '/more/system-events',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreSystemMapRoute = AppMoreSystemMapRouteImport.update({
+  id: '/more/system-map',
+  path: '/more/system-map',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreTaskLibraryRoute = AppMoreTaskLibraryRouteImport.update({
+  id: '/more/task-library',
+  path: '/more/task-library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreTemplateLibraryRoute = AppMoreTemplateLibraryRouteImport.update({
+  id: '/more/template-library',
+  path: '/more/template-library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
+  id: '/more/templates',
+  path: '/more/templates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreVendorsRoute = AppMoreVendorsRouteImport.update({
+  id: '/more/vendors',
+  path: '/more/vendors',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
+  id: '/quotes/',
+  path: '/quotes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesIdRoute = AppQuotesIdRouteImport.update({
+  id: '/quotes/$id',
+  path: '/quotes/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotesNewRoute = AppQuotesNewRouteImport.update({
+  id: '/quotes/new',
+  path: '/quotes/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiPublicTwilioSmsRoute = ApiPublicTwilioSmsRouteImport.update({
+  id: '/api/public/twilio-sms',
+  path: '/api/public/twilio-sms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => PortalCTokenRoute,
+const PortalCTokenRoute = PortalCTokenRouteImport.update({
+  id: '/portal/c/$token',
+  path: '/portal/c/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppMorePropertiesIndexRoute = AppMorePropertiesIndexRouteImport.update({
-  id: '/more/properties/',
-  path: '/more/properties/',
-  getParentRoute: () => AppRoute,
+const PortalQuotePublicTokenRoute = PortalQuotePublicTokenRouteImport.update({
+  id: '/portal/quote/$publicToken',
+  path: '/portal/quote/$publicToken',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppMoreHubsIndexRoute = AppMoreHubsIndexRouteImport.update({
-  id: '/more/hubs/',
-  path: '/more/hubs/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreDocumentIntakeIndexRoute =
-  AppMoreDocumentIntakeIndexRouteImport.update({
-    id: '/more/document-intake/',
-    path: '/more/document-intake/',
-    getParentRoute: () => AppRoute,
-  } as any)
 const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
   id: '/more/consoles/',
   path: '/more/consoles/',
-  getParentRoute: () => AppRoute,
-} as any)
-const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
-  id: '/quotes',
-  path: '/quotes',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenPropertyRoute = PortalCTokenPropertyRouteImport.update({
-  id: '/property',
-  path: '/property',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenPhotosRoute = PortalCTokenPhotosRouteImport.update({
-  id: '/photos',
-  path: '/photos',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenMoreRoute = PortalCTokenMoreRouteImport.update({
-  id: '/more',
-  path: '/more',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenJobsRoute = PortalCTokenJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenInvoicesRoute = PortalCTokenInvoicesRouteImport.update({
-  id: '/invoices',
-  path: '/invoices',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const PortalCTokenDocumentsRoute = PortalCTokenDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => PortalCTokenRoute,
-} as any)
-const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
-  id: '/more/properties/$id',
-  path: '/more/properties/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppMoreLiveQuotesRoute,
-} as any)
-const AppMoreHubsGenesisRoute = AppMoreHubsGenesisRouteImport.update({
-  id: '/more/hubs/genesis',
-  path: '/more/hubs/genesis',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreHubsComparisonRoute = AppMoreHubsComparisonRouteImport.update({
-  id: '/more/hubs/comparison',
-  path: '/more/hubs/comparison',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMoreDocumentIntakeIdRoute = AppMoreDocumentIntakeIdRouteImport.update({
-  id: '/more/document-intake/$id',
-  path: '/more/document-intake/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreConsolesConsoleIdRoute =
@@ -466,6 +385,87 @@ const AppMoreConsolesConsoleIdRoute =
     path: '/more/consoles/$consoleId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreDocumentIntakeIndexRoute =
+  AppMoreDocumentIntakeIndexRouteImport.update({
+    id: '/more/document-intake/',
+    path: '/more/document-intake/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMoreDocumentIntakeIdRoute = AppMoreDocumentIntakeIdRouteImport.update({
+  id: '/more/document-intake/$id',
+  path: '/more/document-intake/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreHubsIndexRoute = AppMoreHubsIndexRouteImport.update({
+  id: '/more/hubs/',
+  path: '/more/hubs/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreHubsComparisonRoute = AppMoreHubsComparisonRouteImport.update({
+  id: '/more/hubs/comparison',
+  path: '/more/hubs/comparison',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreHubsGenesisRoute = AppMoreHubsGenesisRouteImport.update({
+  id: '/more/hubs/genesis',
+  path: '/more/hubs/genesis',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppMoreLiveQuotesRoute,
+} as any)
+const AppMorePropertiesIndexRoute = AppMorePropertiesIndexRouteImport.update({
+  id: '/more/properties/',
+  path: '/more/properties/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
+  id: '/more/properties/$id',
+  path: '/more/properties/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenDocumentsRoute = PortalCTokenDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenInvoicesRoute = PortalCTokenInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenJobsRoute = PortalCTokenJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenMoreRoute = PortalCTokenMoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenPhotosRoute = PortalCTokenPhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenPropertyRoute = PortalCTokenPropertyRouteImport.update({
+  id: '/property',
+  path: '/property',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
+const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
+  id: '/quotes',
+  path: '/quotes',
+  getParentRoute: () => PortalCTokenRoute,
+} as any)
 const AppMoreHubsHubIdIndexRoute = AppMoreHubsHubIdIndexRouteImport.update({
   id: '/more/hubs/$hubId/',
   path: '/more/hubs/$hubId/',
@@ -971,39 +971,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -1013,39 +985,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portal/': {
-      id: '/portal/'
-      path: '/portal'
-      fullPath: '/portal/'
-      preLoaderRoute: typeof PortalIndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/explore/tree': {
-      id: '/explore/tree'
-      path: '/explore/tree'
-      fullPath: '/explore/tree'
-      preLoaderRoute: typeof ExploreTreeRouteImport
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
-      parentRoute: typeof AppRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/list-tools': {
@@ -1055,312 +1027,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/quotes/': {
-      id: '/_app/quotes/'
-      path: '/quotes'
-      fullPath: '/quotes/'
-      preLoaderRoute: typeof AppQuotesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/': {
-      id: '/_app/more/'
-      path: '/more'
-      fullPath: '/more/'
-      preLoaderRoute: typeof AppMoreIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/jobs/': {
-      id: '/_app/jobs/'
-      path: '/jobs'
-      fullPath: '/jobs/'
-      preLoaderRoute: typeof AppJobsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/customers/': {
-      id: '/_app/customers/'
-      path: '/customers'
-      fullPath: '/customers/'
-      preLoaderRoute: typeof AppCustomersIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/portal/quote/$publicToken': {
-      id: '/portal/quote/$publicToken'
-      path: '/portal/quote/$publicToken'
-      fullPath: '/portal/quote/$publicToken'
-      preLoaderRoute: typeof PortalQuotePublicTokenRouteImport
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portal/c/$token': {
-      id: '/portal/c/$token'
-      path: '/portal/c/$token'
-      fullPath: '/portal/c/$token'
-      preLoaderRoute: typeof PortalCTokenRouteImport
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/explore/tree': {
+      id: '/explore/tree'
+      path: '/explore/tree'
+      fullPath: '/explore/tree'
+      preLoaderRoute: typeof ExploreTreeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/twilio-sms': {
-      id: '/api/public/twilio-sms'
-      path: '/api/public/twilio-sms'
-      fullPath: '/api/public/twilio-sms'
-      preLoaderRoute: typeof ApiPublicTwilioSmsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/quotes/new': {
-      id: '/_app/quotes/new'
-      path: '/quotes/new'
-      fullPath: '/quotes/new'
-      preLoaderRoute: typeof AppQuotesNewRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/quotes/$id': {
-      id: '/_app/quotes/$id'
-      path: '/quotes/$id'
-      fullPath: '/quotes/$id'
-      preLoaderRoute: typeof AppQuotesIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/vendors': {
-      id: '/_app/more/vendors'
-      path: '/more/vendors'
-      fullPath: '/more/vendors'
-      preLoaderRoute: typeof AppMoreVendorsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/templates': {
-      id: '/_app/more/templates'
-      path: '/more/templates'
-      fullPath: '/more/templates'
-      preLoaderRoute: typeof AppMoreTemplatesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/template-library': {
-      id: '/_app/more/template-library'
-      path: '/more/template-library'
-      fullPath: '/more/template-library'
-      preLoaderRoute: typeof AppMoreTemplateLibraryRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/task-library': {
-      id: '/_app/more/task-library'
-      path: '/more/task-library'
-      fullPath: '/more/task-library'
-      preLoaderRoute: typeof AppMoreTaskLibraryRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/system-map': {
-      id: '/_app/more/system-map'
-      path: '/more/system-map'
-      fullPath: '/more/system-map'
-      preLoaderRoute: typeof AppMoreSystemMapRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/system-events': {
-      id: '/_app/more/system-events'
-      path: '/more/system-events'
-      fullPath: '/more/system-events'
-      preLoaderRoute: typeof AppMoreSystemEventsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/supplier-hub': {
-      id: '/_app/more/supplier-hub'
-      path: '/more/supplier-hub'
-      fullPath: '/more/supplier-hub'
-      preLoaderRoute: typeof AppMoreSupplierHubRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/steward-research': {
-      id: '/_app/more/steward-research'
-      path: '/more/steward-research'
-      fullPath: '/more/steward-research'
-      preLoaderRoute: typeof AppMoreStewardResearchRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/services': {
-      id: '/_app/more/services'
-      path: '/more/services'
-      fullPath: '/more/services'
-      preLoaderRoute: typeof AppMoreServicesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/relationships': {
-      id: '/_app/more/relationships'
-      path: '/more/relationships'
-      fullPath: '/more/relationships'
-      preLoaderRoute: typeof AppMoreRelationshipsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/registry': {
-      id: '/_app/more/registry'
-      path: '/more/registry'
-      fullPath: '/more/registry'
-      preLoaderRoute: typeof AppMoreRegistryRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/quote-modules': {
-      id: '/_app/more/quote-modules'
-      path: '/more/quote-modules'
-      fullPath: '/more/quote-modules'
-      preLoaderRoute: typeof AppMoreQuoteModulesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/property-os': {
-      id: '/_app/more/property-os'
-      path: '/more/property-os'
-      fullPath: '/more/property-os'
-      preLoaderRoute: typeof AppMorePropertyOsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/permissions': {
-      id: '/_app/more/permissions'
-      path: '/more/permissions'
-      fullPath: '/more/permissions'
-      preLoaderRoute: typeof AppMorePermissionsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/module-builder': {
-      id: '/_app/more/module-builder'
-      path: '/more/module-builder'
-      fullPath: '/more/module-builder'
-      preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/messages': {
-      id: '/_app/more/messages'
-      path: '/more/messages'
-      fullPath: '/more/messages'
-      preLoaderRoute: typeof AppMoreMessagesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/merge-customers': {
-      id: '/_app/more/merge-customers'
-      path: '/more/merge-customers'
-      fullPath: '/more/merge-customers'
-      preLoaderRoute: typeof AppMoreMergeCustomersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/materials': {
-      id: '/_app/more/materials'
-      path: '/more/materials'
-      fullPath: '/more/materials'
-      preLoaderRoute: typeof AppMoreMaterialsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/logic': {
-      id: '/_app/more/logic'
-      path: '/more/logic'
-      fullPath: '/more/logic'
-      preLoaderRoute: typeof AppMoreLogicRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/live-quotes': {
-      id: '/_app/more/live-quotes'
-      path: '/more/live-quotes'
-      fullPath: '/more/live-quotes'
-      preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/library': {
-      id: '/_app/more/library'
-      path: '/more/library'
-      fullPath: '/more/library'
-      preLoaderRoute: typeof AppMoreLibraryRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/legacy-import': {
-      id: '/_app/more/legacy-import'
-      path: '/more/legacy-import'
-      fullPath: '/more/legacy-import'
-      preLoaderRoute: typeof AppMoreLegacyImportRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/leads': {
-      id: '/_app/more/leads'
-      path: '/more/leads'
-      fullPath: '/more/leads'
-      preLoaderRoute: typeof AppMoreLeadsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/knowledge-graph': {
-      id: '/_app/more/knowledge-graph'
-      path: '/more/knowledge-graph'
-      fullPath: '/more/knowledge-graph'
-      preLoaderRoute: typeof AppMoreKnowledgeGraphRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/job-timeline': {
-      id: '/_app/more/job-timeline'
-      path: '/more/job-timeline'
-      fullPath: '/more/job-timeline'
-      preLoaderRoute: typeof AppMoreJobTimelineRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/ip-archive': {
-      id: '/_app/more/ip-archive'
-      path: '/more/ip-archive'
-      fullPath: '/more/ip-archive'
-      preLoaderRoute: typeof AppMoreIpArchiveRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/invoices': {
-      id: '/_app/more/invoices'
-      path: '/more/invoices'
-      fullPath: '/more/invoices'
-      preLoaderRoute: typeof AppMoreInvoicesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/intelligence': {
-      id: '/_app/more/intelligence'
-      path: '/more/intelligence'
-      fullPath: '/more/intelligence'
-      preLoaderRoute: typeof AppMoreIntelligenceRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/finance': {
-      id: '/_app/more/finance'
-      path: '/more/finance'
-      fullPath: '/more/finance'
-      preLoaderRoute: typeof AppMoreFinanceRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/cost-review': {
-      id: '/_app/more/cost-review'
-      path: '/more/cost-review'
-      fullPath: '/more/cost-review'
-      preLoaderRoute: typeof AppMoreCostReviewRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/communications': {
-      id: '/_app/more/communications'
-      path: '/more/communications'
-      fullPath: '/more/communications'
-      preLoaderRoute: typeof AppMoreCommunicationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/assemblies': {
-      id: '/_app/more/assemblies'
-      path: '/more/assemblies'
-      fullPath: '/more/assemblies'
-      preLoaderRoute: typeof AppMoreAssembliesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/jobs/$id': {
-      id: '/_app/jobs/$id'
-      path: '/jobs/$id'
-      fullPath: '/jobs/$id'
-      preLoaderRoute: typeof AppJobsIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/customers/$id': {
-      id: '/_app/customers/$id'
-      path: '/customers/$id'
-      fullPath: '/customers/$id'
-      preLoaderRoute: typeof AppCustomersIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+    '/portal/': {
+      id: '/portal/'
+      path: '/portal'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -1370,25 +1062,326 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portal/c/$token/': {
-      id: '/portal/c/$token/'
-      path: '/'
-      fullPath: '/portal/c/$token/'
-      preLoaderRoute: typeof PortalCTokenIndexRouteImport
-      parentRoute: typeof PortalCTokenRoute
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/more/properties/': {
-      id: '/_app/more/properties/'
-      path: '/more/properties'
-      fullPath: '/more/properties/'
-      preLoaderRoute: typeof AppMorePropertiesIndexRouteImport
+    '/_app/customers/': {
+      id: '/_app/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof AppCustomersIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/hubs/': {
-      id: '/_app/more/hubs/'
-      path: '/more/hubs'
-      fullPath: '/more/hubs/'
-      preLoaderRoute: typeof AppMoreHubsIndexRouteImport
+    '/_app/customers/$id': {
+      id: '/_app/customers/$id'
+      path: '/customers/$id'
+      fullPath: '/customers/$id'
+      preLoaderRoute: typeof AppCustomersIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jobs/': {
+      id: '/_app/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof AppJobsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jobs/$id': {
+      id: '/_app/jobs/$id'
+      path: '/jobs/$id'
+      fullPath: '/jobs/$id'
+      preLoaderRoute: typeof AppJobsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/': {
+      id: '/_app/more/'
+      path: '/more'
+      fullPath: '/more/'
+      preLoaderRoute: typeof AppMoreIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/assemblies': {
+      id: '/_app/more/assemblies'
+      path: '/more/assemblies'
+      fullPath: '/more/assemblies'
+      preLoaderRoute: typeof AppMoreAssembliesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/communications': {
+      id: '/_app/more/communications'
+      path: '/more/communications'
+      fullPath: '/more/communications'
+      preLoaderRoute: typeof AppMoreCommunicationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/cost-review': {
+      id: '/_app/more/cost-review'
+      path: '/more/cost-review'
+      fullPath: '/more/cost-review'
+      preLoaderRoute: typeof AppMoreCostReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/finance': {
+      id: '/_app/more/finance'
+      path: '/more/finance'
+      fullPath: '/more/finance'
+      preLoaderRoute: typeof AppMoreFinanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/intelligence': {
+      id: '/_app/more/intelligence'
+      path: '/more/intelligence'
+      fullPath: '/more/intelligence'
+      preLoaderRoute: typeof AppMoreIntelligenceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/invoices': {
+      id: '/_app/more/invoices'
+      path: '/more/invoices'
+      fullPath: '/more/invoices'
+      preLoaderRoute: typeof AppMoreInvoicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/ip-archive': {
+      id: '/_app/more/ip-archive'
+      path: '/more/ip-archive'
+      fullPath: '/more/ip-archive'
+      preLoaderRoute: typeof AppMoreIpArchiveRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/job-timeline': {
+      id: '/_app/more/job-timeline'
+      path: '/more/job-timeline'
+      fullPath: '/more/job-timeline'
+      preLoaderRoute: typeof AppMoreJobTimelineRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/knowledge-graph': {
+      id: '/_app/more/knowledge-graph'
+      path: '/more/knowledge-graph'
+      fullPath: '/more/knowledge-graph'
+      preLoaderRoute: typeof AppMoreKnowledgeGraphRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/leads': {
+      id: '/_app/more/leads'
+      path: '/more/leads'
+      fullPath: '/more/leads'
+      preLoaderRoute: typeof AppMoreLeadsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/legacy-import': {
+      id: '/_app/more/legacy-import'
+      path: '/more/legacy-import'
+      fullPath: '/more/legacy-import'
+      preLoaderRoute: typeof AppMoreLegacyImportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/library': {
+      id: '/_app/more/library'
+      path: '/more/library'
+      fullPath: '/more/library'
+      preLoaderRoute: typeof AppMoreLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/live-quotes': {
+      id: '/_app/more/live-quotes'
+      path: '/more/live-quotes'
+      fullPath: '/more/live-quotes'
+      preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/logic': {
+      id: '/_app/more/logic'
+      path: '/more/logic'
+      fullPath: '/more/logic'
+      preLoaderRoute: typeof AppMoreLogicRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/materials': {
+      id: '/_app/more/materials'
+      path: '/more/materials'
+      fullPath: '/more/materials'
+      preLoaderRoute: typeof AppMoreMaterialsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/merge-customers': {
+      id: '/_app/more/merge-customers'
+      path: '/more/merge-customers'
+      fullPath: '/more/merge-customers'
+      preLoaderRoute: typeof AppMoreMergeCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/messages': {
+      id: '/_app/more/messages'
+      path: '/more/messages'
+      fullPath: '/more/messages'
+      preLoaderRoute: typeof AppMoreMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/module-builder': {
+      id: '/_app/more/module-builder'
+      path: '/more/module-builder'
+      fullPath: '/more/module-builder'
+      preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/permissions': {
+      id: '/_app/more/permissions'
+      path: '/more/permissions'
+      fullPath: '/more/permissions'
+      preLoaderRoute: typeof AppMorePermissionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/property-os': {
+      id: '/_app/more/property-os'
+      path: '/more/property-os'
+      fullPath: '/more/property-os'
+      preLoaderRoute: typeof AppMorePropertyOsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/quote-modules': {
+      id: '/_app/more/quote-modules'
+      path: '/more/quote-modules'
+      fullPath: '/more/quote-modules'
+      preLoaderRoute: typeof AppMoreQuoteModulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/registry': {
+      id: '/_app/more/registry'
+      path: '/more/registry'
+      fullPath: '/more/registry'
+      preLoaderRoute: typeof AppMoreRegistryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/relationships': {
+      id: '/_app/more/relationships'
+      path: '/more/relationships'
+      fullPath: '/more/relationships'
+      preLoaderRoute: typeof AppMoreRelationshipsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/services': {
+      id: '/_app/more/services'
+      path: '/more/services'
+      fullPath: '/more/services'
+      preLoaderRoute: typeof AppMoreServicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/steward-research': {
+      id: '/_app/more/steward-research'
+      path: '/more/steward-research'
+      fullPath: '/more/steward-research'
+      preLoaderRoute: typeof AppMoreStewardResearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/supplier-hub': {
+      id: '/_app/more/supplier-hub'
+      path: '/more/supplier-hub'
+      fullPath: '/more/supplier-hub'
+      preLoaderRoute: typeof AppMoreSupplierHubRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/system-events': {
+      id: '/_app/more/system-events'
+      path: '/more/system-events'
+      fullPath: '/more/system-events'
+      preLoaderRoute: typeof AppMoreSystemEventsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/system-map': {
+      id: '/_app/more/system-map'
+      path: '/more/system-map'
+      fullPath: '/more/system-map'
+      preLoaderRoute: typeof AppMoreSystemMapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/task-library': {
+      id: '/_app/more/task-library'
+      path: '/more/task-library'
+      fullPath: '/more/task-library'
+      preLoaderRoute: typeof AppMoreTaskLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/template-library': {
+      id: '/_app/more/template-library'
+      path: '/more/template-library'
+      fullPath: '/more/template-library'
+      preLoaderRoute: typeof AppMoreTemplateLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/templates': {
+      id: '/_app/more/templates'
+      path: '/more/templates'
+      fullPath: '/more/templates'
+      preLoaderRoute: typeof AppMoreTemplatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/vendors': {
+      id: '/_app/more/vendors'
+      path: '/more/vendors'
+      fullPath: '/more/vendors'
+      preLoaderRoute: typeof AppMoreVendorsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/': {
+      id: '/_app/quotes/'
+      path: '/quotes'
+      fullPath: '/quotes/'
+      preLoaderRoute: typeof AppQuotesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/$id': {
+      id: '/_app/quotes/$id'
+      path: '/quotes/$id'
+      fullPath: '/quotes/$id'
+      preLoaderRoute: typeof AppQuotesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotes/new': {
+      id: '/_app/quotes/new'
+      path: '/quotes/new'
+      fullPath: '/quotes/new'
+      preLoaderRoute: typeof AppQuotesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/public/twilio-sms': {
+      id: '/api/public/twilio-sms'
+      path: '/api/public/twilio-sms'
+      fullPath: '/api/public/twilio-sms'
+      preLoaderRoute: typeof ApiPublicTwilioSmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/c/$token': {
+      id: '/portal/c/$token'
+      path: '/portal/c/$token'
+      fullPath: '/portal/c/$token'
+      preLoaderRoute: typeof PortalCTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/quote/$publicToken': {
+      id: '/portal/quote/$publicToken'
+      path: '/portal/quote/$publicToken'
+      fullPath: '/portal/quote/$publicToken'
+      preLoaderRoute: typeof PortalQuotePublicTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/more/consoles/': {
+      id: '/_app/more/consoles/'
+      path: '/more/consoles'
+      fullPath: '/more/consoles/'
+      preLoaderRoute: typeof AppMoreConsolesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/consoles/$consoleId': {
+      id: '/_app/more/consoles/$consoleId'
+      path: '/more/consoles/$consoleId'
+      fullPath: '/more/consoles/$consoleId'
+      preLoaderRoute: typeof AppMoreConsolesConsoleIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/document-intake/': {
@@ -1398,81 +1391,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDocumentIntakeIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/consoles/': {
-      id: '/_app/more/consoles/'
-      path: '/more/consoles'
-      fullPath: '/more/consoles/'
-      preLoaderRoute: typeof AppMoreConsolesIndexRouteImport
+    '/_app/more/document-intake/$id': {
+      id: '/_app/more/document-intake/$id'
+      path: '/more/document-intake/$id'
+      fullPath: '/more/document-intake/$id'
+      preLoaderRoute: typeof AppMoreDocumentIntakeIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/portal/c/$token/quotes': {
-      id: '/portal/c/$token/quotes'
-      path: '/quotes'
-      fullPath: '/portal/c/$token/quotes'
-      preLoaderRoute: typeof PortalCTokenQuotesRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/property': {
-      id: '/portal/c/$token/property'
-      path: '/property'
-      fullPath: '/portal/c/$token/property'
-      preLoaderRoute: typeof PortalCTokenPropertyRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/photos': {
-      id: '/portal/c/$token/photos'
-      path: '/photos'
-      fullPath: '/portal/c/$token/photos'
-      preLoaderRoute: typeof PortalCTokenPhotosRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/more': {
-      id: '/portal/c/$token/more'
-      path: '/more'
-      fullPath: '/portal/c/$token/more'
-      preLoaderRoute: typeof PortalCTokenMoreRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/jobs': {
-      id: '/portal/c/$token/jobs'
-      path: '/jobs'
-      fullPath: '/portal/c/$token/jobs'
-      preLoaderRoute: typeof PortalCTokenJobsRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/invoices': {
-      id: '/portal/c/$token/invoices'
-      path: '/invoices'
-      fullPath: '/portal/c/$token/invoices'
-      preLoaderRoute: typeof PortalCTokenInvoicesRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/portal/c/$token/documents': {
-      id: '/portal/c/$token/documents'
-      path: '/documents'
-      fullPath: '/portal/c/$token/documents'
-      preLoaderRoute: typeof PortalCTokenDocumentsRouteImport
-      parentRoute: typeof PortalCTokenRoute
-    }
-    '/_app/more/properties/$id': {
-      id: '/_app/more/properties/$id'
-      path: '/more/properties/$id'
-      fullPath: '/more/properties/$id'
-      preLoaderRoute: typeof AppMorePropertiesIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/more/live-quotes/$id': {
-      id: '/_app/more/live-quotes/$id'
-      path: '/$id'
-      fullPath: '/more/live-quotes/$id'
-      preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
-      parentRoute: typeof AppMoreLiveQuotesRoute
-    }
-    '/_app/more/hubs/genesis': {
-      id: '/_app/more/hubs/genesis'
-      path: '/more/hubs/genesis'
-      fullPath: '/more/hubs/genesis'
-      preLoaderRoute: typeof AppMoreHubsGenesisRouteImport
+    '/_app/more/hubs/': {
+      id: '/_app/more/hubs/'
+      path: '/more/hubs'
+      fullPath: '/more/hubs/'
+      preLoaderRoute: typeof AppMoreHubsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/hubs/comparison': {
@@ -1482,19 +1412,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHubsComparisonRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/document-intake/$id': {
-      id: '/_app/more/document-intake/$id'
-      path: '/more/document-intake/$id'
-      fullPath: '/more/document-intake/$id'
-      preLoaderRoute: typeof AppMoreDocumentIntakeIdRouteImport
+    '/_app/more/hubs/genesis': {
+      id: '/_app/more/hubs/genesis'
+      path: '/more/hubs/genesis'
+      fullPath: '/more/hubs/genesis'
+      preLoaderRoute: typeof AppMoreHubsGenesisRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/consoles/$consoleId': {
-      id: '/_app/more/consoles/$consoleId'
-      path: '/more/consoles/$consoleId'
-      fullPath: '/more/consoles/$consoleId'
-      preLoaderRoute: typeof AppMoreConsolesConsoleIdRouteImport
+    '/_app/more/live-quotes/$id': {
+      id: '/_app/more/live-quotes/$id'
+      path: '/$id'
+      fullPath: '/more/live-quotes/$id'
+      preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
+      parentRoute: typeof AppMoreLiveQuotesRoute
+    }
+    '/_app/more/properties/': {
+      id: '/_app/more/properties/'
+      path: '/more/properties'
+      fullPath: '/more/properties/'
+      preLoaderRoute: typeof AppMorePropertiesIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/more/properties/$id': {
+      id: '/_app/more/properties/$id'
+      path: '/more/properties/$id'
+      fullPath: '/more/properties/$id'
+      preLoaderRoute: typeof AppMorePropertiesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/portal/c/$token/': {
+      id: '/portal/c/$token/'
+      path: '/'
+      fullPath: '/portal/c/$token/'
+      preLoaderRoute: typeof PortalCTokenIndexRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/documents': {
+      id: '/portal/c/$token/documents'
+      path: '/documents'
+      fullPath: '/portal/c/$token/documents'
+      preLoaderRoute: typeof PortalCTokenDocumentsRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/invoices': {
+      id: '/portal/c/$token/invoices'
+      path: '/invoices'
+      fullPath: '/portal/c/$token/invoices'
+      preLoaderRoute: typeof PortalCTokenInvoicesRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/jobs': {
+      id: '/portal/c/$token/jobs'
+      path: '/jobs'
+      fullPath: '/portal/c/$token/jobs'
+      preLoaderRoute: typeof PortalCTokenJobsRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/more': {
+      id: '/portal/c/$token/more'
+      path: '/more'
+      fullPath: '/portal/c/$token/more'
+      preLoaderRoute: typeof PortalCTokenMoreRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/photos': {
+      id: '/portal/c/$token/photos'
+      path: '/photos'
+      fullPath: '/portal/c/$token/photos'
+      preLoaderRoute: typeof PortalCTokenPhotosRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/property': {
+      id: '/portal/c/$token/property'
+      path: '/property'
+      fullPath: '/portal/c/$token/property'
+      preLoaderRoute: typeof PortalCTokenPropertyRouteImport
+      parentRoute: typeof PortalCTokenRoute
+    }
+    '/portal/c/$token/quotes': {
+      id: '/portal/c/$token/quotes'
+      path: '/quotes'
+      fullPath: '/portal/c/$token/quotes'
+      preLoaderRoute: typeof PortalCTokenQuotesRouteImport
+      parentRoute: typeof PortalCTokenRoute
     }
     '/_app/more/hubs/$hubId/': {
       id: '/_app/more/hubs/$hubId/'
