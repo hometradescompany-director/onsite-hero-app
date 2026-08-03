@@ -204,7 +204,7 @@ export function ProjectionTreeView({
     hydratedHub.current = null;
     const restored = readExpanded(hubId);
     const focus = focusNodeId ?? null;
-    if (focus) lineageOf(tree.root, focus).forEach((id) => restored.add(id));
+    if (focus) (tree ? lineageOf(tree.root, focus) : []).forEach((id) => restored.add(id));
     setExpanded(restored);
     setSelectedId(focus);
     hydratedHub.current = hubId;
