@@ -91,6 +91,19 @@ export function NodeDetailPanel({
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
   const [copied, setCopied] = useState<CopyFormat | null>(null);
+  const [preferredFormat, setPreferredFormat] = useState<CopyFormat | null>(null);
+
+  // Read the last used copy format after hydration to avoid SSR mismatch.
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(COPY_FORMAT_STORAGE_KEY);
+      if (stored && COPY_FORMATS.includes(stored as CopyFormat)) {
+        setPreferredFormat(stored as CopyFormat);
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
   const validation = useMemo(
     () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
     [tree, nodeId, detail],
