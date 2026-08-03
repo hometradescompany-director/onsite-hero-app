@@ -9,6 +9,7 @@ import {
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
+import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
   discoverCandidates, detectNexuses, hubVitality, projectAll,
@@ -58,6 +59,7 @@ function HubGenesisPage() {
 
   const LENSES: { id: Lens; label: string; n: number }[] = [
     { id: "candidates", label: "Candidates", n: candidates.length },
+    { id: "tree", label: "Tree", n: INDUSTRY_HUBS.length },
     { id: "nexus", label: "Nexuses", n: nexuses.length },
     { id: "cores", label: "Cores", n: HUB_CORES.length },
     { id: "frontier", label: "Frontier", n: frontiers.length },
