@@ -229,11 +229,28 @@ export function resolveRedirectTarget(from: URL, location: string | null): URL {
   return next;
 }
 
+/**
+ * Destroy a response stream we will never read. Cancelling releases the
+ * underlying connection immediately; a locked or already-consumed body is
+ * left alone. Never throws — teardown must not mask the original reason.
+ */
+export function closeStream(res: Response | null | undefined): void {
+  try {
+    const body = res?.body as ReadableStream | null | undefined;
+    if (!body || body.locked || res?.bodyUsed) return;
+    void body.cancel().catch(() => {});
+  } catch {
+    // A stream that cannot be cancelled is already gone.
+  }
+}
+
 export async function fetchSource(raw: string): Promise<FetchResult> {
   const hops: RedirectHop[] = [];
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  /** The most recent response, tracked so a refusal can close it. */
+  let pending: Response | null = null;
   try {
     let current = origin;
     const seen = new Set<string>([current.toString()]);
@@ -253,15 +270,23 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         signal: controller.signal,
         headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
       });
+      pending = res;
       if (!REDIRECT_STATUSES.has(res.status)) break;
 
       const from = current.toString();
       const location = res.headers.get("location");
       const status = res.status;
+      const redirectRes = res;
       const refuse = (reason: string, to: string | null = null): never => {
         hops.push({ from, location, to, status, outcome: "refused", reason });
+        // Destroy the in-flight redirect stream explicitly. Aborting the
+        // controller is necessary but not sufficient: the response object is
+        // already in hand, so its body must be cancelled so no bytes of the
+        // refused hop are ever buffered or left open.
+        closeStream(redirectRes);
         throw new Error(reason);
       };
+
 
       if (hop >= MAX_REDIRECTS) {
         refuse(`Refused: more than ${MAX_REDIRECTS} redirects.`);
@@ -284,6 +309,9 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         );
       }
       hops.push({ from, location, to: key, status, outcome: "followed", reason: null });
+      // An intermediate redirect body is never evidence — close it before
+      // issuing the next hop so nothing is buffered along the chain.
+      closeStream(redirectRes);
       seen.add(key);
       current = next;
     }
@@ -314,6 +342,8 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // refusal and guarantees no further request can be issued on this
     // operation — the signal is already aborted before any I/O could start.
     if (!controller.signal.aborted) controller.abort();
+    // Belt and braces: anything still open on this operation is destroyed.
+    closeStream(pending);
     return {
 
       ok: false,
