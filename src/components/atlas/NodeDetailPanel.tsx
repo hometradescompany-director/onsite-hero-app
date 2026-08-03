@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, formatDerivationText, formatDerivationMarkdown } from "@/atlas/projection-node-detail";
+import { describeNode, formatDerivationText, formatDerivationMarkdown, buildDerivationSnippet } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 import { buildDerivationShareLink, downloadDerivation } from "@/atlas/derivation-share";
 import type { DerivationFileFormat } from "@/atlas/derivation-share";
@@ -18,6 +18,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
 import { TraceGraphView } from "@/components/atlas/TraceGraphView";
@@ -97,6 +107,8 @@ export function NodeDetailPanel({
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
   const [copied, setCopied] = useState<CopyFormat | null>(null);
   const [preferredFormat, setPreferredFormat] = useState<CopyFormat | null>(null);
+  const [exportFormat, setExportFormat] = useState<DerivationFileFormat | null>(null);
+  const [customFilename, setCustomFilename] = useState("");
 
   // Read the last used copy format after hydration to avoid SSR mismatch.
   useEffect(() => {
@@ -109,6 +121,17 @@ export function NodeDetailPanel({
       /* storage unavailable */
     }
   }, []);
+
+  const defaultFilename = useMemo(() => {
+    if (!nodeId) return "";
+    const snippet = buildDerivationSnippet(tree, nodeId);
+    if (!snippet) return "";
+    const ext = exportFormat ?? "json";
+    const safeHub = (snippet.hub.name ?? snippet.hub.id).replace(/[^a-z0-9_-]/gi, "-");
+    const safeNode = snippet.node.label.replace(/[^a-z0-9_-]/gi, "-");
+    return `${safeHub}_${safeNode}_${snippet.node.id.replace(/:/g, "-")}_derivation.${ext}`;
+  }, [tree, nodeId, exportFormat]);
+
   const validation = useMemo(
     () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
     [tree, nodeId, detail],
@@ -189,9 +212,22 @@ export function NodeDetailPanel({
       });
       return;
     }
-    const result = downloadDerivation(tree, nodeId, format);
+    setExportFormat(format);
+    setCustomFilename("");
+  };
+
+  const confirmExport = () => {
+    if (!nodeId || !exportFormat) return;
+    let filename = customFilename.trim() || defaultFilename;
+    const ext = `.${exportFormat}`;
+    if (!filename.toLowerCase().endsWith(ext)) {
+      filename = `${filename}${ext}`;
+    }
+    const result = downloadDerivation(tree, nodeId, exportFormat, filename);
     if (result.ok) {
       toast.success("Derivation exported", { description: result.filename });
+      setExportFormat(null);
+      setCustomFilename("");
     } else {
       toast.error("Export failed", { description: result.reason });
     }
@@ -422,6 +458,50 @@ export function NodeDetailPanel({
           </div>
         )}
       </SheetContent>
+
+      <Dialog open={Boolean(exportFormat)} onOpenChange={(o) => !o && setExportFormat(null)}>
+        <DialogContent className="border-border/60 bg-background/90 backdrop-blur-2xl sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[14px] font-semibold">Export derivation</DialogTitle>
+            <DialogDescription className="text-[11.5px] text-muted-foreground">
+              Choose a filename for the {exportFormat?.toUpperCase()} export. Leave blank to use the generated default.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="export-filename" className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Filename
+              </Label>
+              <Input
+                id="export-filename"
+                value={customFilename}
+                onChange={(e) => setCustomFilename(e.target.value)}
+                placeholder={defaultFilename}
+                className="h-9 text-[12px] bg-card/40 border-border/60 focus-visible:ring-primary/30"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                Extension {exportFormat ? `.${exportFormat}` : ""} is added automatically if omitted.
+              </p>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <button
+              type="button"
+              onClick={() => setExportFormat(null)}
+              className="rounded-lg border border-border/60 px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmExport}
+              className="rounded-lg bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90 transition"
+            >
+              Download
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Sheet>
   );
 }
