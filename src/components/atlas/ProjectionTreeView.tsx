@@ -143,6 +143,8 @@ function TreeRow({
               onToggle={onToggle}
               onSelect={onSelect}
               selectedId={selectedId}
+              matchedIds={matchedIds}
+
               last={i === node.children.length - 1}
             />
           ))}
