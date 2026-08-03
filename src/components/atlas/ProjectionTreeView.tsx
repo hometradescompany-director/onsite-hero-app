@@ -1,7 +1,7 @@
 // Atlas — Projection Tree view.
 // One Core, recursively generating domains, registries, systems and adjacent
 // hubs. Every row states the derivation that produced it.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronRight, Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, Search, X,
 } from "lucide-react";
