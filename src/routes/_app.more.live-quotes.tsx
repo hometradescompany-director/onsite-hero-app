@@ -61,7 +61,7 @@ function LiveQuotesIndex() {
       .select("id")
       .single();
     if (error) { toast.error(error.message); return; }
-    nav({ to: "/_app/more/live-quotes/$id", params: { id: data!.id } });
+    nav({ to: "/more/live-quotes/$id", params: { id: data!.id } });
   };
 
   return (
@@ -111,7 +111,7 @@ function LiveQuotesIndex() {
 
         <div className="space-y-2">
           {rows.map((q) => (
-            <Link key={q.id} to="/_app/more/live-quotes/$id" params={{ id: q.id }} className="flex items-center justify-between gap-3 surface rounded-2xl p-4 border border-border shadow-card">
+            <Link key={q.id} to="/more/live-quotes/$id" params={{ id: q.id }} className="flex items-center justify-between gap-3 surface rounded-2xl p-4 border border-border shadow-card">
               <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{q.number} · {q.status}</p>
                 <p className="font-semibold truncate">{q.title}</p>

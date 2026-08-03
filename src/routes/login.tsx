@@ -12,7 +12,7 @@ function safeNext(value: unknown): string | undefined {
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in — Home Trades Co CRM" }] }),
-  validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s.next) }),
+  validateSearch: (s: Record<string, unknown>): { next?: string } => ({ next: safeNext(s.next) }),
   component: LoginPage,
 });
 
