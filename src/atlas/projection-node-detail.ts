@@ -377,10 +377,14 @@ export function buildDerivationSnippet(
   };
 }
 
+/** Path a trace line points at; mirrors SHARE_PATH in derivation-share. */
+const SHARE_TRACE_PATH = "/explore/tree";
+
 /**
  * The same derivation chain rendered for human eyes: the generation read as a
  * sentence-by-sentence descent from Core to node, followed by fields, rules
- * and maintained relationships. Sharing format, never a stored artefact.
+ * and maintained relationships, each carrying its node id so a reader can
+ * trace the source. Sharing format, never a stored artefact.
  */
 export function formatDerivationText(tree: ProjectionTree, nodeId: string): string | undefined {
   const snippet = buildDerivationSnippet(tree, nodeId);
@@ -404,8 +408,10 @@ export function formatDerivationText(tree: ProjectionTree, nodeId: string): stri
     const indent = "  ".repeat(step.depth);
     const arrow = i === 0 ? "" : "└─ ";
     lines.push(`${indent}${arrow}[${step.kind}] ${step.label}${step.badge ? ` (${step.badge})` : ""}`);
+    lines.push(`${indent}   id: ${step.id}`);
     lines.push(`${indent}   ↳ ${step.derivation}`);
   });
+
   lines.push("");
 
   const fieldEntries = Object.entries(snippet.fields);
@@ -434,9 +440,26 @@ export function formatDerivationText(tree: ProjectionTree, nodeId: string): stri
     lines.push(rule(52));
     populated.forEach(([title, group]) => {
       lines.push(`${title}:`);
-      group.forEach((l) => lines.push(`  • ${l.label} — ${l.relation}`));
+      group.forEach((l) => {
+        lines.push(`  • ${l.label} — ${l.relation}`);
+        lines.push(`      id: ${l.nodeId ?? "(not generated in this tree)"}`);
+        if (l.nodeId) {
+          lines.push(`      trace: ${SHARE_TRACE_PATH}?hub=${snippet.hub.id}&node=${encodeURIComponent(l.nodeId)}`);
+        }
+      });
     });
+
+    const traceable = populated.flatMap(([, g]) => g).filter((l) => l.nodeId);
+    if (traceable.length) {
+      lines.push("");
+      lines.push("SOURCE INDEX");
+      lines.push(rule(52));
+      const pad = Math.max(...traceable.map((l) => (l.nodeId as string).length));
+      traceable.forEach((l) => lines.push(`${(l.nodeId as string).padEnd(pad)}  ${l.label}`));
+    }
   }
+
+
 
   lines.push("");
   lines.push(`Generated ${snippet.generatedAt} · projection only, derived at render time.`);
