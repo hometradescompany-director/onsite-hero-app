@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { HtcCard } from "@/components/htc";
 import { HubIcon } from "@/components/atlas/HubSwitcher";
 import { buildProjectionTree } from "@/atlas/projection-tree";
+import { NodeDetailPanel } from "@/components/atlas/NodeDetailPanel";
 import type { ProjectionTreeNode, ProjectionNodeKind } from "@/atlas/projection-tree";
 
 const KIND_META: Record<
