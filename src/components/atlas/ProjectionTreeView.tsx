@@ -73,9 +73,14 @@ function TreeRow({
         <div
           className={cn(
             "flex items-start rounded-xl border bg-card/40 backdrop-blur-sm transition",
-            selected ? "border-primary/60 bg-card/70" : "border-border/50",
+            selected
+              ? "border-primary/60 bg-card/70"
+              : matched
+                ? "border-primary/35 bg-primary/5"
+                : "border-border/50",
           )}
         >
+
           <button
             type="button"
             onClick={() => onSelect(node.id)}
