@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { assertRunActive } from "./guards";
 
 export const registerSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -19,9 +20,7 @@ export const registerSource = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (run?.paused) {
-      throw new Error("Run is paused. Resume before retrieving sources.");
-    }
+    assertRunActive(run, "Resume before retrieving sources.");
 
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
     const { assessEligibility } = await import("./eligibility");

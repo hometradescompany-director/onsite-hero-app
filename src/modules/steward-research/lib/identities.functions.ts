@@ -8,11 +8,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 
-const IDENTITY_KIND = "research_identity";
+import { normaliseAlias, resolveIdentity, type AliasRecord } from "./guards";
 
-function normaliseAlias(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
+const IDENTITY_KIND = "research_identity";
 
 export const listIdentities = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -65,22 +63,20 @@ export const reconcileIdentity = createServerFn({ method: "POST" })
       .eq("key", "alias");
     if (error) throw new Error(error.message);
 
-    const scoped = (rows ?? []).filter(
-      (r) => (r.value as Record<string, unknown> | null)?.["missionId"] === data.missionId,
+    const label = (data.label ?? alias).trim();
+    const resolution = resolveIdentity(
+      (rows ?? []) as unknown as AliasRecord[],
+      data.missionId,
+      alias,
+      label,
     );
-    const match = scoped.find(
-      (r) => (r.value as Record<string, string>)["normalised"] === normalised,
-    );
-    if (match) {
-      return { identityId: match.entity_id, created: false, alias };
+    if (resolution.reason === "alias_match" && resolution.identityId) {
+      return { identityId: resolution.identityId, created: false, alias };
     }
 
     // A second alias for a known label attaches to that identity.
-    const label = (data.label ?? alias).trim();
-    const sameLabel = scoped.find(
-      (r) => normaliseAlias((r.value as Record<string, string>)["label"] ?? "") === normaliseAlias(label),
-    );
-    const identityId = sameLabel?.entity_id ?? crypto.randomUUID();
+    const sameLabel = resolution.reason === "label_match";
+    const identityId = resolution.identityId ?? crypto.randomUUID();
 
     const { error: insErr } = await context.supabase.from("entity_attributes").insert({
       entity_kind: IDENTITY_KIND,
@@ -96,7 +92,7 @@ export const reconcileIdentity = createServerFn({ method: "POST" })
     if (insErr) throw new Error(insErr.message);
 
     await adminEmitEvents(
-      { name: "research.identity.reconciled", pillar: "steward", cellKind: "research_identity", cellId: identityId, payload: { missionId: data.missionId, alias, merged: Boolean(sameLabel) } },
+      { name: "research.identity.reconciled", pillar: "steward", cellKind: "research_identity", cellId: identityId, payload: { missionId: data.missionId, alias, merged: sameLabel } },
       { actorUserId: context.userId },
     );
     return { identityId, created: !sameLabel, alias };

@@ -7,8 +7,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 
-/** Doctrine promotion is constitutionally prohibited in this slice. */
-const PROHIBITED_TYPES = new Set(["doctrine", "constitution", "primitive"]);
+import { assertRunActive, isProhibitedPromotion } from "./guards";
+
 export const CANDIDATE_TYPES = ["registry", "relationship", "claim_set", "capability", "unknown"] as const;
 
 export const submitPromotion = createServerFn({ method: "POST" })
@@ -20,7 +20,7 @@ export const submitPromotion = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    if (PROHIBITED_TYPES.has(data.candidateType.toLowerCase())) {
+    if (isProhibitedPromotion(data.candidateType)) {
       await adminEmitEvents(
         { name: "research.capability.refused", pillar: "steward", cellKind: "research_mission", cellId: data.missionId, payload: { capability: "research.promote_doctrine" } },
         { actorUserId: context.userId },
@@ -72,7 +72,7 @@ export const reviewPromotion = createServerFn({ method: "POST" })
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (run?.paused) throw new Error("Run is paused. Promotion review is blocked.");
+      assertRunActive(run, "Promotion review is blocked.");
     }
 
     const { data: row, error } = await context.supabase

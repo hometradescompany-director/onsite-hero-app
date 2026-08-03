@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/explore/tree")({
   // Share links carry hub + node + an encoded derivation payload. All optional:
   // the tree is a projection, so a bare visit still generates the same reality.
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { hub?: string; node?: string; d?: string } => ({
     hub: typeof search.hub === "string" ? search.hub : undefined,
     node: typeof search.node === "string" ? search.node : undefined,
     d: typeof search.d === "string" ? search.d : undefined,

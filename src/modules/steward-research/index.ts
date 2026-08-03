@@ -10,6 +10,10 @@ export {
   listMissions, getMissionWorkspace, createMission,
   proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
 } from "./lib/missions.functions";
+export {
+  assertRunActive, isProhibitedPromotion, normaliseAlias, resolveIdentity,
+  PROHIBITED_PROMOTION_TYPES,
+} from "./lib/guards";
 export { registerSource } from "./lib/sources.functions";
 export { verifySourceFingerprint } from "./lib/verification.functions";
 export {
