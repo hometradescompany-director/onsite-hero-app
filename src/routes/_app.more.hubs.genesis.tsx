@@ -183,8 +183,22 @@ function HubGenesisPage() {
         )}
 
         {lens === "nexus" && (
-          <section>
-            <SectionHeader eyebrow="Convergence" title="Nexus formation" />
+          <section className="space-y-6">
+            <div>
+              <SectionHeader eyebrow="Convergence" title="Nexus cores" />
+              <div className="space-y-2.5">
+                {nexusCores.map((n) => (
+                  <NexusCoreCard key={n.id} core={n} />
+                ))}
+                {!nexusCores.length && (
+                  <HtcCard variant="quiet" className="p-4 text-[12px] text-muted-foreground">
+                    No convergence is strong enough to justify its own identity.
+                  </HtcCard>
+                )}
+              </div>
+            </div>
+
+            <SectionHeader eyebrow="Pairwise" title="Detected convergences" />
             <div className="space-y-2.5">
               {nexuses.map((n) => (
                 <HtcCard key={n.id} variant="glass" className="p-4">
