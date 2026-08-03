@@ -113,10 +113,15 @@ export function NodeDetailPanel({
     }
   };
 
-
-
-
-
+  const handleDownload = () => {
+    if (!nodeId) return;
+    const result = downloadDerivationJson(tree, nodeId);
+    if (result.ok) {
+      toast.success("Derivation downloaded", { description: result.filename });
+    } else {
+      toast.error("Download failed", { description: result.reason });
+    }
+  };
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
