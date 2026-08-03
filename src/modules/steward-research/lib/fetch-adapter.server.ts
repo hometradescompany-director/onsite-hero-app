@@ -108,6 +108,7 @@ export function resolveRedirectTarget(from: URL, location: string | null): URL {
 }
 
 export async function fetchSource(raw: string): Promise<FetchResult> {
+  const hops: RedirectHop[] = [];
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -117,7 +118,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     let res: Response | null = null;
 
     // Redirects are followed manually so each hop can be re-validated before
-    // any request is issued to it.
+    // any request is issued to it. Each hop is recorded either way.
     for (let hop = 0; ; hop++) {
       res = await fetch(current.toString(), {
         method: "GET",
@@ -126,12 +127,27 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
       });
       if (!REDIRECT_STATUSES.has(res.status)) break;
+
+      const from = current.toString();
+      const location = res.headers.get("location");
+      const status = res.status;
+      const refuse = (reason: string, to: string | null = null): never => {
+        hops.push({ from, location, to, status, outcome: "refused", reason });
+        throw new Error(reason);
+      };
+
       if (hop >= MAX_REDIRECTS) {
-        throw new Error(`Refused: more than ${MAX_REDIRECTS} redirects.`);
+        refuse(`Refused: more than ${MAX_REDIRECTS} redirects.`);
       }
-      const next = resolveRedirectTarget(current, res.headers.get("location"));
+      let next: URL;
+      try {
+        next = resolveRedirectTarget(current, location);
+      } catch (err) {
+        return refuse(err instanceof Error ? err.message : "Refused: redirect rejected.");
+      }
       const key = next.toString();
-      if (seen.has(key)) throw new Error("Refused: redirect loop detected.");
+      if (seen.has(key)) refuse("Refused: redirect loop detected.", key);
+      hops.push({ from, location, to: key, status, outcome: "followed", reason: null });
       seen.add(key);
       current = next;
     }
@@ -153,6 +169,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       text,
       linkHeader: res.headers.get("link"),
       finalUrl,
+      hops,
     };
   } catch (err) {
     return {
@@ -164,12 +181,14 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       text: null,
       linkHeader: null,
       finalUrl: null,
+      hops,
       error: err instanceof Error ? err.message : "Retrieval failed.",
     };
   } finally {
     clearTimeout(timer);
   }
 }
+
 
 /** Crude title extraction so a source is identifiable without opening it. */
 
