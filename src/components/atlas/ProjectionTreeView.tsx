@@ -145,6 +145,8 @@ function TreeRow({
 export function ProjectionTreeView({ hubId }: { hubId: string }) {
   const tree = useMemo(() => buildProjectionTree(hubId), [hubId]);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
