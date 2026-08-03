@@ -162,7 +162,7 @@ export function NodeDetailPanel({
             <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">Derivation</p>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap justify-end">
                   {([
                     { format: "link" as const, short: "Share", icon: Link2, title: "Copy a link that opens this node's derivation panel" },
                     { format: "pretty" as const, short: "Pretty", icon: FileText, title: "Copy the derivation chain as human-readable text" },
@@ -184,6 +184,15 @@ export function NodeDetailPanel({
                       {copied === format ? "Copied" : short}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    title="Download the derivation chain as a .json file"
+                    className="flex items-center gap-1 rounded-lg border border-border/60 bg-card/40 px-2 py-1 text-[10px] font-semibold text-muted-foreground transition hover:text-foreground hover:border-primary/40"
+                  >
+                    <Download className="h-3 w-3" />
+                    Download
+                  </button>
                 </div>
               </div>
 
