@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
   Globe, Quote, Users, GitBranch, HelpCircle, Activity, ArrowUpRight,
-  Pause, Play, ShieldAlert,
+  Pause, Play, ShieldAlert, ShieldCheck,
 } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { MissionViews } from "./MissionViews";
@@ -15,7 +15,7 @@ import { AnswerConsole } from "./AnswerConsole";
 
 import {
   getMissionWorkspace, proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
-  registerSource, recordClaim, recordUnknown, reconcileIdentity, proposeRelationship,
+  registerSource, verifySourceFingerprint, recordClaim, recordUnknown, reconcileIdentity, proposeRelationship,
   listIdentities, runModel, submitPromotion, reviewPromotion,
   DIMENSION_KEYS, DIMENSION_LABELS, confidenceBand, CANDIDATE_TYPES,
   RUN_STAGES, EPISTEMIC_CLASSES,
@@ -28,6 +28,15 @@ const btn =
   "rounded-xl px-3 py-2 text-xs font-medium border border-border bg-background/60 hover:bg-accent transition-colors disabled:opacity-40";
 const btnPrimary =
   "rounded-xl px-3 py-2 text-xs font-semibold bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors disabled:opacity-40";
+
+function Chip({ tone, children }: { tone: "good" | "warn" | "bad" | "neutral"; children: React.ReactNode }) {
+  const cls =
+    tone === "good" ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+    : tone === "warn" ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
+    : tone === "bad" ? "text-rose-400 border-rose-500/30 bg-rose-500/10"
+    : "text-muted-foreground border-border bg-muted/30";
+  return <span className={`rounded-full border px-2 py-0.5 text-[10px] ${cls}`}>{children}</span>;
+}
 
 function Band({ value }: { value: number }) {
   const band = confidenceBand(value);
@@ -74,6 +83,7 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
   const stageM = useAct(useServerFn(setRunStage), "Stage advanced");
   const pauseM = useAct(useServerFn(setRunPaused), "Run state changed");
   const sourceM = useAct(useServerFn(registerSource), "Source registered");
+  const verifyM = useAct(useServerFn(verifySourceFingerprint), "Fingerprint checked");
   const claimM = useAct(useServerFn(recordClaim), "Claim recorded");
   const unknownM = useAct(useServerFn(recordUnknown), "Unknown recorded");
   const identityM = useAct(useServerFn(reconcileIdentity), "Identity reconciled");
