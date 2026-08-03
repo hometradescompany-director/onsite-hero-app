@@ -97,6 +97,9 @@ export function assertSafeUrl(raw: string): URL {
 /** DoH endpoint used for hop-time address checks. */
 export const DOH_ENDPOINT = "https://dns.google/resolve";
 
+/** A slow resolver must not consume the retrieval budget. */
+const DOH_TIMEOUT_MS = 3_000;
+
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
 function stripBrackets(host: string): string {
@@ -141,9 +144,17 @@ export async function resolveHostAddresses(host: string): Promise<HostResolution
   let resolved = false;
   for (const type of ["A", "AAAA"]) {
     try {
-      const res = await fetch(`${DOH_ENDPOINT}?name=${encodeURIComponent(host)}&type=${type}`, {
-        headers: { accept: "application/dns-json" },
-      });
+      const abort = new AbortController();
+      const dohTimer = setTimeout(() => abort.abort(), DOH_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch(`${DOH_ENDPOINT}?name=${encodeURIComponent(host)}&type=${type}`, {
+          headers: { accept: "application/dns-json" },
+          signal: abort.signal,
+        });
+      } finally {
+        clearTimeout(dohTimer);
+      }
       if (!res.ok) continue;
       const body = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
       if (!body || !Array.isArray(body.Answer)) continue;
