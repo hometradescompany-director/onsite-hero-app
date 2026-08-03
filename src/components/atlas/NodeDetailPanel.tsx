@@ -142,7 +142,7 @@ export function NodeDetailPanel({
     }
   };
 
-  const handleDownload = () => {
+  const handleExport = (format: DerivationFileFormat) => {
     if (!nodeId) return;
     const check = validateNodeDerivation(tree, nodeId);
     if (!check.ok) {
@@ -151,13 +151,14 @@ export function NodeDetailPanel({
       });
       return;
     }
-    const result = downloadDerivationJson(tree, nodeId);
+    const result = downloadDerivation(tree, nodeId, format);
     if (result.ok) {
-      toast.success("Derivation downloaded", { description: result.filename });
+      toast.success("Derivation exported", { description: result.filename });
     } else {
-      toast.error("Download failed", { description: result.reason });
+      toast.error("Export failed", { description: result.reason });
     }
   };
+
 
 
   return (
