@@ -22,6 +22,24 @@ const BLOCKED_HOST_PATTERNS = [
   /\.local$/i,
 ];
 
+/**
+ * One redirect hop, recorded for audit. Every hop the adapter observes is
+ * recorded exactly once — whether it was followed or refused — so the reason a
+ * chain stopped is always attributable to a specific URL.
+ */
+export interface RedirectHop {
+  /** The URL that returned the redirect response. */
+  from: string;
+  /** Raw Location header, verbatim. */
+  location: string | null;
+  /** Absolute resolved target, when it could be resolved and admitted. */
+  to: string | null;
+  status: number;
+  outcome: "followed" | "refused";
+  /** Refusal reason; null when the hop was followed. */
+  reason: string | null;
+}
+
 export interface FetchResult {
   ok: boolean;
   status: number | null;
@@ -31,8 +49,11 @@ export interface FetchResult {
   text: string | null;
   linkHeader: string | null;
   finalUrl: string | null;
+  /** Ordered audit trail of every redirect hop observed. */
+  hops: RedirectHop[];
   error?: string;
 }
+
 
 export function assertSafeUrl(raw: string): URL {
   let url: URL;
