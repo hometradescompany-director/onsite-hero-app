@@ -1,0 +1,175 @@
+// Atlas — Projection node details panel.
+// Explains one generated node: core fields, the rules that generate its kind,
+// and the links it maintains to domains, registries, systems and adjacent hubs.
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
+import { describeNode } from "@/atlas/projection-node-detail";
+import type { NodeLink } from "@/atlas/projection-node-detail";
+
+const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
+  core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
+  domain: { icon: Boxes, tone: "text-sky-400 border-sky-500/30 bg-sky-500/10" },
+  registry: { icon: Database, tone: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" },
+  system: { icon: CircuitBoard, tone: "text-indigo-400 border-indigo-500/30 bg-indigo-500/10" },
+  frontier: { icon: HelpCircle, tone: "text-muted-foreground border-border bg-muted/40" },
+  "adjacent-hub": { icon: Sparkles, tone: "text-amber-400 border-amber-500/30 bg-amber-500/10" },
+};
+
+function LinkGroup({
+  title,
+  links,
+  onSelect,
+}: {
+  title: string;
+  links: NodeLink[];
+  onSelect: (id: string) => void;
+}) {
+  if (!links.length) return null;
+  return (
+    <div>
+      <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">{title}</p>
+      <ul className="space-y-1.5">
+        {links.map((l, i) => {
+          const Icon = KIND_META[l.kind].icon;
+          const clickable = Boolean(l.nodeId);
+          return (
+            <li key={`${l.nodeId ?? l.label}-${i}`}>
+              <button
+                type="button"
+                disabled={!clickable}
+                onClick={() => l.nodeId && onSelect(l.nodeId)}
+                className={cn(
+                  "w-full text-left rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm px-2.5 py-2 transition flex items-start gap-2",
+                  clickable && "hover:border-primary/40 hover:bg-card/70",
+                )}
+              >
+                <span className={cn("shrink-0 grid place-items-center h-5 w-5 rounded-md border", KIND_META[l.kind].tone)}>
+                  <Icon className="h-3 w-3" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] font-semibold capitalize leading-tight">{l.label}</span>
+                  <span className="block text-[10.5px] text-muted-foreground leading-snug mt-0.5">{l.relation}</span>
+                </span>
+                {clickable && <ArrowRight className="shrink-0 h-3.5 w-3.5 text-muted-foreground mt-0.5" />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function NodeDetailPanel({
+  tree,
+  nodeId,
+  onSelect,
+  onClose,
+}: {
+  tree: ProjectionTree;
+  nodeId: string | null;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+}) {
+  const detail = nodeId ? describeNode(tree, nodeId) : undefined;
+
+  return (
+    <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-md overflow-y-auto border-border/60 bg-background/80 backdrop-blur-2xl p-0"
+      >
+        {detail && (
+          <div className="p-5 space-y-5">
+            <SheetHeader className="space-y-0 text-left p-0">
+              <div className="flex items-start gap-2.5">
+                <span
+                  className={cn(
+                    "shrink-0 grid place-items-center h-8 w-8 rounded-xl border",
+                    KIND_META[detail.node.kind].tone,
+                  )}
+                >
+                  {(() => {
+                    const Icon = KIND_META[detail.node.kind].icon;
+                    return <Icon className="h-4 w-4" />;
+                  })()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                    {detail.kindLabel}
+                    {detail.node.badge ? ` · ${detail.node.badge}` : ""}
+                  </p>
+                  <SheetTitle className="text-[15px] font-semibold leading-snug capitalize">
+                    {detail.node.label}
+                  </SheetTitle>
+                  {detail.owns && (
+                    <p className="text-[11.5px] text-muted-foreground leading-snug mt-1">{detail.owns}</p>
+                  )}
+                </div>
+              </div>
+            </SheetHeader>
+
+            <div className="rounded-xl border border-border/50 bg-muted/20 px-3 py-2.5">
+              <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1">Derivation</p>
+              <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
+            </div>
+
+            {detail.fields.length > 0 && (
+              <div>
+                <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">Core fields</p>
+                <dl className="space-y-2">
+                  {detail.fields.map((f) => (
+                    <div key={f.label} className="rounded-xl border border-border/50 bg-card/40 px-2.5 py-2">
+                      <dt className="text-[9.5px] uppercase tracking-wider text-muted-foreground">{f.label}</dt>
+                      <dd
+                        className={cn(
+                          "text-[11.5px] leading-snug mt-0.5",
+                          f.mono && "font-mono text-[11px] break-all",
+                        )}
+                      >
+                        {f.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                Derivation rules
+              </p>
+              <ol className="space-y-1.5">
+                {detail.rules.map((r, i) => (
+                  <li key={r} className="flex gap-2 text-[11.5px] leading-snug text-muted-foreground">
+                    <span className="num shrink-0 tabular-nums text-[10px] text-muted-foreground/60 mt-0.5">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="space-y-3">
+              <LinkGroup title="Domains" links={detail.links.domains} onSelect={onSelect} />
+              <LinkGroup title="Registries" links={detail.links.registries} onSelect={onSelect} />
+              <LinkGroup title="Systems" links={detail.links.systems} onSelect={onSelect} />
+              <LinkGroup title="Adjacent hubs" links={detail.links.adjacentHubs} onSelect={onSelect} />
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full flex items-center justify-center gap-1.5 text-[11px] font-semibold rounded-lg px-2.5 py-2 border border-border/60 text-muted-foreground hover:text-foreground transition"
+            >
+              <X className="h-3.5 w-3.5" /> Close
+            </button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
