@@ -27,6 +27,8 @@ export interface FetchResult {
   bytes: number;
   hash: string | null;
   text: string | null;
+  linkHeader: string | null;
+  finalUrl: string | null;
   error?: string;
 }
 
@@ -80,6 +82,8 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       bytes: text.length,
       hash,
       text,
+      linkHeader: res.headers.get("link"),
+      finalUrl: res.url || url.toString(),
     };
   } catch (err) {
     return {
@@ -89,6 +93,8 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       bytes: 0,
       hash: null,
       text: null,
+      linkHeader: null,
+      finalUrl: null,
       error: err instanceof Error ? err.message : "Retrieval failed.",
     };
   } finally {
