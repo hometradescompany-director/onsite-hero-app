@@ -149,11 +149,12 @@ describe("failure: malformed redirect responses", () => {
   });
 
   it("refuses an unparseable Location", async () => {
-    serve({ "https://a.example/doc": () => redirect("ht!tp://%%%") });
+    serve({ "https://a.example/doc": () => redirect("http://") });
     const result = await fetchSource("https://a.example/doc");
     expect(result.ok).toBe(false);
-    expect(result.error).toMatch(/not a valid URL|http and https/i);
+    expect(result.error).toMatch(/not a valid URL/i);
   });
+
 
   it("resolves a relative Location against the current hop", async () => {
     serve({
