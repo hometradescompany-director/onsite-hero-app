@@ -53,6 +53,7 @@ function PublicTreeDemo() {
             </div>
             <Link
               to="/login"
+              search={{ next: "/more/hubs/genesis" }}
               className="shrink-0 flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-[11.5px] font-semibold text-primary hover:bg-primary/20 transition"
             >
               <LogIn className="h-3.5 w-3.5" /> Sign in
