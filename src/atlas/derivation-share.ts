@@ -9,6 +9,8 @@ import {
 } from "@/atlas/projection-node-detail";
 import type { DerivationSnippet } from "@/atlas/projection-node-detail";
 import type { ProjectionTree } from "@/atlas/projection-tree";
+import { validateNodeDerivation } from "@/atlas/derivation-schema";
+import type { DerivationIssue } from "@/atlas/derivation-schema";
 
 export const SHARE_PATH = "/explore/tree";
 
