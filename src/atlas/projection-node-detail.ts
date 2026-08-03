@@ -404,8 +404,10 @@ export function formatDerivationText(tree: ProjectionTree, nodeId: string): stri
     const indent = "  ".repeat(step.depth);
     const arrow = i === 0 ? "" : "└─ ";
     lines.push(`${indent}${arrow}[${step.kind}] ${step.label}${step.badge ? ` (${step.badge})` : ""}`);
+    lines.push(`${indent}   id: ${step.id}`);
     lines.push(`${indent}   ↳ ${step.derivation}`);
   });
+
   lines.push("");
 
   const fieldEntries = Object.entries(snippet.fields);
