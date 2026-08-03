@@ -24,6 +24,10 @@ function serve(routes: Record<string, () => Response>) {
   const calls: string[] = [];
   vi.stubGlobal("fetch", (input: string) => {
     const url = String(input);
+    // Resolver traffic is not a retrieval; it never enters the call trail.
+    if (url.startsWith("https://dns.google/resolve")) {
+      return Promise.resolve(new Response("no answer", { status: 404 }));
+    }
     calls.push(url);
     const route = routes[url];
     if (!route) return Promise.resolve(new Response("no route", { status: 404 }));
