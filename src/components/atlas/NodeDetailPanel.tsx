@@ -1,15 +1,19 @@
 // Atlas — Projection node details panel.
 // Explains one generated node: core fields, the rules that generate its kind,
 // and the links it maintains to domains, registries, systems and adjacent hubs.
-import { useState } from "react";
-import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, Download, X } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Boxes, Database, CircuitBoard, HelpCircle, Sparkles, Atom, ArrowRight, Check, Copy, FileText, Link2, Download, X, ShieldCheck, AlertTriangle, ShieldAlert } from "lucide-react";
+
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ProjectionTree, ProjectionNodeKind } from "@/atlas/projection-tree";
-import { describeNode, buildDerivationSnippet, formatDerivationText } from "@/atlas/projection-node-detail";
+import { describeNode, formatDerivationText } from "@/atlas/projection-node-detail";
 import type { NodeLink } from "@/atlas/projection-node-detail";
 import { buildDerivationShareLink, downloadDerivationJson } from "@/atlas/derivation-share";
+import { validateNodeDerivation } from "@/atlas/derivation-schema";
+import type { DerivationIssue } from "@/atlas/derivation-schema";
+
 
 const KIND_META: Record<ProjectionNodeKind, { icon: typeof Boxes; tone: string }> = {
   core: { icon: Atom, tone: "text-primary border-primary/40 bg-primary/10" },
@@ -78,10 +82,24 @@ export function NodeDetailPanel({
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
   const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
+  const validation = useMemo(
+    () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
+    [tree, nodeId, detail],
+  );
 
   const copyDerivation = async (format: "json" | "pretty" | "link") => {
     if (!nodeId) return;
-    const snippet = buildDerivationSnippet(tree, nodeId);
+    const check = validateNodeDerivation(tree, nodeId);
+    if (!check.ok) {
+      toast.error("Derivation failed validation", {
+        description: `${check.errors.length} invalid field${check.errors.length === 1 ? "" : "s"}: ${check.errors
+          .slice(0, 3)
+          .map((i) => i.path)
+          .join(", ")}`,
+      });
+      return;
+    }
+    const snippet = check.snippet;
     if (!snippet) return;
 
     let text: string | undefined;
@@ -103,6 +121,10 @@ export function NodeDetailPanel({
     }
     if (!text) return;
 
+    if (check.warnings.length) {
+      description += ` ${check.warnings.length} warning${check.warnings.length === 1 ? "" : "s"}.`;
+    }
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(format);
@@ -115,6 +137,13 @@ export function NodeDetailPanel({
 
   const handleDownload = () => {
     if (!nodeId) return;
+    const check = validateNodeDerivation(tree, nodeId);
+    if (!check.ok) {
+      toast.error("Derivation failed validation", {
+        description: "Fix the highlighted fields before exporting.",
+      });
+      return;
+    }
     const result = downloadDerivationJson(tree, nodeId);
     if (result.ok) {
       toast.success("Derivation downloaded", { description: result.filename });
@@ -122,6 +151,7 @@ export function NodeDetailPanel({
       toast.error("Download failed", { description: result.reason });
     }
   };
+
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
@@ -197,7 +227,69 @@ export function NodeDetailPanel({
               </div>
 
               <p className="text-[11.5px] text-muted-foreground/90 leading-snug italic">{detail.derivation}</p>
+
+              {validation && (
+                <div
+                  className={cn(
+                    "mt-2.5 rounded-lg border px-2.5 py-2",
+                    validation.errors.length
+                      ? "border-destructive/40 bg-destructive/10"
+                      : validation.warnings.length
+                        ? "border-amber-500/35 bg-amber-500/10"
+                        : "border-emerald-500/30 bg-emerald-500/10",
+                  )}
+                >
+                  <div className="flex items-center gap-1.5">
+                    {validation.errors.length ? (
+                      <ShieldAlert className="h-3 w-3 text-destructive" />
+                    ) : validation.warnings.length ? (
+                      <AlertTriangle className="h-3 w-3 text-amber-400" />
+                    ) : (
+                      <ShieldCheck className="h-3 w-3 text-emerald-400" />
+                    )}
+                    <p
+                      className={cn(
+                        "text-[10px] font-semibold uppercase tracking-[0.14em]",
+                        validation.errors.length
+                          ? "text-destructive"
+                          : validation.warnings.length
+                            ? "text-amber-400"
+                            : "text-emerald-400",
+                      )}
+                    >
+                      {validation.errors.length
+                        ? `Schema invalid · ${validation.errors.length} error${validation.errors.length === 1 ? "" : "s"}`
+                        : validation.warnings.length
+                          ? `Schema valid · ${validation.warnings.length} warning${validation.warnings.length === 1 ? "" : "s"}`
+                          : "Schema valid"}
+                    </p>
+                  </div>
+                  {validation.issues.length > 0 && (
+                    <ul className="mt-1.5 space-y-1">
+                      {validation.issues.map((issue: DerivationIssue, i: number) => (
+                        <li key={`${issue.path}-${i}`} className="flex items-start gap-1.5 text-[10.5px] leading-snug">
+                          <code
+                            className={cn(
+                              "shrink-0 rounded px-1 py-px font-mono text-[9.5px]",
+                              issue.severity === "error"
+                                ? "bg-destructive/20 text-destructive"
+                                : "bg-amber-500/20 text-amber-300",
+                            )}
+                          >
+                            {issue.path}
+                          </code>
+                          <span className="text-muted-foreground">{issue.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {validation.errors.length > 0 && (
+                    <p className="mt-1.5 text-[10px] text-destructive/80">Export is blocked until these fields are valid.</p>
+                  )}
+                </div>
+              )}
             </div>
+
 
             {detail.fields.length > 0 && (
               <div>
