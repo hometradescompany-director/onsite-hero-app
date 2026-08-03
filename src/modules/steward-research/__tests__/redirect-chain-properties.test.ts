@@ -232,7 +232,14 @@ describe("property: generated redirect chains", () => {
           expect(redirectUrls.has(read)).toBe(false);
         }
 
-        if (result.refused) {
+        if (result.refused && result.hops.length === 0) {
+          // Refused at the origin itself (its name resolves private): the
+          // refusal lands before a single socket is opened, so there is no
+          // hop to audit and nothing could have been read.
+          expect(fetches).toHaveLength(0);
+          expect(timeline.signals).toHaveLength(0);
+          expect(timeline.bodiesRead).toHaveLength(0);
+        } else if (result.refused) {
           // I5 — exactly one refused hop, last in the trail, reason matches.
           const refused = result.hops.filter((h) => h.outcome === "refused");
           expect(refused).toHaveLength(1);
