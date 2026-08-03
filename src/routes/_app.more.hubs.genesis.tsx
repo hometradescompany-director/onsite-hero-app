@@ -11,6 +11,8 @@ import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc"
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
 import { NexusCoreCard } from "@/components/atlas/NexusCoreCard";
+import { IncubationWorkflowCard } from "@/components/atlas/IncubationWorkflowCard";
+import { incubationQueue, incubationSummary, PHASE_ORDER, PHASE_LABEL } from "@/atlas/incubation";
 import { detectNexusCores } from "@/atlas/nexus";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
@@ -44,7 +46,7 @@ const RELATION_TONE: Record<string, string> = {
   frontier: "bg-muted text-muted-foreground border-border",
 };
 
-type Lens = "candidates" | "tree" | "nexus" | "cores" | "frontier";
+type Lens = "candidates" | "incubation" | "tree" | "nexus" | "cores" | "frontier";
 
 function HubGenesisPage() {
   const [lens, setLens] = useState<Lens>("candidates");
@@ -53,6 +55,8 @@ function HubGenesisPage() {
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
   const nexusCores = useMemo(detectNexusCores, []);
+  const queue = useMemo(incubationQueue, []);
+  const summary = useMemo(() => incubationSummary(queue), [queue]);
   const vitality = useMemo(hubVitality, []);
   const projections = useMemo(projectAll, []);
   const frontiers = useMemo(
@@ -62,6 +66,7 @@ function HubGenesisPage() {
 
   const LENSES: { id: Lens; label: string; n: number }[] = [
     { id: "candidates", label: "Candidates", n: candidates.length },
+    { id: "incubation", label: "Incubation", n: queue.length },
     { id: "tree", label: "Tree", n: INDUSTRY_HUBS.length },
     { id: "nexus", label: "Nexuses", n: nexuses.length },
     { id: "cores", label: "Cores", n: HUB_CORES.length },
@@ -184,6 +189,45 @@ function HubGenesisPage() {
             </div>
           </section>
         )}
+
+        {lens === "incubation" && (
+          <section className="space-y-4">
+            <SectionHeader eyebrow="Workflow" title="Hub incubation" />
+            <HtcCard variant="quiet" className="p-4">
+              <p className="text-[11.5px] leading-snug text-muted-foreground">
+                Five phases carry a discovered identity to stewardship:
+                <span className="text-foreground/85"> observe → record → model → challenge → steward</span>.
+                Each phase is left only when its exit test is answered by evidence. Demotion is a
+                successful outcome.
+              </p>
+              <div className="mt-3 grid grid-cols-5 gap-1.5">
+                {PHASE_ORDER.map((p) => (
+                  <div key={p} className="rounded-lg border border-border/50 bg-muted/25 px-1.5 py-1.5 text-center">
+                    <p className="num text-[14px] font-semibold tabular-nums">{summary.byPhase[p]}</p>
+                    <p className="text-[8px] uppercase tracking-wider text-muted-foreground leading-tight">
+                      {PHASE_LABEL[p]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2.5 text-[10.5px] text-muted-foreground/80">
+                {summary.advanceable} of {summary.total} can advance now · {summary.stalled} stalled at observe
+              </p>
+            </HtcCard>
+
+            <div className="space-y-2.5">
+              {queue.map((w) => (
+                <IncubationWorkflowCard key={w.candidateId} workflow={w} />
+              ))}
+              {!queue.length && (
+                <HtcCard variant="quiet" className="p-4 text-[12px] text-muted-foreground">
+                  Nothing is incubating. Discovery has produced no candidate identities.
+                </HtcCard>
+              )}
+            </div>
+          </section>
+        )}
+
 
         {lens === "nexus" && (
           <section className="space-y-6">
