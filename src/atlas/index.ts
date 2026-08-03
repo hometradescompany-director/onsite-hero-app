@@ -22,6 +22,13 @@ export type { ProjectionNode, ProjectionRelation, HubCandidate, Nexus, HubVitali
 export { detectNexusCores, getNexusCore, nexusCoherence } from "./nexus";
 export type { NexusCore, ContestedKind, NexusPlanPhase, NexusCoherenceTest } from "./nexus";
 export {
+  buildWorkflow, incubationQueue, incubationSummary,
+  PHASE_ORDER, PHASE_LABEL, PHASE_STAGES, phaseOfStage,
+} from "./incubation";
+export type {
+  IncubationWorkflow, IncubationStep, IncubationCheck, IncubationPhase, IncubationSummary,
+} from "./incubation";
+export {
   buildProjectionTree, buildAllProjectionTrees, unownedSystems,
 } from "./projection-tree";
 export type { ProjectionTree, ProjectionTreeNode, ProjectionNodeKind } from "./projection-tree";
