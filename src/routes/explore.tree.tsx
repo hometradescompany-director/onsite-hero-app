@@ -76,7 +76,7 @@ function PublicTreeDemo() {
                 className={cn(
                   "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition",
                   hubId === hub.id
-                    ? cn("border-primary/40 bg-primary/10", hubAccentClass(hub.id))
+                    ? cn("border-primary/40 bg-primary/10", hubAccentClass(hub.accent))
                     : "border-border/60 bg-card/40 text-muted-foreground hover:text-foreground",
                 )}
               >
