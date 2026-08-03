@@ -36,6 +36,11 @@ function PropertyPage() {
   const meta = primary
     ? [primary.suburb, primary.state, primary.postcode].filter(Boolean).join(" ")
     : "";
+  const fullAddress = primary
+    ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
+    : home.customer.address;
+  const { heroUrl } = usePropertyHero(fullAddress, "twin");
+
 
   return (
     <div className="space-y-4">

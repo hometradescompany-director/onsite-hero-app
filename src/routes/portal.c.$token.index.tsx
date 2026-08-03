@@ -13,6 +13,7 @@ import {
 } from "@/modules/customer-portal/lib/portal.functions";
 import { PortalHeroStage } from "@/modules/customer-portal/components/PortalHeroStage";
 import { PropertyHealthRing } from "@/modules/customer-portal/components/PropertyHealthRing";
+import { usePropertyHero } from "@/modules/customer-portal/hooks/usePropertyHero";
 
 export const Route = createFileRoute("/portal/c/$token/")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -95,9 +96,17 @@ function PortalHome() {
     });
   }
 
+  // Street View hero — falls back to the branded silhouette when unavailable.
+  const primaryProperty = home.properties.find((p) => p.is_primary) ?? home.properties[0];
+  const fullAddress = primaryProperty
+    ? [primaryProperty.address_line1, primaryProperty.suburb, primaryProperty.state, primaryProperty.postcode]
+        .filter(Boolean).join(", ")
+    : home.customer.address;
+  const { heroUrl } = usePropertyHero(fullAddress, "hero");
+
   return (
     <div className="space-y-4">
-      <PortalHeroStage firstName={first} addressLine={address}>
+      <PortalHeroStage firstName={first} addressLine={address} heroUrl={heroUrl}>
         <div className="flex items-end justify-between gap-3 pt-6">
           <div className="text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
             Property snapshot
