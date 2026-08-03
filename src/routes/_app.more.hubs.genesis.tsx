@@ -9,6 +9,7 @@ import {
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc";
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
+import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
   discoverCandidates, detectNexuses, hubVitality, projectAll,
@@ -41,10 +42,11 @@ const RELATION_TONE: Record<string, string> = {
   frontier: "bg-muted text-muted-foreground border-border",
 };
 
-type Lens = "candidates" | "nexus" | "cores" | "frontier";
+type Lens = "candidates" | "tree" | "nexus" | "cores" | "frontier";
 
 function HubGenesisPage() {
   const [lens, setLens] = useState<Lens>("candidates");
+  const [treeHubId, setTreeHubId] = useState<string>(INDUSTRY_HUBS[0].id);
 
   const candidates = useMemo(discoverCandidates, []);
   const nexuses = useMemo(detectNexuses, []);
@@ -57,6 +59,7 @@ function HubGenesisPage() {
 
   const LENSES: { id: Lens; label: string; n: number }[] = [
     { id: "candidates", label: "Candidates", n: candidates.length },
+    { id: "tree", label: "Tree", n: INDUSTRY_HUBS.length },
     { id: "nexus", label: "Nexuses", n: nexuses.length },
     { id: "cores", label: "Cores", n: HUB_CORES.length },
     { id: "frontier", label: "Frontier", n: frontiers.length },
@@ -315,6 +318,32 @@ function HubGenesisPage() {
             </div>
           </section>
         )}
+
+        {lens === "tree" && (
+          <section>
+            <SectionHeader eyebrow="Recursive generation" title="Projection tree" />
+            <div className="flex gap-1.5 mb-2.5">
+              {INDUSTRY_HUBS.map((h) => (
+                <button
+                  key={h.id}
+                  onClick={() => setTreeHubId(h.id)}
+                  aria-label={h.shortName}
+                  className={cn(
+                    "grid place-items-center h-8 w-8 rounded-lg border transition",
+                    treeHubId === h.id
+                      ? hubAccentClass(h.accent)
+                      : "border-border/60 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <HubIcon hubId={h.id} className="h-4 w-4" />
+                </button>
+              ))}
+            </div>
+            <ProjectionTreeView hubId={treeHubId} />
+          </section>
+        )}
+
+
 
         <section>
           <SectionHeader eyebrow="Directional" title="Projection questions" />
