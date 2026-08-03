@@ -3504,9 +3504,21 @@ export type Database = {
           content_type: string | null
           created_at: string
           created_by: string | null
+          eligibility: string
+          eligibility_reason: string | null
+          fingerprint_algo: string
+          fingerprint_observed: string | null
+          fingerprint_status: string
+          fingerprint_verified_at: string | null
+          format_eligible: boolean
+          format_kind: string | null
           http_status: number | null
           id: string
           inspected: boolean
+          license_detected_from: string | null
+          license_eligible: boolean
+          license_id: string | null
+          license_url: string | null
           mission_id: string
           provenance_mode: Database["public"]["Enums"]["research_provenance_mode"]
           publisher: string | null
@@ -3522,9 +3534,21 @@ export type Database = {
           content_type?: string | null
           created_at?: string
           created_by?: string | null
+          eligibility?: string
+          eligibility_reason?: string | null
+          fingerprint_algo?: string
+          fingerprint_observed?: string | null
+          fingerprint_status?: string
+          fingerprint_verified_at?: string | null
+          format_eligible?: boolean
+          format_kind?: string | null
           http_status?: number | null
           id?: string
           inspected?: boolean
+          license_detected_from?: string | null
+          license_eligible?: boolean
+          license_id?: string | null
+          license_url?: string | null
           mission_id: string
           provenance_mode?: Database["public"]["Enums"]["research_provenance_mode"]
           publisher?: string | null
@@ -3540,9 +3564,21 @@ export type Database = {
           content_type?: string | null
           created_at?: string
           created_by?: string | null
+          eligibility?: string
+          eligibility_reason?: string | null
+          fingerprint_algo?: string
+          fingerprint_observed?: string | null
+          fingerprint_status?: string
+          fingerprint_verified_at?: string | null
+          format_eligible?: boolean
+          format_kind?: string | null
           http_status?: number | null
           id?: string
           inspected?: boolean
+          license_detected_from?: string | null
+          license_eligible?: boolean
+          license_id?: string | null
+          license_url?: string | null
           mission_id?: string
           provenance_mode?: Database["public"]["Enums"]["research_provenance_mode"]
           publisher?: string | null
