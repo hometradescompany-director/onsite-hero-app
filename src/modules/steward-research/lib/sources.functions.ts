@@ -24,7 +24,15 @@ export const registerSource = createServerFn({ method: "POST" })
 
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
     const { assessEligibility } = await import("./eligibility");
+    const { redirectHopEvents } = await import("./redirect-audit");
     const result = await fetchSource(data.url);
+
+    // Every hop — followed or refused — is auditable, before any other outcome
+    // is recorded.
+    const hopEvents = redirectHopEvents(data.missionId, data.url, result.hops);
+    if (hopEvents.length) {
+      await adminEmitEvents(hopEvents, { actorUserId: context.userId });
+    }
 
     if (!result.ok || !result.hash) {
       await adminEmitEvents(
