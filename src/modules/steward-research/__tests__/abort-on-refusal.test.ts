@@ -168,13 +168,16 @@ describe("abort on refusal: the operation is cancelled, not merely returned", ()
   it("refuses the origin before any network I/O at all", async () => {
     const trace = serveTraced({});
 
-    const result = await fetchSource("http://169.254.169.254/latest/meta-data/");
+    // The origin is rejected before the controller is even armed, so the
+    // refusal surfaces as a throw rather than a cancelled operation.
+    await expect(
+      fetchSource("http://169.254.169.254/latest/meta-data/"),
+    ).rejects.toThrow(/refused/i);
 
-    expect(result.ok).toBe(false);
-    expect(result.error).toMatch(/refused/i);
     // Not a single request was issued, so there is nothing to cancel.
     expect(trace.calls).toEqual([]);
   });
+
 });
 
 // --------------------------------- 2. Success and abort-state interaction
