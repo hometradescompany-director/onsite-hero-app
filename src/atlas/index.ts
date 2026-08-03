@@ -19,6 +19,10 @@ export {
   detectNexuses, hubVitality, coreGaps,
 } from "./genesis";
 export type { ProjectionNode, ProjectionRelation, HubCandidate, Nexus, HubVitality } from "./genesis";
+export {
+  buildProjectionTree, buildAllProjectionTrees, unownedSystems,
+} from "./projection-tree";
+export type { ProjectionTree, ProjectionTreeNode, ProjectionNodeKind } from "./projection-tree";
 export { useActiveHub } from "./hooks/useActiveHub";
 
 export { HTC_HUB } from "./industries/htc";
