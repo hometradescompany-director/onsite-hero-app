@@ -245,14 +245,51 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
           >
             <Globe className="h-3.5 w-3.5 inline mr-1" /> Register source
           </button>
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {sources.map((s) => (
-              <li key={s.id} className="flex items-center gap-2 text-xs">
-                <span className="truncate flex-1">{s.publisher || s.url}</span>
-                <span className="text-[10px] text-muted-foreground">{s.provenance_mode}</span>
+              <li key={s.id} className="rounded-xl border border-border/60 bg-background/40 p-2.5 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="truncate flex-1">{s.publisher || s.title || s.url}</span>
+                  <span className="text-[10px] text-muted-foreground">{s.provenance_mode}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Chip tone={s.eligibility === "eligible" ? "good" : s.eligibility === "restricted" ? "warn" : "bad"}>
+                    {s.eligibility}
+                  </Chip>
+                  <Chip tone={s.format_eligible ? "neutral" : "bad"}>{s.format_kind ?? "unknown format"}</Chip>
+                  <Chip tone={s.license_eligible ? "good" : "warn"}>
+                    {s.license_id ? `licence: ${s.license_id}` : "licence: undeclared"}
+                  </Chip>
+                  <Chip
+                    tone={
+                      s.fingerprint_status === "verified" ? "good"
+                      : s.fingerprint_status === "unverified" ? "neutral" : "bad"
+                    }
+                  >
+                    <ShieldCheck className="h-3 w-3 inline mr-0.5" />
+                    {s.fingerprint_status}
+                  </Chip>
+                  <button
+                    className="rounded-full border border-border px-2 py-0.5 text-[10px] hover:bg-accent disabled:opacity-40"
+                    disabled={verifyM.isPending}
+                    onClick={() => verifyM.mutate({ sourceId: s.id })}
+                  >
+                    Verify fingerprint
+                  </button>
+                </div>
+                {s.eligibility_reason && (
+                  <p className="text-[10px] text-muted-foreground leading-snug">{s.eligibility_reason}</p>
+                )}
+                {s.content_hash && (
+                  <p className="font-mono text-[10px] text-muted-foreground/70 truncate">
+                    {s.fingerprint_algo}:{s.content_hash}
+                    {s.fingerprint_verified_at ? ` · checked ${new Date(s.fingerprint_verified_at).toLocaleString()}` : ""}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
+
         </HtcCard>
       </section>
 
