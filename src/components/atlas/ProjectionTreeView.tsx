@@ -34,17 +34,22 @@ function TreeRow({
   node,
   expanded,
   onToggle,
+  onSelect,
+  selectedId,
   last,
 }: {
   node: ProjectionTreeNode;
   expanded: Set<string>;
   onToggle: (id: string) => void;
+  onSelect: (id: string) => void;
+  selectedId: string | null;
   last: boolean;
 }) {
   const meta = KIND_META[node.kind];
   const Icon = meta.icon;
   const open = expanded.has(node.id);
   const hasKids = node.children.length > 0;
+  const selected = selectedId === node.id;
 
   return (
     <li className="relative pl-5">
@@ -59,54 +64,62 @@ function TreeRow({
       <span aria-hidden className="absolute left-0 top-[22px] h-px w-4 bg-border/60" />
 
       <div className="py-1">
-        <button
-          type="button"
-          onClick={() => hasKids && onToggle(node.id)}
+        <div
           className={cn(
-            "w-full text-left rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm px-3 py-2.5 transition",
-            hasKids && "hover:border-primary/40 hover:bg-card/70",
+            "flex items-start rounded-xl border bg-card/40 backdrop-blur-sm transition",
+            selected ? "border-primary/60 bg-card/70" : "border-border/50",
           )}
         >
-          <div className="flex items-start gap-2">
-            <span className={cn("shrink-0 grid place-items-center h-6 w-6 rounded-lg border", meta.tone)}>
-              <Icon className="h-3.5 w-3.5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <p className="text-[12.5px] font-semibold leading-tight capitalize">{node.label}</p>
-                {node.badge && (
-                  <span
-                    className={cn(
-                      "text-[8.5px] uppercase tracking-wider px-1.5 py-0.5 rounded border",
-                      BADGE_TONE[node.badge] ?? "text-muted-foreground border-border/60 bg-muted/30",
-                    )}
-                  >
-                    {node.badge}
-                  </span>
+          <button
+            type="button"
+            onClick={() => onSelect(node.id)}
+            aria-label={`Open details for ${node.label}`}
+            className="min-w-0 flex-1 text-left px-3 py-2.5 rounded-l-xl hover:bg-card/60 transition"
+          >
+            <div className="flex items-start gap-2">
+              <span className={cn("shrink-0 grid place-items-center h-6 w-6 rounded-lg border", meta.tone)}>
+                <Icon className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="text-[12.5px] font-semibold leading-tight capitalize">{node.label}</p>
+                  {node.badge && (
+                    <span
+                      className={cn(
+                        "text-[8.5px] uppercase tracking-wider px-1.5 py-0.5 rounded border",
+                        BADGE_TONE[node.badge] ?? "text-muted-foreground border-border/60 bg-muted/30",
+                      )}
+                    >
+                      {node.badge}
+                    </span>
+                  )}
+                </div>
+                {node.owns && (
+                  <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">{node.owns}</p>
+                )}
+                <p className="text-[10.5px] text-muted-foreground/70 leading-snug mt-1 italic">
+                  {node.derivation}
+                </p>
+                {hasKids && !open && (
+                  <p className="text-[9.5px] uppercase tracking-wider text-muted-foreground/70 mt-1.5">
+                    generates {node.children.length}
+                  </p>
                 )}
               </div>
-              {node.owns && (
-                <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">{node.owns}</p>
-              )}
-              <p className="text-[10.5px] text-muted-foreground/70 leading-snug mt-1 italic">
-                {node.derivation}
-              </p>
             </div>
-            {hasKids && (
-              <ChevronRight
-                className={cn(
-                  "shrink-0 h-4 w-4 text-muted-foreground transition-transform mt-0.5",
-                  open && "rotate-90",
-                )}
-              />
-            )}
-          </div>
-          {hasKids && !open && (
-            <p className="text-[9.5px] uppercase tracking-wider text-muted-foreground/70 mt-1.5 pl-8">
-              generates {node.children.length}
-            </p>
+          </button>
+          {hasKids && (
+            <button
+              type="button"
+              onClick={() => onToggle(node.id)}
+              aria-label={open ? `Collapse ${node.label}` : `Expand ${node.label}`}
+              aria-expanded={open}
+              className="shrink-0 self-stretch px-2.5 rounded-r-xl text-muted-foreground hover:text-foreground hover:bg-card/60 transition"
+            >
+              <ChevronRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} />
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
       {hasKids && open && (
@@ -117,6 +130,8 @@ function TreeRow({
               node={c}
               expanded={expanded}
               onToggle={onToggle}
+              onSelect={onSelect}
+              selectedId={selectedId}
               last={i === node.children.length - 1}
             />
           ))}
@@ -125,6 +140,7 @@ function TreeRow({
     </li>
   );
 }
+
 
 export function ProjectionTreeView({ hubId }: { hubId: string }) {
   const tree = useMemo(() => buildProjectionTree(hubId), [hubId]);
