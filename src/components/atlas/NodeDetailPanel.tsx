@@ -78,10 +78,24 @@ export function NodeDetailPanel({
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
   const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
+  const validation = useMemo(
+    () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
+    [tree, nodeId, detail],
+  );
 
   const copyDerivation = async (format: "json" | "pretty" | "link") => {
     if (!nodeId) return;
-    const snippet = buildDerivationSnippet(tree, nodeId);
+    const check = validateNodeDerivation(tree, nodeId);
+    if (!check.ok) {
+      toast.error("Derivation failed validation", {
+        description: `${check.errors.length} invalid field${check.errors.length === 1 ? "" : "s"}: ${check.errors
+          .slice(0, 3)
+          .map((i) => i.path)
+          .join(", ")}`,
+      });
+      return;
+    }
+    const snippet = check.snippet;
     if (!snippet) return;
 
     let text: string | undefined;
@@ -103,6 +117,10 @@ export function NodeDetailPanel({
     }
     if (!text) return;
 
+    if (check.warnings.length) {
+      description += ` ${check.warnings.length} warning${check.warnings.length === 1 ? "" : "s"}.`;
+    }
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(format);
@@ -115,6 +133,13 @@ export function NodeDetailPanel({
 
   const handleDownload = () => {
     if (!nodeId) return;
+    const check = validateNodeDerivation(tree, nodeId);
+    if (!check.ok) {
+      toast.error("Derivation failed validation", {
+        description: "Fix the highlighted fields before exporting.",
+      });
+      return;
+    }
     const result = downloadDerivationJson(tree, nodeId);
     if (result.ok) {
       toast.success("Derivation downloaded", { description: result.filename });
@@ -122,6 +147,7 @@ export function NodeDetailPanel({
       toast.error("Download failed", { description: result.reason });
     }
   };
+
 
   return (
     <Sheet open={Boolean(detail)} onOpenChange={(o) => !o && onClose()}>
