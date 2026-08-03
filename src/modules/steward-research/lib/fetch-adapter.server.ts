@@ -309,7 +309,13 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       hops,
     };
   } catch (err) {
+    // A refusal must cancel, not merely return. Aborting the shared controller
+    // tears down the still-open response stream of the hop that triggered the
+    // refusal and guarantees no further request can be issued on this
+    // operation — the signal is already aborted before any I/O could start.
+    if (!controller.signal.aborted) controller.abort();
     return {
+
       ok: false,
       status: null,
       contentType: null,
