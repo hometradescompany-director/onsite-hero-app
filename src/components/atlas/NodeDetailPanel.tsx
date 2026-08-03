@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { validateNodeDerivation } from "@/atlas/derivation-schema";
 import type { DerivationIssue } from "@/atlas/derivation-schema";
+import { TraceGraphView } from "@/components/atlas/TraceGraphView";
 
 type CopyFormat = "json" | "pretty" | "markdown" | "link";
 
@@ -401,6 +402,8 @@ export function NodeDetailPanel({
                 ))}
               </ol>
             </div>
+
+            {nodeId && <TraceGraphView tree={tree} nodeId={nodeId} onSelect={onSelect} />}
 
             <div className="space-y-3">
               <LinkGroup title="Domains" links={detail.links.domains} onSelect={onSelect} />
