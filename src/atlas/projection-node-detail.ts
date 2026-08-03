@@ -436,9 +436,26 @@ export function formatDerivationText(tree: ProjectionTree, nodeId: string): stri
     lines.push(rule(52));
     populated.forEach(([title, group]) => {
       lines.push(`${title}:`);
-      group.forEach((l) => lines.push(`  • ${l.label} — ${l.relation}`));
+      group.forEach((l) => {
+        lines.push(`  • ${l.label} — ${l.relation}`);
+        lines.push(`      id: ${l.nodeId ?? "(not generated in this tree)"}`);
+        if (l.nodeId) {
+          lines.push(`      trace: ${SHARE_TRACE_PATH}?hub=${snippet.hub.id}&node=${encodeURIComponent(l.nodeId)}`);
+        }
+      });
     });
+
+    const traceable = populated.flatMap(([, g]) => g).filter((l) => l.nodeId);
+    if (traceable.length) {
+      lines.push("");
+      lines.push("SOURCE INDEX");
+      lines.push(rule(52));
+      const pad = Math.max(...traceable.map((l) => (l.nodeId as string).length));
+      traceable.forEach((l) => lines.push(`${(l.nodeId as string).padEnd(pad)}  ${l.label}`));
+    }
   }
+
+
 
   lines.push("");
   lines.push(`Generated ${snippet.generatedAt} · projection only, derived at render time.`);
