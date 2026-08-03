@@ -316,6 +316,36 @@ function HubGenesisPage() {
           </section>
         )}
 
+        {lens === "tree" && (
+          <section>
+            <SectionHeader
+              eyebrow="Recursive generation"
+              title="Projection tree"
+              action={
+                <div className="flex gap-1">
+                  {INDUSTRY_HUBS.map((h) => (
+                    <button
+                      key={h.id}
+                      onClick={() => setTreeHubId(h.id)}
+                      aria-label={h.shortName}
+                      className={cn(
+                        "grid place-items-center h-7 w-7 rounded-lg border transition",
+                        treeHubId === h.id
+                          ? hubAccentClass(h.accent)
+                          : "border-border/60 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <HubIcon hubId={h.id} className="h-3.5 w-3.5" />
+                    </button>
+                  ))}
+                </div>
+              }
+            />
+            <ProjectionTreeView hubId={treeHubId} />
+          </section>
+        )}
+
+
         <section>
           <SectionHeader eyebrow="Directional" title="Projection questions" />
           <HtcCard variant="quiet" className="p-4 space-y-2">
