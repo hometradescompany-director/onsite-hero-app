@@ -11,6 +11,8 @@ import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc"
 import { HubIcon, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import { ProjectionTreeView } from "@/components/atlas/ProjectionTreeView";
 import { NexusCoreCard } from "@/components/atlas/NexusCoreCard";
+import { IncubationWorkflowCard } from "@/components/atlas/IncubationWorkflowCard";
+import { incubationQueue, incubationSummary, PHASE_ORDER, PHASE_LABEL } from "@/atlas/incubation";
 import { detectNexusCores } from "@/atlas/nexus";
 import { INDUSTRY_HUBS } from "@/atlas";
 import {
