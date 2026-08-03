@@ -81,13 +81,13 @@ export function NodeDetailPanel({
   onClose: () => void;
 }) {
   const detail = nodeId ? describeNode(tree, nodeId) : undefined;
-  const [copied, setCopied] = useState<"json" | "pretty" | "link" | null>(null);
+  const [copied, setCopied] = useState<CopyFormat | null>(null);
   const validation = useMemo(
     () => (nodeId && detail ? validateNodeDerivation(tree, nodeId) : null),
     [tree, nodeId, detail],
   );
 
-  const copyDerivation = async (format: "json" | "pretty" | "link") => {
+  const copyDerivation = async (format: CopyFormat) => {
     if (!nodeId) return;
     const check = validateNodeDerivation(tree, nodeId);
     if (!check.ok) {
@@ -116,10 +116,15 @@ export function NodeDetailPanel({
     } else if (format === "pretty") {
       text = formatDerivationText(tree, nodeId);
       title = "Derivation copied as text";
+    } else if (format === "markdown") {
+      text = formatDerivationMarkdown(tree, nodeId);
+      title = "Derivation copied as Markdown";
+      description = `Ready to paste into docs or a ticket. ${description}`;
     } else {
       text = JSON.stringify(snippet, null, 2);
     }
     if (!text) return;
+
 
     if (check.warnings.length) {
       description += ` ${check.warnings.length} warning${check.warnings.length === 1 ? "" : "s"}.`;
