@@ -20,10 +20,10 @@ export default defineConfig({
       // Ratchet floor pinned to the current measured baseline. CI fails if
       // coverage drops below it; raise these numbers as coverage improves.
       thresholds: {
-        lines: 82,
-        functions: 73,
-        statements: 74,
-        branches: 66,
+        lines: 85,
+        functions: 74,
+        statements: 78,
+        branches: 69,
       },
     },
   },

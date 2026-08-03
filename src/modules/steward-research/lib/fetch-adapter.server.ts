@@ -6,6 +6,8 @@
 
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 15_000;
+/** Redirect hops we are willing to follow before refusing the chain. */
+export const MAX_REDIRECTS = 5;
 
 const BLOCKED_HOST_PATTERNS = [
   /^localhost$/i,
@@ -57,19 +59,65 @@ async function sha256Hex(input: string): Promise<string> {
     .join("");
 }
 
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * Resolve one redirect hop into an absolute, admissible URL.
+ *
+ * Every hop is treated as a fresh retrieval target: it must satisfy the same
+ * SSRF rules as the origin URL, and a secure origin may never be downgraded to
+ * plaintext mid-chain (that would silently weaken the provenance of evidence).
+ */
+export function resolveRedirectTarget(from: URL, location: string | null): URL {
+  if (!location || !location.trim()) {
+    throw new Error("Refused: redirect response carried no Location header.");
+  }
+  let next: URL;
+  try {
+    next = new URL(location, from);
+  } catch {
+    throw new Error("Refused: redirect Location is not a valid URL.");
+  }
+  // assertSafeUrl enforces scheme and private-host rules on the hop itself.
+  assertSafeUrl(next.toString());
+  if (from.protocol === "https:" && next.protocol === "http:") {
+    throw new Error("Refused: redirect downgrades https to http.");
+  }
+  return next;
+}
+
 export async function fetchSource(raw: string): Promise<FetchResult> {
-  const url = assertSafeUrl(raw);
+  const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url.toString(), {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
-    });
-    // Re-validate the final URL after redirects.
-    assertSafeUrl(res.url || url.toString());
+    let current = origin;
+    const seen = new Set<string>([current.toString()]);
+    let res: Response | null = null;
+
+    // Redirects are followed manually so each hop can be re-validated before
+    // any request is issued to it.
+    for (let hop = 0; ; hop++) {
+      res = await fetch(current.toString(), {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
+      });
+      if (!REDIRECT_STATUSES.has(res.status)) break;
+      if (hop >= MAX_REDIRECTS) {
+        throw new Error(`Refused: more than ${MAX_REDIRECTS} redirects.`);
+      }
+      const next = resolveRedirectTarget(current, res.headers.get("location"));
+      const key = next.toString();
+      if (seen.has(key)) throw new Error("Refused: redirect loop detected.");
+      seen.add(key);
+      current = next;
+    }
+
+    // Re-validate whatever the runtime reports as the final URL.
+    const finalUrl = res.url || current.toString();
+    assertSafeUrl(finalUrl);
 
     const contentType = res.headers.get("content-type");
     const raws = await res.text();
@@ -83,7 +131,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       hash,
       text,
       linkHeader: res.headers.get("link"),
-      finalUrl: res.url || url.toString(),
+      finalUrl,
     };
   } catch (err) {
     return {
@@ -103,6 +151,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
 }
 
 /** Crude title extraction so a source is identifiable without opening it. */
+
 export function extractTitle(html: string | null): string | null {
   if (!html) return null;
   const m = html.match(/<title[^>]*>([\s\S]{1,300}?)<\/title>/i);
