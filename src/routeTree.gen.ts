@@ -81,6 +81,7 @@ import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
+import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -457,6 +458,11 @@ const ApiPublicV1CapabilitiesRoute = ApiPublicV1CapabilitiesRouteImport.update({
   path: '/api/public/v1/capabilities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1ContextRoute = ApiPublicV1ContextRouteImport.update({
+  id: '/api/public/v1/context',
+  path: '/api/public/v1/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -577,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -659,6 +666,7 @@ export interface FileRoutesByTo {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -744,6 +752,7 @@ export interface FileRoutesById {
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -829,6 +838,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -911,6 +921,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -995,6 +1006,7 @@ export interface FileRouteTypes {
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
     | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1029,6 +1041,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
+  ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1537,6 +1550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1CapabilitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/context': {
+      id: '/api/public/v1/context'
+      path: '/api/public/v1/context'
+      fullPath: '/api/public/v1/context'
+      preLoaderRoute: typeof ApiPublicV1ContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -1786,6 +1806,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
+  ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
