@@ -31,6 +31,7 @@ import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
+import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
@@ -198,6 +199,11 @@ const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
 const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
   id: '/more/cost-review',
   path: '/more/cost-review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreDeviceEventsRoute = AppMoreDeviceEventsRouteImport.update({
+  id: '/more/device-events',
+  path: '/more/device-events',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreDevicesRoute = AppMoreDevicesRouteImport.update({
@@ -503,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
@@ -582,6 +589,7 @@ export interface FileRoutesByTo {
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
@@ -662,6 +670,7 @@ export interface FileRoutesById {
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
+  '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
@@ -743,6 +752,7 @@ export interface FileRouteTypes {
     | '/more/assemblies'
     | '/more/communications'
     | '/more/cost-review'
+    | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
     | '/more/intelligence'
@@ -822,6 +832,7 @@ export interface FileRouteTypes {
     | '/more/assemblies'
     | '/more/communications'
     | '/more/cost-review'
+    | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
     | '/more/intelligence'
@@ -901,6 +912,7 @@ export interface FileRouteTypes {
     | '/_app/more/assemblies'
     | '/_app/more/communications'
     | '/_app/more/cost-review'
+    | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/finance'
     | '/_app/more/intelligence'
@@ -1135,6 +1147,13 @@ declare module '@tanstack/react-router' {
       path: '/more/cost-review'
       fullPath: '/more/cost-review'
       preLoaderRoute: typeof AppMoreCostReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/device-events': {
+      id: '/_app/more/device-events'
+      path: '/more/device-events'
+      fullPath: '/more/device-events'
+      preLoaderRoute: typeof AppMoreDeviceEventsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/devices': {
@@ -1550,6 +1569,7 @@ interface AppRouteChildren {
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
+  AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
@@ -1606,6 +1626,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
+  AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
