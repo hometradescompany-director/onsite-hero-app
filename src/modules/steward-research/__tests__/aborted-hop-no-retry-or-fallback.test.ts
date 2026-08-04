@@ -273,10 +273,13 @@ describe("an aborted hop is never retried, even with mirrors on offer", () => {
     await fetchSource(hops[0]!, { signal: controller.signal });
 
     // Three addresses were available for every name; not one was tried as a
-    // fallback, and no name was resolved twice hunting for a better one.
+    // fallback. A name is resolved at most twice by design (origin admission
+    // and the hop-time rebinding re-check) and never again hunting for a
+    // better address, and no name past the abort is resolved at all.
     const counts = new Map<string, number>();
     for (const name of ledger.resolved) counts.set(name, (counts.get(name) ?? 0) + 1);
-    expect([...counts.values()].filter((n) => n > 1)).toEqual([]);
+    expect([...counts.values()].filter((n) => n > 2)).toEqual([]);
+    expect(ledger.resolved).not.toContain("hop3.example");
     expect(ledger.urls()).toEqual(hops.slice(0, 2));
     expectNoDialsAfterAbort(ledger);
   });
