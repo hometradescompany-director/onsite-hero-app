@@ -239,7 +239,7 @@ describe("no bytes written when the refusal lands after the hop is prepared", ()
   });
 
   it("writes nothing when the Location header is malformed or absent", async () => {
-    for (const location of ["", "http://[bad", "::::"]) {
+    for (const location of ["", "   ", "http://[bad"]) {
       const wire = serveWire({
         "https://a.example/start": () =>
           new Response("<html>redirecting</html>", {
