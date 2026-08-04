@@ -141,8 +141,9 @@ function makeWire(
 
     wire.dials.push(url);
     if (signal?.aborted) trip();
-    if (wire.frozen) {
-      // A frozen wire accepts nothing: not a header, not a byte.
+    if (wire.frozen && signal?.aborted) {
+      // A frozen wire accepts nothing from the aborted operation: not a
+      // header, not a byte. Unrelated operations keep their own signal.
       throw signal?.reason ?? new Error("wire frozen");
     }
 
