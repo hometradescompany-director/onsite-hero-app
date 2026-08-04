@@ -176,13 +176,14 @@ describe("redirect retry emits no span for hops it never took", () => {
     expect(events).toHaveLength(result.hops.length);
     events.forEach((event, index) => {
       const hop = result.hops[index]!;
-      expect(event.payload.hopIndex).toBe(index);
+      const payload = event.payload!;
+      expect(payload.hopIndex).toBe(index);
       if (hop.outcome === "refused") {
         expect(event.name).toBe(REDIRECT_REFUSED_EVENT);
-        expect(event.payload.reason).toBeTruthy();
+        expect(payload.reason).toBeTruthy();
       } else {
         expect(event.name).toBe(REDIRECT_FOLLOWED_EVENT);
-        expect(event.payload.reason).toBeNull();
+        expect(payload.reason).toBeNull();
       }
     });
     // At most one refusal, and if present it terminates the trail.
