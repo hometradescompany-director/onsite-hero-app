@@ -84,8 +84,10 @@ export interface TrustReading extends FreshnessReading {
 export function deriveTrust(
   device: Pick<DeviceRow, "kind" | "last_seen_at" | "status" | "capabilities">,
   now: Date = new Date(),
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
 ): TrustReading {
-  const freshness = deriveFreshness(device, now);
+  const freshness = deriveFreshness(device, now, policies);
+
   const hasCapabilities = Array.isArray(device.capabilities) && device.capabilities.length > 0;
 
   const deny = (standing: TrustStanding, reason: string): TrustReading => ({
