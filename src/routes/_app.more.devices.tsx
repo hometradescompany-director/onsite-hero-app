@@ -15,7 +15,9 @@ import {
   deriveTrust, summariseFleet, formatAge,
   type DeviceRow, type Liveness, type TrustStanding,
 } from "@/modules/devices";
+import { DEFAULT_POLICIES, listLivenessPolicies, type LivenessPolicyMap } from "@/modules/devices";
 import { DecayAuditLog } from "@/modules/devices/components/DecayAuditLog";
+import { LivenessThresholdSettings } from "@/modules/devices/components/LivenessThresholdSettings";
 
 
 export const Route = createFileRoute("/_app/more/devices")({
@@ -58,6 +60,7 @@ function DevicesConsole() {
   const doTrust = useServerFn(trustDevice);
   const doRevoke = useServerFn(revokeDevice);
   const sweep = useServerFn(sweepDeviceLiveness);
+  const fetchPolicies = useServerFn(listLivenessPolicies);
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Liveness | "all">("all");
 
@@ -80,15 +83,22 @@ function DevicesConsole() {
   });
 
 
+  const policyQuery = useQuery({
+    queryKey: ["devices.liveness.policies"],
+    queryFn: () => fetchPolicies(),
+    staleTime: 60_000,
+  });
+  const policies = (policyQuery.data?.policies ?? DEFAULT_POLICIES) as LivenessPolicyMap;
+
   const rows = useMemo(() => (devices.data?.rows ?? []) as DeviceRow[], [devices.data]);
   const now = new Date();
-  const fleet = useMemo(() => summariseFleet(rows, new Date()), [rows]);
+  const fleet = useMemo(() => summariseFleet(rows, new Date(), policies), [rows, policies]);
 
   const readings = useMemo(
-    () => rows.map((row) => ({ row, trust: deriveTrust(row, now) }))
+    () => rows.map((row) => ({ row, trust: deriveTrust(row, now, policies) }))
       .sort((a, b) => (b.trust.ageSeconds ?? Infinity) - (a.trust.ageSeconds ?? Infinity)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows],
+    [rows, policies],
   );
 
   const visible = filter === "all" ? readings : readings.filter((r) => r.trust.liveness === filter);
@@ -216,6 +226,8 @@ function DevicesConsole() {
           </HtcCard>
         ))}
       </div>
+
+      <LivenessThresholdSettings />
 
       <DecayAuditLog />
     </div>

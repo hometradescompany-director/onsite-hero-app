@@ -8,28 +8,17 @@
 // `now` is always passed in so the derivation is testable and replayable.
 
 import type { DeviceKind, DeviceRow, DeviceStatus } from "../types";
+import {
+  DEFAULT_POLICIES,
+  policyFor,
+  type LivenessPolicyMap,
+} from "./thresholds";
 
 /** How alive the device is, derived only from heartbeat recency. */
 export type Liveness = "live" | "idle" | "stale" | "silent" | "never_seen";
 
 /** How much the Hub may rely on the device, derived from all three inputs. */
 export type TrustStanding = "trusted" | "provisional" | "degraded" | "untrusted";
-
-/** Seconds a device of this kind may go quiet before it is no longer `live`. */
-const EXPECTED_INTERVAL_S: Record<DeviceKind | "unknown", number> = {
-  sensor: 300,        // 5 min — chatty by nature
-  wearable: 900,      // 15 min
-  ar_glasses: 900,
-  mobile: 3_600,      // 1 h — sleeps aggressively
-  tablet: 3_600,
-  desktop: 14_400,    // 4 h
-  other: 3_600,
-  unknown: 3_600,
-};
-
-/** Multiples of the expected interval that define each rung of the ladder. */
-const IDLE_FACTOR = 3;
-const STALE_FACTOR = 12;
 
 export interface FreshnessReading {
   liveness: Liveness;
@@ -41,16 +30,21 @@ export interface FreshnessReading {
   overdueFactor: number | null;
 }
 
-export function expectedIntervalSeconds(kind: DeviceKind | null): number {
-  return EXPECTED_INTERVAL_S[kind ?? "unknown"] ?? EXPECTED_INTERVAL_S.unknown;
+export function expectedIntervalSeconds(
+  kind: DeviceKind | null,
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
+): number {
+  return policyFor(kind, policies).expectedIntervalSeconds;
 }
 
 /** Pure: derive heartbeat freshness for one device at a given instant. */
 export function deriveFreshness(
   device: Pick<DeviceRow, "kind" | "last_seen_at">,
   now: Date = new Date(),
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
 ): FreshnessReading {
-  const expected = expectedIntervalSeconds(device.kind);
+  const policy = policyFor(device.kind, policies);
+  const expected = policy.expectedIntervalSeconds;
 
   if (!device.last_seen_at) {
     return { liveness: "never_seen", ageSeconds: null, expectedIntervalSeconds: expected, overdueFactor: null };
@@ -67,12 +61,13 @@ export function deriveFreshness(
 
   const liveness: Liveness =
     overdueFactor <= 1 ? "live"
-    : overdueFactor <= IDLE_FACTOR ? "idle"
-    : overdueFactor <= STALE_FACTOR ? "stale"
+    : overdueFactor <= policy.idleFactor ? "idle"
+    : overdueFactor <= policy.staleFactor ? "stale"
     : "silent";
 
   return { liveness, ageSeconds, expectedIntervalSeconds: expected, overdueFactor };
 }
+
 
 export interface TrustReading extends FreshnessReading {
   standing: TrustStanding;
@@ -89,8 +84,10 @@ export interface TrustReading extends FreshnessReading {
 export function deriveTrust(
   device: Pick<DeviceRow, "kind" | "last_seen_at" | "status" | "capabilities">,
   now: Date = new Date(),
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
 ): TrustReading {
-  const freshness = deriveFreshness(device, now);
+  const freshness = deriveFreshness(device, now, policies);
+
   const hasCapabilities = Array.isArray(device.capabilities) && device.capabilities.length > 0;
 
   const deny = (standing: TrustStanding, reason: string): TrustReading => ({
@@ -131,13 +128,18 @@ export interface FleetSummary {
 }
 
 /** Pure: fleet-level roll-up for the Devices console. */
-export function summariseFleet(devices: DeviceRow[], now: Date = new Date()): FleetSummary {
+export function summariseFleet(
+  devices: DeviceRow[],
+  now: Date = new Date(),
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
+): FleetSummary {
   const byLiveness: Record<Liveness, number> = { live: 0, idle: 0, stale: 0, silent: 0, never_seen: 0 };
   const byStanding: Record<TrustStanding, number> = { trusted: 0, provisional: 0, degraded: 0, untrusted: 0 };
   let needingAttention = 0;
 
   for (const d of devices) {
-    const t = deriveTrust(d, now);
+    const t = deriveTrust(d, now, policies);
+
     byLiveness[t.liveness] += 1;
     byStanding[t.standing] += 1;
     if (d.status !== "revoked" && (t.standing === "degraded" || t.standing === "provisional" || t.liveness === "silent")) {
