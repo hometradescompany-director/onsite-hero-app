@@ -189,7 +189,7 @@ export const suggestCandidates = createServerFn({ method: "GET" })
     await requireAdmin(context);
 
     const [{ data: users }, { data: kinds }, { data: thresholds }] = await Promise.all([
-      context.supabase.from("profiles").select("id, full_name, avatar_url"),
+      context.supabase.from("profiles").select("id, full_name, avatar_url, email"),
       context.supabase.from("steward_observation_kinds").select("event_name, weight, window_days").eq("is_active", true),
       context.supabase.from("steward_thresholds").select("standing, min_score").eq("is_active", true),
     ]);
@@ -215,14 +215,13 @@ export const suggestCandidates = createServerFn({ method: "GET" })
       });
 
       if (result.recommendation === "candidate" || result.recommendation === "ready") {
-        const { data: authUser } = await context.supabase.auth.admin.getUserById(user.id);
         const last = (observations ?? []).sort(
           (a, b) => new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime(),
         )[0];
         candidates.push({
           user_id: user.id,
           full_name: user.full_name,
-          email: authUser?.user?.email ?? null,
+          email: user.email ?? null,
           avatar_url: user.avatar_url,
           score: result.score,
           recommendation: result.recommendation,
