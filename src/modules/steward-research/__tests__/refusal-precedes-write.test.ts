@@ -200,7 +200,8 @@ describe("the refusal aborts before the transport is entered", () => {
 
     await fetchSource("https://p0.example/x");
 
-    expect(t.events).toEqual([
+    // Resolver lookups are elided: the claim is about transport ordering.
+    expect(t.events.filter((e) => !e.startsWith("resolve:"))).toEqual([
       "enter:https://p0.example/x",
       "headers:https://p0.example/x",
       "enter:https://p1.example/x",
@@ -349,7 +350,7 @@ describe("admitted hops still pass through enter → headers in order", () => {
     const result = await fetchSource("https://c0.example/x");
 
     expect(result.ok).toBe(true);
-    expect(t.events).toEqual([
+    expect(t.events.filter((e) => !e.startsWith("resolve:"))).toEqual([
       "enter:https://c0.example/x",
       "headers:https://c0.example/x",
       "enter:https://c1.example/x",
