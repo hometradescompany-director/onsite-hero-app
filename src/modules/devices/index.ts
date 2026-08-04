@@ -41,6 +41,16 @@ export {
   type SubscriptionRecord,
 } from "./lib/decay-audit";
 export { listDeviceDecayAudit } from "./lib/audit.functions";
+export {
+  classifyImpact,
+  impactWindows,
+  withinWindow,
+  attributeImpacts,
+  summariseImpacts,
+  type DecayImpact,
+  type DecayImpactWindow,
+  type ImpactKind,
+} from "./lib/decay-impact";
 export { useDecayStream, type DecayStreamState } from "./lib/use-decay-stream";
 export {
   TRANSITION_FROM_STATES,
