@@ -222,6 +222,20 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Could not request review"),
   });
 
+  const handleShare = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(evaluation.user_id)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Steward evaluation — ${evaluation.full_name ?? "candidate"}`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Share link copied", { description: "Stakeholders with access will open this exact evaluation." });
+    } catch {
+      toast.error("Could not share link", { description: url });
+    }
+  };
+
   const evidenceMutation = useMutation({
     mutationFn: () =>
       submitEvidenceFn({
