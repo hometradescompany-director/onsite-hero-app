@@ -148,12 +148,23 @@ function StewardInductionConsole() {
         <MetricCard label="Renounced" value={metrics.renounced} icon={<RotateCcw className="h-4 w-4" />} tone="danger" />
       </div>
 
+      <div className="mb-4">
+        <Link
+          to="/more/steward-evaluation"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+        >
+          <Gauge className="h-3.5 w-3.5" />
+          Open candidate evaluation
+        </Link>
+      </div>
+
       <FilterBar
         options={TABS.map((t) => ({ value: t.value, label: t.label }))}
         value={tab}
         onChange={(v) => setTab(v as Tab)}
         className="mb-6"
       />
+
 
       {isLoading ? (
         <LoadingState label="Loading induction console…" />
