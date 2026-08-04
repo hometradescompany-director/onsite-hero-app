@@ -107,7 +107,13 @@ function DevicesConsole() {
         <MetricCard label="Needs attention" value={String(fleet.needingAttention)} icon={AlertTriangle} />
       </div>
 
-      <SectionHeader title="Fleet" subtitle="Derived continuously from the last device.seen event" />
+      <div className="px-4 pt-6">
+        <SectionHeader
+          eyebrow="Derived from the last device.seen event"
+          title="Fleet"
+          live
+        />
+      </div>
 
       <div className="flex flex-wrap gap-2 px-4 pb-3">
         {FILTERS.map((f) => (
