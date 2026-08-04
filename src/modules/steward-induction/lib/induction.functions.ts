@@ -5,13 +5,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 import type {
+  CandidateEvaluation,
   CandidateView,
+  CriterionEvaluation,
+  EvaluableUser,
   StewardObservationKindRow,
   StewardObservationRow,
   StewardOathVersionRow,
   StewardStandingRow,
   StewardStandingValue,
   StewardThresholdRow,
+  ThresholdEvaluation,
 } from "../types";
 import { computeReadiness, DEFAULT_OATH_TEXT, DEFAULT_MEDIA_LINK } from "./readiness";
 
