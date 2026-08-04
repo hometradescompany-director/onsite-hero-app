@@ -518,6 +518,48 @@ export type Database = {
           },
         ]
       }
+      device_alert_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          kind: string | null
+          min_duration_seconds: number
+          min_overdue_factor: number | null
+          name: string
+          subscriber_user_ids: string[]
+          trigger: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          kind?: string | null
+          min_duration_seconds?: number
+          min_overdue_factor?: number | null
+          name: string
+          subscriber_user_ids?: string[]
+          trigger: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          kind?: string | null
+          min_duration_seconds?: number
+          min_overdue_factor?: number | null
+          name?: string
+          subscriber_user_ids?: string[]
+          trigger?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       device_liveness_policies: {
         Row: {
           created_at: string

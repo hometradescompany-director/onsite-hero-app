@@ -18,6 +18,7 @@ import {
 import { DEFAULT_POLICIES, listLivenessPolicies, type LivenessPolicyMap } from "@/modules/devices";
 import { DecayAuditLog } from "@/modules/devices/components/DecayAuditLog";
 import { LivenessThresholdSettings } from "@/modules/devices/components/LivenessThresholdSettings";
+import { DeviceAlertRules } from "@/modules/devices/components/DeviceAlertRules";
 
 
 export const Route = createFileRoute("/_app/more/devices")({
@@ -228,6 +229,9 @@ function DevicesConsole() {
       </div>
 
       <LivenessThresholdSettings />
+
+      <DeviceAlertRules />
+
 
       <DecayAuditLog />
     </div>
