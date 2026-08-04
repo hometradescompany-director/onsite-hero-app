@@ -21,4 +21,6 @@ export {
   revokeStewardStanding,
   listStewardStandings,
   getMyStewardStanding,
+  listEvaluableUsers,
+  evaluateCandidate,
 } from "./lib/induction.functions";

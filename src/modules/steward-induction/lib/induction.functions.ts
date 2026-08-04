@@ -5,13 +5,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 import type {
+  CandidateEvaluation,
   CandidateView,
+  CriterionEvaluation,
+  EvaluableUser,
   StewardObservationKindRow,
   StewardObservationRow,
   StewardOathVersionRow,
   StewardStandingRow,
   StewardStandingValue,
   StewardThresholdRow,
+  ThresholdEvaluation,
 } from "../types";
 import { computeReadiness, DEFAULT_OATH_TEXT, DEFAULT_MEDIA_LINK } from "./readiness";
 
@@ -435,3 +439,106 @@ export const getMyStewardStanding = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return (data ?? null) as StewardStandingRow | null;
   });
+
+// ---------------------------------------------------------------- evaluation
+
+export const listEvaluableUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context);
+    const [{ data: profiles }, { data: standings }] = await Promise.all([
+      context.supabase.from("profiles").select("id, full_name, avatar_url").order("full_name"),
+      context.supabase.from("steward_standing").select("user_id, standing"),
+    ]);
+    const standingMap = new Map((standings ?? []).map((s: any) => [s.user_id, s.standing]));
+    return (profiles ?? []).map((p: any) => ({
+      user_id: p.id,
+      full_name: p.full_name,
+      avatar_url: p.avatar_url,
+      standing: (standingMap.get(p.id) ?? null) as StewardStandingValue | null,
+    })) as EvaluableUser[];
+  });
+
+/**
+ * Full evaluation for one candidate: persisted standing, readiness score,
+ * per-signal pass/fail criteria, and the standing ladder with shortfalls.
+ */
+export const evaluateCandidate = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id?: string }) => ({ user_id: i.user_id ?? null }))
+  .handler(async ({ context, data }) => {
+    const uid = data.user_id ?? context.userId;
+    if (uid !== context.userId) await requireAdmin(context);
+
+    const [{ data: profile }, { data: standing }, { data: observations }, { data: kinds }, { data: thresholds }] =
+      await Promise.all([
+        context.supabase.from("profiles").select("id, full_name, avatar_url").eq("id", uid).maybeSingle(),
+        context.supabase.from("steward_standing").select("*").eq("user_id", uid).maybeSingle(),
+        context.supabase
+          .from("steward_observations")
+          .select("event_name, score_value, occurred_at")
+          .eq("user_id", uid)
+          .order("occurred_at", { ascending: false }),
+        context.supabase.from("steward_observation_kinds").select("*").eq("is_active", true).order("weight", { ascending: false }),
+        context.supabase.from("steward_thresholds").select("*").eq("is_active", true).order("min_score"),
+      ]);
+
+    const obs = (observations ?? []) as Pick<StewardObservationRow, "event_name" | "score_value" | "occurred_at">[];
+    const kindRows = (kinds ?? []) as StewardObservationKindRow[];
+    const thresholdRows = (thresholds ?? []) as StewardThresholdRow[];
+
+    const kindMap: Record<string, { weight: number; window_days: number | null }> = {};
+    for (const k of kindRows) kindMap[k.event_name] = { weight: k.weight, window_days: k.window_days };
+    const thresholdMap: Record<string, { min_score: number }> = {};
+    for (const t of thresholdRows) thresholdMap[t.standing] = { min_score: t.min_score };
+
+    const readiness = computeReadiness({ observations: obs, kinds: kindMap, thresholds: thresholdMap });
+
+    const now = Date.now();
+    const criteria: CriterionEvaluation[] = kindRows.map((k) => {
+      const mine = obs.filter((o) => o.event_name === k.event_name);
+      let inWindow = 0;
+      let expired = 0;
+      for (const o of mine) {
+        if (k.window_days != null && k.window_days > 0) {
+          const ageDays = (now - new Date(o.occurred_at).getTime()) / 86_400_000;
+          if (ageDays > k.window_days) { expired += 1; continue; }
+        }
+        inWindow += 1;
+      }
+      const last = mine[0]?.occurred_at ?? null;
+      return {
+        event_name: k.event_name,
+        description: k.description,
+        weight: k.weight,
+        window_days: k.window_days,
+        observation_count: inWindow,
+        expired_count: expired,
+        contribution: Number((readiness.contributions[k.event_name] ?? 0).toFixed(3)),
+        last_observed_at: last,
+        status: inWindow > 0 ? "passing" : mine.length > 0 ? "stale" : "missing",
+      };
+    });
+
+    const ladder: ThresholdEvaluation[] = thresholdRows.map((t) => ({
+      standing: t.standing,
+      min_score: t.min_score,
+      description: t.description,
+      met: readiness.score >= t.min_score,
+      shortfall: Number(Math.max(0, t.min_score - readiness.score).toFixed(3)),
+    }));
+
+    return {
+      user_id: uid,
+      full_name: (profile as any)?.full_name ?? null,
+      avatar_url: (profile as any)?.avatar_url ?? null,
+      standing: (standing ?? null) as StewardStandingRow | null,
+      readiness,
+      criteria,
+      ladder,
+      observation_count: obs.length,
+      last_observation_at: obs[0]?.occurred_at ?? null,
+      recent_observations: obs.slice(0, 12),
+    } satisfies CandidateEvaluation;
+  });
+

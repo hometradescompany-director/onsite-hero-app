@@ -2,7 +2,7 @@
 // Human projection of the steward_induction registry.
 // Threshold ritual, readiness scoring, oath acknowledgement, and induction.
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   XCircle,
   ScrollText,
+  Gauge,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -148,12 +149,23 @@ function StewardInductionConsole() {
         <MetricCard label="Renounced" value={metrics.renounced} icon={<RotateCcw className="h-4 w-4" />} tone="danger" />
       </div>
 
+      <div className="mb-4">
+        <Link
+          to="/more/steward-evaluation"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+        >
+          <Gauge className="h-3.5 w-3.5" />
+          Open candidate evaluation
+        </Link>
+      </div>
+
       <FilterBar
         options={TABS.map((t) => ({ value: t.value, label: t.label }))}
         value={tab}
         onChange={(v) => setTab(v as Tab)}
         className="mb-6"
       />
+
 
       {isLoading ? (
         <LoadingState label="Loading induction console…" />

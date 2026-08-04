@@ -118,3 +118,50 @@ export interface StewardRosterView {
   inducted_by_name: string | null;
   revoked_at: string | null;
 }
+
+/** One weighted signal, evaluated against the evidence a user has accumulated. */
+export interface CriterionEvaluation {
+  event_name: string;
+  description: string | null;
+  weight: number;
+  window_days: number | null;
+  /** Observations inside the window (the ones that actually count). */
+  observation_count: number;
+  /** Observations recorded but expired out of the window. */
+  expired_count: number;
+  contribution: number;
+  last_observed_at: string | null;
+  status: "passing" | "stale" | "missing";
+}
+
+/** One rung of the standing ladder, evaluated against the current score. */
+export interface ThresholdEvaluation {
+  standing: StewardStandingValue;
+  min_score: number;
+  description: string | null;
+  met: boolean;
+  /** Points still required to reach this rung (0 when met). */
+  shortfall: number;
+}
+
+export interface CandidateEvaluation {
+  user_id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  /** Persisted standing row, if the user has one. */
+  standing: StewardStandingRow | null;
+  readiness: ReadinessResult;
+  criteria: CriterionEvaluation[];
+  ladder: ThresholdEvaluation[];
+  observation_count: number;
+  last_observation_at: string | null;
+  recent_observations: Pick<StewardObservationRow, "event_name" | "score_value" | "occurred_at">[];
+}
+
+export interface EvaluableUser {
+  user_id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  standing: StewardStandingValue | null;
+}
+
