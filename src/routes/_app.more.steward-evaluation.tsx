@@ -61,6 +61,7 @@ import {
   type CriterionEvaluation,
   type EvaluableUser,
   type EvidenceTimelineEntry,
+  type ThresholdEvaluation,
 } from "@/modules/steward-induction";
 
 
@@ -378,6 +379,11 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
         />
       </div>
 
+      {/* Score breakdown */}
+      <ScoreBreakdown criteria={criteria} score={readiness.score} nextRung={nextRung ?? null} />
+
+
+
       {/* Standing ladder */}
       <section>
         <h2 className="text-sm font-semibold mb-2">Standing ladder</h2>
@@ -648,6 +654,131 @@ function EvidenceTimeline({ entries }: { entries: EvidenceTimelineEntry[] }) {
         Showing {rows.length} of {entries.length} observations. Expired evidence is preserved — history is never
         discarded, it simply stops scoring.
       </p>
+    </section>
+  );
+}
+
+function ScoreBreakdown({
+  criteria,
+  score,
+  nextRung,
+}: {
+  criteria: CriterionEvaluation[];
+  score: number;
+  nextRung: ThresholdEvaluation | null;
+}) {
+  const contributing = useMemo(
+    () => criteria.filter((c) => c.contribution > 0).sort((a, b) => b.contribution - a.contribution),
+    [criteria],
+  );
+
+  const blockers = useMemo(
+    () =>
+      criteria
+        .filter((c) => c.status !== "passing")
+        // Weight is the points a single fresh observation would restore.
+        .sort((a, b) => b.weight - a.weight || a.event_name.localeCompare(b.event_name)),
+    [criteria],
+  );
+
+  const max = contributing[0]?.contribution ?? 0;
+  const recoverable = blockers.reduce((sum, c) => sum + c.weight, 0);
+
+  if (criteria.length === 0) return null;
+
+  return (
+    <section className="surface rounded-2xl border border-border p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold">How this score is made</h2>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            {contributing.length} of {criteria.length} signals are contributing {score.toFixed(1)} points.
+          </p>
+        </div>
+        {nextRung && (
+          <StatusPill tone={nextRung.shortfall <= recoverable ? "warning" : "danger"}>
+            +{nextRung.shortfall} to {nextRung.standing}
+          </StatusPill>
+        )}
+      </div>
+
+      {contributing.length === 0 ? (
+        <p className="text-xs text-muted-foreground mt-3">
+          No signal is contributing yet. Every criterion below is a blocker.
+        </p>
+      ) : (
+        <div className="space-y-2 mt-3">
+          {contributing.map((c) => {
+            const share = score > 0 ? (c.contribution / score) * 100 : 0;
+            const pct = max > 0 ? (c.contribution / max) * 100 : 0;
+            return (
+              <div key={c.event_name}>
+                <div className="flex items-baseline justify-between gap-2 text-[11px]">
+                  <span className="truncate text-foreground">{c.event_name}</span>
+                  <span className="tabular-nums text-muted-foreground shrink-0">
+                    {c.observation_count} × {c.weight} = {c.contribution.toFixed(1)} pts · {share.toFixed(0)}%
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 rounded-full bg-secondary overflow-hidden">
+                  <div className="h-full rounded-full bg-primary/70" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="mt-4 border-t border-border pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold inline-flex items-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 text-warning" />
+            Top blockers
+          </h3>
+          <span className="text-[11px] text-muted-foreground tabular-nums">
+            {recoverable.toFixed(1)} pts recoverable
+          </span>
+        </div>
+
+        {blockers.length === 0 ? (
+          <p className="text-[11px] text-muted-foreground mt-2 inline-flex items-center gap-1.5">
+            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+            Every signal is passing — nothing is holding this candidate back.
+          </p>
+        ) : (
+          <ul className="space-y-2 mt-2">
+            {blockers.slice(0, 5).map((c, i) => (
+              <li key={c.event_name} className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium truncate">
+                    <span className="text-muted-foreground tabular-nums mr-1.5">{i + 1}.</span>
+                    {c.event_name}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {c.status === "stale"
+                      ? `${c.expired_count} observation${c.expired_count === 1 ? "" : "s"} aged out of the ${c.window_days}-day window`
+                      : "Never observed"}
+                    {c.last_observed_at
+                      ? ` · last ${new Date(c.last_observed_at).toLocaleDateString()}`
+                      : ""}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <StatusPill tone={STATUS_TONE[c.status]}>{STATUS_LABEL[c.status]}</StatusPill>
+                  <p className="text-[11px] text-muted-foreground tabular-nums mt-1">+{c.weight} pts</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {nextRung && blockers.length > 0 && (
+          <p className="text-[11px] text-muted-foreground mt-3 leading-relaxed">
+            {nextRung.shortfall <= recoverable
+              ? `Clearing these blockers would cover the ${nextRung.shortfall} points still needed for ${nextRung.standing}.`
+              : `Even clearing every blocker leaves ${(nextRung.shortfall - recoverable).toFixed(1)} points short of ${nextRung.standing}; more observations of passing signals are needed too.`}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
