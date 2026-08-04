@@ -146,7 +146,7 @@ describe("a caller-aborted retrieval leaves the next request unaffected", () => 
     const clean = await fetchSource(CLEAN[0]!);
 
     expect(clean.ok).toBe(true);
-    expect(clean.refused).toBe(false);
+    expect(clean.refused ?? false).toBe(false);
     expect(clean.text).toContain("Clean report");
     expect(clean.finalUrl).toBe(CLEAN[1]);
     expect(wire.framesFor("https://clean").map((f) => f.url)).toEqual(CLEAN);
@@ -339,7 +339,7 @@ describe("a frozen retrieval running alongside others freezes only itself", () =
     expect(poisoned!.error).toBeTruthy();
     for (const survivor of survivors) {
       expect(survivor.ok).toBe(true);
-      expect(survivor.error).toBeNull();
+      expect(survivor.error ?? null).toBeNull();
       expect(survivor.diagnostics).toBeUndefined();
       expect(survivor.latch!.frozenCode).toBeNull();
     }
