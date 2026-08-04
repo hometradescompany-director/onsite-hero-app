@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
+
 import { toast } from "sonner";
 
 function safeNext(value: unknown): string | undefined {
