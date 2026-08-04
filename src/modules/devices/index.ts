@@ -41,6 +41,7 @@ export {
   type SubscriptionRecord,
 } from "./lib/decay-audit";
 export { listDeviceDecayAudit } from "./lib/audit.functions";
+export { useDecayStream, type DecayStreamState } from "./lib/use-decay-stream";
 export {
   TRANSITION_FROM_STATES,
   TRANSITION_TO_STATES,
