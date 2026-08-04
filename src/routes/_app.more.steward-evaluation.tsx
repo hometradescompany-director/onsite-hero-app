@@ -4,8 +4,9 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import {
   MetricCard,
@@ -16,6 +17,24 @@ import {
   SearchBar,
   ListRow,
 } from "@/components/htc-ui";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Users,
   Gauge,
@@ -25,15 +44,20 @@ import {
   Activity,
   Award,
   ChevronRight,
+  ClipboardCheck,
+  FilePlus2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   listEvaluableUsers,
   evaluateCandidate,
+  requestAssessmentReview,
+  submitCandidateEvidence,
   type CandidateEvaluation,
   type CriterionEvaluation,
   type EvaluableUser,
 } from "@/modules/steward-induction";
+
 
 export const Route = createFileRoute("/_app/more/steward-evaluation")({
   component: CandidateEvaluationConsole,
