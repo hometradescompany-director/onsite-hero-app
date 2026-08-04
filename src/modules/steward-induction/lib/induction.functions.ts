@@ -542,3 +542,94 @@ export const evaluateCandidate = createServerFn({ method: "GET" })
     } satisfies CandidateEvaluation;
   });
 
+
+// ---------------------------------------------------------------- candidate actions
+
+/**
+ * Ask for a human assessment review of a candidate. Evidence-only: this emits
+ * an event for the Steward pillar, it does not change standing.
+ */
+export const requestAssessmentReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id?: string; note?: string }) => ({
+    user_id: i.user_id ?? null,
+    note: i.note?.trim() ? i.note.trim() : null,
+  }))
+  .handler(async ({ data, context }) => {
+    const uid = data.user_id ?? context.userId;
+    if (uid !== context.userId) await requireAdmin(context);
+
+    const inputs = await fetchReadinessInputs(context.supabase, uid);
+    const readiness = computeReadiness(inputs);
+
+    await adminEmitEvents(
+      [
+        {
+          name: "steward.induction.review_requested",
+          pillar: "steward",
+          cellKind: "steward_standing",
+          cellId: uid,
+          payload: {
+            note: data.note,
+            score: readiness.score,
+            recommendation: readiness.recommendation,
+            requested_by: context.userId,
+          },
+        },
+      ],
+      { actorUserId: context.userId },
+    );
+
+    return { ok: true, score: readiness.score, recommendation: readiness.recommendation };
+  });
+
+/**
+ * Submit missing evidence for a candidate signal. Records a steward
+ * observation (which feeds readiness) and emits the corresponding event.
+ */
+export const submitCandidateEvidence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id: string; event_name: string; note?: string; occurred_at?: string }) => ({
+    user_id: required(i.user_id, "user_id"),
+    event_name: required(i.event_name, "event_name"),
+    note: i.note?.trim() ? i.note.trim() : null,
+    occurred_at: i.occurred_at ?? null,
+  }))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+
+    const { data: kind, error: kindError } = await context.supabase
+      .from("steward_observation_kinds")
+      .select("event_name, weight, is_active")
+      .eq("event_name", data.event_name)
+      .maybeSingle();
+    if (kindError) throw new Error(kindError.message);
+    if (!kind) throw new Error(`Unknown observation kind: ${data.event_name}`);
+    if (!kind.is_active) throw new Error(`Observation kind is inactive: ${data.event_name}`);
+
+    const occurredAt = data.occurred_at ?? new Date().toISOString();
+
+    const { error } = await context.supabase.from("steward_observations").insert({
+      user_id: data.user_id,
+      event_name: data.event_name,
+      score_value: kind.weight ?? 1,
+      occurred_at: occurredAt,
+      metadata: { source: "manual_submission", note: data.note, submitted_by: context.userId },
+    });
+    if (error) throw new Error(error.message);
+
+    await adminEmitEvents(
+      [
+        {
+          name: "steward.induction.evidence_submitted",
+          pillar: "steward",
+          cellKind: "steward_standing",
+          cellId: data.user_id,
+          payload: { event_name: data.event_name, note: data.note, occurred_at: occurredAt },
+        },
+      ],
+      { actorUserId: context.userId },
+    );
+
+    return { ok: true };
+  });
