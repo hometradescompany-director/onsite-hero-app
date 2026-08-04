@@ -182,6 +182,46 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
   const nextRung = ladder.find((l) => !l.met);
   const highestMet = [...ladder].reverse().find((l) => l.met);
 
+  const queryClient = useQueryClient();
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewNote, setReviewNote] = useState("");
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [evidenceKind, setEvidenceKind] = useState<string>("");
+  const [evidenceNote, setEvidenceNote] = useState("");
+
+  const requestReviewFn = useServerFn(requestAssessmentReview);
+  const submitEvidenceFn = useServerFn(submitCandidateEvidence);
+
+  const missingSignals = criteria.filter((c) => c.status !== "passing");
+  const evidenceOptions = missingSignals.length > 0 ? missingSignals : criteria;
+
+  const reviewMutation = useMutation({
+    mutationFn: () => requestReviewFn({ data: { user_id: evaluation.user_id, note: reviewNote } }),
+    onSuccess: () => {
+      toast.success("Assessment review requested", {
+        description: "A steward will review the evidence. Standing is unchanged until a human decides.",
+      });
+      setReviewOpen(false);
+      setReviewNote("");
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Could not request review"),
+  });
+
+  const evidenceMutation = useMutation({
+    mutationFn: () =>
+      submitEvidenceFn({
+        data: { user_id: evaluation.user_id, event_name: evidenceKind, note: evidenceNote },
+      }),
+    onSuccess: () => {
+      toast.success("Evidence recorded", { description: "Readiness has been recalculated." });
+      setEvidenceOpen(false);
+      setEvidenceKind("");
+      setEvidenceNote("");
+      queryClient.invalidateQueries({ queryKey: ["steward-induction"] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Could not submit evidence"),
+  });
+
   return (
     <div className="space-y-6">
       <ModuleCard
@@ -194,7 +234,111 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
         }
       >
         <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{readiness.reason}</p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <Button size="sm" onClick={() => setReviewOpen(true)} className="gap-1.5">
+            <ClipboardCheck className="h-4 w-4" />
+            Request assessment review
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setEvidenceKind(evidenceOptions[0]?.event_name ?? "");
+              setEvidenceOpen(true);
+            }}
+            disabled={criteria.length === 0}
+            className="gap-1.5"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            Submit missing evidence
+            {missingSignals.length > 0 && (
+              <span className="ml-1 rounded-full bg-background/60 px-1.5 text-[10px] tabular-nums">
+                {missingSignals.length}
+              </span>
+            )}
+          </Button>
+        </div>
       </ModuleCard>
+
+      <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Request assessment review</DialogTitle>
+            <DialogDescription>
+              Flags {evaluation.full_name ?? "this candidate"} for human review. Readiness is evidence, not authority —
+              induction still happens in the Indoctrination console.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="review-note">Note for the reviewing steward (optional)</Label>
+            <Textarea
+              id="review-note"
+              value={reviewNote}
+              onChange={(e) => setReviewNote(e.target.value)}
+              placeholder="What should the reviewer weigh up?"
+              rows={4}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReviewOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => reviewMutation.mutate()} disabled={reviewMutation.isPending}>
+              {reviewMutation.isPending ? "Requesting…" : "Request review"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={evidenceOpen} onOpenChange={setEvidenceOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Submit missing evidence</DialogTitle>
+            <DialogDescription>
+              Records a steward observation against a signal. This feeds readiness immediately and is fully audited.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Signal</Label>
+              <Select value={evidenceKind} onValueChange={setEvidenceKind}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a signal" />
+                </SelectTrigger>
+                <SelectContent>
+                  {evidenceOptions.map((c) => (
+                    <SelectItem key={c.event_name} value={c.event_name}>
+                      {c.event_name} · {STATUS_LABEL[c.status]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="evidence-note">Evidence</Label>
+              <Textarea
+                id="evidence-note"
+                value={evidenceNote}
+                onChange={(e) => setEvidenceNote(e.target.value)}
+                placeholder="What was observed, where, and by whom?"
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEvidenceOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => evidenceMutation.mutate()}
+              disabled={evidenceMutation.isPending || !evidenceKind || !evidenceNote.trim()}
+            >
+              {evidenceMutation.isPending ? "Recording…" : "Record evidence"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <MetricCard
