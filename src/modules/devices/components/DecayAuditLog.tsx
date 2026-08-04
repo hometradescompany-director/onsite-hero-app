@@ -65,7 +65,20 @@ export function DecayAuditLog() {
           }
           title="Decay audit log"
         />
+
+        <div className="flex items-center gap-2 pb-3 text-[11px] text-muted-foreground">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              live ? "bg-emerald-400 animate-pulse" : "bg-muted-foreground/40"
+            }`}
+            aria-hidden
+          />
+          <span>{live ? "Streaming live from the spine" : "Reconnecting to the spine…"}</span>
+          {lastEventAt && <span>· last transition {stamp(lastEventAt)}</span>}
+        </div>
       </div>
+
+
 
       <div className="flex flex-wrap gap-2 px-4 pb-3">
         {RUNGS.map((r) => (
