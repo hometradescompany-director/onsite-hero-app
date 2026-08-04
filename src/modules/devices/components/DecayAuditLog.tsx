@@ -156,7 +156,72 @@ export function DecayAuditLog() {
                   </>
                 )}
               </div>
+
+              {/* Impact: what the system did while the device sat in this state. */}
+              <div className="mt-1 rounded-lg border border-border/60 bg-background/30 p-2.5">
+                {e.impacts.length === 0 ? (
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <Link2 className="h-3 w-3" /> No system actions recorded in this transition window
+                  </p>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => toggle(e.eventId)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <span className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <Link2 className="h-3 w-3 text-muted-foreground" />
+                        <span className="text-muted-foreground">
+                          {e.impacts.length} impacted action{e.impacts.length === 1 ? "" : "s"}
+                        </span>
+                        {(Object.keys(e.impactCounts) as ImpactKind[])
+                          .filter((k) => e.impactCounts[k] > 0)
+                          .map((k) => (
+                            <span
+                              key={k}
+                              className={`rounded-full border px-2 py-0.5 ${IMPACT_TONE[k]}`}
+                            >
+                              {e.impactCounts[k]} {IMPACT_LABEL[k]}
+                            </span>
+                          ))}
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform ${
+                          open.has(e.eventId) ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {open.has(e.eventId) && (
+                      <ul className="mt-2 space-y-1.5 border-t border-border/50 pt-2">
+                        {e.impacts.map((i) => (
+                          <li key={i.eventId} className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-mono text-[11px]">{i.name}</p>
+                              {i.summary && (
+                                <p className="truncate text-[11px] text-muted-foreground">{i.summary}</p>
+                              )}
+                            </div>
+                            <span className="shrink-0 text-[11px] text-muted-foreground">
+                              +{formatAge(i.offsetSeconds)} · {stamp(i.occurredAt)}
+                            </span>
+                          </li>
+                        ))}
+                        <li className="pt-1">
+                          <Link
+                            to="/more/device-events"
+                            className="text-[11px] text-primary hover:underline"
+                          >
+                            Open the device events console →
+                          </Link>
+                        </li>
+                      </ul>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
+
           </HtcCard>
         ))}
       </div>
