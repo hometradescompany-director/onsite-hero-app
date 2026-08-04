@@ -212,42 +212,49 @@ describe("each refusal code reports its position in a multi-redirect chain", () 
     expect(result.diagnostics?.chainDepth).toBe(2);
   });
 
-  it("positions an unparseable Location at its hop", async () => {
+  it("positions a non-http Location scheme at its hop", async () => {
     serve({
       "https://i0.example/x": () => redirect("https://i1.example/x"),
-      "https://i1.example/x": () => redirect("ht!tp://%%%"),
+      "https://i1.example/x": () => redirect("mailto:archive@example.org"),
     });
 
     const result = await fetchSource("https://i0.example/x");
 
     expect(result.diagnostics?.hopIndex).toBe(1);
     expect(result.diagnostics?.chainDepth).toBe(1);
-    expect(["redirect_invalid_location", "unsupported_scheme"]).toContain(
-      result.diagnostics?.code,
-    );
+    expect(result.diagnostics?.code).toBe("unsupported_scheme");
+    expect(result.diagnostics?.stage).toBe("redirect_resolution");
   });
 });
 
 // ---------------------------------- 3. Refusals outside a hop
 describe("refusals decided outside a redirect hop report hopIndex null", () => {
-  it("reports null hopIndex and zero depth for an inadmissible origin URL", async () => {
+  // Origin-URL refusals are decided before the operation starts, so they throw
+  // rather than resolve; the position they carry is "no hop, no depth".
+  it("throws with null hopIndex and zero depth for an inadmissible origin URL", async () => {
     serve({});
 
-    const result = await fetchSource("http://192.168.1.1/router");
+    const err = await fetchSource("http://192.168.1.1/router").catch((e) => e);
 
-    expect(result.diagnostics?.hopIndex).toBeNull();
-    expect(result.diagnostics?.chainDepth).toBe(0);
-    expect(result.diagnostics?.stage).toBe("url_admission");
+    expect(isRetrievalRefusal(err)).toBe(true);
+    expect((err as RetrievalRefusedError).diagnostics).toMatchObject({
+      hopIndex: null,
+      chainDepth: 0,
+      stage: "url_admission",
+      code: "private_host",
+    });
   });
 
-  it("reports null hopIndex and zero depth for a non-http scheme", async () => {
+  it("throws with null hopIndex and zero depth for a non-http scheme", async () => {
     serve({});
 
-    const result = await fetchSource("ftp://files.example/report.pdf");
+    const err = await fetchSource("ftp://files.example/report.pdf").catch((e) => e);
 
-    expect(result.diagnostics?.hopIndex).toBeNull();
-    expect(result.diagnostics?.chainDepth).toBe(0);
-    expect(result.diagnostics?.code).toBe("unsupported_scheme");
+    expect(isRetrievalRefusal(err)).toBe(true);
+    expect((err as RetrievalRefusedError).hopIndex).toBeNull();
+    expect((err as RetrievalRefusedError).chainDepth).toBe(0);
+    expect((err as RetrievalRefusedError).code).toBe("unsupported_scheme");
+
   });
 
   it("reports depth travelled but null hopIndex for a transport failure mid-chain", async () => {
