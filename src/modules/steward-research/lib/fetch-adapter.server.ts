@@ -104,6 +104,13 @@ export {
 export type { RefusalCode, RefusalStage, RefusalDiagnostics } from "./fetch-adapter-errors";
 
 
+/**
+ * Drop the DNS root label ("example.com." === "example.com"). Without this,
+ * a trailing dot is a free bypass of any hostname blocklist.
+ */
+function stripRootDot(host: string): string {
+  return host.replace(/\.+$/, "");
+}
 
 
 export function assertSafeUrl(raw: string): URL {
