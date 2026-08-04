@@ -253,8 +253,8 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
     const result = await retrieval;
     expect(result.refused).toBe(true);
 
@@ -294,8 +294,8 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
         signal,
       }).catch((error) => error);
 
-      wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
       expect((await retrieval).refused).toBe(true);
       queued.open();
       await inflight;
@@ -323,8 +323,8 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
     expect((await retrieval).refused).toBe(true);
     queued.open();
     await inflight;
@@ -356,8 +356,8 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
     await retrieval;
     queued.open();
     await inflight;
@@ -382,8 +382,8 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
     await retrieval;
 
     const atRefusal = { wire: wire.totalWireBytes(), payload: wire.totalPayloadBytes() };
@@ -409,8 +409,8 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(first.state);
+    wire.releaseFirstHop();
     await retrieval;
     first.open();
     await inflight;
@@ -453,8 +453,8 @@ describe("concurrent partially queued bodies all stop at their own prefix", () =
       }).catch((error) => error),
     );
 
-    wire.releaseFirstHop();
     for (const u of uploads) await untilParked(u.body.state);
+    wire.releaseFirstHop();
     expect((await retrieval).refused).toBe(true);
 
     for (const u of uploads) u.body.open();
@@ -490,8 +490,8 @@ describe("concurrent partially queued bodies all stop at their own prefix", () =
       signal,
     }).catch((error) => error);
 
-    wire.releaseFirstHop();
     await untilParked(queued.state);
+    wire.releaseFirstHop();
     const result = await retrieval;
     expect(result.refused).toBeFalsy();
 
