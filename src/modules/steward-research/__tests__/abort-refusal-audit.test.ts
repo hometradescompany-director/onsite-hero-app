@@ -100,10 +100,10 @@ describe("abort audit: one event per observed hop, never more", () => {
       expect(events).toHaveLength(cut);
       expect(events.map((e) => e.name)).toEqual(Array(cut).fill(REDIRECT_FOLLOWED_EVENT));
       // hopIndex is dense, ordered and unique — no hop audited twice.
-      expect(events.map((e) => e.payload.hopIndex)).toEqual(
+      expect(events.map((e) => e.payload!.hopIndex)).toEqual(
         Array.from({ length: cut }, (_, i) => i),
       );
-      expect(new Set(events.map((e) => `${e.payload.from}->${e.payload.to}`)).size).toBe(cut);
+      expect(new Set(events.map((e) => `${e.payload!.from}->${e.payload!.to}`)).size).toBe(cut);
     });
   }
 
@@ -215,7 +215,7 @@ describe("abort audit: original redirect status codes survive the abortion", () 
     const { result, events } = await auditFor(urls[0]!, controller.signal);
 
     expect(result.refused).toBe(true);
-    expect(events.map((e) => e.payload.status)).toEqual(statuses.slice(0, 4));
+    expect(events.map((e) => e.payload!.status)).toEqual(statuses.slice(0, 4));
     expect(result.hops.map((h) => h.status)).toEqual(statuses.slice(0, 4));
   });
 
@@ -232,9 +232,9 @@ describe("abort audit: original redirect status codes survive the abortion", () 
       const { events } = await auditFor(urls[0]!, controller.signal);
 
       expect(events).toHaveLength(1);
-      expect(events[0]!.payload.status).toBe(status);
-      expect(events[0]!.payload.outcome).toBe("followed");
-      expect(events[0]!.payload.reason).toBeNull();
+      expect(events[0]!.payload!.status).toBe(status);
+      expect(events[0]!.payload!.outcome).toBe("followed");
+      expect(events[0]!.payload!.reason).toBeNull();
     });
   }
 
@@ -252,7 +252,7 @@ describe("abort audit: original redirect status codes survive the abortion", () 
     // The failed retrieval reports no HTTP status of its own …
     expect(result.status).toBeNull();
     // … but the hops it did observe keep theirs, untouched.
-    expect(events.map((e) => e.payload.status)).toEqual([308, 307]);
+    expect(events.map((e) => e.payload!.status)).toEqual([308, 307]);
   });
 });
 
@@ -283,10 +283,10 @@ describe("abort audit: a pre-existing refusal is not overwritten by the abort", 
     // Exactly one refused hop is audited, at the hop that produced the redirect.
     const refused = events.filter((e) => e.name === REDIRECT_REFUSED_EVENT);
     expect(refused).toHaveLength(1);
-    expect(refused[0]!.payload.hopIndex).toBe(1);
-    expect(refused[0]!.payload.from).toBe("https://hop1.example/p");
-    expect(refused[0]!.payload.status).toBe(307);
-    expect(refused[0]!.payload.reason).toBeTruthy();
+    expect(refused[0]!.payload!.hopIndex).toBe(1);
+    expect(refused[0]!.payload!.from).toBe("https://hop1.example/p");
+    expect(refused[0]!.payload!.status).toBe(307);
+    expect(refused[0]!.payload!.reason).toBeTruthy();
   });
 
   it("freezes the latch with the original refusal code, not caller_aborted", async () => {
@@ -321,7 +321,7 @@ describe("abort audit: a pre-existing refusal is not overwritten by the abort", 
       REDIRECT_FOLLOWED_EVENT,
       REDIRECT_REFUSED_EVENT,
     ]);
-    expect(events.map((e) => e.payload.status)).toEqual([303, 308]);
-    expect(events.map((e) => e.payload.hopIndex)).toEqual([0, 1]);
+    expect(events.map((e) => e.payload!.status)).toEqual([303, 308]);
+    expect(events.map((e) => e.payload!.hopIndex)).toEqual([0, 1]);
   });
 });
