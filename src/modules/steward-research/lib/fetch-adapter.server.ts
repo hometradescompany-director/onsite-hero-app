@@ -366,21 +366,46 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
  */
 export function resolveRedirectTarget(from: URL, location: string | null): URL {
   if (!location || !location.trim()) {
-    throw refusal("Refused: redirect response carried no Location header.", from.toString());
+    throw refusal(
+      "Refused: redirect response carried no Location header.",
+      from.toString(),
+      "redirect_no_location",
+      "redirect_resolution",
+    );
   }
   let next: URL;
   try {
     next = new URL(location, from);
   } catch {
-    throw refusal("Refused: redirect Location is not a valid URL.", from.toString());
+    throw refusal(
+      "Refused: redirect Location is not a valid URL.",
+      from.toString(),
+      "redirect_invalid_location",
+      "redirect_resolution",
+    );
   }
   // assertSafeUrl enforces scheme and private-host rules on the hop itself.
-  assertSafeUrl(next.toString());
+  // Its refusal is re-staged: the decision happened while resolving a hop, not
+  // while admitting the origin URL. The code is preserved verbatim.
+  try {
+    assertSafeUrl(next.toString());
+  } catch (err) {
+    if (isRetrievalRefusal(err)) {
+      throw refusal(err.reason, err.url, err.code, "redirect_resolution");
+    }
+    throw err;
+  }
   if (from.protocol === "https:" && next.protocol === "http:") {
-    throw refusal("Refused: redirect downgrades https to http.", next.toString());
+    throw refusal(
+      "Refused: redirect downgrades https to http.",
+      next.toString(),
+      "redirect_downgrade",
+      "redirect_resolution",
+    );
   }
   return next;
 }
+
 
 /**
  * Destroy a response stream we will never read. Cancelling releases the
