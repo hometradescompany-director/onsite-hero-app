@@ -394,27 +394,32 @@ export const listStewardStandings = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await requireAdmin(context);
 
-    const { data, error } = await context.supabase
-      .from("steward_standing")
-      .select("*, profiles!steward_standing_user_id_fkey(full_name, avatar_url)")
-      .order("inducted_at", { ascending: false });
-    if (error) throw new Error(error.message);
+    const [{ data: standings }, { data: profiles }] = await Promise.all([
+      context.supabase
+        .from("steward_standing")
+        .select("*")
+        .order("inducted_at", { ascending: false }),
+      context.supabase.from("profiles").select("id, full_name, avatar_url"),
+    ]);
 
-    const rows = (data ?? []) as unknown as Array<
-      StewardStandingRow & { profiles: { full_name: string | null; avatar_url: string | null } | null }
-    >;
+    const profileMap = new Map((profiles ?? []).map((p: any) => [p.id, p]));
 
-    const result = rows.map((r) => ({
-      user_id: r.user_id,
-      full_name: r.profiles?.full_name ?? null,
-      avatar_url: r.profiles?.avatar_url ?? null,
-      standing: r.standing,
-      score: r.score,
-      inducted_at: r.inducted_at,
-      inducted_by: r.inducted_by,
-      revoked_at: r.revoked_at,
-      reason: r.reason,
-    }));
+    const rows = (standings ?? []) as StewardStandingRow[];
+
+    const result = rows.map((r) => {
+      const profile = profileMap.get(r.user_id);
+      return {
+        user_id: r.user_id,
+        full_name: profile?.full_name ?? null,
+        avatar_url: profile?.avatar_url ?? null,
+        standing: r.standing,
+        score: r.score,
+        inducted_at: r.inducted_at,
+        inducted_by: r.inducted_by,
+        revoked_at: r.revoked_at,
+        reason: r.reason,
+      };
+    });
 
     return result;
   });
