@@ -70,13 +70,40 @@ export const listDeviceDecayAudit = createServerFn({ method: "POST" })
     }
 
     const entries = buildDecayAudit(events, subscriptions, deviceNames);
+
+    // Impact attribution: every non-liveness action recorded against these
+    // devices from the oldest transition onward, bucketed into its window.
+    let impacts: Record<string, DecayImpact[]> = {};
+    if (entries.length && cellIds.length) {
+      const oldest = entries[entries.length - 1].occurredAt;
+      const { data: impactRows } = await context.supabase
+        .from("system_events")
+        .select("*")
+        .in("cell_id", cellIds)
+        .gte("occurred_at", oldest)
+        .order("occurred_at", { ascending: true })
+        .limit(1000);
+      impacts = attributeImpacts(
+        entries,
+        (impactRows ?? []) as unknown as SystemEventRow[],
+      );
+    }
+
     return {
-      entries,
+      entries: entries.map((e) => ({
+        ...e,
+        impacts: impacts[e.eventId] ?? [],
+        impactCounts: summariseImpacts(impacts[e.eventId] ?? []),
+      })),
       counts: {
         total: entries.length,
         stale: entries.filter((e) => e.rung === "stale").length,
         silent: entries.filter((e) => e.rung === "silent").length,
+        blocked: Object.values(impacts)
+          .flat()
+          .filter((i) => i.kind === "blocked").length,
       },
       nextCursor: events.length === data.limit ? events[events.length - 1].occurred_at : null,
     };
   });
+
