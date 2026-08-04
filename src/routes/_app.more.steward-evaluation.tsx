@@ -378,6 +378,11 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
         />
       </div>
 
+      {/* Score breakdown */}
+      <ScoreBreakdown criteria={criteria} score={readiness.score} nextRung={nextRung ?? null} />
+
+
+
       {/* Standing ladder */}
       <section>
         <h2 className="text-sm font-semibold mb-2">Standing ladder</h2>
