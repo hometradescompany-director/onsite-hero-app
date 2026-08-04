@@ -149,18 +149,26 @@ export class RetrievalRefusedError extends Error {
   readonly url: string | null;
   readonly code: RefusalCode;
   readonly stage: RefusalStage;
+  /** Redirect hop the refusal was decided at; null outside a hop. */
+  readonly hopIndex: number | null;
+  /** Redirect hops successfully followed before the refusal. */
+  readonly chainDepth: number;
   readonly dedupKey: string;
   constructor(
     reason: string,
     url: string | null = null,
     code: RefusalCode = "transport_error",
     stage: RefusalStage = "transport",
+    hopIndex: number | null = null,
+    chainDepth = 0,
   ) {
     super(reason);
     this.reason = reason;
     this.url = url;
     this.code = code;
     this.stage = stage;
+    this.hopIndex = hopIndex;
+    this.chainDepth = chainDepth;
     this.dedupKey = refusalDedupKey(code, stage, url);
   }
 
@@ -171,6 +179,8 @@ export class RetrievalRefusedError extends Error {
       stage: this.stage,
       reason: this.reason,
       url: this.url,
+      hopIndex: this.hopIndex,
+      chainDepth: this.chainDepth,
       dedupKey: this.dedupKey,
     };
   }
@@ -178,9 +188,34 @@ export class RetrievalRefusedError extends Error {
   /** Same error, re-attributed to a more specific hop URL. */
   withUrl(url: string | null): RetrievalRefusedError {
     if (url === this.url) return this;
-    return new RetrievalRefusedError(this.reason, url, this.code, this.stage);
+    return new RetrievalRefusedError(
+      this.reason,
+      url,
+      this.code,
+      this.stage,
+      this.hopIndex,
+      this.chainDepth,
+    );
+  }
+
+  /**
+   * Same error, positioned in the redirect chain. Called once, at the point
+   * the chain knows where it stands; an already-positioned error keeps its
+   * original position so the deepest decision wins.
+   */
+  withChainPosition(hopIndex: number | null, chainDepth: number): RetrievalRefusedError {
+    if (this.hopIndex !== null) return this;
+    return new RetrievalRefusedError(
+      this.reason,
+      this.url,
+      this.code,
+      this.stage,
+      hopIndex,
+      chainDepth,
+    );
   }
 }
+
 
 /** True when a thrown value or abort reason is an adapter refusal. */
 export function isRetrievalRefusal(value: unknown): value is RetrievalRefusedError {
