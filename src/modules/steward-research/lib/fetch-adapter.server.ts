@@ -320,8 +320,29 @@ export function closeStream(res: Response | null | undefined): void {
   }
 }
 
-export async function fetchSource(raw: string): Promise<FetchResult> {
+/** Approximate wire size of a header set, for the latch byte ledger. */
+function headerBytes(headers: Headers): number {
+  let total = 0;
+  headers.forEach((value, key) => {
+    total += key.length + value.length + 4; // ": " + CRLF
+  });
+  return total;
+}
+
+export interface FetchSourceOptions {
+  /**
+   * Latch to account this retrieval against. One is created per call by
+   * default; callers pass their own when they need to inspect the ledger.
+   */
+  latch?: TransportLatch;
+}
+
+export async function fetchSource(
+  raw: string,
+  options: FetchSourceOptions = {},
+): Promise<FetchResult> {
   const hops: RedirectHop[] = [];
+  const latch = options.latch ?? createTransportLatch();
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -340,6 +361,9 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // Redirects are followed manually so each hop can be re-validated before
     // any request is issued to it. Each hop is recorded either way.
     for (let hop = 0; ; hop++) {
+      // The latch gates the dial itself: once frozen, this throws the original
+      // refusal before any request object is constructed.
+      latch.assertDialable(current.toString());
       res = await fetch(current.toString(), {
         method: "GET",
         redirect: "manual",
@@ -347,7 +371,9 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
         headers: { "User-Agent": "AtlasStewardResearch/1.0 (+evidence-retrieval)" },
       });
       pending = res;
+      latch.record("response_headers", headerBytes(res.headers), current.toString());
       if (!REDIRECT_STATUSES.has(res.status)) break;
+
 
       const from = current.toString();
       const location = res.headers.get("location");
