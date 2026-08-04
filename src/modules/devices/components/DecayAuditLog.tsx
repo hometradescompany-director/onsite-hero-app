@@ -3,12 +3,17 @@
 // Every device.stale / device.silent emission, with its timestamp and the
 // subscriptions that were listening when it fired. Read-only: the spine owns
 // the record, this only reviews it.
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { History, Radio, Bell, BellOff } from "lucide-react";
-import { listDeviceDecayAudit, formatAge, type DecayAuditEntry } from "@/modules/devices";
+import {
+  listDeviceDecayAudit,
+  formatAge,
+  useDecayStream,
+  type DecayAuditEntry,
+} from "@/modules/devices";
 
 const RUNGS = ["all", "stale", "silent"] as const;
 type Rung = (typeof RUNGS)[number];
@@ -36,8 +41,18 @@ export function DecayAuditLog() {
     staleTime: 30_000,
   });
 
+  // Live spine subscription: a landed transition refetches immediately, so the
+  // 60s poll becomes a safety net rather than the primary path.
+  const { refetch } = audit;
+  const { live, lastEventAt } = useDecayStream(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
+  );
+
   const entries = (audit.data?.entries ?? []) as DecayAuditEntry[];
   const counts = audit.data?.counts;
+
 
   return (
     <div className="pt-8">
