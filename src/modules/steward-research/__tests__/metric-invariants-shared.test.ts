@@ -30,6 +30,7 @@ interface Pathway {
   name: string;
   code: RefusalCode;
   stage?: RefusalStage;
+  refused?: boolean;
   /** Admission refusals throw before the operation body runs. */
   throws?: boolean;
   run: () => Promise<PathwayOutcome>;
@@ -87,9 +88,17 @@ const PATHWAYS: Pathway[] = [
   },
   {
     name: "redirect to an unsupported scheme",
-    code: "redirect_invalid_location",
+    code: "unsupported_scheme",
     run: () => {
       serve({ "https://a.example/one": () => redirectResponse("ftp://a.example/two") });
+      return runRefusalPathway("https://a.example/one");
+    },
+  },
+  {
+    name: "redirect downgrade to http",
+    code: "redirect_downgrade",
+    run: () => {
+      serve({ "https://a.example/one": () => redirectResponse("http://a.example/two") });
       return runRefusalPathway("https://a.example/one");
     },
   },
@@ -167,6 +176,7 @@ const PATHWAYS: Pathway[] = [
   {
     name: "transport failure",
     code: "transport_error",
+    refused: false,
     run: () => {
       serve({
         "https://broken.example/x": () => {
@@ -186,6 +196,7 @@ describe("shared metric invariants: every refusal pathway obeys one contract", (
         code: pathway.code,
         stage: pathway.stage,
         throws: pathway.throws,
+        refused: pathway.refused,
       });
     });
   }
