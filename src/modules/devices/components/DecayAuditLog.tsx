@@ -6,21 +6,44 @@
 import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { HtcCard, SectionHeader } from "@/components/htc";
-import { History, Radio, Bell, BellOff } from "lucide-react";
+import { History, Radio, Bell, BellOff, Link2, ChevronDown } from "lucide-react";
 import {
   listDeviceDecayAudit,
   formatAge,
   useDecayStream,
   type DecayAuditEntry,
+  type DecayImpact,
+  type ImpactKind,
 } from "@/modules/devices";
 
 const RUNGS = ["all", "stale", "silent"] as const;
 type Rung = (typeof RUNGS)[number];
 
+/** An audit entry paired with the actions it impacted. */
+type AuditRow = DecayAuditEntry & {
+  impacts: DecayImpact[];
+  impactCounts: Record<ImpactKind, number>;
+};
+
 const RUNG_TONE: Record<string, string> = {
   stale: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   silent: "bg-red-500/15 text-red-400 border-red-500/30",
+};
+
+const IMPACT_TONE: Record<ImpactKind, string> = {
+  blocked: "border-red-500/30 bg-red-500/10 text-red-400",
+  alert: "border-amber-500/30 bg-amber-500/10 text-amber-400",
+  recovery: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+  action: "border-border bg-background/40 text-muted-foreground",
+};
+
+const IMPACT_LABEL: Record<ImpactKind, string> = {
+  blocked: "blocked",
+  alert: "alerts",
+  recovery: "recovery",
+  action: "other",
 };
 
 function stamp(iso: string) {
@@ -33,6 +56,16 @@ function stamp(iso: string) {
 export function DecayAuditLog() {
   const fetchAudit = useServerFn(listDeviceDecayAudit);
   const [rung, setRung] = useState<Rung>("all");
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+
+  const toggle = useCallback((id: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   const audit = useQuery({
     queryKey: ["devices.decay-audit", rung],
@@ -50,7 +83,8 @@ export function DecayAuditLog() {
     }, [refetch]),
   );
 
-  const entries = (audit.data?.entries ?? []) as DecayAuditEntry[];
+  const entries = (audit.data?.entries ?? []) as AuditRow[];
+
   const counts = audit.data?.counts;
 
 
