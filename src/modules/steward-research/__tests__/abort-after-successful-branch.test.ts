@@ -73,7 +73,7 @@ const followedCount = (result: Awaited<ReturnType<typeof fetchSource>>) =>
 describe("a completed branch leaves no residue in a later abort", () => {
   it("reports depth from the aborted run only, not the run that succeeded", async () => {
     // Branch A: four redirects, followed all the way to a 200.
-    const a = chain(5, () => ok("<html><title>A</title></html>"), "branchA");
+    const a = chain(5, () => ok("<html><title>A</title></html>"), "brancha");
     serve(a.routes);
     const success = await fetchSource(a.urls[0]!, {});
     vi.restoreAllMocks();
@@ -83,7 +83,7 @@ describe("a completed branch leaves no residue in a later abort", () => {
 
     // Branch B: same shape, aborted on the second dial.
     const controller = new AbortController();
-    const b = chain(5, () => ok(), "branchB");
+    const b = chain(5, () => ok(), "branchb");
     serve(b.routes, { onDial: (index) => index === 1 && controller.abort() });
     const aborted = await fetchSource(b.urls[0]!, { signal: controller.signal });
 
@@ -110,7 +110,7 @@ describe("a completed branch leaves no residue in a later abort", () => {
     serve(warm.routes);
     await fetchSource(warm.urls[0]!, {});
     vi.restoreAllMocks();
-    const afterSuccess = await runAbort("afterSuccess");
+    const afterSuccess = await runAbort("aftersuccess");
 
     expect(cold.diagnostics?.hopIndex).toBeNull();
     expect(afterSuccess.diagnostics?.hopIndex).toBeNull();
@@ -219,14 +219,14 @@ describe("repeated and interleaved branches keep diagnostics per-operation", () 
     const depths: Array<number | null | undefined> = [];
 
     for (let cycle = 0; cycle < 4; cycle += 1) {
-      const good = chain(4, () => ok(), `cycleOk${cycle}`);
+      const good = chain(4, () => ok(), `cycleok${cycle}`);
       serve(good.routes);
       const success = await fetchSource(good.urls[0]!, {});
       vi.restoreAllMocks();
       expect(success.refused).toBeFalsy();
 
       const controller = new AbortController();
-      const bad = chain(4, () => ok(), `cycleAbort${cycle}`);
+      const bad = chain(4, () => ok(), `cycleabort${cycle}`);
       serve(bad.routes, { onDial: (index) => index === 1 && controller.abort() });
       const aborted = await fetchSource(bad.urls[0]!, { signal: controller.signal });
       vi.restoreAllMocks();
@@ -271,7 +271,7 @@ describe("repeated and interleaved branches keep diagnostics per-operation", () 
   });
 
   it("still names a hop when a real refusal follows a successful branch", async () => {
-    const good = chain(3, () => ok(), "preRefusal");
+    const good = chain(3, () => ok(), "prerefusal");
     serve(good.routes);
     await fetchSource(good.urls[0]!, {});
     vi.restoreAllMocks();
