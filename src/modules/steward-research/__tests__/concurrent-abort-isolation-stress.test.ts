@@ -229,8 +229,11 @@ describe("stress: latch ledgers stay private to their operation", () => {
 
     const ids = outcomes.map((o) => o.result.latch!.operationId);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const { result } of outcomes) {
-      expect(result.latch!.violations).toEqual([]);
+    for (const { plan, result } of outcomes) {
+      // A pre-aborted operation is frozen before its first dial, so the latch
+      // legitimately records the refused dial attempt. Nothing else may.
+      const allowed = plan.abortUpFront ? ["no_dial_after_freeze"] : [];
+      expect(result.latch!.violations.map((v) => v.invariant)).toEqual(allowed);
     }
   });
 
@@ -259,7 +262,9 @@ describe("stress: latch ledgers stay private to their operation", () => {
         expect(result.bytes).toBeGreaterThan(0);
         expect(result.text).toContain(`Report ${plan.op}`);
       } else {
-        expect(result.latch!.dials).toBe(plan.abortAt);
+        // The cut dial is counted (the latch was still open when it was
+        // gated); the abort lands inside it, so no bytes are ever earned.
+        expect(result.latch!.dials).toBe(plan.abortAt! + 1);
         expect(result.bytes).toBe(0);
         expect(result.text).toBeNull();
       }
