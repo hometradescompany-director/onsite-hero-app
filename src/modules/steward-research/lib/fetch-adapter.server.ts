@@ -521,7 +521,15 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
 
     // Re-validate whatever the runtime reports as the final URL.
     const finalUrl = res.url || current.toString();
-    assertSafeUrl(finalUrl);
+    try {
+      assertSafeUrl(finalUrl);
+    } catch (err) {
+      if (isRetrievalRefusal(err)) {
+        throw refusal(err.reason, err.url, err.code, "final_admission");
+      }
+      throw err;
+    }
+
 
     const contentType = res.headers.get("content-type");
     const raws = await res.text();
