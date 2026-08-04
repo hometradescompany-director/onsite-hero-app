@@ -50,6 +50,8 @@ import {
   Link2,
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
+  Share2,
+  Printer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -67,6 +69,9 @@ import {
 
 export const Route = createFileRoute("/_app/more/steward-evaluation")({
   component: CandidateEvaluationConsole,
+  validateSearch: (search: Record<string, unknown>): { user?: string } => ({
+    user: typeof search.user === "string" && search.user ? search.user : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Candidate Evaluation — Atlas Hub" },
@@ -98,7 +103,11 @@ const STATUS_LABEL: Record<CriterionEvaluation["status"], string> = {
 };
 
 function CandidateEvaluationConsole() {
-  const [selected, setSelected] = useState<string | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const selected = search.user ?? null;
+  const setSelected = (userId: string | null) =>
+    navigate({ search: userId ? { user: userId } : {}, replace: !userId });
   const [q, setQ] = useState("");
 
   const fetchUsers = useServerFn(listEvaluableUsers);
@@ -213,6 +222,20 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Could not request review"),
   });
 
+  const handleShare = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(evaluation.user_id)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Steward evaluation — ${evaluation.full_name ?? "candidate"}`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Share link copied", { description: "Stakeholders with access will open this exact evaluation." });
+    } catch {
+      toast.error("Could not share link", { description: url });
+    }
+  };
+
   const evidenceMutation = useMutation({
     mutationFn: () =>
       submitEvidenceFn({
@@ -263,7 +286,16 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
               </span>
             )}
           </Button>
+          <Button size="sm" variant="secondary" onClick={handleShare} className="gap-1.5 print:hidden">
+            <Share2 className="h-4 w-4" />
+            Copy share link
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => window.print()} className="gap-1.5 print:hidden">
+            <Printer className="h-4 w-4" />
+            Export PDF
+          </Button>
         </div>
+
       </ModuleCard>
 
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>

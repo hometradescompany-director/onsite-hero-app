@@ -307,3 +307,32 @@
   animation: portal-scan 7s linear infinite;
   pointer-events: none;
 }
+
+/* Print / Export-to-PDF: strip chrome, flatten glass, force legible ink */
+@media print {
+  nav,
+  header[data-app-header],
+  .print\:hidden {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  * {
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: #000 !important;
+    border-color: #bbb !important;
+  }
+  main,
+  .pb-16 {
+    padding: 0 !important;
+  }
+  [class*="rounded"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
