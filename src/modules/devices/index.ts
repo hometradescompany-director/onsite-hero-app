@@ -88,3 +88,23 @@ export {
   saveLivenessPolicy,
   resetLivenessPolicy,
 } from "./lib/thresholds.functions";
+export {
+  DECAY_EVENTS,
+  DEFAULT_RETRY,
+  idempotencyKeyOf,
+  dedupeEvents,
+  trimSeen,
+  advanceCursor,
+  retryDelayMs,
+  isRetryable,
+  planRetry,
+  consumeDecayEvents,
+  type DecayEvent,
+  type DeliverableEvent,
+  type DedupeResult,
+  type RetryPolicy,
+  type DeliveryOutcome,
+  type DeliveryAttempt,
+  type ConsumeOptions,
+  type ConsumeReport,
+} from "./lib/decay-subscription";
