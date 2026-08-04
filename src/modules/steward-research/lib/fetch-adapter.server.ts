@@ -455,37 +455,61 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       const location = res.headers.get("location");
       const status = res.status;
       const redirectRes = res;
-      const refuse = (reason: string, to: string | null = null): never => {
-        hops.push({ from, location, to, status, outcome: "refused", reason });
+      /**
+       * Record the hop as refused, destroy its stream, and throw the
+       * structured refusal. The cause carries the code and stage already, so
+       * a refusal decided deeper in the chain keeps its own diagnostics
+       * instead of being flattened into a message string.
+       */
+      const refuse = (cause: unknown, to: string | null = null): never => {
+        const err = isRetrievalRefusal(cause)
+          ? cause.withUrl(to ?? cause.url ?? from)
+          : refusal(
+              cause instanceof Error ? cause.message : "Refused: redirect rejected.",
+              to ?? from,
+              "transport_error",
+              "redirect_admission",
+            );
+        hops.push({ from, location, to, status, outcome: "refused", reason: err.reason });
         // Destroy the in-flight redirect stream explicitly. Aborting the
         // controller is necessary but not sufficient: the response object is
         // already in hand, so its body must be cancelled so no bytes of the
         // refused hop are ever buffered or left open.
         closeStream(redirectRes);
-        throw refusal(reason, to ?? from);
+        throw err;
       };
 
 
       if (hop >= MAX_REDIRECTS) {
-        refuse(`Refused: more than ${MAX_REDIRECTS} redirects.`);
+        refuse(
+          refusal(
+            `Refused: more than ${MAX_REDIRECTS} redirects.`,
+            from,
+            "redirect_limit",
+            "redirect_admission",
+          ),
+        );
       }
       let next: URL;
       try {
         next = resolveRedirectTarget(current, location);
       } catch (err) {
-        return refuse(err instanceof Error ? err.message : "Refused: redirect rejected.");
+        return refuse(err);
       }
       const key = next.toString();
-      if (seen.has(key)) refuse("Refused: redirect loop detected.", key);
+      if (seen.has(key)) {
+        refuse(
+          refusal("Refused: redirect loop detected.", key, "redirect_loop", "redirect_admission"),
+          key,
+        );
+      }
       // Re-resolve at admission time: this is the rebinding check.
       try {
         await assertHostResolvesPublic(next);
       } catch (err) {
-        return refuse(
-          err instanceof Error ? err.message : "Refused: hop resolves to a private address.",
-          key,
-        );
+        return refuse(err, key);
       }
+
       hops.push({ from, location, to: key, status, outcome: "followed", reason: null });
       // An intermediate redirect body is never evidence — close it before
       // issuing the next hop so nothing is buffered along the chain.
