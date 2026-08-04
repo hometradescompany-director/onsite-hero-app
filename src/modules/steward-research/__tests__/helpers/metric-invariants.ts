@@ -171,6 +171,12 @@ export interface ExpectedRefusal {
   stage?: RefusalStage;
   /** True when admission throws before the operation body runs. */
   throws?: boolean;
+  /**
+   * Whether the result carries `refused: true`. A structured refusal always
+   * does; a raw transport failure is reported as a refusal-shaped result with
+   * `refused: false`, because nothing decided to refuse it — the wire died.
+   */
+  refused?: boolean;
 }
 
 /** The refusal is reported with stable, structured diagnostics. */
@@ -184,8 +190,9 @@ export function assertRefusalShape(
     expect(outcome.thrown).toBeNull();
     expect(outcome.result).not.toBeNull();
     expect(outcome.result!.ok).toBe(false);
-    expect(outcome.result!.refused).toBe(true);
+    expect(outcome.result!.refused).toBe(expected.refused ?? true);
   }
+
   const diagnostics = outcome.diagnostics;
   expect(diagnostics).not.toBeNull();
   expect(diagnostics!.code).toBe(expected.code);
