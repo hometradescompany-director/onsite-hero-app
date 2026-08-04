@@ -8,6 +8,7 @@ export {
   revokeDevice,
   updateDevice,
   recordDeviceHeartbeat,
+  sweepDeviceLiveness,
 } from "./lib/devices.functions";
 export {
   deriveFreshness,
@@ -21,3 +22,11 @@ export {
   type TrustReading,
   type FleetSummary,
 } from "./lib/freshness";
+export {
+  planLivenessTransitions,
+  planLivenessEvents,
+  transitionToEvent,
+  dedupKeyFor,
+  DEGRADED_LIVENESS,
+  type LivenessTransition,
+} from "./lib/liveness-transitions";

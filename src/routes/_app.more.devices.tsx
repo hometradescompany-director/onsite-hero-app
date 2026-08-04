@@ -11,10 +11,11 @@ import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc"
 import { Radio, ShieldCheck, ShieldOff, AlertTriangle, Cpu } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listDevices, trustDevice, revokeDevice,
+  listDevices, trustDevice, revokeDevice, sweepDeviceLiveness,
   deriveTrust, summariseFleet, formatAge,
   type DeviceRow, type Liveness, type TrustStanding,
 } from "@/modules/devices";
+
 
 export const Route = createFileRoute("/_app/more/devices")({
   component: DevicesConsole,
@@ -55,6 +56,7 @@ function DevicesConsole() {
   const fetchDevices = useServerFn(listDevices);
   const doTrust = useServerFn(trustDevice);
   const doRevoke = useServerFn(revokeDevice);
+  const sweep = useServerFn(sweepDeviceLiveness);
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Liveness | "all">("all");
 
@@ -65,6 +67,17 @@ function DevicesConsole() {
     refetchInterval: 30_000,
     staleTime: 10_000,
   });
+
+  // Announcing decay is a side effect of observing it: each sweep emits
+  // device.stale / device.silent once per device per heartbeat, then stays
+  // quiet (dedup keys) until the device speaks again.
+  useQuery({
+    queryKey: ["devices.liveness.sweep"],
+    queryFn: () => sweep(),
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+
 
   const rows = useMemo(() => (devices.data?.rows ?? []) as DeviceRow[], [devices.data]);
   const now = new Date();

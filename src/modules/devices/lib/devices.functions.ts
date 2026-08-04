@@ -217,3 +217,26 @@ export const recordDeviceHeartbeat = createServerFn({ method: "POST" })
 
     return { row: device };
   });
+
+/**
+ * Sweep the fleet and announce any device whose derived freshness has decayed
+ * into `stale` or `silent`. Idempotent: dedup keys mean a repeated sweep over
+ * the same quiet device emits nothing until it heartbeats again.
+ */
+export const sweepDeviceLiveness = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context.supabase as any)
+      .from("devices")
+      .select("*");
+    if (error) throw new Error(error.message);
+
+    const rows = (data ?? []) as unknown as DeviceRow[];
+    const { planLivenessEvents } = await import("./liveness-transitions");
+    const events = planLivenessEvents(rows, new Date());
+    if (!events.length) return { scanned: rows.length, planned: 0, emitted: 0 };
+
+    const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+    const emitted = await adminEmitEvents(events, { actorUserId: context.userId });
+    return { scanned: rows.length, planned: events.length, emitted };
+  });
