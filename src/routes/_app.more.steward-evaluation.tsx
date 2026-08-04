@@ -457,28 +457,9 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
         )}
       </section>
 
-      {/* Evidence */}
-      <section>
-        <h2 className="text-sm font-semibold mb-2">Recent evidence</h2>
-        {evaluation.recent_observations.length === 0 ? (
-          <EmptyState
-            icon={<Activity className="h-5 w-5" />}
-            title="No observations"
-            description="Atlas records steward observations as qualifying events occur."
-          />
-        ) : (
-          <div className="space-y-2">
-            {evaluation.recent_observations.map((o, i) => (
-              <ListRow
-                key={`${o.event_name}-${o.occurred_at}-${i}`}
-                title={o.event_name}
-                subtitle={new Date(o.occurred_at).toLocaleString()}
-                trailing={<span className="text-xs tabular-nums text-muted-foreground">+{o.score_value}</span>}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* Evidence timeline */}
+      <EvidenceTimeline entries={evaluation.evidence_timeline} />
+
 
       <p className="text-xs text-muted-foreground leading-relaxed">
         Readiness is evidence, not authority. Induction remains a human decision made in the Steward Indoctrination
