@@ -518,6 +518,36 @@ export type Database = {
           },
         ]
       }
+      device_liveness_policies: {
+        Row: {
+          created_at: string
+          expected_interval_seconds: number
+          idle_factor: number
+          kind: string
+          stale_factor: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          expected_interval_seconds: number
+          idle_factor: number
+          kind: string
+          stale_factor: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          expected_interval_seconds?: number
+          idle_factor?: number
+          kind?: string
+          stale_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       document_uploads: {
         Row: {
           confidence: number | null
