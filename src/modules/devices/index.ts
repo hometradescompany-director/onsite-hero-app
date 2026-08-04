@@ -30,3 +30,14 @@ export {
   DEGRADED_LIVENESS,
   type LivenessTransition,
 } from "./lib/liveness-transitions";
+export {
+  DECAY_EVENT_NAMES,
+  patternMatches,
+  subscribersFor,
+  toAuditEntry,
+  buildDecayAudit,
+  type DecayAuditEntry,
+  type DecaySubscriber,
+  type SubscriptionRecord,
+} from "./lib/decay-audit";
+export { listDeviceDecayAudit } from "./lib/audit.functions";
