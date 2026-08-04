@@ -210,31 +210,31 @@ describe("mid-redirect abortion returns the correct error to the caller", () => 
       name: "private IP redirect target",
       target: "https://10.0.0.5/admin",
       code: "private_host",
-      stage: "redirect_admission",
+      stage: "redirect_resolution",
     },
     {
       name: "internal hostname redirect target",
       target: "https://vault.internal/keys",
       code: "private_host",
-      stage: "redirect_admission",
+      stage: "redirect_resolution",
     },
     {
       name: "protocol downgrade",
       target: "http://plain.example/x",
       code: "redirect_downgrade",
-      stage: "redirect_admission",
+      stage: "redirect_resolution",
     },
     {
       name: "non-HTTP scheme",
       target: "file:///etc/passwd",
       code: "unsupported_scheme",
-      stage: "redirect_admission",
+      stage: "redirect_resolution",
     },
     {
       name: "DNS rebind to a private address",
       target: "https://rebind.example/x",
       code: "dns_private_address",
-      stage: "redirect_admission",
+      stage: "dns_resolution",
       dns: (name) => (name.startsWith("rebind") ? ["10.1.2.3"] : ["93.184.216.34"]),
     },
   ];
@@ -350,7 +350,7 @@ describe("internal write attempts after abortion fail without changing transport
     const { wire, result, refused } = await refuseMidChain();
     const d = expectRefusalResult(result, {
       code: "private_host",
-      stage: "redirect_admission",
+      stage: "redirect_resolution",
     });
 
     const before = stateOf(wire);
