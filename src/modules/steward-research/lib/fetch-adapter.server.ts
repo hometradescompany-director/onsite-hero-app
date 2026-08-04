@@ -10,7 +10,12 @@ import {
   RetrievalRefusedError,
   type RefusalDiagnostics,
 } from "./fetch-adapter-errors";
-import { createTransportLatch, type TransportLatch } from "./transport-latch";
+import {
+  createTransportLatch,
+  type LatchSnapshot,
+  type TransportLatch,
+} from "./transport-latch";
+
 
 
 
