@@ -84,6 +84,7 @@ import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
 import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
+import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -475,6 +476,11 @@ const ApiPublicV1ObservationsRoute = ApiPublicV1ObservationsRouteImport.update({
   path: '/api/public/v1/observations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1ProposalsRoute = ApiPublicV1ProposalsRouteImport.update({
+  id: '/api/public/v1/proposals',
+  path: '/api/public/v1/proposals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -598,6 +604,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -683,6 +690,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -771,6 +779,7 @@ export interface FileRoutesById {
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -859,6 +868,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/context'
     | '/api/public/v1/events'
     | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -944,6 +954,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/context'
     | '/api/public/v1/events'
     | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1031,6 +1042,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/context'
     | '/api/public/v1/events'
     | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1068,6 +1080,7 @@ export interface RootRouteChildren {
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
   ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
+  ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1597,6 +1610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ObservationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/proposals': {
+      id: '/api/public/v1/proposals'
+      path: '/api/public/v1/proposals'
+      fullPath: '/api/public/v1/proposals'
+      preLoaderRoute: typeof ApiPublicV1ProposalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -1849,6 +1869,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
   ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
+  ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
