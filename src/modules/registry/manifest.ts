@@ -398,7 +398,24 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
   planned("analytic", "Analytics", "intelligence", "Aggregated analytics derived from events + registries."),
   planned("apprentice", "Apprentices", "strategy", "Apprentices tracked through competency milestones."),
   planned("guild_lesson", "Guild Lessons", "strategy", "Lessons preserved for cross-generation knowledge transfer."),
+
+  // ---------- Gateway (live) ----------
+  live("gateway", "Atlas Gateway", "steward",
+    "The customs gate: external clients, their capabilities, the capsules they receive and the proposals they submit.",
+    "gateway", "gateway.",
+    ["gateway_clients","gateway_capabilities","gateway_tokens","gateway_requests","gateway_capsules","gateway_proposals"],
+    { identity: "uuid pk + slug unique on public.gateway_clients",
+      history: "gateway_requests + system_events (gateway.*)",
+      provenance: "every capsule fact carries source + confidence",
+      relationships: ["holds:capability","issues:token","receives:capsule","submits:proposal"],
+      emits: ["gateway.client.registered","gateway.capability.granted","gateway.capability.revoked",
+              "gateway.token.issued","gateway.token.revoked","gateway.request.served",
+              "gateway.request.refused","gateway.capsule.issued","gateway.observation.recorded",
+              "gateway.proposal.submitted","gateway.proposal.reviewed"],
+      subscribes: [],
+      audit: "append-only gateway_requests + system_events" }),
 ];
+
 
 export function getRegistry(kind: string): RegistryDefinition | undefined {
   return REGISTRY_MANIFEST.find((r) => r.kind === kind);

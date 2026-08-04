@@ -34,6 +34,7 @@ import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-r
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
+import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
@@ -80,6 +81,11 @@ import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
+import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
+import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
+import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
+import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
+import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -216,6 +222,11 @@ const AppMoreDevicesRoute = AppMoreDevicesRouteImport.update({
 const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   id: '/more/finance',
   path: '/more/finance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreGatewayRoute = AppMoreGatewayRouteImport.update({
+  id: '/more/gateway',
+  path: '/more/gateway',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
@@ -451,6 +462,31 @@ const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
   path: '/more/properties/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicV1CapabilitiesRoute = ApiPublicV1CapabilitiesRouteImport.update({
+  id: '/api/public/v1/capabilities',
+  path: '/api/public/v1/capabilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ContextRoute = ApiPublicV1ContextRouteImport.update({
+  id: '/api/public/v1/context',
+  path: '/api/public/v1/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1EventsRoute = ApiPublicV1EventsRouteImport.update({
+  id: '/api/public/v1/events',
+  path: '/api/public/v1/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ObservationsRoute = ApiPublicV1ObservationsRouteImport.update({
+  id: '/api/public/v1/observations',
+  path: '/api/public/v1/observations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ProposalsRoute = ApiPublicV1ProposalsRouteImport.update({
+  id: '/api/public/v1/proposals',
+  path: '/api/public/v1/proposals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -525,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/gateway': typeof AppMoreGatewayRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -570,6 +607,11 @@ export interface FileRoutesByFullPath {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -607,6 +649,7 @@ export interface FileRoutesByTo {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/gateway': typeof AppMoreGatewayRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -651,6 +694,11 @@ export interface FileRoutesByTo {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -690,6 +738,7 @@ export interface FileRoutesById {
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
+  '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -735,6 +784,11 @@ export interface FileRoutesById {
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
+  '/api/public/v1/context': typeof ApiPublicV1ContextRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
+  '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -774,6 +828,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
+    | '/more/gateway'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -819,6 +874,11 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
+    | '/api/public/v1/events'
+    | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -856,6 +916,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
+    | '/more/gateway'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -900,6 +961,11 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
+    | '/api/public/v1/events'
+    | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -938,6 +1004,7 @@ export interface FileRouteTypes {
     | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/finance'
+    | '/_app/more/gateway'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
@@ -983,6 +1050,11 @@ export interface FileRouteTypes {
     | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
+    | '/api/public/v1/capabilities'
+    | '/api/public/v1/context'
+    | '/api/public/v1/events'
+    | '/api/public/v1/observations'
+    | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1016,6 +1088,11 @@ export interface RootRouteChildren {
   ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
+  ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
+  ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
+  ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
+  ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
+  ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1193,6 +1270,13 @@ declare module '@tanstack/react-router' {
       path: '/more/finance'
       fullPath: '/more/finance'
       preLoaderRoute: typeof AppMoreFinanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/gateway': {
+      id: '/_app/more/gateway'
+      path: '/more/gateway'
+      fullPath: '/more/gateway'
+      preLoaderRoute: typeof AppMoreGatewayRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/intelligence': {
@@ -1517,6 +1601,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMorePropertiesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/v1/capabilities': {
+      id: '/api/public/v1/capabilities'
+      path: '/api/public/v1/capabilities'
+      fullPath: '/api/public/v1/capabilities'
+      preLoaderRoute: typeof ApiPublicV1CapabilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/context': {
+      id: '/api/public/v1/context'
+      path: '/api/public/v1/context'
+      fullPath: '/api/public/v1/context'
+      preLoaderRoute: typeof ApiPublicV1ContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/events': {
+      id: '/api/public/v1/events'
+      path: '/api/public/v1/events'
+      fullPath: '/api/public/v1/events'
+      preLoaderRoute: typeof ApiPublicV1EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/observations': {
+      id: '/api/public/v1/observations'
+      path: '/api/public/v1/observations'
+      fullPath: '/api/public/v1/observations'
+      preLoaderRoute: typeof ApiPublicV1ObservationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/proposals': {
+      id: '/api/public/v1/proposals'
+      path: '/api/public/v1/proposals'
+      fullPath: '/api/public/v1/proposals'
+      preLoaderRoute: typeof ApiPublicV1ProposalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -1611,6 +1730,7 @@ interface AppRouteChildren {
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
+  AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
@@ -1670,6 +1790,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
+  AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
@@ -1765,6 +1886,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
+  ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
+  ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
+  ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
+  ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
+  ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

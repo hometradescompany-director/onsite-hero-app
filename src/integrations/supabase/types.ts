@@ -953,6 +953,314 @@ export type Database = {
         }
         Relationships: []
       }
+      gateway_capabilities: {
+        Row: {
+          client_id: string
+          created_at: string
+          expires_at: string | null
+          granted_by: string | null
+          id: string
+          revoked_at: string | null
+          scope: Json
+          subject_kind: string
+          verb: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          id?: string
+          revoked_at?: string | null
+          scope?: Json
+          subject_kind: string
+          verb: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          id?: string
+          revoked_at?: string | null
+          scope?: Json
+          subject_kind?: string
+          verb?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gateway_capabilities_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gateway_capsules: {
+        Row: {
+          client_id: string | null
+          contents: Json
+          created_at: string
+          id: string
+          intent: string | null
+          item_count: number
+          request_id: string | null
+          subject_id: string | null
+          subject_kind: string
+        }
+        Insert: {
+          client_id?: string | null
+          contents?: Json
+          created_at?: string
+          id?: string
+          intent?: string | null
+          item_count?: number
+          request_id?: string | null
+          subject_id?: string | null
+          subject_kind: string
+        }
+        Update: {
+          client_id?: string | null
+          contents?: Json
+          created_at?: string
+          id?: string
+          intent?: string | null
+          item_count?: number
+          request_id?: string | null
+          subject_id?: string | null
+          subject_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gateway_capsules_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gateway_clients: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          kind: string
+          metadata: Json
+          name: string
+          owner_user_id: string | null
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          name: string
+          owner_user_id?: string | null
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          name?: string
+          owner_user_id?: string | null
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      gateway_proposals: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          decision_notes: string | null
+          evaluation: Json
+          evidence: Json
+          id: string
+          idempotency_key: string | null
+          kind: string
+          proposal: Json
+          reviewed_at: string | null
+          reviewed_by: string | null
+          risk: string
+          status: string
+          subject_id: string | null
+          subject_kind: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          decision_notes?: string | null
+          evaluation?: Json
+          evidence?: Json
+          id?: string
+          idempotency_key?: string | null
+          kind: string
+          proposal?: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk?: string
+          status?: string
+          subject_id?: string | null
+          subject_kind?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          decision_notes?: string | null
+          evaluation?: Json
+          evidence?: Json
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          proposal?: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk?: string
+          status?: string
+          subject_id?: string | null
+          subject_kind?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gateway_proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gateway_requests: {
+        Row: {
+          allowed: boolean
+          client_id: string | null
+          created_at: string
+          duration_ms: number | null
+          id: string
+          method: string
+          path: string
+          refusal_reason: string | null
+          refusal_stage: string | null
+          request_id: string
+          status_code: number
+          subject_kind: string | null
+          token_id: string | null
+          verb: string | null
+        }
+        Insert: {
+          allowed?: boolean
+          client_id?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          method: string
+          path: string
+          refusal_reason?: string | null
+          refusal_stage?: string | null
+          request_id: string
+          status_code?: number
+          subject_kind?: string | null
+          token_id?: string | null
+          verb?: string | null
+        }
+        Update: {
+          allowed?: boolean
+          client_id?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          method?: string
+          path?: string
+          refusal_reason?: string | null
+          refusal_stage?: string | null
+          request_id?: string
+          status_code?: number
+          subject_kind?: string | null
+          token_id?: string | null
+          verb?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gateway_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gateway_requests_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gateway_tokens: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          label: string | null
+          last_used_at: string | null
+          revoked_at: string | null
+          token_hash: string
+          token_prefix: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash: string
+          token_prefix: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+          token_prefix?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gateway_tokens_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inspiration_requests: {
         Row: {
           ai_suggestions: Json | null
