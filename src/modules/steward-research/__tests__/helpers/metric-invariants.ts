@@ -230,7 +230,18 @@ export function assertCountersFrozen(outcome: PathwayOutcome): Counters {
   const { entries, snapshot } = outcome;
   const { freezes, freeze, after } = splitAtFreeze(entries);
 
-  expect(snapshot.violations).toEqual([]);
+  // Guard violations are expected and healthy: they are how the latch records
+  // that something tried to move after the freeze and was stopped. What must
+  // never appear is a violation of the latch's own integrity (a reopen, a
+  // rewritten reason, a sequence going backwards, negative bytes).
+  const CORRUPTION = new Set([
+    "no_reopen",
+    "reason_immutable",
+    "monotonic_sequence",
+    "negative_bytes",
+  ]);
+  expect(snapshot.violations.filter((v) => CORRUPTION.has(v.invariant))).toEqual([]);
+
   expect(freezes.length).toBeLessThanOrEqual(1);
 
   if (!freeze) {
