@@ -3,6 +3,14 @@
 // Models may read through Atlas, reason beside Atlas, and propose into Atlas.
 // They do not silently rewrite Atlas.
 
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | Json[]
+  | { [k: string]: Json };
+
 export const GATEWAY_VERBS = ["read", "observe", "propose"] as const;
 export type GatewayVerb = (typeof GATEWAY_VERBS)[number];
 
@@ -33,7 +41,7 @@ export interface GatewayClientRow {
   description: string | null;
   owner_user_id: string | null;
   status: GatewayClientStatus;
-  metadata: Record<string, unknown>;
+  metadata: Record<string, Json>;
   created_at: string;
   updated_at: string;
 }
@@ -43,7 +51,7 @@ export interface GatewayCapabilityRow {
   client_id: string;
   verb: GatewayVerb;
   subject_kind: GatewaySubjectKind;
-  scope: Record<string, unknown>;
+  scope: Record<string, Json>;
   granted_by: string | null;
   expires_at: string | null;
   revoked_at: string | null;
@@ -89,11 +97,11 @@ export interface GatewayProposalRow {
   subject_kind: string | null;
   subject_id: string | null;
   title: string;
-  proposal: Record<string, unknown>;
-  evidence: unknown[];
+  proposal: Record<string, Json>;
+  evidence: Json[];
   risk: "low" | "medium" | "high" | "critical";
   status: ProposalStatus;
-  evaluation: Record<string, unknown>;
+  evaluation: Record<string, Json>;
   decision_notes: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
@@ -110,7 +118,7 @@ export interface GatewayCapsuleRow {
   subject_id: string | null;
   intent: string | null;
   item_count: number;
-  contents: Record<string, unknown>;
+  contents: Record<string, Json>;
   created_at: string;
 }
 
@@ -122,7 +130,7 @@ export interface CapsuleFact {
   occurredAt: string | null;
   source: string;
   confidence: number;
-  data: Record<string, unknown>;
+  data: Record<string, Json>;
 }
 
 export interface ContextCapsule {
