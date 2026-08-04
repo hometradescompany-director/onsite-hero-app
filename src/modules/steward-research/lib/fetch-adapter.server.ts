@@ -324,7 +324,12 @@ export async function assertHostResolvesPublic(url: URL): Promise<void> {
   const host = stripBrackets(url.hostname);
   if (isIpLiteral(host)) {
     if (isPrivateAddress(host)) {
-      throw refusal("Refused: private or internal hosts cannot be retrieved.", url.toString());
+      throw refusal(
+        "Refused: private or internal hosts cannot be retrieved.",
+        url.toString(),
+        "private_host",
+        "dns_resolution",
+      );
     }
     return;
   }
@@ -334,9 +339,12 @@ export async function assertHostResolvesPublic(url: URL): Promise<void> {
     throw refusal(
       `Refused: ${host} resolves to a private address (${offending}).`,
       url.toString(),
+      "dns_private_address",
+      "dns_resolution",
     );
   }
 }
+
 
 
 async function sha256Hex(input: string): Promise<string> {
