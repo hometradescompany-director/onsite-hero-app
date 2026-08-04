@@ -216,7 +216,7 @@ describe("hop splitting after an abort adds nothing", () => {
     expect(result.diagnostics?.hopIndex).toBeNull();
     // Counters reflect only the hop that was actually followed before the abort.
     expect(latch.dials).toBeLessThanOrEqual(2);
-    expect(latch.frames).toBeLessThanOrEqual(2);
+    expect(latch.frames).toBe(latch.seq);
     expect(latch.violations).toEqual([]);
   });
 
