@@ -46,6 +46,10 @@ import {
   ChevronRight,
   ClipboardCheck,
   FilePlus2,
+  Clock,
+  Link2,
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -56,6 +60,7 @@ import {
   type CandidateEvaluation,
   type CriterionEvaluation,
   type EvaluableUser,
+  type EvidenceTimelineEntry,
 } from "@/modules/steward-induction";
 
 
@@ -475,5 +480,174 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="font-semibold text-foreground tabular-nums">{value}</p>
       <p>{label}</p>
     </div>
+  );
+}
+
+type EvidenceSortKey = "occurred_at" | "recorded_at" | "score_value" | "event_name" | "source";
+
+const EVIDENCE_SORTS: { key: EvidenceSortKey; label: string }[] = [
+  { key: "occurred_at", label: "When it happened" },
+  { key: "recorded_at", label: "When it was recorded" },
+  { key: "score_value", label: "Points" },
+  { key: "event_name", label: "Signal" },
+  { key: "source", label: "Source" },
+];
+
+const SOURCE_LABEL: Record<string, string> = {
+  manual_submission: "Manual submission",
+  system_event: "System event",
+  unattributed: "Unattributed",
+};
+
+function sourceLabel(source: string) {
+  return SOURCE_LABEL[source] ?? source.replace(/_/g, " ");
+}
+
+function EvidenceTimeline({ entries }: { entries: EvidenceTimelineEntry[] }) {
+  const [sortKey, setSortKey] = useState<EvidenceSortKey>("occurred_at");
+  const [desc, setDesc] = useState(true);
+  const [signal, setSignal] = useState<string>("all");
+
+  const signals = useMemo(
+    () => Array.from(new Set(entries.map((e) => e.event_name))).sort(),
+    [entries],
+  );
+
+  const rows = useMemo(() => {
+    const list = signal === "all" ? entries : entries.filter((e) => e.event_name === signal);
+    const sorted = [...list].sort((a, b) => {
+      let cmp: number;
+      switch (sortKey) {
+        case "score_value":
+          cmp = a.score_value - b.score_value;
+          break;
+        case "event_name":
+          cmp = a.event_name.localeCompare(b.event_name);
+          break;
+        case "source":
+          cmp = a.source.localeCompare(b.source);
+          break;
+        case "recorded_at":
+          cmp = new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime();
+          break;
+        default:
+          cmp = new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime();
+      }
+      if (cmp === 0) cmp = new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime();
+      return desc ? -cmp : cmp;
+    });
+    return sorted;
+  }, [entries, signal, sortKey, desc]);
+
+  return (
+    <section>
+      <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+        <h2 className="text-sm font-semibold">Evidence timeline</h2>
+        <div className="flex items-center gap-2">
+          <Select value={signal} onValueChange={setSignal}>
+            <SelectTrigger className="h-8 w-[150px] text-xs">
+              <SelectValue placeholder="All signals" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All signals</SelectItem>
+              {signals.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sortKey} onValueChange={(v) => setSortKey(v as EvidenceSortKey)}>
+            <SelectTrigger className="h-8 w-[170px] text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {EVIDENCE_SORTS.map((s) => (
+                <SelectItem key={s.key} value={s.key}>
+                  Sort by {s.label.toLowerCase()}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-8 gap-1.5 text-xs"
+            onClick={() => setDesc((d) => !d)}
+            aria-label={desc ? "Sort ascending" : "Sort descending"}
+          >
+            {desc ? <ArrowDownWideNarrow className="h-4 w-4" /> : <ArrowUpNarrowWide className="h-4 w-4" />}
+            {desc ? "Newest first" : "Oldest first"}
+          </Button>
+        </div>
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={<Activity className="h-5 w-5" />}
+          title="No observations"
+          description="Atlas records steward observations as qualifying events occur."
+        />
+      ) : (
+        <ol className="relative space-y-2 pl-5">
+          <span className="absolute left-1.5 top-2 bottom-2 w-px bg-border" aria-hidden />
+          {rows.map((e) => (
+            <li key={e.id} className="relative">
+              <span
+                className={cn(
+                  "absolute -left-[14px] top-4 h-2 w-2 rounded-full ring-2 ring-background",
+                  e.counted ? "bg-success" : "bg-muted-foreground/50",
+                )}
+                aria-hidden
+              />
+              <div className="surface rounded-2xl border border-border p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">{e.event_name}</p>
+                    {e.signal_description && (
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{e.signal_description}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <StatusPill tone={e.counted ? "success" : "muted"}>
+                      {e.counted ? "Counted" : "Expired"}
+                    </StatusPill>
+                    <span className="text-xs tabular-nums text-muted-foreground">+{e.score_value}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {new Date(e.occurred_at).toLocaleString()}
+                    {e.age_days > 0 && ` · ${e.age_days}d ago`}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <FilePlus2 className="h-3 w-3" />
+                    {sourceLabel(e.source)}
+                  </span>
+                  {e.recorded_at && e.recorded_at !== e.occurred_at && (
+                    <span>Recorded {new Date(e.recorded_at).toLocaleDateString()}</span>
+                  )}
+                  {e.event_id && (
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Link2 className="h-3 w-3" />
+                      {e.event_id.slice(0, 8)}
+                    </span>
+                  )}
+                </div>
+
+                {e.note && <p className="text-[11px] text-foreground/80 mt-2 leading-relaxed">{e.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <p className="text-[11px] text-muted-foreground mt-2">
+        Showing {rows.length} of {entries.length} observations. Expired evidence is preserved — history is never
+        discarded, it simply stops scoring.
+      </p>
+    </section>
   );
 }
