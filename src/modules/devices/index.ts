@@ -41,3 +41,19 @@ export {
   type SubscriptionRecord,
 } from "./lib/decay-audit";
 export { listDeviceDecayAudit } from "./lib/audit.functions";
+export {
+  TRANSITION_FROM_STATES,
+  TRANSITION_TO_STATES,
+  ALL_TRANSITIONS,
+  LIVENESS_LABELS,
+  edgeOf,
+  matchesFilter,
+  filterTransitions,
+  groupTransitionsByDevice,
+  summariseEdges,
+  serverRungFor,
+  type TransitionFrom,
+  type TransitionTo,
+  type TransitionFilter,
+  type DeviceTransitionGroup,
+} from "./lib/transition-log";
