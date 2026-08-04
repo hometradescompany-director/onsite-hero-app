@@ -233,11 +233,11 @@ describe("abort racing the adapter timeout", () => {
   it("records the hops followed before a hung dial, exactly once", async () => {
     vi.useFakeTimers();
     const { urls, routes } = chain(4);
-    let release: (() => void) | null = null;
+    const release: { fire: (() => void) | null } = { fire: null };
     // Hop 2 hangs; the 15s timer and the caller abort then race each other.
     routes[urls[2]!] = () =>
       new Promise<Response>((_resolve, reject) => {
-        release = () => reject(new DOMException("The operation was aborted.", "AbortError"));
+        release.fire = () => reject(new DOMException("The operation was aborted.", "AbortError"));
       });
     serveChain(routes);
 
@@ -248,7 +248,7 @@ describe("abort racing the adapter timeout", () => {
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(15_000);
     controller.abort();
-    release?.();
+    release.fire?.();
 
     const result = await pending;
     const events = redirectHopEvents(MISSION, urls[0]!, result.hops);
@@ -262,11 +262,11 @@ describe("abort racing the adapter timeout", () => {
 
   it("emits no audit events when the very first dial times out with an abort", async () => {
     vi.useFakeTimers();
-    let release: (() => void) | null = null;
+    const release: { fire: (() => void) | null } = { fire: null };
     serveChain({
       "https://slow.example/p": () =>
         new Promise<Response>((_resolve, reject) => {
-          release = () => reject(new DOMException("The operation was aborted.", "AbortError"));
+          release.fire = () => reject(new DOMException("The operation was aborted.", "AbortError"));
         }),
     });
 
@@ -275,7 +275,7 @@ describe("abort racing the adapter timeout", () => {
     await vi.advanceTimersByTimeAsync(0);
     controller.abort();
     await vi.advanceTimersByTimeAsync(15_000);
-    release?.();
+    release.fire?.();
 
     const result = await pending;
     expect(result.hops).toHaveLength(0);
