@@ -267,10 +267,14 @@ describe("abort audit: a pre-existing refusal is not overwritten by the abort", 
     };
     const controller = new AbortController();
     serveChain(routes, {
-      dns,
-      // The caller aborts in the same window the adapter refuses the private hop.
-      onDial: (url) => {
-        if (url === "https://hop1.example/p") queueMicrotask(() => controller.abort());
+      // The caller aborts inside the very lookup that is about to expose the
+      // private address, so both actors are live when the chain stops.
+      dns: (name) => {
+        if (name.includes("private")) {
+          controller.abort();
+          return ["10.0.0.5"];
+        }
+        return ["93.184.216.34"];
       },
     });
 
@@ -280,6 +284,7 @@ describe("abort audit: a pre-existing refusal is not overwritten by the abort", 
     expect(result.diagnostics?.code).toBe("dns_private_address");
     expect(result.diagnostics?.hopIndex).toBe(1);
     expect(result.diagnostics?.chainDepth).toBe(1);
+
     // Exactly one refused hop is audited, at the hop that produced the redirect.
     const refused = events.filter((e) => e.name === REDIRECT_REFUSED_EVENT);
     expect(refused).toHaveLength(1);
