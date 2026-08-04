@@ -12,6 +12,7 @@ import {
   buildDecayAudit,
   type SubscriptionRecord,
 } from "./decay-audit";
+import { attributeImpacts, summariseImpacts, type DecayImpact } from "./decay-impact";
 
 interface AuditInput {
   limit?: number;
