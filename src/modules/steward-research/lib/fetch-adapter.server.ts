@@ -459,11 +459,13 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
        * Record the hop as refused, destroy its stream, and throw the
        * structured refusal. The cause carries the code and stage already, so
        * a refusal decided deeper in the chain keeps its own diagnostics
-       * instead of being flattened into a message string.
+       * instead of being flattened into a message string. Attribution stays
+       * on the hop that produced the redirect unless a target is named.
        */
       const refuse = (cause: unknown, to: string | null = null): never => {
         const err = isRetrievalRefusal(cause)
-          ? cause.withUrl(to ?? cause.url ?? from)
+          ? cause.withUrl(to ?? from)
+
           : refusal(
               cause instanceof Error ? cause.message : "Refused: redirect rejected.",
               to ?? from,
