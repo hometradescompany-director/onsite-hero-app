@@ -127,7 +127,9 @@ function latchingWire(
     await opts.onDial?.(url, dialIndex++);
 
     if (signal?.aborted) trip();
-    if (wire.frozen) {
+    // The latch is per-operation: an unrelated concurrent retrieval on its own
+    // signal keeps writing. Only the aborted operation is frozen out.
+    if (wire.frozen && signal?.aborted) {
       wire.frozenAttempts.push({
         url,
         offeredHeaders: headerCountOf(init),
