@@ -476,7 +476,7 @@ export const evaluateCandidate = createServerFn({ method: "GET" })
         context.supabase.from("steward_standing").select("*").eq("user_id", uid).maybeSingle(),
         context.supabase
           .from("steward_observations")
-          .select("event_name, score_value, occurred_at")
+          .select("id, event_name, score_value, occurred_at, created_at, event_id, metadata")
           .eq("user_id", uid)
           .order("occurred_at", { ascending: false }),
         context.supabase.from("steward_observation_kinds").select("*").eq("is_active", true).order("weight", { ascending: false }),
