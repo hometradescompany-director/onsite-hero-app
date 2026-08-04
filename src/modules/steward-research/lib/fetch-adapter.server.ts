@@ -104,6 +104,13 @@ export {
 export type { RefusalCode, RefusalStage, RefusalDiagnostics } from "./fetch-adapter-errors";
 
 
+/**
+ * Drop the DNS root label ("example.com." === "example.com"). Without this,
+ * a trailing dot is a free bypass of any hostname blocklist.
+ */
+function stripRootDot(host: string): string {
+  return host.replace(/\.+$/, "");
+}
 
 
 export function assertSafeUrl(raw: string): URL {
@@ -121,7 +128,10 @@ export function assertSafeUrl(raw: string): URL {
       "url_admission",
     );
   }
-  const host = url.hostname;
+  // A fully-qualified name may carry a trailing root dot ("localhost." resolves
+  // exactly like "localhost"). Strip it before matching, or the spelling walks
+  // straight past the blocklist.
+  const host = stripRootDot(url.hostname);
   if (BLOCKED_HOST_PATTERNS.some((p) => p.test(host))) {
     throw refusal(
       "Refused: private or internal hosts cannot be retrieved.",
@@ -244,7 +254,7 @@ export async function resolveHostAddresses(host: string): Promise<HostResolution
  * Called immediately before every request, including each redirect hop.
  */
 export async function assertHostResolvesPublic(url: URL): Promise<void> {
-  const host = stripBrackets(url.hostname);
+  const host = stripRootDot(stripBrackets(url.hostname));
   if (isIpLiteral(host)) {
     if (isPrivateAddress(host)) {
       throw refusal(
