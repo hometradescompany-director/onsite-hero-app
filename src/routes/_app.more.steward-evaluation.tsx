@@ -67,6 +67,9 @@ import {
 
 export const Route = createFileRoute("/_app/more/steward-evaluation")({
   component: CandidateEvaluationConsole,
+  validateSearch: (search: Record<string, unknown>): { user?: string } => ({
+    user: typeof search.user === "string" && search.user ? search.user : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Candidate Evaluation — Atlas Hub" },
