@@ -326,7 +326,9 @@ describe("delayed callbacks scheduled before the freeze cannot write after it", 
     );
     done.push(
       Promise.resolve()
-        .then(() => write(chain.target, "then-chain", signal))
+        .then(async () => {
+          await write(chain.target, "then-chain", signal);
+        })
         .catch((e) => {
           errors.push(e);
         }),
