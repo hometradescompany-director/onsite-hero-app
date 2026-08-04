@@ -4,6 +4,16 @@
 // fetch it once, record status + hash, and store a snapshot. There is no
 // autonomous search anywhere in this module.
 
+import {
+  isRetrievalRefusal,
+  refusal,
+  RetrievalRefusedError,
+  type RefusalDiagnostics,
+} from "./fetch-adapter-errors";
+import { createTransportLatch, type TransportLatch } from "./transport-latch";
+
+
+
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 15_000;
 /** Redirect hops we are willing to follow before refusing the chain. */
