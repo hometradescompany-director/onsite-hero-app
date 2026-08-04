@@ -50,6 +50,8 @@ import {
   Link2,
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
+  Share2,
+  Printer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
