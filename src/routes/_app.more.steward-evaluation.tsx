@@ -270,7 +270,16 @@ function EvaluationDetail({ evaluation }: { evaluation: CandidateEvaluation }) {
               </span>
             )}
           </Button>
+          <Button size="sm" variant="secondary" onClick={handleShare} className="gap-1.5 print:hidden">
+            <Share2 className="h-4 w-4" />
+            Copy share link
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => window.print()} className="gap-1.5 print:hidden">
+            <Printer className="h-4 w-4" />
+            Export PDF
+          </Button>
         </div>
+
       </ModuleCard>
 
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
