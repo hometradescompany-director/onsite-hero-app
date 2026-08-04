@@ -11,10 +11,11 @@ import { HtcCard, MetricCard, SectionHeader, LivePulse } from "@/components/htc"
 import { Radio, ShieldCheck, ShieldOff, AlertTriangle, Cpu } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listDevices, trustDevice, revokeDevice,
+  listDevices, trustDevice, revokeDevice, sweepDeviceLiveness,
   deriveTrust, summariseFleet, formatAge,
   type DeviceRow, type Liveness, type TrustStanding,
 } from "@/modules/devices";
+
 
 export const Route = createFileRoute("/_app/more/devices")({
   component: DevicesConsole,
