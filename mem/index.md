@@ -19,6 +19,14 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Continuity is cyclic, not static:** Generation → Constraint → Regulation → Transformation → Renewal → Continuity. Emerging pattern under test, not doctrine.
 **Observe regulators, not outputs.** Removing a constraint redistributes governance rather than removing it. Resources amplify a model; they never repair it.
 
+**Nine epistemic standings (C16):** fact · testimony · inference · suspicion · hypothesis · model · moral_judgement · verified_wrongdoing · unresolved. Suspicion never silently becomes doctrine, accusation, punishment or automated action.
+**Dignity is unconditional; trust/competence/authority are assessed separately, per domain, revisably.** No aggregate human worth score anywhere, ever.
+**No authority without liability. No knowledge without duty. No duty to refuse without material protection.** Employment is not moral immunity; no corporate structure interrupts the accountability chain.
+**When loss is irreversible, uncertainty strengthens the case for protection.** Ecology is infrastructure, not inventory. A fine is not restoration.
+**Peace by conditions, not control:** do not overpower the board — change what every square rewards (LANTERN Plan Three).
+**Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
+**Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
+
 
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
@@ -39,4 +47,4 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Ecology Stewardship Hub (C13)](mem://doctrine/ecology-stewardship-hub) — fourth sibling hub; unowned self-evolving systems. Introduces Unknowns and Leverage registries, superposition of futures, irreversibility class, Steward's First Law. Declarative only, no schema.
 - [Regulatory / Transformational / Representational Architecture (C14)](mem://doctrine/regulatory-transformation-representation) — generation-regulation-transformation-renewal cycle, transformation networks, environment agency, corruption, six continuity operations, Representation Registry and skins. Incubating, no schema.
 - [Hub Genesis (C15)](mem://doctrine/hub-genesis) — self-generating hub culture: Hub Core (identity/purpose/boundaries/coherence/frontiers), derived projection engine, candidate hubs, nexus detection, eight-rung incubation ladder. Projection not primitive. Implemented declaratively at `src/atlas/core.ts`, `src/atlas/genesis.ts`, `/more/hubs/genesis`. No schema, no events.
-
+- [Constitutional Restraint & Stewardship Charter (C16)](mem://doctrine/constitutional-restraint) — epistemic standings, dignity without false equality, incongruence signals, accountability chains + protected duty to refuse, irreversible ecology & cumulative load, LANTERN Plan Three, representation envelopes, hard prohibitions. Implemented as pure evaluators at `src/modules/constitution`. No schema, no events, no autonomous action.
