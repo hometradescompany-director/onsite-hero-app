@@ -189,7 +189,7 @@ export const suggestCandidates = createServerFn({ method: "GET" })
     await requireAdmin(context);
 
     const [{ data: users }, { data: kinds }, { data: thresholds }] = await Promise.all([
-      context.supabase.from("profiles").select("id, full_name, avatar_url, email"),
+      context.supabase.from("profiles").select("id, full_name, avatar_url"),
       context.supabase.from("steward_observation_kinds").select("event_name, weight, window_days").eq("is_active", true),
       context.supabase.from("steward_thresholds").select("standing, min_score").eq("is_active", true),
     ]);
