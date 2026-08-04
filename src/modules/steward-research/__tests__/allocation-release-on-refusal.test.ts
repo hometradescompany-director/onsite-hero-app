@@ -81,11 +81,8 @@ function makeArena(
         arena.liveBuffers.delete(buffer);
         if (alloc.releasedAt === null) alloc.releasedAt = arena.tick();
       };
-      const signal = arena.signals.at(-1);
-      if (signal) {
-        if (signal.aborted) release();
-        else signal.addEventListener("abort", release, { once: true });
-      }
+      if (arena.refusedAt !== null) release();
+      else pendingReleases.push(release);
       return alloc;
     },
     heldBy: (url) => arena.allocations.filter((a) => a.url === url),
@@ -130,8 +127,12 @@ function makeArena(
     }) as Headers;
   }
 
+  /** Teardown hooks for buffers staged before any hop signal existed. */
+  const pendingReleases: Array<() => void> = [];
+
   const markRefusal = () => {
     if (arena.refusedAt === null) arena.refusedAt = arena.tick();
+    while (pendingReleases.length) pendingReleases.pop()!();
   };
 
   const watched = new Set<AbortSignal>();
