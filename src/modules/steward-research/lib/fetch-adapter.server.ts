@@ -360,6 +360,13 @@ export interface FetchSourceOptions {
    * default; callers pass their own when they need to inspect the ledger.
    */
   latch?: TransportLatch;
+  /**
+   * Caller-owned cancellation. A caller abort is treated exactly like an
+   * internal refusal: the latch freezes first, the operation's own signal is
+   * aborted with a structured refusal, and no further dial can be issued.
+   * Whichever side wins the race, the ledger records one freeze reason.
+   */
+  signal?: AbortSignal;
 }
 
 export async function fetchSource(
@@ -371,6 +378,21 @@ export async function fetchSource(
   const origin = assertSafeUrl(raw);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  // Caller abort races internal refusal. Both paths funnel through the same
+  // freeze-then-abort ordering, and the latch's one-way contract decides the
+  // winner: the first reason recorded is the permanent one.
+  const callerSignal = options.signal;
+  const callerRefusal = () =>
+    refusal("Refused: caller aborted the retrieval.", raw, "caller_aborted", "transport");
+  const onCallerAbort = () => {
+    const cause = callerRefusal();
+    latch.freeze(cause);
+    if (!controller.signal.aborted) controller.abort(cause);
+  };
+  if (callerSignal?.aborted) onCallerAbort();
+  else callerSignal?.addEventListener("abort", onCallerAbort, { once: true });
+
   /** The most recent response, tracked so a refusal can close it. */
   let pending: Response | null = null;
   try {
