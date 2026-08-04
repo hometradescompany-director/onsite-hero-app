@@ -128,13 +128,18 @@ export interface FleetSummary {
 }
 
 /** Pure: fleet-level roll-up for the Devices console. */
-export function summariseFleet(devices: DeviceRow[], now: Date = new Date()): FleetSummary {
+export function summariseFleet(
+  devices: DeviceRow[],
+  now: Date = new Date(),
+  policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
+): FleetSummary {
   const byLiveness: Record<Liveness, number> = { live: 0, idle: 0, stale: 0, silent: 0, never_seen: 0 };
   const byStanding: Record<TrustStanding, number> = { trusted: 0, provisional: 0, degraded: 0, untrusted: 0 };
   let needingAttention = 0;
 
   for (const d of devices) {
-    const t = deriveTrust(d, now);
+    const t = deriveTrust(d, now, policies);
+
     byLiveness[t.liveness] += 1;
     byStanding[t.standing] += 1;
     if (d.status !== "revoked" && (t.standing === "degraded" || t.standing === "provisional" || t.liveness === "silent")) {
