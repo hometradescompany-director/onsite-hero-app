@@ -581,6 +581,7 @@ export async function fetchSource(
 
   } finally {
     clearTimeout(timer);
+    callerSignal?.removeEventListener("abort", onCallerAbort);
   }
 }
 
