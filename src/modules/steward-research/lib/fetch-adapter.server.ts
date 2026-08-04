@@ -555,7 +555,12 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // result agree on why the operation stopped.
     const cause = isRetrievalRefusal(err)
       ? err
-      : refusal(err instanceof Error ? err.message : "Retrieval failed.");
+      : refusal(
+          err instanceof Error ? err.message : "Retrieval failed.",
+          raw,
+          "transport_error",
+          "transport",
+        );
     if (!controller.signal.aborted) controller.abort(cause);
     // Belt and braces: anything still open on this operation is destroyed.
     closeStream(pending);
@@ -572,7 +577,9 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
       hops,
       error: cause.reason,
       refused: isRetrievalRefusal(err),
+      diagnostics: cause.diagnostics,
     };
+
   } finally {
     clearTimeout(timer);
   }
