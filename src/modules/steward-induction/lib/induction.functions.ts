@@ -16,6 +16,7 @@ import type {
   StewardStandingValue,
   StewardThresholdRow,
   ThresholdEvaluation,
+  EvidenceTimelineEntry,
 } from "../types";
 import { computeReadiness, DEFAULT_OATH_TEXT, DEFAULT_MEDIA_LINK } from "./readiness";
 
