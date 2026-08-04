@@ -20,6 +20,7 @@ export type RefusalCode =
   | "redirect_downgrade"
   | "redirect_loop"
   | "redirect_limit"
+  | "caller_aborted"
   | "transport_error";
 
 /** Where in the retrieval lifecycle the refusal was decided. */
