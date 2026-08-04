@@ -151,9 +151,8 @@ export function DeviceAlertRules() {
     <HtcCard className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionHeader
-          icon={BellRing}
+          eyebrow="Notifications"
           title="Alert rules"
-          subtitle="Who gets notified when a device goes silent or stays stale"
         />
         <div className="flex gap-2">
           <button
