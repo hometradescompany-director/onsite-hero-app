@@ -313,13 +313,19 @@ describe("an async-generator body is never advanced after refusal", () => {
     const { signal } = await refuseAndGetSignal(target);
 
     let pulls = 0;
-    const stream = new ReadableStream<string>({
-      pull(controller) {
-        pulls += 1;
-        controller.enqueue("secret-chunk");
-        controller.close();
+    // highWaterMark 0 means the stream pulls only when a consumer asks, so any
+    // pull observed here was caused by the write attempt, not by construction.
+    const stream = new ReadableStream<string>(
+      {
+        pull(controller) {
+          pulls += 1;
+          controller.enqueue("secret-chunk");
+          controller.close();
+        },
       },
-    });
+      { highWaterMark: 0 },
+    );
+
 
     await expect(
       fetch(target, { method: "POST", body: stream as unknown as BodyInit, signal }),
