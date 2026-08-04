@@ -293,6 +293,18 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
       provenance: "handle_new_user trigger + user edits",
       relationships: ["is:user","holds:role"],
       emits: [], subscribes: [], audit: CORE_AUDIT }),
+  live("steward_induction", "Steward Indoctrination", "steward",
+    "Threshold ritual and standing for users who demonstrate steward conduct. Standing is a badge of trust, not a permission role.",
+    "steward-induction", "steward.induction.",
+    ["steward_oath_versions","steward_observation_kinds","steward_observations","steward_standing","steward_thresholds"],
+    { identity: "uuid pk on public.steward_standing + unique user_id",
+      history: "system_events + steward_standing row lifecycle",
+      provenance: "steward_observations + steward_oath_versions",
+      relationships: ["belongs_to:user","witnessed_by:inducted_by","witnessed_by:revoked_by"],
+      emits: ["steward.induction.candidate_suggested","steward.induction.oath_acknowledged","steward.induction.granted","steward.induction.revoked"],
+      subscribes: ["system_events"],
+      audit: CORE_AUDIT },
+    ["steward.induction.view","steward.induction.manage","steward.induction.grant","steward.induction.revoke"]),
 
   // ---------- Contract (promoted, no storage yet) ----------
   contractOnly("ai_agent", "AI Agents", "intelligence",

@@ -3892,6 +3892,191 @@ export type Database = {
           },
         ]
       }
+      steward_oath_versions: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          media_link: string | null
+          oath_text: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          media_link?: string | null
+          oath_text: string
+          title: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          media_link?: string | null
+          oath_text?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      steward_observation_kinds: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_name: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          weight: number
+          window_days: number | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_name: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          weight?: number
+          window_days?: number | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_name?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          weight?: number
+          window_days?: number | null
+        }
+        Relationships: []
+      }
+      steward_observations: {
+        Row: {
+          created_at: string
+          event_id: string | null
+          event_name: string
+          id: string
+          metadata: Json
+          occurred_at: string
+          score_value: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id?: string | null
+          event_name: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          score_value?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string | null
+          event_name?: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          score_value?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      steward_standing: {
+        Row: {
+          created_at: string
+          id: string
+          inducted_at: string | null
+          inducted_by: string | null
+          oath_acknowledged_at: string | null
+          oath_version_id: string | null
+          reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          score: number
+          standing: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inducted_at?: string | null
+          inducted_by?: string | null
+          oath_acknowledged_at?: string | null
+          oath_version_id?: string | null
+          reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          score?: number
+          standing: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inducted_at?: string | null
+          inducted_by?: string | null
+          oath_acknowledged_at?: string | null
+          oath_version_id?: string | null
+          reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          score?: number
+          standing?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "steward_standing_oath_version_id_fkey"
+            columns: ["oath_version_id"]
+            isOneToOne: false
+            referencedRelation: "steward_oath_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      steward_thresholds: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          min_score: number
+          standing: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          min_score?: number
+          standing: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          min_score?: number
+          standing?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       suppliers: {
         Row: {
           account_number: string | null
