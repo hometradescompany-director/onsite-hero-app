@@ -221,28 +221,27 @@ describe("retrying an aborted chain does not accumulate hop position", () => {
     }
   });
 
-  it("reuses no counter state across concurrent aborted chains", async () => {
-    const controllers = [new AbortController(), new AbortController(), new AbortController()];
-    const depths = [0, 2, 3];
-    const results = await Promise.all(
-      depths.map((depth, i) => {
-        const { urls, routes } = chain(6, () => ok(), `c${i}`);
-        // Each chain gets its own stub sequentially; run them one at a time to
-        // keep the shared global stub honest while still asserting independence.
-        serve(routes, { onDial: (index) => index === depth && controllers[i]!.abort() });
-        return fetchSource(urls[0]!, { signal: controllers[i]!.signal });
-      }),
-    );
+  it("carries no counter state between chains aborted at different depths", async () => {
+    const results: Awaited<ReturnType<typeof fetchSource>>[] = [];
+    // Run each chain against its own stub, back to back, so a leaked counter
+    // from the previous run would show up as a depth that does not match this
+    // run's followed-hop count.
+    for (const [i, depth] of [0, 3, 1, 4].entries()) {
+      const controller = new AbortController();
+      const { urls, routes } = chain(6, () => ok(), `c${i}`);
+      serve(routes, { onDial: (index) => index === depth && controller.abort() });
+      const result = await fetchSource(urls[0]!, { signal: controller.signal });
 
-    // The last stub wins the global, so only assert the invariant that must
-    // hold for every result regardless of routing: no hop was ever named.
-    for (const result of results) {
+      expect(result.diagnostics?.code).toBe("caller_aborted");
       expect(result.diagnostics?.hopIndex).toBeNull();
-      expect(result.diagnostics?.chainDepth).toBeGreaterThanOrEqual(0);
+      expect(result.diagnostics?.chainDepth).toBe(depth);
       expect(result.diagnostics?.chainDepth).toBe(
         result.hops.filter((h) => h.outcome === "followed").length,
       );
+      results.push(result);
     }
+
+    expect(results.map((r) => r.diagnostics?.chainDepth)).toEqual([0, 3, 1, 4]);
   });
 });
 
