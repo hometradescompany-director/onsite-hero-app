@@ -118,7 +118,10 @@ describe("abort racing a transport failure", () => {
 
       const { result, events } = await auditFor(urls[0]!, controller.signal);
 
-      expect(result.refused).toBe(true);
+      // The transport error is what the operation raised, so that is the
+      // diagnostics code — the caller abort still froze the latch first.
+      expect(result.ok).toBe(false);
+      expect(result.diagnostics!.code).toBe("transport_error");
       // The failing dial never produced a redirect response, so it contributes
       // no hop of its own: only the hops already followed are audited.
       expectExactlyOnce(events, cut);
