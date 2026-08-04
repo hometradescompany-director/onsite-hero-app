@@ -15,6 +15,7 @@ import {
   deriveTrust, summariseFleet, formatAge,
   type DeviceRow, type Liveness, type TrustStanding,
 } from "@/modules/devices";
+import { DecayAuditLog } from "@/modules/devices/components/DecayAuditLog";
 
 
 export const Route = createFileRoute("/_app/more/devices")({
@@ -215,6 +216,8 @@ function DevicesConsole() {
           </HtcCard>
         ))}
       </div>
+
+      <DecayAuditLog />
     </div>
   );
 }
