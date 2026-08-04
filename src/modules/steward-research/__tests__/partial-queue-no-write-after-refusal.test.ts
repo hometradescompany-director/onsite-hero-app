@@ -52,6 +52,8 @@ interface ChunkedWire {
   /** Retrieval frames (redirect hops etc.) the adapter caused. */
   retrievals: string[];
   signals: AbortSignal[];
+  /** The signal driving the retrieval operation (never a resolver signal). */
+  operationSignal: AbortSignal | null;
   /** Requests refused outright because the signal was already aborted. */
   blocked: string[];
   totalWireBytes: () => number;
@@ -93,6 +95,7 @@ function chunkedWire(
     retrievals: [],
     signals: [],
     blocked: [],
+    operationSignal: null,
     totalWireBytes: () => wire.messages.reduce((n, m) => n + m.wireBytes, 0),
     totalPayloadBytes: () => wire.messages.reduce((n, m) => n + m.payloadBytes, 0),
   };
@@ -101,6 +104,9 @@ function chunkedWire(
     const url = String(input);
     const signal = init?.signal ?? null;
     if (signal) wire.signals.push(signal);
+    if (signal && !url.startsWith("https://dns.google/resolve") && !url.startsWith("https://upload.example/")) {
+      wire.operationSignal ??= signal;
+    }
 
     if (signal?.aborted) {
       wire.blocked.push(url);
@@ -220,24 +226,19 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
 
     const queued = gatedBody(["alpha", "bravo", "charlie"], ["delta", "echo", "foxtrot"]);
 
-    // Start the upload first so its prefix is already on the wire, then let the
-    // retrieval run into the refusal that aborts the shared operation.
-    const upload = (async () => {
-      const result = await fetchSource(chain.start);
-      return result;
-    })();
-
-    const inflight = (async () => {
-      const signalHolder = await waitForSignal(wire);
-      return fetch("https://upload.example/stream", {
-        method: "POST",
-        body: queued.body as unknown as BodyInit,
-        signal: signalHolder,
-      }).catch((error) => error);
-    })();
+    // The retrieval and the upload share one operation signal. The upload's
+    // prefix is already framed on the wire when the retrieval hits its
+    // refusal, so the abortion lands mid-body.
+    const retrieval = fetchSource(chain.start);
+    const signal = await waitForSignal(wire);
+    const inflight = fetch("https://upload.example/stream", {
+      method: "POST",
+      body: queued.body as unknown as BodyInit,
+      signal,
+    }).catch((error) => error);
 
     await untilParked(queued.state);
-    const result = await upload;
+    const result = await retrieval;
     expect(result.refused).toBe(true);
 
     // Release the gate *after* the refusal. The remainder must go nowhere.
@@ -485,9 +486,9 @@ describe("concurrent partially queued bodies all stop at their own prefix", () =
 
 /** The signal the adapter is driving the current operation with. */
 async function waitForSignal(wire: ChunkedWire): Promise<AbortSignal> {
-  for (let i = 0; i < 200 && wire.signals.length === 0; i++) {
+  for (let i = 0; i < 500 && wire.operationSignal === null; i++) {
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
-  expect(wire.signals.length).toBeGreaterThan(0);
-  return wire.signals[0]!;
+  expect(wire.operationSignal).not.toBeNull();
+  return wire.operationSignal!;
 }
