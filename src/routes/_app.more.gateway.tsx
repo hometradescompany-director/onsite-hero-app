@@ -109,7 +109,7 @@ function GatewayConsole() {
     <div className="space-y-6 pb-24">
       <PageHeader
         title="Atlas Gateway"
-        description="Models may read through Atlas, reason beside Atlas, and propose into Atlas. They do not silently rewrite Atlas."
+        subtitle="Models may read through Atlas, reason beside Atlas, and propose into Atlas. They do not silently rewrite Atlas."
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -120,7 +120,7 @@ function GatewayConsole() {
       </div>
 
       <HtcCard>
-        <SectionHeader title="Register a client" subtitle="Every external system that meets Atlas is a first-class identity." />
+        <SectionHeader title="Register a client" />
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input placeholder="slug (e.g. research-model)" value={slug} onChange={(e) => setSlug(e.target.value)} />
           <Input placeholder="Display name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -134,7 +134,7 @@ function GatewayConsole() {
       </HtcCard>
 
       <HtcCard>
-        <SectionHeader title="Clients" subtitle="Deny by default. A client can only do what it has been explicitly granted." />
+        <SectionHeader title="Clients" />
         <div className="space-y-3">
           {rows.length === 0 && <p className="text-sm text-muted-foreground">No clients registered yet.</p>}
           {rows.map((client) => {
@@ -236,7 +236,7 @@ function GatewayConsole() {
 
       {freshToken && (
         <HtcCard>
-          <SectionHeader title="New token" subtitle="Shown once. Atlas stores only its hash." />
+          <SectionHeader title="New token" />
           <div className="flex items-center gap-2">
             <code className="flex-1 overflow-x-auto rounded-md bg-muted/40 px-3 py-2 text-xs">{freshToken}</code>
             <Button
@@ -251,7 +251,7 @@ function GatewayConsole() {
       )}
 
       <HtcCard>
-        <SectionHeader title="Proposal queue" subtitle="Nothing is applied automatically. A decision is recorded, then acted on deliberately." />
+        <SectionHeader title="Proposal queue" />
         <div className="space-y-2">
           {(proposals.data?.rows ?? []).length === 0 && (
             <p className="text-sm text-muted-foreground">No proposals have been submitted.</p>
@@ -279,7 +279,7 @@ function GatewayConsole() {
       </HtcCard>
 
       <HtcCard>
-        <SectionHeader title="Traffic" subtitle="Refusals are as auditable as successes." />
+        <SectionHeader title="Traffic" />
         <div className="space-y-1">
           {requests.length === 0 && <p className="text-sm text-muted-foreground">No gateway traffic yet.</p>}
           {requests.slice(0, 30).map((r) => (
