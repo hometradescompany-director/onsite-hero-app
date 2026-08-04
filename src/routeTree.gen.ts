@@ -80,6 +80,7 @@ import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
+import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -451,6 +452,11 @@ const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
   path: '/more/properties/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicV1CapabilitiesRoute = ApiPublicV1CapabilitiesRouteImport.update({
+  id: '/api/public/v1/capabilities',
+  path: '/api/public/v1/capabilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -570,6 +576,7 @@ export interface FileRoutesByFullPath {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -651,6 +658,7 @@ export interface FileRoutesByTo {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -735,6 +743,7 @@ export interface FileRoutesById {
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -819,6 +828,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/v1/capabilities'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -900,6 +910,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/v1/capabilities'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -983,6 +994,7 @@ export interface FileRouteTypes {
     | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
+    | '/api/public/v1/capabilities'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1016,6 +1028,7 @@ export interface RootRouteChildren {
   ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
+  ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1517,6 +1530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMorePropertiesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/v1/capabilities': {
+      id: '/api/public/v1/capabilities'
+      path: '/api/public/v1/capabilities'
+      fullPath: '/api/public/v1/capabilities'
+      preLoaderRoute: typeof ApiPublicV1CapabilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -1765,6 +1785,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
+  ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
