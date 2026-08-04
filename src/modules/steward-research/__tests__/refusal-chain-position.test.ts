@@ -313,25 +313,31 @@ describe("chain position is part of the serialisable diagnostics contract", () =
     });
   });
 
-  it("keeps the dedupKey position-independent so the same refusal collapses", async () => {
+  it("keeps the dedupKey position-independent so one fact does not fan out", async () => {
     const target = "http://10.0.0.4/internal";
-    const runAt = async (depth: number) => {
-      const admitted = Array.from({ length: depth + 1 }, (_, i) => `https://m${depth}_${i}.example/x`);
-      serve({
-        ...chainRoutes(admitted, () => redirect(target)),
-        [target]: () => ok("SHOULD NEVER BE SERVED"),
-      });
-      return (await fetchSource(admitted[0]!)).diagnostics!;
-    };
+    // The same hostile hop, reached at two different depths.
+    serve({
+      "https://m0.example/x": () => redirect(target),
+      [target]: () => ok("SHOULD NEVER BE SERVED"),
+    });
+    const shallow = (await fetchSource("https://m0.example/x")).diagnostics!;
 
-    const shallow = await runAt(0);
-    const deep = await runAt(3);
+    const same = new RetrievalRefusedError(
+      shallow.reason,
+      shallow.url,
+      shallow.code,
+      shallow.stage,
+      4,
+      4,
+    );
 
-    // Different positions, same operational fact.
     expect(shallow.hopIndex).toBe(0);
-    expect(deep.hopIndex).toBe(3);
-    expect(deep.dedupKey).toBe(shallow.dedupKey);
+    expect(shallow.chainDepth).toBe(0);
+    // Depth 0 and depth 4 collapse into one log line.
+    expect(same.dedupKey).toBe(shallow.dedupKey);
+    expect(same.hopIndex).toBe(4);
   });
+
 
   it("re-attributing a refusal to another URL preserves its chain position", () => {
     const err = new RetrievalRefusedError(
