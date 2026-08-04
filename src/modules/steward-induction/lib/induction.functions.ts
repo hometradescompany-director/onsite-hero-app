@@ -536,6 +536,37 @@ export const evaluateCandidate = createServerFn({ method: "GET" })
       shortfall: Number(Math.max(0, t.min_score - readiness.score).toFixed(3)),
     }));
 
+    const kindByName: Record<string, StewardObservationKindRow> = {};
+    for (const k of kindRows) kindByName[k.event_name] = k;
+
+    const evidence_timeline: EvidenceTimelineEntry[] = obsRows.map((o) => {
+      const kind = kindByName[o.event_name];
+      const ageDays = (now - new Date(o.occurred_at).getTime()) / 86_400_000;
+      const counted =
+        !kind?.window_days || kind.window_days <= 0 ? true : ageDays <= kind.window_days;
+      const meta = (o.metadata ?? {}) as Record<string, unknown>;
+      const note = typeof meta["note"] === "string" ? (meta["note"] as string) : null;
+      const source =
+        typeof meta["source"] === "string"
+          ? (meta["source"] as string)
+          : o.event_id
+            ? "system_event"
+            : "unattributed";
+      return {
+        id: o.id,
+        event_name: o.event_name,
+        signal_description: kind?.description ?? null,
+        occurred_at: o.occurred_at,
+        recorded_at: o.created_at,
+        score_value: o.score_value,
+        source,
+        note,
+        event_id: o.event_id ?? null,
+        counted,
+        age_days: Math.max(0, Math.floor(ageDays)),
+      };
+    });
+
     return {
       user_id: uid,
       full_name: (profile as any)?.full_name ?? null,
@@ -547,6 +578,7 @@ export const evaluateCandidate = createServerFn({ method: "GET" })
       observation_count: obs.length,
       last_observation_at: obs[0]?.occurred_at ?? null,
       recent_observations: obs.slice(0, 12),
+      evidence_timeline,
     } satisfies CandidateEvaluation;
   });
 
