@@ -236,14 +236,26 @@ describe("concurrent aborts never advance hop counters", () => {
           );
 
           const safe = results[safeIndex];
+          const safePlan = plans[safeIndex]!;
           if (safe?.latch) {
-            expect(safe.latch.state).toBe("open");
-            expect(safe.latch.frozenAtSeq).toBeNull();
-            expect(safe.latch.frozenReason).toBeNull();
+            // Never refused because of somebody else's abort.
+            expect(safe.diagnostics?.code).not.toBe("caller_aborted");
+            expect(safe.latch.frozenCode).not.toBe("caller_aborted");
             expect(safe.latch.violations).toEqual([]);
-            expect(safe.diagnostics ?? null).toBeNull();
-            expect(safe.hops.every((h) => h.outcome === "followed")).toBe(true);
+
+            if (safePlan.depth <= MAX_REDIRECTS) {
+              // Its own chain is admissible, so it must have completed cleanly.
+              expect(safe.latch.state).toBe("open");
+              expect(safe.latch.frozenAtSeq).toBeNull();
+              expect(safe.latch.frozenReason).toBeNull();
+              expect(safe.diagnostics ?? null).toBeNull();
+              expect(safe.hops.every((h) => h.outcome === "followed")).toBe(true);
+            } else {
+              // Over the hop limit: the only allowed refusal is its own limit.
+              expect(safe.diagnostics?.code).toBe("redirect_limit");
+            }
           }
+
 
           vi.unstubAllGlobals();
         },
