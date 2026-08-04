@@ -608,7 +608,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // operation — the signal is already aborted before any I/O could start.
     // Abort WITH the refusal as the reason, so the signal and the returned
     // result agree on why the operation stopped.
-    const cause = isRetrievalRefusal(err)
+    const raised = isRetrievalRefusal(err)
       ? err
       : refusal(
           err instanceof Error ? err.message : "Retrieval failed.",
@@ -616,6 +616,13 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
           "transport_error",
           "transport",
         );
+    // Refusals decided outside a redirect hop still report how deep the chain
+    // had travelled when the operation stopped.
+    const cause = raised.withChainPosition(
+      null,
+      hops.filter((h) => h.outcome === "followed").length,
+    );
+
     if (!controller.signal.aborted) controller.abort(cause);
     // Belt and braces: anything still open on this operation is destroyed.
     closeStream(pending);
