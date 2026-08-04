@@ -188,21 +188,37 @@ export function assertSafeUrl(raw: string): URL {
   try {
     url = new URL(raw);
   } catch {
-    throw refusal("Not a valid URL.", raw);
+    throw refusal("Not a valid URL.", raw, "invalid_url", "url_admission");
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw refusal("Only http and https URLs may be retrieved.", raw);
+    throw refusal(
+      "Only http and https URLs may be retrieved.",
+      raw,
+      "unsupported_scheme",
+      "url_admission",
+    );
   }
   const host = url.hostname;
   if (BLOCKED_HOST_PATTERNS.some((p) => p.test(host))) {
-    throw refusal("Refused: private or internal hosts cannot be retrieved.", raw);
+    throw refusal(
+      "Refused: private or internal hosts cannot be retrieved.",
+      raw,
+      "private_host",
+      "url_admission",
+    );
   }
   const literal = stripBrackets(host);
   if (isIpLiteral(literal) && isPrivateAddress(literal)) {
-    throw refusal("Refused: private or internal hosts cannot be retrieved.", raw);
+    throw refusal(
+      "Refused: private or internal hosts cannot be retrieved.",
+      raw,
+      "private_host",
+      "url_admission",
+    );
   }
   return url;
 }
+
 
 // --------------------------------------------------------------- DNS guard
 //
