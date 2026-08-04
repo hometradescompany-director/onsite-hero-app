@@ -90,9 +90,23 @@ export interface RefusalDiagnostics {
   stage: RefusalStage;
   reason: string;
   url: string | null;
+  /**
+   * Zero-based index of the redirect hop the refusal was decided at: 0 is the
+   * first redirect response received, 1 the second, and so on. Null when the
+   * refusal happened outside a redirect hop (origin admission, origin DNS,
+   * final admission, or a transport failure).
+   */
+  hopIndex: number | null;
+  /**
+   * How many redirect hops were successfully followed before the refusal. A
+   * refusal at hop 0 has depth 0; a chain that followed two hops and then
+   * refused the third has hopIndex 2 and chainDepth 2.
+   */
+  chainDepth: number;
   /** Stable identity for this refusal, for deduping repeated log lines. */
   dedupKey: string;
 }
+
 
 /**
  * Stable dedup identity: code, stage and the coarse target (origin + path).
@@ -135,18 +149,26 @@ export class RetrievalRefusedError extends Error {
   readonly url: string | null;
   readonly code: RefusalCode;
   readonly stage: RefusalStage;
+  /** Redirect hop the refusal was decided at; null outside a hop. */
+  readonly hopIndex: number | null;
+  /** Redirect hops successfully followed before the refusal. */
+  readonly chainDepth: number;
   readonly dedupKey: string;
   constructor(
     reason: string,
     url: string | null = null,
     code: RefusalCode = "transport_error",
     stage: RefusalStage = "transport",
+    hopIndex: number | null = null,
+    chainDepth = 0,
   ) {
     super(reason);
     this.reason = reason;
     this.url = url;
     this.code = code;
     this.stage = stage;
+    this.hopIndex = hopIndex;
+    this.chainDepth = chainDepth;
     this.dedupKey = refusalDedupKey(code, stage, url);
   }
 
@@ -157,6 +179,8 @@ export class RetrievalRefusedError extends Error {
       stage: this.stage,
       reason: this.reason,
       url: this.url,
+      hopIndex: this.hopIndex,
+      chainDepth: this.chainDepth,
       dedupKey: this.dedupKey,
     };
   }
@@ -164,9 +188,34 @@ export class RetrievalRefusedError extends Error {
   /** Same error, re-attributed to a more specific hop URL. */
   withUrl(url: string | null): RetrievalRefusedError {
     if (url === this.url) return this;
-    return new RetrievalRefusedError(this.reason, url, this.code, this.stage);
+    return new RetrievalRefusedError(
+      this.reason,
+      url,
+      this.code,
+      this.stage,
+      this.hopIndex,
+      this.chainDepth,
+    );
+  }
+
+  /**
+   * Same error, positioned in the redirect chain. Called once, at the point
+   * the chain knows where it stands; an already-positioned error keeps its
+   * original position so the deepest decision wins.
+   */
+  withChainPosition(hopIndex: number | null, chainDepth: number): RetrievalRefusedError {
+    if (this.hopIndex !== null) return this;
+    return new RetrievalRefusedError(
+      this.reason,
+      this.url,
+      this.code,
+      this.stage,
+      hopIndex,
+      chainDepth,
+    );
   }
 }
+
 
 /** True when a thrown value or abort reason is an adapter refusal. */
 export function isRetrievalRefusal(value: unknown): value is RetrievalRefusedError {
@@ -463,7 +512,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
        * on the hop that produced the redirect unless a target is named.
        */
       const refuse = (cause: unknown, to: string | null = null): never => {
-        const err = isRetrievalRefusal(cause)
+        const base = isRetrievalRefusal(cause)
           ? cause.withUrl(to ?? from)
 
           : refusal(
@@ -472,7 +521,11 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
               "transport_error",
               "redirect_admission",
             );
+        // The hop that produced this redirect response is `hop`; the number of
+        // hops already followed to reach it is the same count.
+        const err = base.withChainPosition(hop, hop);
         hops.push({ from, location, to, status, outcome: "refused", reason: err.reason });
+
         // Destroy the in-flight redirect stream explicitly. Aborting the
         // controller is necessary but not sufficient: the response object is
         // already in hand, so its body must be cancelled so no bytes of the
@@ -555,7 +608,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
     // operation — the signal is already aborted before any I/O could start.
     // Abort WITH the refusal as the reason, so the signal and the returned
     // result agree on why the operation stopped.
-    const cause = isRetrievalRefusal(err)
+    const raised = isRetrievalRefusal(err)
       ? err
       : refusal(
           err instanceof Error ? err.message : "Retrieval failed.",
@@ -563,6 +616,13 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
           "transport_error",
           "transport",
         );
+    // Refusals decided outside a redirect hop still report how deep the chain
+    // had travelled when the operation stopped.
+    const cause = raised.withChainPosition(
+      null,
+      hops.filter((h) => h.outcome === "followed").length,
+    );
+
     if (!controller.signal.aborted) controller.abort(cause);
     // Belt and braces: anything still open on this operation is destroyed.
     closeStream(pending);

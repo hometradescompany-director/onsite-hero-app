@@ -38,6 +38,8 @@ describe("RetrievalRefusedError diagnostics", () => {
       stage: "redirect_admission",
       reason: "nope",
       url: "https://a.example/x",
+      hopIndex: null,
+      chainDepth: 0,
       dedupKey: err.dedupKey,
     });
   });
