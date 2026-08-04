@@ -176,7 +176,7 @@ describe("a caller-aborted retrieval leaves the next request unaffected", () => 
 
   it("counts real dials and bytes on the fresh transport", async () => {
     const controller = new AbortController();
-    sharedWire(bothChains(), { onDial: (url) => url === POISON[1] && controller.abort() });
+    sharedWire(bothChains(), { onDial: (url) => { if (url === POISON[1]) controller.abort(); } });
 
     await fetchSource(POISON[0]!, { signal: controller.signal });
     const clean = await fetchSource(CLEAN[0]!);
@@ -191,7 +191,7 @@ describe("a caller-aborted retrieval leaves the next request unaffected", () => 
   it("does not reuse the aborted signal for the later request", async () => {
     const controller = new AbortController();
     const wire = sharedWire(bothChains(), {
-      onDial: (url) => url === POISON[1] && controller.abort(),
+      onDial: (url) => { if (url === POISON[1]) controller.abort(); },
     });
 
     await fetchSource(POISON[0]!, { signal: controller.signal });
@@ -258,7 +258,7 @@ describe("an explicitly frozen latch is never reused by a later retrieval", () =
     const controller = new AbortController();
     const frozen = createTransportLatch("poisoned-op");
     const wire = sharedWire(bothChains(), {
-      onDial: (url) => url === POISON[1] && controller.abort(),
+      onDial: (url) => { if (url === POISON[1]) controller.abort(); },
     });
 
     const poisoned = await fetchSource(POISON[0]!, {
@@ -284,7 +284,7 @@ describe("an explicitly frozen latch is never reused by a later retrieval", () =
   it("keeps the frozen latch's counters pinned while the fresh one advances", async () => {
     const controller = new AbortController();
     const frozen = createTransportLatch("pinned-op");
-    sharedWire(bothChains(), { onDial: (url) => url === POISON[1] && controller.abort() });
+    sharedWire(bothChains(), { onDial: (url) => { if (url === POISON[1]) controller.abort(); } });
 
     await fetchSource(POISON[0]!, { latch: frozen, signal: controller.signal });
     const pinned = frozen.snapshot();
@@ -326,7 +326,7 @@ describe("a frozen retrieval running alongside others freezes only itself", () =
 
   it("keeps refusal reasons off the surviving operations", async () => {
     const controller = new AbortController();
-    sharedWire(bothChains(), { onDial: (url) => url === POISON[1] && controller.abort() });
+    sharedWire(bothChains(), { onDial: (url) => { if (url === POISON[1]) controller.abort(); } });
 
     const results = await Promise.all([
       fetchSource(POISON[0]!, { signal: controller.signal }),
@@ -347,7 +347,7 @@ describe("a frozen retrieval running alongside others freezes only itself", () =
 
   it("issues fresh latches for a burst of retrievals after a freeze", async () => {
     const controller = new AbortController();
-    sharedWire(bothChains(), { onDial: (url) => url === POISON[1] && controller.abort() });
+    sharedWire(bothChains(), { onDial: (url) => { if (url === POISON[1]) controller.abort(); } });
 
     await fetchSource(POISON[0]!, { signal: controller.signal });
 
