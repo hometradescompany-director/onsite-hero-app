@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   XCircle,
   ScrollText,
+  Gauge,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
