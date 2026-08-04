@@ -54,6 +54,12 @@ interface ChunkedWire {
   signals: AbortSignal[];
   /** The signal driving the retrieval operation (never a resolver signal). */
   operationSignal: AbortSignal | null;
+  /**
+   * Let the held first retrieval hop proceed. The wire parks that hop so a
+   * test can start an upload on the same signal and get its prefix framed
+   * before the chain runs on into its refusal.
+   */
+  releaseFirstHop: () => void;
   /** Requests refused outright because the signal was already aborted. */
   blocked: string[];
   totalWireBytes: () => number;
@@ -96,9 +102,18 @@ function chunkedWire(
     signals: [],
     blocked: [],
     operationSignal: null,
+    releaseFirstHop: () => {},
     totalWireBytes: () => wire.messages.reduce((n, m) => n + m.wireBytes, 0),
     totalPayloadBytes: () => wire.messages.reduce((n, m) => n + m.payloadBytes, 0),
   };
+
+  let firstHopHeld = true;
+  const firstHopGate = new Promise<void>((resolve) => {
+    wire.releaseFirstHop = () => {
+      firstHopHeld = false;
+      resolve();
+    };
+  });
 
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -161,6 +176,7 @@ function chunkedWire(
     }
 
     wire.retrievals.push(url);
+    if (firstHopHeld) await firstHopGate;
     return routes[url]?.() ?? new Response("no route", { status: 404 });
   });
 
@@ -237,6 +253,7 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(queued.state);
     const result = await retrieval;
     expect(result.refused).toBe(true);
@@ -277,7 +294,8 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
         signal,
       }).catch((error) => error);
 
-      await untilParked(queued.state);
+      wire.releaseFirstHop();
+    await untilParked(queued.state);
       expect((await retrieval).refused).toBe(true);
       queued.open();
       await inflight;
@@ -305,6 +323,7 @@ describe("a partially queued body stops writing the instant a refusal aborts", (
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(queued.state);
     expect((await retrieval).refused).toBe(true);
     queued.open();
@@ -337,6 +356,7 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(queued.state);
     await retrieval;
     queued.open();
@@ -362,6 +382,7 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(queued.state);
     await retrieval;
 
@@ -388,6 +409,7 @@ describe("no chunked-encoding framing bytes are emitted after refusal", () => {
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(first.state);
     await retrieval;
     first.open();
@@ -431,6 +453,7 @@ describe("concurrent partially queued bodies all stop at their own prefix", () =
       }).catch((error) => error),
     );
 
+    wire.releaseFirstHop();
     for (const u of uploads) await untilParked(u.body.state);
     expect((await retrieval).refused).toBe(true);
 
@@ -467,6 +490,7 @@ describe("concurrent partially queued bodies all stop at their own prefix", () =
       signal,
     }).catch((error) => error);
 
+    wire.releaseFirstHop();
     await untilParked(queued.state);
     const result = await retrieval;
     expect(result.refused).toBeFalsy();
