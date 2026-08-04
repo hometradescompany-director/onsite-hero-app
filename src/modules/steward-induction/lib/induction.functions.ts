@@ -483,7 +483,15 @@ export const evaluateCandidate = createServerFn({ method: "GET" })
         context.supabase.from("steward_thresholds").select("*").eq("is_active", true).order("min_score"),
       ]);
 
-    const obs = (observations ?? []) as Pick<StewardObservationRow, "event_name" | "score_value" | "occurred_at">[];
+    const obsRows = (observations ?? []) as (Pick<
+      StewardObservationRow,
+      "id" | "event_name" | "score_value" | "occurred_at" | "created_at" | "event_id" | "metadata"
+    >)[];
+    const obs = obsRows.map((o) => ({
+      event_name: o.event_name,
+      score_value: o.score_value,
+      occurred_at: o.occurred_at,
+    }));
     const kindRows = (kinds ?? []) as StewardObservationKindRow[];
     const thresholdRows = (thresholds ?? []) as StewardThresholdRow[];
 
