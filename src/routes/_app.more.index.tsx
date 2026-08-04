@@ -19,6 +19,7 @@ import {
   Phone,
   Heart,
   GitMerge,
+  Award,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -110,6 +111,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
       { to: "/more/steward-research", label: "Steward Research", desc: "Missions · boundaries · evidence · promotion candidates", icon: Network },
+      { to: "/more/steward-induction", label: "Steward Indoctrination", desc: "Threshold ritual · readiness · oath · standing", icon: Award },
       { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
       { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
     ],
