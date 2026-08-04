@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
+
 import { toast } from "sonner";
 
 function safeNext(value: unknown): string | undefined {
@@ -83,6 +85,13 @@ function LoginPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        <div className="mt-3 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+        </div>
+        <div className="mt-3">
+          <GoogleSignInButton />
+        </div>
+
         <div className="mt-4 flex justify-between text-xs text-muted-foreground">
           <Link to="/signup" className="hover:text-foreground">Create account</Link>
           <Link to="/forgot-password" className="hover:text-foreground">Forgot password?</Link>
