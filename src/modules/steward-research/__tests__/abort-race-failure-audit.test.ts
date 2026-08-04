@@ -179,10 +179,12 @@ describe("abort racing a DNS refusal", () => {
       const privateHost = new URL(urls[cut]!).hostname;
       serveChain(routes, {
         // The target of hop `cut - 1` resolves private: refusal at admission.
-        dns: (name) => (name === privateHost ? ["10.0.0.5"] : ["93.184.216.34"]),
-        onDial: (_url, index) => {
-          // Abort in the same tick the offending hop is being admitted.
-          if (index === cut - 1) controller.abort();
+        // The caller aborts in the very same lookup, so the hop refusal and
+        // the abort are decided against each other.
+        dns: (name) => {
+          if (name !== privateHost) return ["93.184.216.34"];
+          controller.abort();
+          return ["10.0.0.5"];
         },
       });
 
