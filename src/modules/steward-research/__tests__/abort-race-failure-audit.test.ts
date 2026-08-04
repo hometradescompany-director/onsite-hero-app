@@ -217,9 +217,10 @@ describe("abort racing a DNS refusal", () => {
     const b = build();
     const controller = new AbortController();
     serveChain(b.routes, {
-      dns: (name) => (name === privateHost ? ["127.0.0.1"] : ["93.184.216.34"]),
-      onDial: (_url, index) => {
-        if (index === 1) controller.abort();
+      dns: (name) => {
+        if (name !== privateHost) return ["93.184.216.34"];
+        controller.abort();
+        return ["127.0.0.1"];
       },
     });
     const raced = await auditFor(b.urls[0]!, controller.signal);
