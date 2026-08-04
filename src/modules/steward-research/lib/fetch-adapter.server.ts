@@ -90,9 +90,23 @@ export interface RefusalDiagnostics {
   stage: RefusalStage;
   reason: string;
   url: string | null;
+  /**
+   * Zero-based index of the redirect hop the refusal was decided at: 0 is the
+   * first redirect response received, 1 the second, and so on. Null when the
+   * refusal happened outside a redirect hop (origin admission, origin DNS,
+   * final admission, or a transport failure).
+   */
+  hopIndex: number | null;
+  /**
+   * How many redirect hops were successfully followed before the refusal. A
+   * refusal at hop 0 has depth 0; a chain that followed two hops and then
+   * refused the third has hopIndex 2 and chainDepth 2.
+   */
+  chainDepth: number;
   /** Stable identity for this refusal, for deduping repeated log lines. */
   dedupKey: string;
 }
+
 
 /**
  * Stable dedup identity: code, stage and the coarse target (origin + path).
