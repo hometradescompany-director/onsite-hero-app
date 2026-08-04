@@ -34,6 +34,7 @@ import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-r
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
+import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
@@ -221,6 +222,11 @@ const AppMoreDevicesRoute = AppMoreDevicesRouteImport.update({
 const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   id: '/more/finance',
   path: '/more/finance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreGatewayRoute = AppMoreGatewayRouteImport.update({
+  id: '/more/gateway',
+  path: '/more/gateway',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
@@ -555,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/gateway': typeof AppMoreGatewayRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -642,6 +649,7 @@ export interface FileRoutesByTo {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/finance': typeof AppMoreFinanceRoute
+  '/more/gateway': typeof AppMoreGatewayRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -730,6 +738,7 @@ export interface FileRoutesById {
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
+  '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -819,6 +828,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
+    | '/more/gateway'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -906,6 +916,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/finance'
+    | '/more/gateway'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -993,6 +1004,7 @@ export interface FileRouteTypes {
     | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/finance'
+    | '/_app/more/gateway'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
@@ -1258,6 +1270,13 @@ declare module '@tanstack/react-router' {
       path: '/more/finance'
       fullPath: '/more/finance'
       preLoaderRoute: typeof AppMoreFinanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/gateway': {
+      id: '/_app/more/gateway'
+      path: '/more/gateway'
+      fullPath: '/more/gateway'
+      preLoaderRoute: typeof AppMoreGatewayRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/intelligence': {
@@ -1711,6 +1730,7 @@ interface AppRouteChildren {
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
+  AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
@@ -1770,6 +1790,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
+  AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
