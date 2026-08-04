@@ -254,7 +254,7 @@ export async function resolveHostAddresses(host: string): Promise<HostResolution
  * Called immediately before every request, including each redirect hop.
  */
 export async function assertHostResolvesPublic(url: URL): Promise<void> {
-  const host = stripBrackets(url.hostname);
+  const host = stripRootDot(stripBrackets(url.hostname));
   if (isIpLiteral(host)) {
     if (isPrivateAddress(host)) {
       throw refusal(
