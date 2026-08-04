@@ -66,7 +66,27 @@ export interface FetchResult {
   refused?: boolean;
   /** Structured refusal diagnostics; present whenever the operation stopped. */
   diagnostics?: RefusalDiagnostics;
+  /** Final state of the transport freeze latch for this operation. */
+  latch?: LatchSnapshot;
 }
+
+/**
+ * Audit the latch and surface anything it found. Violations are already
+ * logged at the point of detection; this is the end-of-operation sweep that
+ * catches structural disagreements (counters vs ledger, freeze point vs
+ * recorded entries). Never throws: a latch bug must not turn a completed
+ * retrieval into a failed one, it must be loud in the logs instead.
+ */
+function reportLatchViolations(latch: TransportLatch): void {
+  const violations = latch.audit();
+  if (!violations.length) return;
+  for (const v of violations) {
+    console.error(
+      `[latch ${latch.operationId}] INVARIANT ${v.invariant} at seq ${v.seq}: ${v.detail}`,
+    );
+  }
+}
+
 
 // The refusal vocabulary lives in ./fetch-adapter-errors so the transport
 // latch can recognise refusals without importing the adapter. Re-exported here
