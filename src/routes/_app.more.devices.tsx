@@ -230,6 +230,9 @@ function DevicesConsole() {
 
       <LivenessThresholdSettings />
 
+      <DeviceAlertRules />
+
+
       <DecayAuditLog />
     </div>
   );
