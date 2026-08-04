@@ -132,7 +132,7 @@ describe("configured thresholds drive derivation", () => {
 
   it("loosens the ladder when factors are widened", () => {
     const policies = resolvePolicies([
-      { kind: "sensor", expected_interval_seconds: 300, idle_factor: 50, stale_factor: 200 },
+      { kind: "sensor", expected_interval_seconds: 300, idle_factor: 100, stale_factor: 400 },
     ]);
     expect(deriveFreshness(device({ last_seen_at: ago(20_000) }), NOW, policies).liveness).toBe("idle");
   });
