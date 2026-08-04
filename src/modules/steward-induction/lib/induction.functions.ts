@@ -221,7 +221,7 @@ export const suggestCandidates = createServerFn({ method: "GET" })
         candidates.push({
           user_id: user.id,
           full_name: user.full_name,
-          email: user.email ?? null,
+          email: null,
           avatar_url: user.avatar_url,
           score: result.score,
           recommendation: result.recommendation,
