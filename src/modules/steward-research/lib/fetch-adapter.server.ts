@@ -464,7 +464,12 @@ export async function fetchSource(
     const contentType = res.headers.get("content-type");
     const raws = await res.text();
     const text = raws.length > MAX_BYTES ? raws.slice(0, MAX_BYTES) : raws;
+    latch.record("response_body", text.length, finalUrl);
     const hash = await sha256Hex(text);
+    // A clean retrieval must still satisfy the latch contract; a violation
+    // here means the ledger and the counters disagree, which is a bug in the
+    // adapter rather than a property of the source.
+    reportLatchViolations(latch);
     return {
       ok: res.ok,
       status: res.status,
@@ -475,6 +480,7 @@ export async function fetchSource(
       linkHeader: res.headers.get("link"),
       finalUrl,
       hops,
+      latch: latch.snapshot(),
     };
   } catch (err) {
     // A refusal must cancel, not merely return. Aborting the shared controller
@@ -498,9 +504,16 @@ export async function fetchSource(
       hops.filter((h) => h.outcome === "followed").length,
     );
 
+    // Freeze BEFORE aborting: from this instant the latch refuses every dial
+    // and every counter advance, so nothing an abort handler or a late
+    // continuation attempts can move the ledger. The freeze is permanent —
+    // the latch has no reopen path, and a second refusal is recorded as an
+    // ignored re-freeze attempt rather than a new reason.
+    latch.freeze(cause);
     if (!controller.signal.aborted) controller.abort(cause);
     // Belt and braces: anything still open on this operation is destroyed.
     closeStream(pending);
+    reportLatchViolations(latch);
     return {
 
       ok: false,
@@ -515,7 +528,9 @@ export async function fetchSource(
       error: cause.reason,
       refused: isRetrievalRefusal(err),
       diagnostics: cause.diagnostics,
+      latch: latch.snapshot(),
     };
+
 
   } finally {
     clearTimeout(timer);
