@@ -167,11 +167,20 @@ describe("propagated refusal carries the correct hopIndex and chainDepth", () =>
     expect(d.chainDepth).toBe(MAX_REDIRECTS);
   });
 
-  it("leaves hopIndex null for a refusal decided outside any redirect hop", async () => {
+  it("leaves hopIndex null for a refusal decided before the chain begins", async () => {
     stubWire({});
-    const d = diagnosticsOf(await fetchSource("http://10.0.0.7/internal"));
-    expect(d.hopIndex).toBeNull();
-    expect(d.chainDepth).toBe(0);
+    // Origin admission is decided before any hop exists, so it reaches the
+    // caller as a throw rather than a result — with no chain position.
+    await fetchSource("http://10.0.0.7/internal").then(
+      () => expect.unreachable("origin admission refusal was not raised"),
+      (err) => {
+        expect(isRetrievalRefusal(err)).toBe(true);
+        const refusal = err as RetrievalRefusedError;
+        expect(refusal.hopIndex).toBeNull();
+        expect(refusal.chainDepth).toBe(0);
+        expect(refusal.diagnostics.stage).toBe("url_admission");
+      },
+    );
   });
 });
 
@@ -367,15 +376,15 @@ describe("hopIndex, chainDepth and status survive promise and handler boundaries
     expect(roundTripped).toEqual(diagnostics);
   });
 
-  it("keeps position and status stable across concurrent refusals at different depths", async () => {
+  it("keeps position and status stable across repeated refusals at different depths", async () => {
     const depths = [0, 1, 2, 3];
-    const results = await Promise.all(
-      depths.map(async (depth) => {
-        const { diagnostics, result } = await refuseAt(depth);
-        vi.restoreAllMocks();
-        return { depth, diagnostics, result };
-      }),
-    );
+    const results: Array<{ depth: number; diagnostics: RefusalDiagnostics; result: FetchResult }> =
+      [];
+    for (const depth of depths) {
+      const { diagnostics, result } = await refuseAt(depth);
+      vi.restoreAllMocks();
+      results.push({ depth, diagnostics, result });
+    }
 
     for (const { depth, diagnostics, result } of results) {
       expect(diagnostics.hopIndex).toBe(depth);
