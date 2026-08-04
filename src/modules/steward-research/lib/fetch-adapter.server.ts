@@ -512,7 +512,7 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
        * on the hop that produced the redirect unless a target is named.
        */
       const refuse = (cause: unknown, to: string | null = null): never => {
-        const err = isRetrievalRefusal(cause)
+        const base = isRetrievalRefusal(cause)
           ? cause.withUrl(to ?? from)
 
           : refusal(
@@ -521,7 +521,11 @@ export async function fetchSource(raw: string): Promise<FetchResult> {
               "transport_error",
               "redirect_admission",
             );
+        // The hop that produced this redirect response is `hop`; the number of
+        // hops already followed to reach it is the same count.
+        const err = base.withChainPosition(hop, hop);
         hops.push({ from, location, to, status, outcome: "refused", reason: err.reason });
+
         // Destroy the in-flight redirect stream explicitly. Aborting the
         // controller is necessary but not sufficient: the response object is
         // already in hand, so its body must be cancelled so no bytes of the
