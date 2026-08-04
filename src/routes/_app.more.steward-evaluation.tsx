@@ -101,7 +101,11 @@ const STATUS_LABEL: Record<CriterionEvaluation["status"], string> = {
 };
 
 function CandidateEvaluationConsole() {
-  const [selected, setSelected] = useState<string | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const selected = search.user ?? null;
+  const setSelected = (userId: string | null) =>
+    navigate({ search: userId ? { user: userId } : {}, replace: !userId });
   const [q, setQ] = useState("");
 
   const fetchUsers = useServerFn(listEvaluableUsers);
