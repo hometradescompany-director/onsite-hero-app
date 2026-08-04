@@ -114,6 +114,8 @@ const PILLARS: Pillar[] = [
       { to: "/more/steward-induction", label: "Steward Indoctrination", desc: "Threshold ritual · readiness · oath · standing", icon: Award },
       { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
       { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
+      { to: "/more/gateway", label: "Atlas Gateway", desc: "Capability grants · tokens · context capsules · proposal queue", icon: Network },
+
     ],
   },
 
