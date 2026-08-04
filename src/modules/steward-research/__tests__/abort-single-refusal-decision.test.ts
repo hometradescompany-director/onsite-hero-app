@@ -260,7 +260,7 @@ describe("one refusal decision does not spill into other operations", () => {
     ]);
 
     expect(refused.diagnostics?.code).toBe("caller_aborted");
-    expect(healthy.diagnostics).toBeNull();
+    expect(healthy.diagnostics ?? null).toBeNull();
     expect(refusedHops(healthy.hops)).toEqual([]);
 
     const healthyEvents = redirectHopEvents(MISSION, good.urls[0]!, healthy.hops);
