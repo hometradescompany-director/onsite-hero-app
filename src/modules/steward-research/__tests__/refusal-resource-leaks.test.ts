@@ -71,10 +71,20 @@ function trackedResponse(
     }
   };
 
+  // Pull-driven so both terminal outcomes are observable: `cancel` fires when
+  // the body is torn down, and the second `pull` fires only when a consumer
+  // has read the body all the way to completion.
+  let sent = false;
   const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
-      controller.enqueue(new TextEncoder().encode(body));
+    pull(controller) {
+      if (!sent) {
+        sent = true;
+        controller.enqueue(new TextEncoder().encode(body));
+        return;
+      }
       controller.close();
+      tracked.drained = true;
+      release();
     },
     cancel() {
       tracked.cancelled = true;
@@ -82,20 +92,7 @@ function trackedResponse(
     },
   });
 
-  // Wrap so a fully-read body also releases its listener.
-  const counted = stream.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        controller.enqueue(chunk);
-      },
-      flush() {
-        tracked.drained = true;
-        release();
-      },
-    }),
-  );
-
-  return new Response(counted, init);
+  return new Response(stream, init);
 }
 
 const redirectTo = (location: string, status = 302): ResponseInit => ({
