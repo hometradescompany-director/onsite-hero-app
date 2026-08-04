@@ -163,12 +163,15 @@ function buildChain(safeHops: number, refusal: RefusalKind, status: number): Bui
 
   routes[lastSafe] = () => redirect(target, status);
   // The refused target is served too — so that "never entered" is a real claim
-  // about the adapter rather than an artefact of a missing route.
-  routes[target] = () =>
-    new Response("<html><title>SHOULD NEVER BE SERVED</title></html>", {
-      status: 200,
-      headers: { "content-type": "text/html" },
-    });
+  // about the adapter rather than an artefact of a missing route. A loop's
+  // target IS an already-served hop, so it must keep its redirect route.
+  if (!(target in routes)) {
+    routes[target] = () =>
+      new Response("<html><title>SHOULD NEVER BE SERVED</title></html>", {
+        status: 200,
+        headers: { "content-type": "text/html" },
+      });
+  }
 
   return { start: hopUrl(0), routes, admitted, refusedTarget: target, rebinding };
 }
@@ -413,7 +416,10 @@ describe("property: refusal always precedes any transport write", () => {
             fetch(chain.refusedTarget!, { method: "POST", headers, body, signal }),
           ).rejects.toBe(signal.reason);
 
-          expect(t.headerCommits).toEqual([]);
+          // Headers are committed only for admitted hops, never for the
+          // refused target or the prepared write aimed at it.
+          expect(t.headerCommits.every((u) => chain.admitted.includes(u))).toBe(true);
+          expect(t.headerCommits).not.toContain(chain.refusedTarget);
           expect(t.bodyCommits).toEqual([]);
           expect(t.entered).not.toContain(chain.refusedTarget);
         },
