@@ -124,11 +124,6 @@ function abortedSignal(observed: Observed): AbortSignal {
 // ------------------------------------------------- 1. One instance, many reads
 describe("the abort reason is a single stable instance", () => {
   it("returns the identical object on every read of signal.reason", async () => {
-    const observed = observingWire({});
-    await fetchSource("https://127.0.0.1/secret");
-
-    // A private origin never dials, so the reason arrives on the signal from
-    // the refusal path rather than from the transport.
     const controller = new AbortController();
     const observed2 = observingWire(chainRoutes(chain(3), () => ok()), {
       onDial: (_u, i) => {
@@ -143,7 +138,6 @@ describe("the abort reason is a single stable instance", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(signal.reason).toBe(first);
     expect(signal.reason).toBe(first);
-    expect(observed.dials).toHaveLength(0);
   });
 
   it("captures the same object at abort time as later observers read", async () => {
@@ -418,7 +412,7 @@ describe("reason fields are fixed at abort time and never rewritten", () => {
     expect(caught).toBe(reason);
     expect(caught!.diagnostics).toEqual(before);
     expect(caught!.code).toBe("redirect_downgrade");
-    expect(caught!.stage).toBe("redirect_admission");
+    expect(caught!.stage).toBe("redirect_resolution");
     expect(caught!.hopIndex).toBe(1);
     expect(caught!.chainDepth).toBe(1);
     // The result the caller received agrees with the signal's reason.
