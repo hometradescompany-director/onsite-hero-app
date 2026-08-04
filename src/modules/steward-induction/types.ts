@@ -156,6 +156,29 @@ export interface CandidateEvaluation {
   observation_count: number;
   last_observation_at: string | null;
   recent_observations: Pick<StewardObservationRow, "event_name" | "score_value" | "occurred_at">[];
+  /** Full evidence trail behind the readiness signals, newest first. */
+  evidence_timeline: EvidenceTimelineEntry[];
+}
+
+/** One piece of evidence: when it happened, which signal it feeds, and where it came from. */
+export interface EvidenceTimelineEntry {
+  id: string;
+  event_name: string;
+  /** Human description of the signal this evidence feeds, if configured. */
+  signal_description: string | null;
+  occurred_at: string;
+  recorded_at: string;
+  score_value: number;
+  /** Where the evidence came from: manual submission, system event, import, etc. */
+  source: string;
+  /** Free-text note captured with the evidence, when present. */
+  note: string | null;
+  /** Spine event this observation was derived from, when present. */
+  event_id: string | null;
+  /** False when the observation has aged out of its signal's rolling window. */
+  counted: boolean;
+  /** Age of the evidence in whole days at evaluation time. */
+  age_days: number;
 }
 
 export interface EvaluableUser {
