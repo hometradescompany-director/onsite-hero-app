@@ -267,7 +267,7 @@ describe("the null hopIndex is specific to aborts, not a blanket loss of positio
 
     const result = await fetchSource(urls[0]!, { signal: controller.signal });
     const latch = createTransportLatch();
-    expect(latch.snapshot().frozen).toBe(false);
+    expect(latch.snapshot().state).toBe("open");
 
     expect(isRetrievalRefusal(new Error("x"))).toBe(false);
     expect(result.diagnostics?.hopIndex).toBeNull();
