@@ -271,7 +271,7 @@ describe("a caller signal already aborted prevents every dial", () => {
       finalUrl: null,
       refused: true,
     });
-    expect(result.latch?.frozen).toBe(true);
+    expect(result.latch?.state).toBe("frozen");
   });
 });
 
@@ -298,7 +298,7 @@ describe("caller abort racing an internal refusal freezes exactly once", () => {
 
     expect(result.refused).toBe(true);
     expect(wire.frames.some((f) => f.url === refused)).toBe(false);
-    expect(result.latch?.frozen).toBe(true);
+    expect(result.latch?.state).toBe("frozen");
     // One reason, whichever side won.
     expect(["caller_aborted", "private_host", "dns_private_address"]).toContain(
       result.diagnostics?.code,
@@ -342,7 +342,7 @@ describe("caller abort racing an internal refusal freezes exactly once", () => {
     ]);
 
     expect(result.refused).toBe(true);
-    expect(result.latch?.frozen).toBe(true);
+    expect(result.latch?.state).toBe("frozen");
     expect(wire.frames.some((f) => f.url === refused)).toBe(false);
     expectNothingOffered(wire);
   });
