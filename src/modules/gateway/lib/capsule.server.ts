@@ -3,7 +3,7 @@
 // A capsule is never a database dump. It is the smallest set of facts that
 // answers the caller's stated intent, each fact naming its source and confidence.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CapsuleFact, ContextCapsule } from "../types";
+import type { CapsuleFact, ContextCapsule, Json } from "../types";
 import { GatewayRefusal } from "./pipeline.server";
 
 export const MAX_CAPSULE_FACTS = 40;
@@ -14,15 +14,15 @@ const REDACTED_FIELDS = [
   "password", "abn", "bank", "account_number", "notes_private",
 ];
 
-function redact(row: Record<string, unknown>): { data: Record<string, unknown>; removed: string[] } {
-  const data: Record<string, unknown> = {};
+function redact(row: Record<string, unknown>): { data: Record<string, Json>; removed: string[] } {
+  const data: Record<string, Json> = {};
   const removed: string[] = [];
   for (const [key, value] of Object.entries(row)) {
     if (REDACTED_FIELDS.some((f) => key.toLowerCase().includes(f))) {
       removed.push(key);
       continue;
     }
-    data[key] = value;
+    data[key] = value as Json;
   }
   return { data, removed };
 }

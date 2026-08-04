@@ -183,7 +183,7 @@ export interface HandlerMeta {
  */
 export async function serveGateway(
   request: Request,
-  resolveMeta: () => Promise<HandlerMeta> | HandlerMeta,
+  resolveMeta: HandlerMeta | (() => Promise<HandlerMeta> | HandlerMeta),
   run: (ctx: GatewayContext, meta: HandlerMeta) => Promise<unknown>,
 ): Promise<Response> {
   const started = Date.now();
@@ -193,7 +193,7 @@ export async function serveGateway(
 
   try {
     ctx = await authenticateGateway(request);
-    meta = await resolveMeta();
+    meta = typeof resolveMeta === "function" ? await resolveMeta() : resolveMeta;
     authorize(ctx, meta.verb, meta.subjectKind);
     const body = await run(ctx, meta);
     await audit({
