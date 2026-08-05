@@ -15,10 +15,8 @@ describe("restricted surface manifest", () => {
     expect(overlap).toEqual([]);
   });
 
-  it("only exposes token-gated portal functions to anon", () => {
-    for (const name of ANON_CALLABLE_FUNCTIONS) {
-      expect(name.startsWith("portal_")).toBe(true);
-    }
+  it("exposes no SECURITY DEFINER functions to anon at all", () => {
+    expect([...(ANON_CALLABLE_FUNCTIONS as readonly string[])]).toEqual([]);
   });
 
   it("never lists a bucket as both public and private", () => {

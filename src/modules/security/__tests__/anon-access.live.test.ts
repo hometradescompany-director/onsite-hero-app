@@ -38,14 +38,18 @@ async function rpc(name: string, args: Record<string, unknown>) {
 }
 
 suite("anonymous access is refused (live)", () => {
-  it("still reaches the API through a permitted portal function", async () => {
-    // Control: proves the anon key works, so refusals below are authorization,
-    // not connectivity. Unknown token resolves to a null payload, not an error.
-    const res = await rpc("portal_get_quote", {
-      _token: "00000000-0000-0000-0000-000000000000",
+  it("still reaches the API (control)", async () => {
+    // Control: proves the anon key is accepted, so refusals below are
+    // authorization decisions and not connectivity or a bad key.
+    const res = await fetch(`${URL_}/rest/v1/rpc/__no_such_function__`, {
+      method: "POST",
+      headers,
+      body: "{}",
     });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toBeNull();
+    // PostgREST answers the request (routing + key accepted) and reports the
+    // missing function rather than an infrastructure error.
+    expect(res.status).toBeLessThan(500);
+    expect(String(res.headers.get("content-type"))).toContain("json");
   }, 20_000);
 
   it.each(ANON_FORBIDDEN_FUNCTIONS.map((fn) => [fn.name, fn.args] as const))(

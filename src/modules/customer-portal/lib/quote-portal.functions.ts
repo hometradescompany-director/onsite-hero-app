@@ -5,15 +5,15 @@
 // never touch the underlying tables directly — the RPC is the security
 // boundary. Staff-only server fns use requireSupabaseAuth.
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
 
-const publicClient = () =>
-  createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-  });
+// The portal RPCs are no longer executable by anon/authenticated roles: the
+// opaque token is the credential, and this trusted server layer is the only
+// caller. Loaded inside handlers so the server-only module never reaches the
+// client bundle.
+const portalClient = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
 const TokenSchema = z.string().uuid();
 
@@ -22,7 +22,7 @@ const TokenSchema = z.string().uuid();
 export const getPortalQuote = createServerFn({ method: "POST" })
   .inputValidator((raw: { token: string }) => ({ token: TokenSchema.parse(raw.token) }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    const sb = await portalClient();
     const { data: quote, error } = await sb.rpc("portal_get_quote" as never, {
       _token: data.token,
     } as never);
@@ -40,7 +40,7 @@ export const updatePortalSelection = createServerFn({ method: "POST" })
     optionId: z.string().uuid().parse(raw.optionId),
   }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    const sb = await portalClient();
     const { error } = await sb.rpc("portal_update_selection" as never, {
       _token: data.token, _instance_id: data.instanceId,
       _option_group_id: data.optionGroupId, _option_id: data.optionId,
@@ -57,7 +57,7 @@ export const requestPortalChanges = createServerFn({ method: "POST" })
     email: z.string().trim().email().max(255).parse(raw.email),
   }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    const sb = await portalClient();
     const { error } = await sb.rpc("portal_request_changes" as never, {
       _token: data.token, _message: data.message, _name: data.name, _email: data.email,
     } as never);
@@ -74,14 +74,14 @@ export const issuePortalOtp = createServerFn({ method: "POST" })
     email: z.string().trim().email().max(255).parse(raw.email),
   }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
-    const { data: res, error } = await sb.rpc("portal_issue_otp" as never, {
+    const sb = await portalClient();
+    const { error } = await sb.rpc("portal_issue_otp" as never, {
       _token: data.token, _email: data.email,
     } as never);
     if (error) throw new Error(error.message);
-    // NOTE: real email dispatch goes here in a follow-up. For now, return an
-    // opaque success — the code is logged internally via the RPC's event.
-    return { ok: true, devCode: (res as { code?: string } | null)?.code };
+    // The code is never returned to the caller — it is recorded internally and
+    // delivered out of band. Returning it here would defeat the OTP check.
+    return { ok: true };
   });
 
 export const acceptPortalQuote = createServerFn({ method: "POST" })
@@ -96,7 +96,7 @@ export const acceptPortalQuote = createServerFn({ method: "POST" })
     ip: raw.ip ?? null, userAgent: raw.userAgent ?? null,
   }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    const sb = await portalClient();
     const { data: res, error } = await sb.rpc("portal_accept_quote" as never, {
       _token: data.token, _name: data.name, _email: data.email, _otp: data.otp,
       _ip: data.ip, _ua: data.userAgent,
@@ -117,7 +117,7 @@ export const declinePortalQuote = createServerFn({ method: "POST" })
     ip: raw.ip ?? null, userAgent: raw.userAgent ?? null,
   }))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    const sb = await portalClient();
     const { data: res, error } = await sb.rpc("portal_decline_quote" as never, {
       _token: data.token, _reason: data.reason, _name: data.name, _email: data.email,
       _ip: data.ip, _ua: data.userAgent,

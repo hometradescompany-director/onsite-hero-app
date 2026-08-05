@@ -15,9 +15,6 @@ export const Route = createFileRoute("/portal/c/$token/photos")({
   ),
 });
 
-const publicUrl = (path: string) =>
-  `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/job-photos/${path}`;
-
 function Header({ count }: { count: number }) {
   return (
     <header className="mb-4">
@@ -78,7 +75,7 @@ function PhotosGrid() {
               className="group relative rounded-2xl overflow-hidden border hairline glass-strong"
             >
               <img
-                src={publicUrl(p.storage_path)}
+                src={p.signed_url ?? undefined}
                 alt={
                   p.caption
                     ? p.job_title
