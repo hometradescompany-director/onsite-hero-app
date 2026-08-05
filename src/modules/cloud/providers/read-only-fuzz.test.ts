@@ -12,9 +12,18 @@
 // NOT assert recognition of fragmented tokens (e.g. "DR" + "OP"), because the
 // production guard makes no such promise.
 //
+// Read corpus: pure reads are generated per SHAPE FAMILY (simple, cte,
+// multi_cte, set_op, windowed) and are valid BigQuery Standard SQL BY
+// CONSTRUCTION — set-operation branches share one column list, ORDER BY/LIMIT
+// only appear at the outer level, OFFSET only follows LIMIT, HAVING only
+// follows GROUP BY, window functions only appear in the select list, and every
+// referenced CTE is defined before use. Every family is guaranteed to appear in
+// every run (round-robin over the family list), and per-family generation
+// counts are printed in failure diagnostics.
+//
 // Determinism: fixed committed seed + deterministic PRNG. Override locally with
 //   READ_ONLY_FUZZ_SEED=123 READ_ONLY_FUZZ_CASES=50000 bunx vitest run ...
-// Every failure prints seed, iteration, property and the generated SQL.
+// Every failure prints seed, iteration, property, family counts and the SQL.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -104,12 +113,29 @@ function containsWriteVerb(sql: string): boolean {
   return FORBIDDEN_ORACLE.test(sql);
 }
 
+// ------------------------------------------------------------- shape families
+
+const SHAPES = ["simple", "cte", "multi_cte", "set_op", "windowed"] as const;
+type Shape = (typeof SHAPES)[number];
+
+type FamilyCounts = Record<Shape, number>;
+
+function emptyCounts(): FamilyCounts {
+  return { simple: 0, cte: 0, multi_cte: 0, set_op: 0, windowed: 0 };
+}
+
+function formatCounts(counts: FamilyCounts): string {
+  return SHAPES.map((s) => `${s}=${counts[s]}`).join(" ");
+}
+
 // ---------------------------------------------------------------- reporting
 
 interface Case {
   property: string;
   iteration: number;
   sql: string;
+  shape?: Shape;
+  counts?: FamilyCounts;
 }
 
 /** Deterministic, formatter-independent diagnostic header. */
@@ -121,6 +147,8 @@ function diag(c: Case, note: string): string {
     `  base seed  : ${BASE_SEED}`,
     `  iteration  : ${c.iteration}`,
     `  cases      : ${CASES}`,
+    `  shape      : ${c.shape ?? "n/a"}`,
+    `  families   : ${c.counts ? formatCounts(c.counts) : "n/a"}`,
     `  reproduce  : READ_ONLY_FUZZ_SEED=${BASE_SEED} READ_ONLY_FUZZ_CASES=${CASES}`,
     `  note       : ${note}`,
     `  sql        : ${JSON.stringify(c.sql)}`,
@@ -134,34 +162,138 @@ function fail(c: Case, note: string): never {
 
 // ---------------------------------------------------------------- generators
 
-const READ_COLUMNS = ["id", "label", "occurred_at", "pillar", "cell_id", "payload", "COUNT(*)", "SUM(bytes)"];
-const READ_TABLES = ["atlas.events", "atlas.jobs_view", "`atlas-data.registry.cells`", "atlas.telemetry"];
-const READ_TAILS = [
+/** Scalar, groupable columns. None of these contain a forbidden token. */
+const SCALAR_COLUMNS = ["id", "label", "occurred_at", "pillar", "cell_id"] as const;
+/** Aggregates valid in a grouped select list. */
+const AGGREGATES = ["COUNT(*)", "SUM(bytes)", "MAX(occurred_at)"] as const;
+const READ_TABLES = ["atlas.events", "atlas.jobs_view", "`atlas-data.registry.cells`", "atlas.telemetry"] as const;
+const PREDICATES = [
   "",
-  " LIMIT 100",
-  " ORDER BY occurred_at DESC LIMIT 10",
-  " GROUP BY pillar",
   " WHERE occurred_at >= @since",
-  " WHERE id = ? AND pillar = @pillar LIMIT 50",
-];
-const SAFE_WORDS = ["alpha", "bravo", "steward", "cosmos", "registry", "atlas", "ledger", "probe", "kernel"];
+  " WHERE id = ? AND pillar = @pillar",
+  " WHERE pillar IS NOT NULL",
+] as const;
+const SET_OPERATORS = ["UNION ALL", "UNION DISTINCT", "EXCEPT DISTINCT", "INTERSECT DISTINCT"] as const;
+const SAFE_WORDS = ["alpha", "bravo", "steward", "cosmos", "registry", "atlas", "ledger", "probe", "kernel"] as const;
 
 const WHITESPACE = [" ", "\n", "\t", "\r\n", "  \n  ", "\n\n"];
 
-/** A pure read with no forbidden token anywhere, verified by the oracle. */
-function generatePureRead(rng: () => number): string {
+/** A distinct list of scalar columns — shared by both branches of a set op. */
+function columnList(rng: () => number): string[] {
+  const n = intBetween(rng, 1, 3);
+  const out: string[] = [];
+  for (const col of SCALAR_COLUMNS) {
+    if (out.length >= n) break;
+    if (rng() < 0.5) out.push(col);
+  }
+  if (out.length === 0) out.push(SCALAR_COLUMNS[0]);
+  return out;
+}
+
+/** `ORDER BY … [LIMIT n [OFFSET m]]` — outer level only; OFFSET implies LIMIT. */
+function outerTail(rng: () => number, cols: readonly string[]): string {
+  let tail = "";
+  if (rng() < 0.7) {
+    const keys = cols
+      .slice(0, intBetween(rng, 1, cols.length))
+      .map((c) => `${c} ${rng() < 0.5 ? "ASC" : "DESC"}`)
+      .join(", ");
+    tail += ` ORDER BY ${keys}`;
+  }
+  if (rng() < 0.8) {
+    tail += ` LIMIT ${intBetween(rng, 1, 500)}`;
+    if (rng() < 0.4) tail += ` OFFSET ${intBetween(rng, 0, 100)}`;
+  }
+  return tail;
+}
+
+function simpleSelect(rng: () => number, cols: readonly string[], table: string): string {
+  return `SELECT ${cols.join(", ")} FROM ${table}${pick(rng, PREDICATES)}`;
+}
+
+function buildShape(rng: () => number, shape: Shape): string {
+  const cols = columnList(rng);
+  const table = pick(rng, READ_TABLES);
+  const comment = rng() < 0.35 ? `${pick(rng, ["-- ", "# "])}${pick(rng, SAFE_WORDS)} ${pick(rng, SAFE_WORDS)}\n` : "";
+  const ws = pick(rng, WHITESPACE);
+
+  switch (shape) {
+    case "simple": {
+      // Optionally a grouped form: only grouping keys + aggregates selected,
+      // and HAVING only ever accompanies GROUP BY.
+      if (rng() < 0.4) {
+        const key = cols[0] as string;
+        const agg = pick(rng, AGGREGATES);
+        const having = rng() < 0.5 ? ` HAVING ${agg} > ${intBetween(rng, 1, 50)}` : "";
+        return `${comment}SELECT ${key},${ws}${agg} AS metric FROM ${table}${pick(rng, PREDICATES)} GROUP BY ${key}${having}${outerTail(rng, [key])}`;
+      }
+      return `${comment}${simpleSelect(rng, cols, table)}${outerTail(rng, cols)}`;
+    }
+
+    case "cte": {
+      const name = `${pick(rng, SAFE_WORDS)}_scope`;
+      const inner = rng() < 0.5
+        ? simpleSelect(rng, cols, table)
+        : `SELECT ${cols.join(", ")} FROM (${simpleSelect(rng, cols, table)}) AS nested`;
+      return `${comment}WITH ${name} AS (${inner})${ws}SELECT ${cols.join(", ")} FROM ${name}${outerTail(rng, cols)}`;
+    }
+
+    case "multi_cte": {
+      const a = `${pick(rng, SAFE_WORDS)}_a`;
+      const b = `${pick(rng, SAFE_WORDS)}_b`;
+      const key = cols[0] as string;
+      // `b` references `a`, and the final select joins `a` to itself via `b`,
+      // so `a` is referenced twice. Every CTE is defined before use.
+      return [
+        comment,
+        `WITH ${a} AS (${simpleSelect(rng, cols, table)}),`,
+        `${ws}${b} AS (SELECT ${key} FROM ${a} GROUP BY ${key})`,
+        `${ws}SELECT ${cols.map((c) => `${a}.${c}`).join(", ")} FROM ${a}`,
+        ` JOIN ${b} ON ${a}.${key} = ${b}.${key}`,
+        outerTail(rng, cols.map((c) => `${a}.${c}`)),
+      ].join("");
+    }
+
+    case "set_op": {
+      // Both branches are built from the SAME column list, so arity and types
+      // line up. ORDER BY/LIMIT are applied to the set result, never a branch.
+      const other = pick(rng, READ_TABLES);
+      const left = simpleSelect(rng, cols, table);
+      const right = simpleSelect(rng, cols, other);
+      return `${comment}${left}${ws}${pick(rng, SET_OPERATORS)}${ws}${right}${outerTail(rng, cols)}`;
+    }
+
+    case "windowed": {
+      const partition = cols[0] as string;
+      const fn = pick(rng, ["ROW_NUMBER()", "RANK()", "DENSE_RANK()"]);
+      return `${comment}SELECT ${cols.join(", ")},${ws}${fn} OVER (PARTITION BY ${partition} ORDER BY occurred_at DESC) AS rn FROM ${table}${pick(rng, PREDICATES)}${outerTail(rng, cols)}`;
+    }
+  }
+}
+
+/**
+ * A pure read of the requested shape with no forbidden token anywhere,
+ * verified by the independent oracle.
+ */
+function generatePureRead(rng: () => number, shape: Shape = "simple"): string {
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    const cols = Array.from({ length: intBetween(rng, 1, 3) }, () => pick(rng, READ_COLUMNS)).join(", ");
-    const ws = pick(rng, WHITESPACE);
-    const comment = rng() < 0.4 ? `${pick(rng, ["-- ", "# "])}${pick(rng, SAFE_WORDS)} ${pick(rng, SAFE_WORDS)}\n` : "";
-    const literal = rng() < 0.4 ? ` AND label = '${pick(rng, SAFE_WORDS)}_${pick(rng, SAFE_WORDS)}'` : "";
-    const sql = `${comment}SELECT${ws}${cols}${ws}FROM ${pick(rng, READ_TABLES)}${pick(rng, READ_TAILS)}${literal}`;
+    const sql = buildShape(rng, shape);
     // Independent oracle check: accidental concatenation must never be counted
     // as a legitimate pure-read case. Discard and regenerate instead.
     if (!containsWriteVerb(sql)) return sql;
   }
   // Deterministic fallback that cannot contain a verb.
   return "SELECT 1";
+}
+
+/**
+ * Round-robin family selection offset by a seeded draw. Guarantees every family
+ * is represented in a normal run while keeping the run reproducible from
+ * (BASE_SEED, iteration).
+ */
+function shapeForIteration(rng: () => number, iteration: number): Shape {
+  const offset = Math.floor(rng() * SHAPES.length);
+  return SHAPES[(iteration + offset) % SHAPES.length] as Shape;
 }
 
 type Placement = "bare" | "line_comment" | "block_comment" | "string_literal" | "identifier" | "stacked";
@@ -252,12 +384,15 @@ describe(`assertReadOnly properties (seed=${BASE_SEED}, cases=${CASES})`, () => 
     expect(CASES).toBeGreaterThan(0);
   });
 
-  it("accepts every generated pure read (oracle-validated, no accidental verbs)", () => {
+  it("accepts every generated pure read across all shape families", () => {
     const property = "pure_read_always_accepted";
+    const counts = emptyCounts();
     for (let i = 0; i < CASES; i += 1) {
       const rng = makeRng(property, i);
-      const sql = generatePureRead(rng);
-      const c: Case = { property, iteration: i, sql };
+      const shape = shapeForIteration(rng, i);
+      const sql = generatePureRead(rng, shape);
+      counts[shape] += 1;
+      const c: Case = { property, iteration: i, sql, shape, counts };
       if (containsWriteVerb(sql)) fail(c, "generator emitted a forbidden token into a pure-read case");
       try {
         assertReadOnly(sql);
@@ -265,15 +400,19 @@ describe(`assertReadOnly properties (seed=${BASE_SEED}, cases=${CASES})`, () => 
         fail(c, `assertReadOnly refused a pure read: ${String(e)}`);
       }
     }
-    expect(CASES).toBeGreaterThan(0);
+    // Every family must be represented in every run, not merely on average.
+    for (const shape of SHAPES) {
+      expect(counts[shape], `family ${shape} never generated (${formatCounts(counts)})`).toBeGreaterThan(0);
+    }
   });
 
   it("is stable under repetition: the same SQL always yields the same verdict", () => {
     const property = "verdict_is_deterministic";
     for (let i = 0; i < Math.min(CASES, 250); i += 1) {
       const rng = makeRng(property, i);
-      const sql = rng() < 0.5 ? generateWriteSql(rng) : generatePureRead(rng);
-      const c: Case = { property, iteration: i, sql };
+      const shape = shapeForIteration(rng, i);
+      const sql = rng() < 0.5 ? generateWriteSql(rng) : generatePureRead(rng, shape);
+      const c: Case = { property, iteration: i, sql, shape };
       const verdict = () => {
         try {
           assertReadOnly(sql);
@@ -288,6 +427,66 @@ describe(`assertReadOnly properties (seed=${BASE_SEED}, cases=${CASES})`, () => 
       }
     }
     expect(CASES).toBeGreaterThan(0);
+  });
+});
+
+// ------------------------------------------------------- fixed named corpus
+//
+// Randomised shapes prove breadth; this hand-written corpus gives stable
+// failure names, so a regression says exactly which pattern broke.
+
+const ALLOWED_CORPUS: Array<[name: string, sql: string]> = [
+  ["single CTE", "WITH scope AS (SELECT id, label FROM atlas.events) SELECT id, label FROM scope"],
+  ["CTE with nested SELECT", "WITH scope AS (SELECT id FROM (SELECT id FROM atlas.events) AS nested) SELECT id FROM scope"],
+  ["two CTEs, one reused", "WITH a AS (SELECT id, pillar FROM atlas.events), b AS (SELECT pillar FROM a GROUP BY pillar) SELECT a.id, a.pillar FROM a JOIN b ON a.pillar = b.pillar"],
+  ["CTE feeding a set operation", "WITH a AS (SELECT id FROM atlas.events), b AS (SELECT id FROM atlas.telemetry) SELECT id FROM a UNION ALL SELECT id FROM b"],
+  ["UNION", "SELECT id FROM atlas.events UNION DISTINCT SELECT id FROM atlas.telemetry"],
+  ["UNION ALL", "SELECT id FROM atlas.events UNION ALL SELECT id FROM atlas.telemetry"],
+  ["UNION ALL with ORDER BY and LIMIT", "SELECT id, occurred_at FROM atlas.events UNION ALL SELECT id, occurred_at FROM atlas.telemetry ORDER BY occurred_at DESC LIMIT 25"],
+  ["EXCEPT DISTINCT", "SELECT id FROM atlas.events EXCEPT DISTINCT SELECT id FROM atlas.telemetry"],
+  ["INTERSECT DISTINCT", "SELECT id FROM atlas.events INTERSECT DISTINCT SELECT id FROM atlas.telemetry"],
+  ["multi-key ORDER BY", "SELECT id, pillar, occurred_at FROM atlas.events ORDER BY pillar ASC, occurred_at DESC"],
+  ["LIMIT", "SELECT id FROM atlas.events LIMIT 100"],
+  ["LIMIT with OFFSET", "SELECT id FROM atlas.events ORDER BY id ASC LIMIT 50 OFFSET 200"],
+  ["window function over partition", "SELECT id, pillar, ROW_NUMBER() OVER (PARTITION BY pillar ORDER BY occurred_at DESC) AS rn FROM atlas.events"],
+  ["window function with outer LIMIT", "SELECT id, RANK() OVER (PARTITION BY pillar ORDER BY occurred_at DESC) AS r FROM atlas.events LIMIT 10"],
+  ["GROUP BY with HAVING", "SELECT pillar, COUNT(*) AS n FROM atlas.events GROUP BY pillar HAVING COUNT(*) > 5"],
+  ["GROUP BY with HAVING and ORDER BY", "SELECT pillar, SUM(bytes) AS total FROM atlas.telemetry GROUP BY pillar HAVING SUM(bytes) > 1000 ORDER BY total DESC LIMIT 20"],
+  ["column named created_at", "SELECT created_at, updated_at FROM atlas.events ORDER BY created_at DESC LIMIT 10"],
+  ["CTE named updates", "WITH updates AS (SELECT id, occurred_at FROM atlas.events) SELECT id FROM updates ORDER BY occurred_at DESC"],
+  ["alias AS merged", "SELECT id AS merged FROM atlas.events LIMIT 5"],
+  ["fully-qualified backticked table", "SELECT cell_id FROM `atlas-data.registry.cells` WHERE cell_id = @cell LIMIT 1"],
+  ["parameterised predicate", "SELECT id FROM atlas.events WHERE occurred_at >= @since AND pillar = @pillar LIMIT 100"],
+];
+
+describe("allowlist: rich read shapes pass the guard unchanged", () => {
+  it.each(ALLOWED_CORPUS)("accepts %s", (_name, sql) => {
+    expect(containsWriteVerb(sql)).toBe(false);
+    expect(() => assertReadOnly(sql)).not.toThrow();
+  });
+});
+
+// -------------------------------------------------- documented conservatism
+//
+// These three shapes read as harmless to a human but are refused by the guard.
+// That is DELIBERATE fail-closed conservatism, not a defect. Do NOT "fix" this
+// by loosening the production regex — the refusal property depends on it, and
+// any change here is a constitutional decision, not a bug fix.
+
+const REFUSED_BOUNDARY: Array<[name: string, sql: string]> = [
+  ["delimited identifier that is exactly a write verb", "SELECT id FROM `atlas-data.registry.create` LIMIT 1"],
+  ["bare column named delete", "SELECT delete FROM atlas.events LIMIT 1"],
+  ["write verb inside a string literal", "SELECT id FROM atlas.events WHERE label = 'update'"],
+];
+
+describe("documented boundary: intentionally conservative refusals stay refused", () => {
+  it.each(REFUSED_BOUNDARY)("refuses %s", (_name, sql) => {
+    expect(() => assertReadOnly(sql)).toThrow();
+    try {
+      assertReadOnly(sql);
+    } catch (e) {
+      expect(isCloudError(e) && e.detail.code).toBe("permission_denied");
+    }
   });
 });
 
@@ -335,29 +534,32 @@ describe(`refused writes never reach governance, budget, auth or network (seed=$
     expect(NETWORK_CASES).toBeGreaterThan(0);
   });
 
-  it("negative control: a pure read does reach governance, auth and fetch", async () => {
-    const property = "negative_control";
-    const sql = generatePureRead(makeRng(property, 0));
-    const c: Case = { property, iteration: 0, sql };
+  it.each(SHAPES)(
+    "negative control: a pure %s read does reach governance, auth and fetch",
+    async (shape) => {
+      const property = `negative_control_${shape}`;
+      const sql = generatePureRead(makeRng(property, 0), shape);
+      const c: Case = { property, iteration: 0, sql, shape };
 
-    enforceWarehouseQuery.mockClear();
-    accessToken.mockClear();
-    fetchMock.mockClear();
+      enforceWarehouseQuery.mockClear();
+      accessToken.mockClear();
+      fetchMock.mockClear();
 
-    try {
-      await bigQueryProvider.query({
-        sql,
-        maxBytesBilled: 1_048_576,
-        dryRun: false,
-        timeoutMs: 5_000,
-        attribution: { purpose: "health_check" },
-      });
-    } catch (e) {
-      fail(c, `pure read failed unexpectedly: ${String(e)}`);
-    }
+      try {
+        await bigQueryProvider.query({
+          sql,
+          maxBytesBilled: 1_048_576,
+          dryRun: false,
+          timeoutMs: 5_000,
+          attribution: { purpose: "health_check" },
+        });
+      } catch (e) {
+        fail(c, `pure read failed unexpectedly: ${String(e)}`);
+      }
 
-    if (enforceWarehouseQuery.mock.calls.length !== 1) fail(c, "governance gate was not consulted on an allowed read");
-    if (accessToken.mock.calls.length !== 1) fail(c, "no credential was minted on an allowed read");
-    if (fetchMock.mock.calls.length !== 1) fail(c, "no network call was made on an allowed read");
-  });
+      if (enforceWarehouseQuery.mock.calls.length !== 1) fail(c, "governance gate was not consulted on an allowed read");
+      if (accessToken.mock.calls.length !== 1) fail(c, "no credential was minted on an allowed read");
+      if (fetchMock.mock.calls.length !== 1) fail(c, "no network call was made on an allowed read");
+    },
+  );
 });
