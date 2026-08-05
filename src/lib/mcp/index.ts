@@ -3,6 +3,7 @@ import configureInvoiceRemindersTool from "./tools/configure-invoice-reminders";
 import createLeadTool from "./tools/create-lead";
 import generateInvoiceRemindersTool from "./tools/generate-invoice-reminders";
 import sendInvoiceReminderTool from "./tools/send-invoice-reminder";
+import exportInvoicesTool from "./tools/export-invoices";
 import generateInvoiceTool from "./tools/generate-invoice";
 import generateInvoicePdfTool from "./tools/generate-invoice-pdf";
 import generateQuotePdfTool from "./tools/generate-quote-pdf";
@@ -39,7 +40,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits and full payment ledgers with reversals (staff only) and render quote/invoice PDFs from the standard templates. " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits and full payment ledgers with reversals (staff only) and render quote/invoice PDFs from the standard templates, and export filtered invoice sets to CSV (with an optional combined PDF statement) for accounting review. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -53,6 +54,7 @@ export default defineMcp({
     listQuotesTool,
     listInvoicesTool,
     getInvoiceTool,
+    exportInvoicesTool,
     listDocumentsTool,
     listJobDocumentsTool,
     listJobPhotosTool,
