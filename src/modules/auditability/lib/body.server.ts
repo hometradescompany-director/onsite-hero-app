@@ -1,4 +1,5 @@
 // Recursive Auditability — storage reads. Composes existing sources only.
+import { standing } from "../types";
 import type {
   AuditEdgeEntry,
   AuditEventEntry,
@@ -45,6 +46,7 @@ export async function readEventTimeline(
     pillar: r.pillar,
     occurredAt: r.occurred_at,
     actorUserId: r.actor_user_id ?? null,
+    standing: standing("observed", "system_events", 1),
   }));
 }
 
@@ -79,6 +81,7 @@ export async function readEdgeTimeline(
       otherKind: r.to_kind,
       otherId: r.to_id,
       since: r.created_at,
+      standing: standing("observed", "entity_relationships", 1),
     })),
     ...(inb.data ?? []).map((r: any) => ({
       id: r.id,
@@ -87,6 +90,7 @@ export async function readEdgeTimeline(
       otherKind: r.from_kind,
       otherId: r.from_id,
       since: r.created_at,
+      standing: standing("observed", "entity_relationships", 1),
     })),
   ];
   return edges.sort((a, b) => b.since.localeCompare(a.since)).slice(0, input.limit);
@@ -110,5 +114,6 @@ export async function readProvenance(
     sourceRef: r.source_ref ?? null,
     confidence: r.confidence ?? null,
     capturedAt: r.captured_at,
+    standing: standing("observed", `registry_provenance:${r.source}`, r.confidence ?? null),
   }));
 }
