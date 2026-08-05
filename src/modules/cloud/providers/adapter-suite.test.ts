@@ -251,6 +251,16 @@ describe("budget ceilings bind at every provider before I/O", () => {
 // -------------------------------------------------------- write-SQL refusal
 
 describe("bigquery refuses write SQL", () => {
+  /** Synchronous guard probe: returns the normalised refusal detail, or null. */
+  function detailFor(sql: string): CloudErrorDetail | null {
+    try {
+      assertReadOnly(sql);
+      return null;
+    } catch (e) {
+      return isCloudError(e) ? e.detail : null;
+    }
+  }
+
   const writes = [
     "DROP TABLE atlas.events",
     "delete from atlas.events where 1=1",
@@ -295,10 +305,98 @@ describe("bigquery refuses write SQL", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  // --- parameterized queries -------------------------------------------------
+  // Parameter placeholders must not smuggle a verb past the guard, and must not
+  // make an ordinary read look like a write.
+
+  const parameterizedWrites = [
+    "INSERT INTO atlas.events (id) VALUES (@id)",
+    "UPDATE atlas.events SET label = @label WHERE id = @id",
+    "DELETE FROM atlas.events WHERE occurred_at < @cutoff",
+    "MERGE atlas.events t USING (SELECT @id AS id) s ON t.id = s.id WHEN MATCHED THEN UPDATE SET t.id = @id",
+    "delete from atlas.events where id = ?",
+    "INSERT INTO atlas.events VALUES (?, ?, ?)",
+    "CREATE TEMP TABLE t AS SELECT * FROM atlas.events WHERE id = @id",
+  ];
+
+  for (const sql of parameterizedWrites) {
+    it(`rejects parameterized write: ${sql.slice(0, 44)}`, () => {
+      const d = detailFor(sql);
+      expect(d?.code).toBe("permission_denied");
+      expect(d?.stage).toBe("policy");
+    });
+  }
+
+  it("permits parameterized reads", () => {
+    expect(() =>
+      assertReadOnly("SELECT id, label FROM atlas.events WHERE occurred_at >= @since LIMIT @lim"),
+    ).not.toThrow();
+    expect(() => assertReadOnly("SELECT * FROM atlas.events WHERE id = ?")).not.toThrow();
+    expect(() =>
+      assertReadOnly(
+        "WITH w AS (SELECT * FROM atlas.events WHERE kind = @kind) SELECT COUNT(*) FROM w",
+      ),
+    ).not.toThrow();
+  });
+
+  // --- tricky placements -----------------------------------------------------
+  // The guard is deliberately conservative: a write verb anywhere in the text —
+  // inside a line comment, a block comment, a string literal, an identifier
+  // quote, or split across newlines — is refused. Refusing a harmless-looking
+  // read is cheap; letting a real write through is not. These cases pin that
+  // fail-closed posture so nobody "fixes" it into a parser that can be fooled.
+
+  const trickyPlacements: { label: string; sql: string }[] = [
+    { label: "line comment", sql: "SELECT 1 -- DROP TABLE atlas.events" },
+    { label: "line comment (hash)", sql: "SELECT 1 # DELETE FROM atlas.events" },
+    { label: "block comment", sql: "SELECT 1 /* INSERT INTO atlas.events */ FROM atlas.events" },
+    { label: "comment before statement", sql: "/* UPDATE */ SELECT 1" },
+    { label: "string literal", sql: "SELECT 'DROP TABLE atlas.events' AS note" },
+    { label: "double-quoted literal", sql: 'SELECT "TRUNCATE TABLE x" AS note' },
+    { label: "triple-quoted literal", sql: "SELECT '''MERGE something''' AS note" },
+    { label: "backtick identifier", sql: "SELECT * FROM `atlas.delete_log`  WHERE 1=1 AND 'INSERT' = 'INSERT'" },
+    { label: "newline split", sql: "SELECT 1;\n\n   DROP\n   TABLE atlas.events" },
+    { label: "trailing semicolon chain", sql: "SELECT 1;;; TRUNCATE TABLE atlas.events;" },
+    { label: "mixed case", sql: "sElEcT 1; DrOp TaBlE atlas.events" },
+    { label: "tab separated", sql: "SELECT\t1;\tALTER\tTABLE\tatlas.events\tADD\tCOLUMN\tx\tINT64" },
+    { label: "nested in subquery", sql: "SELECT (SELECT 1) FROM (SELECT 1) WHERE 'grant' IN ('grant')" },
+    { label: "unicode-adjacent punctuation", sql: "SELECT 1 /*—REVOKE—*/" },
+  ];
+
+  for (const { label, sql } of trickyPlacements) {
+    it(`refuses fail-closed (${label})`, () => {
+      const d = detailFor(sql);
+      expect(d?.code).toBe("permission_denied");
+      expect(d?.stage).toBe("policy");
+    });
+  }
+
+  it("a comment-hidden verb still refuses before any budget or governance work", async () => {
+    // No budget snapshot is loaded at all: if governance ran first it would have
+    // to resolve one, and the refusal would not be a policy-stage refusal.
+    invalidateBudgetSnapshot();
+    const d = await detailOf(() =>
+      query({ sql: "SELECT count(*) FROM atlas.events -- DELETE FROM atlas.events" }),
+    );
+    expect(d?.code).toBe("permission_denied");
+    expect(d?.stage).toBe("policy");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("a string-literal verb refuses even when budget headroom is ample", async () => {
+    snapshot({ daily_budget_aud: 10_000 }, 0);
+    const d = await detailOf(() => query({ sql: "SELECT 'INSERT' AS verb" }));
+    expect(d?.code).toBe("permission_denied");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("permits ordinary read shapes", () => {
     expect(() => assertReadOnly("SELECT 1")).not.toThrow();
     expect(() => assertReadOnly("WITH t AS (SELECT 1) SELECT * FROM t")).not.toThrow();
     expect(() => assertReadOnly("select count(*) from atlas.events")).not.toThrow();
+    expect(() =>
+      assertReadOnly("SELECT * FROM atlas.events /* read-only metadata probe */ LIMIT 10"),
+    ).not.toThrow();
   });
 });
 
