@@ -51,6 +51,10 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
   const [hours, setHours] = useState(168);
   const [tab, setTab] = useState<Tab>("access");
   const [kindFilter, setKindFilter] = useState<"all" | "read" | "write">("all");
+  const [grantFilter, setGrantFilter] = useState<"all" | "active" | "revoked" | "expired">(
+    "all",
+  );
+  const [stageFilter, setStageFilter] = useState<string>("all");
 
   const scope = useMemo(() => auditScopeOf(node), [node]);
   const fetchAudit = useServerFn(getAuditTrail);
@@ -74,13 +78,27 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
     (a) => kindFilter === "all" || a.kind === kindFilter,
   );
 
+  const grants = (data?.grants ?? []).filter(
+    (g) => grantFilter === "all" || g.state === grantFilter,
+  );
+
+  const denials = (data?.denials ?? []).filter(
+    (d) => stageFilter === "all" || d.stage === stageFilter,
+  );
+
+  /** Stages are derived from what actually refused, never a fixed list. */
+  const stages = useMemo(
+    () => [...new Set((data?.denials ?? []).map((d) => d.stage).filter(Boolean))].sort(),
+    [data],
+  );
+
   const TABS: Array<{ id: Tab; label: string; count: number }> = [
-    { id: "access", label: "Reads / writes", count: (data?.counts.reads ?? 0) + (data?.counts.writes ?? 0) },
-    { id: "grants", label: "Grants", count: data?.grants.length ?? 0 },
-    { id: "denials", label: "Denied", count: data?.counts.denials ?? 0 },
+    { id: "access", label: "Reads / writes", count: access.length },
+    { id: "grants", label: "Grants", count: grants.length },
+    { id: "denials", label: "Denied", count: denials.length },
   ];
 
-  const exportable = (data?.access.length ?? 0) + (data?.grants.length ?? 0) + (data?.denials.length ?? 0) > 0;
+  const exportable = access.length + grants.length + denials.length > 0;
 
   const runExport = (format: AuditExportFormat) => {
     if (!data) return;
@@ -91,14 +109,15 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
         sinceHours: hours,
         capturedAt: data.capturedAt,
         access,
-        grants: data.grants,
-        denials: data.denials,
+        grants,
+        denials,
       },
       format,
     );
     if (result.ok) toast.success(`Exported ${result.filename}`);
     else toast.error(result.reason);
   };
+
 
 
   return (
