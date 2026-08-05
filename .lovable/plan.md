@@ -1,58 +1,79 @@
-# Verify write-SQL rejections short-circuit before governance, budget and network
+# Expand the BigQuery read-only allowlist coverage
 
-## What the code does today (verified by reading the files)
+Today the fuzz suite's "pure read" generator only ever produces one shape: a single
+`SELECT ... FROM ... [tail]`. That means the guard's acceptance side is barely
+exercised — the richer read shapes Atlas actually sends (CTEs, set operations,
+window functions) are never generated, so a future tightening of the guard could
+start refusing legitimate analytics queries without a single test going red.
 
-Rejection happens in `assertReadOnly()`, the very first statement of
-`bigQueryProvider.query()` in `src/modules/cloud/providers/google/bigquery.server.ts`.
-Because it throws synchronously, the query never reaches:
+This work widens the accepted-read corpus and proves those shapes still pass.
 
-- `enforceWarehouseQuery()` (runtime governance gate in `lib/enforcement.server.ts`)
-- `accessToken()` (credential mint)
-- `fetch()` (network)
-- `noteSpend()` (spend accrual)
+## What gets covered
 
-`runGovernedQuery()` in `lib/console.server.ts` then catches the error and writes
-exactly one `cloud_usage_events` row with `error_code: "permission_denied"`,
-`estimated_cost_aud: 0`, `success: false`, and emits `cloud.call.refused` — no
-`cloud.budget.exceeded`.
+Four families, as requested, plus the set operations that naturally travel with them:
 
-One honest caveat: the console wrapper reads integration rows and budget settings
-(`ensureIntegrationRows`, `readBudgetSettings`, `readSpendRollup`,
-`publishEnforcementSnapshot`) *before* calling the adapter. So the adapter-level
-governance gate is untouched, but console-level budget resolution does run on the
-rejected path. That ordering is a design question, not a bug — the plan surfaces it
-rather than silently changing behaviour.
+- CTEs / `WITH` — single CTE, multiple comma-separated CTEs, a CTE referenced twice,
+  nested `SELECT` inside the CTE body.
+- `UNION` — `UNION`, `UNION ALL`, `UNION DISTINCT`, and `EXCEPT DISTINCT` /
+  `INTERSECT DISTINCT` between two branches.
+- `ORDER BY` / `LIMIT` — multi-key ordering, `ASC`/`DESC`, `LIMIT`, `LIMIT … OFFSET`,
+  and ordering applied to a set-operation result.
+- Window functions and grouping — `ROW_NUMBER() OVER (PARTITION BY … ORDER BY …)`,
+  `GROUP BY … HAVING`, since these are the other common shape in the same queries.
 
-Existing coverage already asserts `fetch` is never called and that exactly one
-ledger row is written (`providers/adapter-suite.test.ts`, `lib/refusal-emissions.test.ts`).
-What is *not* asserted is that the governance gate, the budget snapshot loader and
-the token mint are never entered.
+## Verified up front
 
-## Proposed work
+I ran each of these families against the live guard regex before writing this plan.
+All of them pass today — including deliberately awkward ones like a column named
+`created_at`/`updated_at`, a CTE named `updates`, and an alias `AS merged`. So this
+is coverage that locks in current correct behaviour, not a bug fix.
 
-1. Add a focused spec `src/modules/cloud/providers/rejection-shortcircuit.test.ts` that,
-   for a representative set of write statements (DROP / INSERT / UPDATE / MERGE /
-   stacked `SELECT 1; DELETE`), spies on:
-   - `enforceWarehouseQuery` — expect 0 calls
-   - `currentSnapshot` / `loadBudgetSnapshot` — expect 0 calls
-   - `accessToken` — expect 0 calls
-   - `fetch` — expect 0 calls
-   - `noteSpend` — expect 0 calls
-2. Add a console-level assertion in the same spec (or extend
-   `lib/refusal-emissions.test.ts`) that a rejected write writes exactly one
-   `cloud_usage_events` row, with the exact expected field shape, and no rows in
-   any other table.
-3. Add a negative control: one legal `SELECT` that proves the same spies *are*
-   called, so the assertions can't pass vacuously.
-4. Report the console-level budget-read ordering finding. No behaviour change unless
-   you want the `assertReadOnly` check hoisted into `runGovernedQuery` ahead of
-   `ensureIntegrationRows`, which would make the rejection path touch nothing but
-   the ledger. That hoist is offered as an optional follow-up, not included here.
+Three adjacent shapes are **refused** by the guard today and will stay refused:
+
+- a delimited identifier that is exactly a write verb, e.g. `` `atlas-data.registry.create` ``
+- a bare column named `delete`
+- a write verb appearing inside a string literal, e.g. `WHERE label = 'update'`
+
+Those refusals are the guard being deliberately conservative, and the existing
+refusal property asserts them directly. They will **not** be added to the allowlist —
+doing so would contradict that property. The plan records them as a documented,
+intentional boundary instead.
+
+## How it will be built
+
+1. **Add a read-shape dimension to the generator.** `generatePureRead` gains a shape
+   picker (`simple`, `cte`, `multi_cte`, `set_op`, `windowed`) built from the existing
+   column/table/tail pools, so every fuzz iteration can emit any of the shapes. The
+   independent oracle check stays exactly where it is: any generated read that trips
+   `containsWriteVerb` is still discarded and regenerated, so accidental concatenation
+   can never be scored as a false positive.
+
+2. **Add a fixed named corpus.** Randomised shapes prove breadth but produce unstable
+   failure names. Alongside them, a table-driven `it.each` runs a hand-written list of
+   ~20 named queries ("single CTE", "two CTEs, one reused", "UNION ALL with ORDER BY
+   and LIMIT", "LIMIT with OFFSET", "window function over partition", "GROUP BY with
+   HAVING", "column named created_at", "CTE named updates", …). Each asserts
+   `assertReadOnly` does not throw, so a regression names the exact pattern that broke.
+
+3. **Add a documented-boundary test.** A small `it.each` asserting the three shapes
+   above *are* refused, with a comment explaining this is intentional conservatism, so
+   nobody "fixes" it by loosening the regex without a deliberate decision.
+
+4. **Extend the negative control.** The existing "a pure read does reach governance,
+   auth and fetch" test currently uses a simple `SELECT`. It will be parameterised over
+   one query per shape family, proving a CTE and a UNION query reach
+   `enforceWarehouseQuery`, `accessToken` and `fetch` rather than being short-circuited.
+
+5. **Verify.** Run the suite at default scale, then a deep pass with
+   `READ_ONLY_FUZZ_CASES=5000`, then the full cloud suite against its coverage gate,
+   then `tsgo --noEmit`.
 
 ## Technical notes
 
-- Spies use `vi.spyOn` on the module exports plus `vi.stubGlobal("fetch", ...)`,
-  matching the pattern already used in `adapter-suite.test.ts`.
-- No source files change in steps 1-3; this is verification only.
-- Run with the existing cloud vitest config (`vitest.cloud.config.ts`) so the new
-  spec is inside the cloud coverage gate.
+- Single file touched: `src/modules/cloud/providers/read-only-fuzz.test.ts`. No
+  production code changes — the guard in `bigquery.server.ts` is not modified.
+- Determinism is preserved: shape selection draws from the same seeded `mulberry32`
+  stream, so `READ_ONLY_FUZZ_SEED` still reproduces a run exactly.
+- No new registration needed; the file is already listed in the cloud coverage gate.
+- Fixed-corpus cases run unconditionally and do not consume fuzz iterations, so the
+  `READ_ONLY_FUZZ_CASES` budget still means what it means today.
