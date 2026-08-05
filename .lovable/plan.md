@@ -40,8 +40,11 @@ A single reusable component — a glowing core with spiral arms — parameterise
 Reading rule, applied consistently:
 
 ```text
-large scale  →  spiral winds inward   →  where this came from
-small scale  →  spiral winds outward  →  where this is expected to go
+inward spiral   →  origin, provenance, inherited constraints
+outward spiral  →  consequence, emitted effects, downstream obligations
+
+Every level supports both directions. The active lens determines which
+direction is visually emphasised.
 ```
 
 Placement:
