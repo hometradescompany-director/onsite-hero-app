@@ -190,7 +190,24 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               ))}
             </div>
           )}
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Export
+            </span>
+            {(["csv", "json"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => runExport(f)}
+                disabled={!exportable}
+                className={`${chip(false)} inline-flex items-center gap-1 disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                <Download className="h-3 w-3" />
+                {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
+
 
         <div className="flex-1 overflow-y-auto p-4">
           {isError ? (
