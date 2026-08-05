@@ -1,0 +1,52 @@
+name: Cloud coverage gate
+
+# Blocks any change that regresses the Cloud module's governed surfaces:
+# the provider adapter suite plus the fail-classification / budget-ceiling
+# enforcement, refusal-emission and audit suites. The build fails if any test
+# fails or if coverage drops below the ratchet floor in vitest.cloud.config.ts.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: cloud-coverage-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cloud-gate:
+    name: Adapter + budget-ceiling suites with coverage ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run cloud governance suites with coverage
+        env:
+          CI: "true"
+        run: bun run test:cloud:coverage
+
+      - name: Report coverage summary
+        if: always()
+        run: |
+          if [ -f coverage-cloud/coverage-summary.json ]; then
+            node scripts/coverage-summary.mjs coverage-cloud "Cloud module coverage" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-coverage-gate
+          path: |
+            coverage-cloud/
+            test-results/
+          if-no-files-found: ignore
