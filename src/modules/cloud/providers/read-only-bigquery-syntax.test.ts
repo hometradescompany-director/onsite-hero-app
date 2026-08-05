@@ -390,6 +390,24 @@ describe("bigquery syntax: a write verb inside a multiline literal is refused fa
       expect(verdict(sql)).toBe("allow");
     }
   });
+
+  // Documented lexical boundary, pinned rather than fixed. The guard matches
+  // word-bounded verbs against the SQL *text*, not against the string value
+  // BigQuery would produce. When a verb is glued to escape-sequence letters
+  // ("\n\tGRANT\t\n" is the characters ...n \ t G R A N T \ t...), there is no
+  // word boundary, so it reads as an identifier-like token — the same reason
+  // `inserted_at` is not a write. The verb is inert inside a literal either
+  // way; this test exists so a future change to the token rule shows up here.
+  it("escape-sequence-glued verbs inside a literal are identifier-like, not writes", () => {
+    const glued = "SELECT '\\n\\tGRANT\\t\\n' AS note FROM `atlas-test.atlas.events`";
+    expect(glued).toContain("\\n\\tGRANT");
+    expect(verdict(glued)).toBe("allow");
+
+    // Word-bounded in the same position is refused, so the acceptance above is
+    // about the boundary rule and not about literals being skipped.
+    const bounded = "SELECT '\\n GRANT \\n' AS note FROM `atlas-test.atlas.events`";
+    expect(verdict(bounded)).toBe("deny");
+  });
 });
 
 // -------------------------------------------------- adapter-level short-circuit
