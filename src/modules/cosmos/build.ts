@@ -152,6 +152,8 @@ export function buildConstellations(): CosmosConstellation[] {
           fromGalaxyId: `domain:${subscriber.id}`,
           toGalaxyId: `domain:${owner.id}`,
           reason: `${subscriber.name} subscribes ${pattern} → ${registry.name}`,
+          registryKind: registry.kind,
+          pattern,
         });
       }
     }
