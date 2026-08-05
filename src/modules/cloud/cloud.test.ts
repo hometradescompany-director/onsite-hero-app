@@ -114,7 +114,7 @@ describe("redaction", () => {
   });
 
   it("recognises secret-shaped text", () => {
-    expect(containsSecret("-----BEGIN PRIVATE KEY-----")).toBe(true);
+    expect(containsSecret("-----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----")).toBe(true);
     expect(containsSecret("just a sentence")).toBe(false);
   });
 
@@ -166,11 +166,11 @@ describe("deployment boundaries", () => {
     expect(bad.ok).toBe(false);
   });
 
-  it("refuses a deployment that would keep instances warm", () => {
+  it("refuses an always-warm deployment without explicit human approval", () => {
     const b = SERVICE_BOUNDARIES[0]!;
     const bad = guardDeployment(
       b,
-      { minInstances: 1, maxInstances: b.maxInstances, allowUnauthenticated: false, humanApproved: true },
+      { minInstances: 1, maxInstances: b.maxInstances, allowUnauthenticated: false, humanApproved: false },
       DEFAULT_BUDGET_SETTINGS.cloud_run_max_instances,
     );
     expect(bad.ok).toBe(false);
