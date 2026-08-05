@@ -163,7 +163,9 @@ export const vertexProvider: ModelProvider = {
       }
     }
 
+    noteSpend(usage.estimatedCostAud);
     return { text, parsed, usage };
+
   },
 
   async generateEmbeddings(req: EmbeddingRequest): Promise<EmbeddingResponse> {
@@ -179,7 +181,14 @@ export const vertexProvider: ModelProvider = {
         providerMessage: `Estimated ${cost.toFixed(4)} AUD exceeds the ceiling of ${req.costCeilingAud.toFixed(4)} AUD`,
       });
     }
+    await enforceModelCall({
+      service: "vertex_ai",
+      model: req.model,
+      estimatedAud: cost,
+      ...(req.approvedByHuman !== undefined ? { approvedByHuman: req.approvedByHuman } : {}),
+    });
     const started = Date.now();
+
     const json = (await callVertex(
       endpoint(req.model, "predict"),
       { instances: req.inputs.map((content) => ({ content })) },
