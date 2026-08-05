@@ -16,8 +16,11 @@ export interface StructuredModelRequest {
   attribution: CloudSpendAttribution;
   /** Hard AUD ceiling for this single request. */
   costCeilingAud: number;
+  /** Set when a human has already approved this specific spend. */
+  approvedByHuman?: boolean;
   timeoutMs: number;
   retry: { attempts: number; backoffMs: number };
+
 }
 
 export interface ModelUsage {
@@ -41,8 +44,11 @@ export interface EmbeddingRequest {
   inputs: string[];
   attribution: CloudSpendAttribution;
   costCeilingAud: number;
+  /** Set when a human has already approved this specific spend. */
+  approvedByHuman?: boolean;
   timeoutMs: number;
 }
+
 
 export interface EmbeddingResponse {
   vectors: number[][];
