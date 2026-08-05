@@ -82,8 +82,10 @@ export function AcceptDialog({ open, onClose, token, onDone }: {
           <>
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                We'll send a 6-digit code to confirm this acceptance.
+                We'll issue a 6-digit code to confirm this acceptance. Our team can read it to you
+                over the phone if it doesn't reach your inbox.
               </p>
+
               <Field label="Full name"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></Field>
               <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} /></Field>
               {issueMut.error && <p className="text-xs text-destructive">{(issueMut.error as Error).message}</p>}
