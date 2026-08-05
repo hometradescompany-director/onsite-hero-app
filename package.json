@@ -14,6 +14,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:steward-research": "vitest run src/modules/steward-research --coverage",
+    "test:cloud": "vitest run --config vitest.cloud.config.ts",
+    "test:cloud:coverage": "vitest run --config vitest.cloud.config.ts --coverage",
     "test:security": "vitest run src/modules/security",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts"
   },
