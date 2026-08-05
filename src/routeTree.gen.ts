@@ -21,6 +21,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AtlasHubRouteImport } from './routes/atlas.hub'
 import { Route as AtlasMapRouteImport } from './routes/atlas.map'
 import { Route as ExploreTreeRouteImport } from './routes/explore.tree'
 import { Route as PortalIndexRouteImport } from './routes/portal.index'
@@ -162,6 +163,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AppRoute,
+} as any)
+const AtlasHubRoute = AtlasHubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
+  getParentRoute: () => AtlasRoute,
 } as any)
 const AtlasMapRoute = AtlasMapRouteImport.update({
   id: '/map',
@@ -581,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
+  '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
   '/portal/': typeof PortalIndexRoute
@@ -674,6 +681,7 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
+  '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
   '/portal': typeof PortalIndexRoute
@@ -768,6 +776,7 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
   '/portal/': typeof PortalIndexRoute
@@ -863,6 +872,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
     | '/portal/'
@@ -956,6 +966,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
     | '/portal'
@@ -1049,6 +1060,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_app/dashboard'
+    | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
     | '/portal/'
@@ -1242,6 +1254,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/atlas/hub': {
+      id: '/atlas/hub'
+      path: '/hub'
+      fullPath: '/atlas/hub'
+      preLoaderRoute: typeof AtlasHubRouteImport
+      parentRoute: typeof AtlasRoute
     }
     '/atlas/map': {
       id: '/atlas/map'
@@ -1944,10 +1963,12 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AtlasRouteChildren {
+  AtlasHubRoute: typeof AtlasHubRoute
   AtlasMapRoute: typeof AtlasMapRoute
 }
 
 const AtlasRouteChildren: AtlasRouteChildren = {
+  AtlasHubRoute: AtlasHubRoute,
   AtlasMapRoute: AtlasMapRoute,
 }
 
