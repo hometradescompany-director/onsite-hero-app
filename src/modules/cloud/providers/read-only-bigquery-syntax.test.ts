@@ -362,7 +362,7 @@ describe("bigquery syntax: a write verb inside a multiline literal is refused fa
     ["bytes literal", "SELECT b'UPDATE' AS note FROM `atlas-test.atlas.events`"],
     ["doubled quote before verb", "SELECT 'it''s an ALTER' AS note FROM `atlas-test.atlas.events`"],
     ["backslash-escaped quote before verb", "SELECT 'prefix\\' MERGE' AS note FROM `atlas-test.atlas.events`"],
-    ["tab and newline padded literal", "SELECT '\\n\\tGRANT\\t\\n' AS note FROM `atlas-test.atlas.events`"],
+    ["literal padded with real tabs and newlines", "SELECT '\n\tGRANT\t\n' AS note FROM `atlas-test.atlas.events`"],
   ];
 
   it.each(LITERAL_VERBS)("refuses %s in every formatting variant", (label, sql) => {
