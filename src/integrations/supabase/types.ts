@@ -181,6 +181,210 @@ export type Database = {
           },
         ]
       }
+      cloud_budget_settings: {
+        Row: {
+          bigquery_max_bytes_billed: number
+          cloud_run_max_instances: number
+          created_at: string
+          daily_budget_aud: number
+          emergency_disable: boolean
+          human_approval_threshold_aud: number
+          id: string
+          monthly_budget_aud: number
+          promotional_credit_aud: number
+          promotional_credit_expires_on: string | null
+          singleton: boolean
+          storage_ceiling_gb: number
+          updated_at: string
+          vertex_per_request_ceiling_aud: number
+        }
+        Insert: {
+          bigquery_max_bytes_billed?: number
+          cloud_run_max_instances?: number
+          created_at?: string
+          daily_budget_aud?: number
+          emergency_disable?: boolean
+          human_approval_threshold_aud?: number
+          id?: string
+          monthly_budget_aud?: number
+          promotional_credit_aud?: number
+          promotional_credit_expires_on?: string | null
+          singleton?: boolean
+          storage_ceiling_gb?: number
+          updated_at?: string
+          vertex_per_request_ceiling_aud?: number
+        }
+        Update: {
+          bigquery_max_bytes_billed?: number
+          cloud_run_max_instances?: number
+          created_at?: string
+          daily_budget_aud?: number
+          emergency_disable?: boolean
+          human_approval_threshold_aud?: number
+          id?: string
+          monthly_budget_aud?: number
+          promotional_credit_aud?: number
+          promotional_credit_expires_on?: string | null
+          singleton?: boolean
+          storage_ceiling_gb?: number
+          updated_at?: string
+          vertex_per_request_ceiling_aud?: number
+        }
+        Relationships: []
+      }
+      cloud_health_checks: {
+        Row: {
+          checked_at: string
+          checked_by: string | null
+          detail: string | null
+          error_code: string | null
+          id: string
+          latency_ms: number | null
+          ok: boolean
+          service_key: string
+        }
+        Insert: {
+          checked_at?: string
+          checked_by?: string | null
+          detail?: string | null
+          error_code?: string | null
+          id?: string
+          latency_ms?: number | null
+          ok: boolean
+          service_key: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string | null
+          detail?: string | null
+          error_code?: string | null
+          id?: string
+          latency_ms?: number | null
+          ok?: boolean
+          service_key?: string
+        }
+        Relationships: []
+      }
+      cloud_integrations: {
+        Row: {
+          auth_method: string
+          created_at: string
+          enabled: boolean
+          estimated_month_spend_aud: number
+          human_approval_required: boolean
+          id: string
+          last_error: string | null
+          last_success_at: string | null
+          last_test_at: string | null
+          monthly_budget_aud: number
+          notes: string | null
+          permission_scope: string
+          project_id: string | null
+          provider: string
+          region: string | null
+          service_account_email: string | null
+          service_key: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          auth_method?: string
+          created_at?: string
+          enabled?: boolean
+          estimated_month_spend_aud?: number
+          human_approval_required?: boolean
+          id?: string
+          last_error?: string | null
+          last_success_at?: string | null
+          last_test_at?: string | null
+          monthly_budget_aud?: number
+          notes?: string | null
+          permission_scope?: string
+          project_id?: string | null
+          provider?: string
+          region?: string | null
+          service_account_email?: string | null
+          service_key: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          auth_method?: string
+          created_at?: string
+          enabled?: boolean
+          estimated_month_spend_aud?: number
+          human_approval_required?: boolean
+          id?: string
+          last_error?: string | null
+          last_success_at?: string | null
+          last_test_at?: string | null
+          monthly_budget_aud?: number
+          notes?: string | null
+          permission_scope?: string
+          project_id?: string | null
+          provider?: string
+          region?: string | null
+          service_account_email?: string | null
+          service_key?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cloud_usage_events: {
+        Row: {
+          actor_user_id: string | null
+          bytes_processed: number
+          error_code: string | null
+          estimated_cost_aud: number
+          id: string
+          input_tokens: number
+          latency_ms: number | null
+          mission_id: string | null
+          model: string | null
+          occurred_at: string
+          output_tokens: number
+          provider: string
+          purpose: string
+          service_key: string
+          success: boolean
+        }
+        Insert: {
+          actor_user_id?: string | null
+          bytes_processed?: number
+          error_code?: string | null
+          estimated_cost_aud?: number
+          id?: string
+          input_tokens?: number
+          latency_ms?: number | null
+          mission_id?: string | null
+          model?: string | null
+          occurred_at?: string
+          output_tokens?: number
+          provider?: string
+          purpose: string
+          service_key: string
+          success?: boolean
+        }
+        Update: {
+          actor_user_id?: string | null
+          bytes_processed?: number
+          error_code?: string | null
+          estimated_cost_aud?: number
+          id?: string
+          input_tokens?: number
+          latency_ms?: number | null
+          mission_id?: string | null
+          model?: string | null
+          occurred_at?: string
+          output_tokens?: number
+          provider?: string
+          purpose?: string
+          service_key?: string
+          success?: boolean
+        }
+        Relationships: []
+      }
       communication_links: {
         Row: {
           communication_id: string
