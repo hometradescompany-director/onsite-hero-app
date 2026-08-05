@@ -1,28 +1,58 @@
-# Fuzzing the BigQuery write-SQL guard
+# Verify write-SQL rejections short-circuit before governance, budget and network
 
-Add a generative (fuzz) test suite that randomly assembles SQL strings — parameterized reads, hidden write verbs, comments, string literals, quoted identifiers — and asserts the read-only guard stays fail-closed: any generated statement containing a write verb anywhere is refused at the policy stage before any network call, while generated pure reads are always allowed.
+## What the code does today (verified by reading the files)
 
-## What gets built
+Rejection happens in `assertReadOnly()`, the very first statement of
+`bigQueryProvider.query()` in `src/modules/cloud/providers/google/bigquery.server.ts`.
+Because it throws synchronously, the query never reaches:
 
-New file: `src/modules/cloud/providers/read-only-guard.fuzz.test.ts`
+- `enforceWarehouseQuery()` (runtime governance gate in `lib/enforcement.server.ts`)
+- `accessToken()` (credential mint)
+- `fetch()` (network)
+- `noteSpend()` (spend accrual)
 
-1. **Grammar-based generator** (seeded, deterministic PRNG so failures reproduce):
-   - read cores: `SELECT`, `WITH ... SELECT`, subqueries, aggregates
-   - parameter placeholders: `@named` and positional `?`, in projections, `WHERE`, `LIMIT`
-   - noise fragments: `-- line comments`, `# hash comments`, `/* block comments */`, single/double/triple-quoted string literals, backtick identifiers, random whitespace (tabs, newlines, repeated semicolons), mixed casing
-   - write verbs: DROP, DELETE, TRUNCATE, ALTER, CREATE, INSERT, UPDATE, MERGE, GRANT, REVOKE
+`runGovernedQuery()` in `lib/console.server.ts` then catches the error and writes
+exactly one `cloud_usage_events` row with `error_code: "permission_denied"`,
+`estimated_cost_aud: 0`, `success: false`, and emits `cloud.call.refused` — no
+`cloud.budget.exceeded`.
 
-2. **Property 1 — fail-closed:** for N generated cases (≈500) where a write verb is injected anywhere (including inside comments, string literals, identifiers, or split across newlines), `assertReadOnly` throws with `code: "permission_denied"` and `stage: "policy"`. Failure output prints the seed and the offending SQL.
+One honest caveat: the console wrapper reads integration rows and budget settings
+(`ensureIntegrationRows`, `readBudgetSettings`, `readSpendRollup`,
+`publishEnforcementSnapshot`) *before* calling the adapter. So the adapter-level
+governance gate is untouched, but console-level budget resolution does run on the
+rejected path. That ordering is a design question, not a bug — the plan surfaces it
+rather than silently changing behaviour.
 
-3. **Property 2 — reads still allowed:** for N generated pure-read cases built only from read tokens, parameters and verb-free noise, `assertReadOnly` does not throw. The generator's read vocabulary is filtered against the same verb list so it can never accidentally emit a write token.
+Existing coverage already asserts `fetch` is never called and that exactly one
+ledger row is written (`providers/adapter-suite.test.ts`, `lib/refusal-emissions.test.ts`).
+What is *not* asserted is that the governance gate, the budget snapshot loader and
+the token mint are never entered.
 
-4. **Property 3 — refusal costs nothing:** a sample of generated write cases routed through `bigQueryProvider.query()` (with `fetch` stubbed and no budget snapshot loaded) must reject at the policy stage with `fetch` never called — proving the guard runs before governance and I/O.
+## Proposed work
 
-5. **Regression corpus:** any case a run finds interesting is pinned as an explicit literal case so it is re-run every build.
+1. Add a focused spec `src/modules/cloud/providers/rejection-shortcircuit.test.ts` that,
+   for a representative set of write statements (DROP / INSERT / UPDATE / MERGE /
+   stacked `SELECT 1; DELETE`), spies on:
+   - `enforceWarehouseQuery` — expect 0 calls
+   - `currentSnapshot` / `loadBudgetSnapshot` — expect 0 calls
+   - `accessToken` — expect 0 calls
+   - `fetch` — expect 0 calls
+   - `noteSpend` — expect 0 calls
+2. Add a console-level assertion in the same spec (or extend
+   `lib/refusal-emissions.test.ts`) that a rejected write writes exactly one
+   `cloud_usage_events` row, with the exact expected field shape, and no rows in
+   any other table.
+3. Add a negative control: one legal `SELECT` that proves the same spies *are*
+   called, so the assertions can't pass vacuously.
+4. Report the console-level budget-read ordering finding. No behaviour change unless
+   you want the `assertReadOnly` check hoisted into `runGovernedQuery` ahead of
+   `ensureIntegrationRows`, which would make the rejection path touch nothing but
+   the ledger. That hoist is offered as an optional follow-up, not included here.
 
 ## Technical notes
 
-- Pure unit-level: reuses the existing mocking style from `adapter-suite.test.ts` (`vi.mock` of `google/auth.server`, `vi.stubGlobal("fetch", ...)`); no live credentials or network.
-- The file lives under `src/modules/cloud/**`, so it is picked up automatically by `vitest.cloud.config.ts` and the CI coverage gate — no config change needed.
-- `src/modules/cloud/__tests__/coverage-gate.test.ts` gets the new filename added to its required-suites list so the fuzz suite cannot be silently deleted.
-- No production code changes: the guard's deliberately conservative regex behaviour is pinned, not altered.
+- Spies use `vi.spyOn` on the module exports plus `vi.stubGlobal("fetch", ...)`,
+  matching the pattern already used in `adapter-suite.test.ts`.
+- No source files change in steps 1-3; this is verification only.
+- Run with the existing cloud vitest config (`vitest.cloud.config.ts`) so the new
+  spec is inside the cloud coverage gate.
