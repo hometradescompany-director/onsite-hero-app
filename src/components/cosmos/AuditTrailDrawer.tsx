@@ -1,0 +1,260 @@
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Eye, KeyRound, PenLine, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { getAuditTrail } from "@/lib/cosmos-audit.functions";
+import { auditScopeOf, type CosmosNode } from "@/modules/cosmos";
+
+const RANGES: Array<{ label: string; hours: number }> = [
+  { label: "24h", hours: 24 },
+  { label: "7d", hours: 168 },
+  { label: "30d", hours: 720 },
+  { label: "90d", hours: 2160 },
+];
+
+type Tab = "access" | "grants" | "denials";
+
+const chip = (active: boolean) =>
+  `shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+    active
+      ? "gradient-primary border-transparent text-primary-foreground"
+      : "border-border text-muted-foreground hover:text-foreground"
+  }`;
+
+function ago(iso: string) {
+  const mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1440) return `${Math.round(mins / 60)}h ago`;
+  return `${Math.round(mins / 1440)}d ago`;
+}
+
+interface Props {
+  node: CosmosNode;
+  onClose: () => void;
+}
+
+export function AuditTrailDrawer({ node, onClose }: Props) {
+  const [hours, setHours] = useState(168);
+  const [tab, setTab] = useState<Tab>("access");
+  const [kindFilter, setKindFilter] = useState<"all" | "read" | "write">("all");
+
+  const scope = useMemo(() => auditScopeOf(node), [node]);
+  const fetchAudit = useServerFn(getAuditTrail);
+
+  const { data, isFetching, isError } = useQuery({
+    queryKey: ["cosmos", "audit", node.id, hours],
+    queryFn: () =>
+      fetchAudit({
+        data: {
+          prefixes: scope.prefixes,
+          subjects: scope.subjects,
+          domainIds: scope.domains,
+          sinceHours: hours,
+          limit: 80,
+        },
+      }),
+    staleTime: 30_000,
+  });
+
+  const access = (data?.access ?? []).filter(
+    (a) => kindFilter === "all" || a.kind === kindFilter,
+  );
+
+  const TABS: Array<{ id: Tab; label: string; count: number }> = [
+    { id: "access", label: "Reads / writes", count: (data?.counts.reads ?? 0) + (data?.counts.writes ?? 0) },
+    { id: "grants", label: "Grants", count: data?.grants.length ?? 0 },
+    { id: "denials", label: "Denied", count: data?.counts.denials ?? 0 },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        aria-label="Close audit trail"
+        onClick={onClose}
+        className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+      />
+      <aside className="surface relative flex h-full w-full max-w-md flex-col border-l border-border shadow-glow">
+        <header className="flex items-start gap-2 border-b border-border p-4">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Audit trail
+            </p>
+            <h2 className="truncate text-base font-semibold">{node.label}</h2>
+            <p className="text-[11px] text-muted-foreground">
+              {scope.subjects.length} subject{scope.subjects.length === 1 ? "" : "s"} ·{" "}
+              {scope.prefixes.length} event prefix
+              {scope.prefixes.length === 1 ? "" : "es"}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close audit trail"
+            className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </header>
+
+        <div className="space-y-3 border-b border-border p-4">
+          <div className="flex gap-2 overflow-x-auto">
+            {RANGES.map((r) => (
+              <button
+                key={r.hours}
+                onClick={() => setHours(r.hours)}
+                className={chip(hours === r.hours)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { label: "reads", value: data?.counts.reads ?? 0, icon: Eye },
+              { label: "writes", value: data?.counts.writes ?? 0, icon: PenLine },
+              { label: "grants", value: data?.counts.grants ?? 0, icon: KeyRound },
+              { label: "denied", value: data?.counts.denials ?? 0, icon: ShieldAlert },
+            ].map((s) => {
+              const Icon = s.icon;
+              return (
+                <div
+                  key={s.label}
+                  className="rounded-xl border border-border bg-background/40 px-2 py-2 text-center"
+                >
+                  <Icon className="mx-auto mb-1 h-3.5 w-3.5 text-muted-foreground" />
+                  <p className="text-base font-semibold">{s.value}</p>
+                  <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
+                    {s.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex gap-2 overflow-x-auto">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                aria-pressed={tab === t.id}
+                className={chip(tab === t.id)}
+              >
+                {t.label} · {t.count}
+              </button>
+            ))}
+          </div>
+          {tab === "access" && (
+            <div className="flex gap-2">
+              {(["all", "read", "write"] as const).map((k) => (
+                <button
+                  key={k}
+                  onClick={() => setKindFilter(k)}
+                  className={chip(kindFilter === k)}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {isError ? (
+            <p className="text-sm text-muted-foreground">
+              The audit substrates could not be read right now.
+            </p>
+          ) : isFetching && !data ? (
+            <p className="text-sm text-muted-foreground">Reading the audit substrates…</p>
+          ) : tab === "access" ? (
+            access.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No reads or writes recorded against this body in this window.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {access.map((a) => (
+                  <li
+                    key={a.id}
+                    className="rounded-xl border border-border bg-background/40 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      {a.kind === "read" ? (
+                        <Eye className="h-3.5 w-3.5 shrink-0 text-info" />
+                      ) : (
+                        <PenLine className="h-3.5 w-3.5 shrink-0 text-warning" />
+                      )}
+                      <p className="min-w-0 flex-1 truncate font-mono text-xs">{a.label}</p>
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        {ago(a.at)}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                      {a.source} · {a.detail || "no cell attribution"}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : tab === "grants" ? (
+            (data?.grants.length ?? 0) === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No capability has been granted over this body's subjects.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {data!.grants.map((g) => (
+                  <li
+                    key={g.id}
+                    className="rounded-xl border border-border bg-background/40 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <p className="min-w-0 flex-1 truncate font-mono text-xs">
+                        {g.verb} · {g.subjectKind}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                          g.state === "active"
+                            ? "bg-success/15 text-success"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {g.state}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                      granted {ago(g.at)} · {g.detail}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : (data?.denials.length ?? 0) === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No access attempt has been refused against this body in this window.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {data!.denials.map((d) => (
+                <li
+                  key={d.id}
+                  className="rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-destructive" />
+                    <p className="min-w-0 flex-1 truncate font-mono text-xs">{d.label}</p>
+                    <span className="shrink-0 text-[10px] text-muted-foreground">
+                      {ago(d.at)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {d.reason} · stage: {d.stage} · {d.source}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

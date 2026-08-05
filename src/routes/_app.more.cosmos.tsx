@@ -11,11 +11,13 @@ import {
   Hourglass,
   Layers,
   Search,
+  ShieldCheck,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
 import { CosmosSearchPanel } from "@/components/cosmos/CosmosSearchPanel";
 import { OrbitTimelineInspector } from "@/components/cosmos/OrbitTimelineInspector";
+import { AuditTrailDrawer } from "@/components/cosmos/AuditTrailDrawer";
 import {
   buildCosmos,
   computeCosmosHealth,
@@ -96,6 +98,7 @@ function CosmosPage() {
   const [layer, setLayer] = useState<CosmosLayer>("none");
   const [searchOpen, setSearchOpen] = useState(false);
   const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
+  const [audited, setAudited] = useState<CosmosNode | null>(null);
 
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
@@ -358,7 +361,15 @@ function CosmosPage() {
                     Open the real surface
                   </button>
                 )}
+                <button
+                  onClick={() => setAudited(selected)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Audit trail
+                </button>
               </div>
+
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -369,6 +380,10 @@ function CosmosPage() {
           )}
         </div>
       </div>
+
+      {audited && (
+        <AuditTrailDrawer node={audited} onClose={() => setAudited(null)} />
+      )}
     </div>
   );
 }
