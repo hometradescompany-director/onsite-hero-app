@@ -147,28 +147,115 @@ function CosmosPage() {
           ))}
         </div>
 
+        {/* health overlay switch */}
+        <div className="space-y-2">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {LAYERS.map((l) => {
+              const Icon = l.icon;
+              const active = layer === l.id;
+              return (
+                <button
+                  key={l.id}
+                  onClick={() => setLayer(l.id)}
+                  aria-pressed={active}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    active
+                      ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
+                      : "surface border-border text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {l.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {LAYERS.find((l) => l.id === layer)!.hint}
+            {layer !== "none" && telemetryQuery.isFetching && " · reading telemetry…"}
+            {layer !== "none" && telemetryQuery.isError && " · telemetry unavailable"}
+          </p>
+        </div>
+
         <CosmosView
           map={map}
           path={path}
           onDescend={descend}
           onSelect={setSelected}
           selectedId={selected?.id}
+          layer={layer}
+          healthByNodeId={health?.byNodeId}
         />
 
-        {/* civilisation health at this scale */}
-        <div className="grid grid-cols-4 gap-2">
-          {(["bright", "lit", "dim", "dark"] as const).map((k) => (
-            <div
-              key={k}
-              className="surface rounded-xl border border-border px-3 py-2 text-center"
-            >
-              <p className="text-lg font-semibold">{survey[k]}</p>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                {k === "dark" ? "dark" : k}
+        {/* readout at this scale */}
+        {health ? (
+          <div className="grid grid-cols-5 gap-2">
+            {(["critical", "warn", "watch", "ok", "unknown"] as const).map((s) => (
+              <div
+                key={s}
+                className="surface rounded-xl border border-border px-2 py-2 text-center"
+              >
+                <span
+                  className={`mx-auto mb-1 block h-1.5 w-1.5 rounded-full ${SEVERITY_DOT[s]}`}
+                />
+                <p className="text-lg font-semibold">{health.counts[s]}</p>
+                <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
+                  {s}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-2">
+            {(["bright", "lit", "dim", "dark"] as const).map((k) => (
+              <div
+                key={k}
+                className="surface rounded-xl border border-border px-3 py-2 text-center"
+              >
+                <p className="text-lg font-semibold">{survey[k]}</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {k === "dark" ? "dark" : k}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* what needs attention, worst first */}
+        {health && (
+          <div className="surface rounded-2xl border border-border p-4 space-y-3">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Needs attention · {LAYERS.find((l) => l.id === layer)!.label}
+            </p>
+            {health.attention.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nothing at this scale is warning or critical on this layer.
               </p>
-            </div>
-          ))}
-        </div>
+            ) : (
+              <ul className="space-y-2">
+                {health.attention.slice(0, 8).map(({ node, health: h }) => (
+                  <li key={node.id}>
+                    <button
+                      onClick={() => setSelected(node)}
+                      className="flex w-full items-start gap-2.5 rounded-xl border border-border bg-background/40 px-3 py-2 text-left hover:bg-muted"
+                    >
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[h.severity]}`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{node.label}</span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {SEVERITY_LABEL[h.severity]} · {h.label}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
 
         {/* inspector */}
         <div className="surface rounded-2xl border border-border p-4 space-y-2">
