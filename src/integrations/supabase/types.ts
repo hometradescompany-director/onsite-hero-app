@@ -518,6 +518,69 @@ export type Database = {
           },
         ]
       }
+      denial_alert_subscriptions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          domains: string[]
+          enabled: boolean
+          id: string
+          last_dedup_key: string | null
+          last_raised_at: string | null
+          name: string
+          node_id: string
+          node_label: string
+          prefixes: string[]
+          source: string | null
+          stage: string | null
+          subjects: string[]
+          subscriber_user_ids: string[]
+          threshold_count: number
+          updated_at: string
+          window_minutes: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          domains?: string[]
+          enabled?: boolean
+          id?: string
+          last_dedup_key?: string | null
+          last_raised_at?: string | null
+          name: string
+          node_id: string
+          node_label?: string
+          prefixes?: string[]
+          source?: string | null
+          stage?: string | null
+          subjects?: string[]
+          subscriber_user_ids?: string[]
+          threshold_count?: number
+          updated_at?: string
+          window_minutes?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          domains?: string[]
+          enabled?: boolean
+          id?: string
+          last_dedup_key?: string | null
+          last_raised_at?: string | null
+          name?: string
+          node_id?: string
+          node_label?: string
+          prefixes?: string[]
+          source?: string | null
+          stage?: string | null
+          subjects?: string[]
+          subscriber_user_ids?: string[]
+          threshold_count?: number
+          updated_at?: string
+          window_minutes?: number
+        }
+        Relationships: []
+      }
       device_alert_rules: {
         Row: {
           created_at: string
