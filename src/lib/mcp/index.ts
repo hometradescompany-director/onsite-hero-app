@@ -21,6 +21,7 @@ import listQuotesTool from "./tools/list-quotes";
 import listRegistriesTool from "./tools/list-registries";
 import listSystemEventsTool from "./tools/list-system-events";
 import recordInvoiceDepositTool from "./tools/record-invoice-deposit";
+import recordInvoicePaymentTool from "./tools/record-invoice-payment";
 import updateJobStatusTool from "./tools/update-job-status";
 import uploadJobPhotoTool from "./tools/upload-job-photo";
 
@@ -35,7 +36,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits (staff only) and render quote/invoice PDFs from the standard templates. " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits and full payment ledgers with reversals (staff only) and render quote/invoice PDFs from the standard templates. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -64,6 +65,7 @@ export default defineMcp({
     updateJobStatusTool,
     generateInvoiceTool,
     recordInvoiceDepositTool,
+    recordInvoicePaymentTool,
     generateQuotePdfTool,
     generateInvoicePdfTool,
   ],
