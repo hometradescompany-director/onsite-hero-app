@@ -397,6 +397,68 @@
         "outputSchema": null
       },
       {
+        "name": "list_system_events",
+        "title": "List system events",
+        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Filter by event name, e.g. quote.sent.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_registries",
+        "title": "List registries",
+        "description": "List Universal Registry Framework registries — kind, pillar, status, owning module, event prefix, duties and backing tables.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "pillar": {
+              "description": "Spine pillar, e.g. operations, intelligence, communication, finance, steward.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Lifecycle status, e.g. proposed, incubating, live, retired.",
+              "type": "string"
+            },
+            "search": {
+              "description": "Substring match on registry kind or name.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 100).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
         "name": "get_registry_health",
         "title": "Get registry health",
         "description": "Read registry health telemetry: event counts, last event instant, provenance and subscription counts per registry kind.",

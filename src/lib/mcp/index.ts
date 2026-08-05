@@ -43,6 +43,8 @@ export default defineMcp({
     listJobPhotosTool,
     getJobPhotoTool,
     uploadJobPhotoTool,
+    listSystemEventsTool,
+    listRegistriesTool,
     getRegistryHealthTool,
     getCosmosTelemetryTool,
     createLeadTool,
