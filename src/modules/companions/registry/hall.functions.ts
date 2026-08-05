@@ -34,7 +34,15 @@ async function emit(
 ) {
   const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
   await adminEmitEvents(
-    [{ name, pillar: "steward", cellKind: "entity_register", cellId: cellId ?? null, payload }],
+    [
+      {
+        name,
+        pillar: "steward",
+        cellKind: "entity_register",
+        ...(cellId ? { cellId } : {}),
+        payload: JSON.parse(JSON.stringify(payload)),
+      },
+    ],
     { actorUserId },
   );
 }
