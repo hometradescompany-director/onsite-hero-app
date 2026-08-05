@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
   BellRing,
+  CornerUpRight,
   Download,
   Eye,
   KeyRound,
@@ -12,12 +13,17 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { getAuditTrail } from "@/lib/cosmos-audit.functions";
 import { DenialAlertSubscribePanel } from "./DenialAlertSubscribePanel";
 import {
+  auditLinkIndex,
+  auditLinksFor,
+  auditLinkTarget,
   auditScopeOf,
   downloadAuditExport,
   type AuditExportFormat,
+  type AuditSubjectRef,
   type CosmosNode,
 } from "@/modules/cosmos";
 
@@ -46,10 +52,14 @@ function ago(iso: string) {
 
 interface Props {
   node: CosmosNode;
+  /** The whole projection, so referenced objects can be resolved to bodies. */
+  universe?: CosmosNode;
+  /** Travel to a referenced body on the map. */
+  onJump?: (path: CosmosNode[], node: CosmosNode) => void;
   onClose: () => void;
 }
 
-export function AuditTrailDrawer({ node, onClose }: Props) {
+export function AuditTrailDrawer({ node, universe, onJump, onClose }: Props) {
   const [hours, setHours] = useState(168);
   const [tab, setTab] = useState<Tab>("access");
   const [kindFilter, setKindFilter] = useState<"all" | "read" | "write">("all");
@@ -60,6 +70,42 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
   const [alertsOpen, setAlertsOpen] = useState(false);
 
   const scope = useMemo(() => auditScopeOf(node), [node]);
+  const navigate = useNavigate();
+
+  /** Address book of every body, so an audit row can travel to what it names. */
+  const linkIndex = useMemo(
+    () => (universe ? auditLinkIndex(universe) : new Map()),
+    [universe],
+  );
+
+  const jumpTo = (nodeId: string) => {
+    const target = auditLinkTarget(linkIndex, nodeId);
+    if (!target || !onJump) return;
+    onJump(target.path, target.node);
+    onClose();
+  };
+
+  /** Chips linking a row to the real bodies it references. */
+  const SubjectLinks = ({ refs }: { refs: AuditSubjectRef }) => {
+    if (!universe) return null;
+    const links = auditLinksFor(universe, refs);
+    if (links.length === 0) return null;
+    return (
+      <div className="mt-1.5 flex flex-wrap gap-1">
+        {links.map((l) => (
+          <button
+            key={l.nodeId}
+            onClick={() => jumpTo(l.nodeId)}
+            title={`Jump to ${l.label} on the map`}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-background/60 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
+          >
+            <CornerUpRight className="h-2.5 w-2.5" />
+            {l.kindLabel}: {l.label}
+          </button>
+        ))}
+      </div>
+    );
+  };
   const fetchAudit = useServerFn(getAuditTrail);
 
   const { data, isFetching, isError } = useQuery({
@@ -302,6 +348,9 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                     <p className="mt-1 truncate text-[11px] text-muted-foreground">
                       {a.source} · {a.detail || "no cell attribution"}
                     </p>
+                    <SubjectLinks
+                      refs={{ subjectKind: a.subjectKind, pillar: a.pillar }}
+                    />
                   </li>
                 ))}
               </ul>
@@ -338,6 +387,23 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                     <p className="mt-1 truncate text-[11px] text-muted-foreground">
                       granted {ago(g.at)} · {g.detail}
                     </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                      <SubjectLinks refs={{ subjectKind: g.subjectKind }} />
+                      <button
+                        onClick={() => {
+                          onClose();
+                          navigate({
+                            to: "/more/gateway",
+                            search: { capability: g.id },
+                          });
+                        }}
+                        title="Open this capability grant in the Gateway console"
+                        className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition hover:bg-primary/20"
+                      >
+                        <KeyRound className="h-2.5 w-2.5" />
+                        open grant
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -366,6 +432,9 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     {d.reason} · stage: {d.stage} · {d.source}
                   </p>
+                  <SubjectLinks
+                    refs={{ subjectKind: d.subjectKind, entityType: d.entityType }}
+                  />
                 </li>
               ))}
             </ul>

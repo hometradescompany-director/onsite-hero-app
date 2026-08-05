@@ -382,7 +382,16 @@ function CosmosPage() {
       </div>
 
       {audited && (
-        <AuditTrailDrawer node={audited} onClose={() => setAudited(null)} />
+        <AuditTrailDrawer
+          node={audited}
+          universe={map.universe}
+          onJump={(nextPath, node) => {
+            setPath(nextPath.length > 0 ? nextPath : [map.universe]);
+            setSelected(node);
+            setOrbit(null);
+          }}
+          onClose={() => setAudited(null)}
+        />
       )}
     </div>
   );
