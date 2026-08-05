@@ -62,8 +62,27 @@ export async function writeBudgetSettings(
     const { error } = await supabase.from("cloud_budget_settings").update(patch).eq("id", existing.id);
     if (error) throw new Error(error.message);
   }
+  // New limits must bind immediately, not after the snapshot TTL.
+  invalidateBudgetSnapshot();
   return readBudgetSettings(supabase);
 }
+
+/** Hand the adapters the settings this request already paid to read. */
+export function publishEnforcementSnapshot(
+  rows: CloudIntegrationRow[],
+  settings: CloudBudgetSettings,
+  spend: { spentTodayAud: number; spentThisMonthAud: number },
+): void {
+  const enabled: Partial<Record<CloudServiceKey, boolean>> = {};
+  for (const r of rows) enabled[r.service_key] = Boolean(r.enabled);
+  setBudgetSnapshot({
+    settings,
+    spentTodayAud: spend.spentTodayAud,
+    spentThisMonthAud: spend.spentThisMonthAud,
+    enabled,
+  });
+}
+
 
 // ------------------------------------------------------------ integrations
 
