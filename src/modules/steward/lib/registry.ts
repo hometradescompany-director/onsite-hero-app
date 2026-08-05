@@ -133,6 +133,16 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   // ---- Cosmos
   "cosmos.denial.alert.raised",
 
+  // ---- Companion hall (entity register)
+  "entity.hall_state_changed",
+  "entity.hall_bulk_changed",
+  "entity.culture_imported",
+  "entity.wave_scheduled",
+  "entity.wave_cancelled",
+  "entity.wave_released",
+  "entity.continuity_prepopulated",
+
+
   // ---- System
   "system.boot",
 
