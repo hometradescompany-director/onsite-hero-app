@@ -63,9 +63,22 @@ export interface CosmosViewProps {
   onDescend: (node: CosmosNode) => void;
   onSelect: (node: CosmosNode) => void;
   selectedId?: string;
+  /** Active health overlay. "none" keeps the pure luminosity projection. */
+  layer?: CosmosLayer;
+  /** Overlay readings keyed by body id, from computeCosmosHealth. */
+  healthByNodeId?: Map<string, NodeHealth>;
 }
 
-export function CosmosView({ map, path, onDescend, onSelect, selectedId }: CosmosViewProps) {
+export function CosmosView({
+  map,
+  path,
+  onDescend,
+  onSelect,
+  selectedId,
+  layer = "none",
+  healthByNodeId,
+}: CosmosViewProps) {
+
   const focus = path[path.length - 1] ?? map.universe;
   const bodies = useMemo(() => place(focus), [focus]);
 
