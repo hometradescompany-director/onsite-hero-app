@@ -50,6 +50,27 @@ export async function loadActiveEntities(): Promise<EntityRow[]> {
   return (data ?? []) as EntityRow[];
 }
 
+/**
+ * One page of the active hall, in wall order. The grid loads a page at a time
+ * so the wall stays fast at thousands of companions.
+ */
+export async function loadActiveEntityPage(
+  page: number,
+  pageSize: number,
+): Promise<{ rows: EntityRow[]; total: number }> {
+  const safePage = Math.max(1, page);
+  const safeSize = Math.min(120, Math.max(1, pageSize));
+  const from = (safePage - 1) * safeSize;
+  const { data, error, count } = await registerClient()
+    .from("entity_register")
+    .select(COLUMNS, { count: "exact" })
+    .eq("status", "active")
+    .order("sort_order", { ascending: true })
+    .range(from, from + safeSize - 1);
+  if (error) throw new Error(error.message);
+  return { rows: (data ?? []) as EntityRow[], total: count ?? 0 };
+}
+
 /** One identity by its slug, or null when it is not active. */
 export async function loadEntityBySlug(slug: string): Promise<EntityRow | null> {
   const { data, error } = await registerClient()
