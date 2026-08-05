@@ -270,6 +270,24 @@ function CosmosPage() {
               <p className="text-[11px] text-muted-foreground">
                 {LIGHT_LABEL[selected.luminosity]}
               </p>
+              {health &&
+                (() => {
+                  const h = health.byNodeId.get(selected.id);
+                  if (!h) return null;
+                  return (
+                    <div className="rounded-xl border border-border bg-background/40 px-3 py-2">
+                      <p className="flex items-center gap-2 text-xs font-semibold">
+                        <span
+                          className={`h-2 w-2 rounded-full ${SEVERITY_DOT[h.severity]}`}
+                        />
+                        {LAYERS.find((l) => l.id === layer)!.label} ·{" "}
+                        {SEVERITY_LABEL[h.severity]} · {h.label}
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{h.detail}</p>
+                    </div>
+                  );
+                })()}
+
               <div className="flex flex-wrap gap-2 pt-1">
                 {selected.children.length > 0 && (
                   <button
