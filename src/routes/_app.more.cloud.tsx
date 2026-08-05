@@ -21,7 +21,7 @@ import {
   getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
   testCloudIntegration, testCloudModelCall, testCloudQuery,
   allRequiredApis, SERVICE_BOUNDARIES, STORAGE_ZONES, BIGQUERY_ARCHITECTURE,
-  type CloudServiceKey, type ConnectionStatus,
+  type CloudServiceKey, type ConnectionStatus, type CloudBudgetSettings,
 } from "@/modules/cloud";
 
 export const Route = createFileRoute("/_app/more/cloud")({
@@ -330,7 +330,7 @@ function BudgetPanel({
   settings,
   onSave,
 }: {
-  settings: { [k: string]: unknown; daily_budget_aud: number; monthly_budget_aud: number; vertex_per_request_ceiling_aud: number; human_approval_threshold_aud: number; promotional_credit_aud: number; emergency_disable: boolean };
+  settings: CloudBudgetSettings;
   onSave: (patch: Record<string, unknown>) => Promise<void>;
 }) {
   const [daily, setDaily] = useState(String(settings.daily_budget_aud));
