@@ -86,7 +86,7 @@ export const testCloudQuery = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const m = await import("./console.server");
     await m.requireCloudAdmin(context.supabase as never, context.userId);
-    return m.runGovernedQuery(context.supabase as never, {
+    return m.runGovernedQueryForConsole(context.supabase as never, {
       sql: data.sql,
       dryRun: true,
       attribution: { purpose: "health_check", actorUserId: context.userId },
