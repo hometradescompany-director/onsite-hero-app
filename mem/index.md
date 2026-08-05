@@ -26,6 +26,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Peace by conditions, not control:** do not overpower the board — change what every square rewards (LANTERN Plan Three).
 **Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
 **Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
+**Auditability recurs at every level (candidate C17):** every body answers the same shape — events, relationships, origin, consequence, provenance. Unobserved is declared, never faked.
 
 
 ## Memories
@@ -48,3 +49,4 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Regulatory / Transformational / Representational Architecture (C14)](mem://doctrine/regulatory-transformation-representation) — generation-regulation-transformation-renewal cycle, transformation networks, environment agency, corruption, six continuity operations, Representation Registry and skins. Incubating, no schema.
 - [Hub Genesis (C15)](mem://doctrine/hub-genesis) — self-generating hub culture: Hub Core (identity/purpose/boundaries/coherence/frontiers), derived projection engine, candidate hubs, nexus detection, eight-rung incubation ladder. Projection not primitive. Implemented declaratively at `src/atlas/core.ts`, `src/atlas/genesis.ts`, `/more/hubs/genesis`. No schema, no events.
 - [Constitutional Restraint & Stewardship Charter (C16)](mem://doctrine/constitutional-restraint) — epistemic standings, dignity without false equality, incongruence signals, accountability chains + protected duty to refuse, irreversible ecology & cumulative load, LANTERN Plan Three, representation envelopes, hard prohibitions. Implemented as pure evaluators at `src/modules/constitution`. No schema, no events, no autonomous action.
+- [Recursive Auditability (C17 candidate)](mem://doctrine/recursive-auditability) — same two timelines at every scale; spiral reads inward to origin, outward to consequence; contract at `src/modules/auditability`, projection at `SpiralCore`. No new storage. Held, not ratified.
