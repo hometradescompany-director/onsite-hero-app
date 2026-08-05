@@ -49,7 +49,9 @@ export function PortraitFrame({
               </span>
             </span>
           )}
-
+          <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_25%_10%,hsl(var(--primary)/0.18),transparent_70%)]" />
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 p-3 text-left text-[12px] italic leading-snug text-foreground opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
             &ldquo;{persona.hail}&rdquo;
           </span>
         </span>
