@@ -55,7 +55,9 @@ export async function uploadObject(
       providerMessage: redactedExcerpt(text),
     });
   }
+  noteStoredBytes(intent.sizeBytes);
   return { objectPath: decision.objectPath, sizeBytes: intent.sizeBytes };
+
 }
 
 export const cloudStorageProvider: ObjectStoreProvider = {
@@ -70,7 +72,9 @@ export const cloudStorageProvider: ObjectStoreProvider = {
     if (objectPath.includes("..")) {
       throw cloudError("permission_denied", "policy", SERVICE, { providerMessage: "Path traversal rejected" });
     }
+    await enforceStorageRead();
     const zone = objectPath.split("/")[0] ?? "tmp";
+
     const max = (() => {
       try {
         return zonePolicy(zone as never).signedUrlSeconds;
