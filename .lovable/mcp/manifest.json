@@ -669,6 +669,123 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "update_job_status",
+        "title": "Update job status",
+        "description": "Move a job through its lifecycle (scheduled, in_progress, on_hold, completed, cancelled) and optionally set the customer-facing portal stage, schedule time or completion time. Staff only — customers may read jobs but never change them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The job to update."
+            },
+            "status": {
+              "description": "New job status.",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "in_progress",
+                "on_hold",
+                "completed",
+                "cancelled"
+              ]
+            },
+            "portal_stage": {
+              "description": "New customer-portal stage, e.g. work_scheduled.",
+              "type": "string",
+              "enum": [
+                "enquiry_received",
+                "inspection_scheduled",
+                "quote_sent",
+                "deposit_received",
+                "materials_ordered",
+                "work_scheduled",
+                "in_progress",
+                "completed",
+                "warranty_active"
+              ]
+            },
+            "scheduled_at": {
+              "description": "ISO timestamp the work is scheduled for.",
+              "type": "string"
+            },
+            "completed_at": {
+              "description": "ISO timestamp of completion, or null to clear.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "description": "Optional note appended to the job description as an audit line.",
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "job_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "record_invoice_deposit",
+        "title": "Record invoice deposit",
+        "description": "Record (or clear) a deposit payment against an invoice: sets the deposit amount, deposit paid timestamp, recalculates the balance due and advances the invoice status. Staff only — customers may read invoices but never change them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The invoice to update."
+            },
+            "deposit_amount": {
+              "description": "Deposit amount received. Defaults to the invoice's existing deposit amount.",
+              "type": "number",
+              "minimum": 0
+            },
+            "paid_at": {
+              "description": "ISO timestamp the deposit was received (defaults to now).",
+              "type": "string"
+            },
+            "clear": {
+              "description": "Set true to reverse a recorded deposit instead of recording one.",
+              "type": "boolean"
+            },
+            "mark_paid_in_full": {
+              "description": "Set true when the deposit settles the whole invoice.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }
