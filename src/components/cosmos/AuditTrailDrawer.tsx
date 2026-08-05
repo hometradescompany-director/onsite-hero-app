@@ -1,9 +1,23 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, KeyRound, PenLine, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { toast } from "sonner";
+import {
+  Download,
+  Eye,
+  KeyRound,
+  PenLine,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { getAuditTrail } from "@/lib/cosmos-audit.functions";
-import { auditScopeOf, type CosmosNode } from "@/modules/cosmos";
+import {
+  auditScopeOf,
+  downloadAuditExport,
+  type AuditExportFormat,
+  type CosmosNode,
+} from "@/modules/cosmos";
 
 const RANGES: Array<{ label: string; hours: number }> = [
   { label: "24h", hours: 24 },
@@ -65,6 +79,27 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
     { id: "grants", label: "Grants", count: data?.grants.length ?? 0 },
     { id: "denials", label: "Denied", count: data?.counts.denials ?? 0 },
   ];
+
+  const exportable = (data?.access.length ?? 0) + (data?.grants.length ?? 0) + (data?.denials.length ?? 0) > 0;
+
+  const runExport = (format: AuditExportFormat) => {
+    if (!data) return;
+    const result = downloadAuditExport(
+      {
+        node: { id: node.id, label: node.label },
+        scope,
+        sinceHours: hours,
+        capturedAt: data.capturedAt,
+        access,
+        grants: data.grants,
+        denials: data.denials,
+      },
+      format,
+    );
+    if (result.ok) toast.success(`Exported ${result.filename}`);
+    else toast.error(result.reason);
+  };
+
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -155,7 +190,24 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               ))}
             </div>
           )}
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Export
+            </span>
+            {(["csv", "json"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => runExport(f)}
+                disabled={!exportable}
+                className={`${chip(false)} inline-flex items-center gap-1 disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                <Download className="h-3 w-3" />
+                {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
+
 
         <div className="flex-1 overflow-y-auto p-4">
           {isError ? (
