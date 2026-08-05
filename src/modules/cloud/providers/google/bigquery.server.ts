@@ -8,6 +8,8 @@ import { redactedExcerpt } from "../../redaction";
 import { accessToken, projectId } from "./auth.server";
 import { HEALTH_CHECK_SQL } from "../../bigquery-schema";
 import type { WarehouseProvider, WarehouseQuery, WarehouseResult } from "../types";
+import { enforceWarehouseQuery, noteSpend } from "../../lib/enforcement.server";
+
 
 const SERVICE = "bigquery";
 /** Pessimistic AUD per TiB scanned (list is ~USD 6.25/TiB). */

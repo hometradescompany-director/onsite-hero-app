@@ -9,6 +9,8 @@ import { accessToken, projectId } from "./auth.server";
 import { validateUpload, zonePolicy } from "../../storage-layout";
 import type { UploadIntent } from "../../storage-layout";
 import type { ObjectStoreProvider } from "../types";
+import { enforceStorageRead, enforceStorageUpload, noteStoredBytes } from "../../lib/enforcement.server";
+
 
 const SERVICE = "cloud_storage";
 
