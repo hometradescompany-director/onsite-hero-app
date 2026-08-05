@@ -34,6 +34,12 @@ const REQUIRED_SUITES: Array<{ path: string; minTests: number; why: string }> = 
     minTests: 10,
     why: "end-to-end ledger and event audit for accepted/refused calls",
   },
+  {
+    path: "src/modules/cloud/providers/read-only-fuzz.test.ts",
+    minTests: 5,
+    why: "property-based fuzz of the BigQuery read-only policy boundary",
+  },
+
 ];
 
 function read(path: string): string {
