@@ -57,6 +57,9 @@ export interface AuditAccessEntry {
   detail: string;
   source: "event" | "gateway";
   at: string;
+  /** Real objects this row names, so the drawer can travel to them. */
+  subjectKind: string | null;
+  pillar: string | null;
 }
 
 export interface AuditGrantEntry {
@@ -75,6 +78,8 @@ export interface AuditDenialEntry {
   stage: string;
   source: "gateway" | "permission";
   at: string;
+  subjectKind: string | null;
+  entityType: string | null;
 }
 
 export interface AuditTrail {
@@ -139,6 +144,8 @@ export function buildAuditTrail(
       detail: [e.pillar, e.cell_kind, e.cell_id].filter(Boolean).join(" · "),
       source: "event",
       at: e.occurred_at,
+      subjectKind: e.cell_kind ?? null,
+      pillar: e.pillar ?? null,
     });
   }
 
@@ -155,6 +162,8 @@ export function buildAuditTrail(
         .join(" · "),
       source: "gateway",
       at: r.created_at,
+      subjectKind: r.subject_kind ?? null,
+      pillar: null,
     });
   }
 
@@ -198,6 +207,8 @@ export function buildAuditTrail(
       stage: r.refusal_stage ?? "gateway",
       source: "gateway",
       at: r.created_at,
+      subjectKind: r.subject_kind ?? null,
+      entityType: null,
     });
   }
 
@@ -215,6 +226,8 @@ export function buildAuditTrail(
       stage: c.actor_type ? `permission · ${c.actor_type}` : "permission",
       source: "permission",
       at: c.checked_at,
+      subjectKind: null,
+      entityType: c.entity_type ?? null,
     });
   }
 
