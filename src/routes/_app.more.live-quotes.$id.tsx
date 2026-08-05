@@ -116,7 +116,10 @@ function StaffQuoteEditor() {
           ))}
         </section>
 
+        <PendingVerificationCard quoteId={id} />
+
         {/* Customer activity */}
+
         <section className="space-y-2">
           <h2 className="text-sm font-semibold px-1 inline-flex items-center gap-1.5"><MessagesSquare className="h-4 w-4" /> Customer activity</h2>
           <div className="surface rounded-2xl p-3 border border-border space-y-2">
