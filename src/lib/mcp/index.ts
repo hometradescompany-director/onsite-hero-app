@@ -1,10 +1,15 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import createLeadTool from "./tools/create-lead";
+import getCosmosTelemetryTool from "./tools/get-cosmos-telemetry";
 import getPropertyTimelineTool from "./tools/get-property-timeline";
+import getRegistryHealthTool from "./tools/get-registry-health";
 import listCustomersTool from "./tools/list-customers";
+import listDocumentsTool from "./tools/list-documents";
+import listJobDocumentsTool from "./tools/list-job-documents";
 import listJobsTool from "./tools/list-jobs";
 import listPropertiesTool from "./tools/list-properties";
 import listQuotesTool from "./tools/list-quotes";
+import listRegistriesTool from "./tools/list-registries";
 import listSystemEventsTool from "./tools/list-system-events";
 
 // The OAuth issuer must be the direct Supabase host; the project ref is the only
@@ -17,7 +22,8 @@ export default defineMcp({
   version: "0.1.0",
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
-    "Read customers, properties, jobs, quotes and the Steward event spine, and create leads. " +
+    "Read customers, properties, jobs, quotes, documents and the Steward event spine, inspect the " +
+    "Universal Registry Framework (registries, health) and Cosmos telemetry, and create leads. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -29,7 +35,13 @@ export default defineMcp({
     getPropertyTimelineTool,
     listJobsTool,
     listQuotesTool,
+    listDocumentsTool,
+    listJobDocumentsTool,
     listSystemEventsTool,
+    listRegistriesTool,
+    getRegistryHealthTool,
+    getCosmosTelemetryTool,
     createLeadTool,
   ],
+
 });
