@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
+  BellRing,
   Download,
   Eye,
   KeyRound,
@@ -12,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { getAuditTrail } from "@/lib/cosmos-audit.functions";
+import { DenialAlertSubscribePanel } from "./DenialAlertSubscribePanel";
 import {
   auditScopeOf,
   downloadAuditExport,
@@ -55,6 +57,7 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
     "all",
   );
   const [stageFilter, setStageFilter] = useState<string>("all");
+  const [alertsOpen, setAlertsOpen] = useState(false);
 
   const scope = useMemo(() => auditScopeOf(node), [node]);
   const fetchAudit = useServerFn(getAuditTrail);
@@ -254,6 +257,14 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                 {f.toUpperCase()}
               </button>
             ))}
+            <button
+              onClick={() => setAlertsOpen(true)}
+              className={`${chip(false)} ml-auto inline-flex items-center gap-1 border-destructive/50 text-destructive`}
+              title="Be alerted when access here is refused"
+            >
+              <BellRing className="h-3 w-3" />
+              Alert me
+            </button>
           </div>
         </div>
 
@@ -361,6 +372,17 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
           )}
         </div>
       </aside>
+
+      {alertsOpen && (
+        <DenialAlertSubscribePanel
+          nodeId={node.id}
+          nodeLabel={node.label}
+          scope={scope}
+          stages={stages}
+          initialStage={stageFilter === "all" ? null : stageFilter}
+          onClose={() => setAlertsOpen(false)}
+        />
+      )}
     </div>
   );
 }
