@@ -21,6 +21,7 @@ import {
   GitMerge,
   Award,
 } from "lucide-react";
+import { Cloud } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
