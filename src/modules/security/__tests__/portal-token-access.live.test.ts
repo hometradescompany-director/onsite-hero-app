@@ -59,13 +59,9 @@ async function rpcJson(name: string, args: Record<string, unknown>) {
   return { status: res.status, body: text ? JSON.parse(text) : null };
 }
 
-const TOKEN_A = process.env["PORTAL_TEST_TOKEN_A"] ?? "";
-const TOKEN_B = process.env["PORTAL_TEST_TOKEN_B"] ?? "";
-const bothTokens = live && Boolean(TOKEN_A && TOKEN_B) && TOKEN_A !== TOKEN_B;
-// Cross-customer isolation is now exercised through the server-function layer;
-// the anon Data API can no longer reach the portal RPCs at all.
-const isolationSuite = describe.skip;
-void bothTokens;
+// No PORTAL_TEST_TOKEN_A/B here: see the header note. Real portal tokens can no
+// longer prove isolation through this surface, so this file does not ask for them.
+
 
 suite("portal RPCs are closed to the anon role (live)", () => {
   // The portal RPCs are service-role only: the opaque token is still the
