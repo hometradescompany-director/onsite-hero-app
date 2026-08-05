@@ -148,6 +148,15 @@ function CloudConsole() {
         </div>
       )}
 
+      <SetupGuide
+        integrations={integrations}
+        busy={testMutation.isPending || toggleMutation.isPending}
+        onEnable={(serviceKey) => toggleMutation.mutate({ serviceKey, enabled: true })}
+        onTest={(serviceKey) => testMutation.mutate(serviceKey)}
+      />
+
+
+
       <SectionHeader className="px-4 mt-6" title="Integrations" eyebrow="Posture, configuration presence and connection tests" />
       <div className="px-4 space-y-3">
         {integrations.map((i) => {
