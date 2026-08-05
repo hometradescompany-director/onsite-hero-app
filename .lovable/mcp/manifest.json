@@ -399,7 +399,7 @@
       {
         "name": "list_system_events",
         "title": "List system events",
-        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub.",
+        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub. Filter by event name (exact or prefix), pillar, the entity the event was emitted about, and a time window.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -410,14 +410,46 @@
           "type": "object",
           "properties": {
             "name": {
-              "description": "Filter by event name, e.g. quote.sent.",
+              "description": "Filter by exact event name, e.g. quote.sent.",
               "type": "string"
+            },
+            "name_prefix": {
+              "description": "Filter by event-name prefix, e.g. device. or quote.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Filter by spine pillar, e.g. operations, intelligence, steward.",
+              "type": "string"
+            },
+            "cell_kind": {
+              "description": "Filter by the entity kind the event concerns, e.g. quote, device.",
+              "type": "string"
+            },
+            "cell_id": {
+              "description": "Filter by the entity id the event concerns.",
+              "type": "string"
+            },
+            "since": {
+              "description": "ISO timestamp — only events that occurred at or after this time.",
+              "type": "string"
+            },
+            "until": {
+              "description": "ISO timestamp — only events that occurred at or before this time.",
+              "type": "string"
+            },
+            "order": {
+              "description": "Ordering by occurrence time (default newest).",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
             },
             "limit": {
               "description": "Maximum rows to return (default 25).",
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             }
           }
         },
@@ -511,6 +543,72 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 720
+            },
+            "event_limit": {
+              "description": "Maximum recent events to scan (default 2000).",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 5000
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_event_stream_summary",
+        "title": "Summarise the event stream",
+        "description": "Aggregate the Steward event spine over a time window: throughput per event name, per pillar and per entity kind, plus the busiest hours and any dedup-key collisions. Use this to see what the Hub has actually been doing.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "window_hours": {
+              "description": "Observation window in hours (default 24).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            },
+            "name_prefix": {
+              "description": "Restrict to events whose name starts with this prefix.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Restrict to one spine pillar.",
+              "type": "string"
+            },
+            "event_limit": {
+              "description": "Maximum events to scan (default 2000).",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 5000
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_sync_status",
+        "title": "Get sync status",
+        "description": "Report the freshness of every inbound and outbound sync surface: communication channel ingestion, registry event subscriptions and whether they have seen traffic, gateway client tokens, and device heartbeat liveness.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "stale_after_minutes": {
+              "description": "A sync surface is flagged stale once it has been quiet this long (default 1440).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20160
             },
             "event_limit": {
               "description": "Maximum recent events to scan (default 2000).",

@@ -1,9 +1,11 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import createLeadTool from "./tools/create-lead";
 import getCosmosTelemetryTool from "./tools/get-cosmos-telemetry";
+import getEventStreamSummaryTool from "./tools/get-event-stream-summary";
 import getJobPhotoTool from "./tools/get-job-photo";
 import getPropertyTimelineTool from "./tools/get-property-timeline";
 import getRegistryHealthTool from "./tools/get-registry-health";
+import getSyncStatusTool from "./tools/get-sync-status";
 import listCustomersTool from "./tools/list-customers";
 import listDocumentsTool from "./tools/list-documents";
 import listJobDocumentsTool from "./tools/list-job-documents";
@@ -26,7 +28,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health) and Cosmos telemetry, create leads and upload job photos. " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads and upload job photos. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -47,6 +49,8 @@ export default defineMcp({
     listRegistriesTool,
     getRegistryHealthTool,
     getCosmosTelemetryTool,
+    getEventStreamSummaryTool,
+    getSyncStatusTool,
     createLeadTool,
   ],
 
