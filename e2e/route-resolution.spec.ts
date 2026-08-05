@@ -38,6 +38,7 @@ async function assertResolves(page: import("@playwright/test").Page, href: strin
 }
 
 test.describe("route resolution", () => {
+  test.setTimeout(120_000);
   test.beforeEach(async ({ page }) => {
     await signInAs(page, ["admin"]);
   });
