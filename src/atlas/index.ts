@@ -24,10 +24,10 @@ export type { NexusCore, ContestedKind, NexusPlanPhase, NexusCoherenceTest } fro
 export {
   buildWorkflow, incubationQueue, incubationSummary,
   PHASE_ORDER, PHASE_LABEL, PHASE_STAGES, phaseOfStage,
-} from "./incubation";
+} from "./candidate-ladder";
 export type {
   IncubationWorkflow, IncubationStep, IncubationCheck, IncubationPhase, IncubationSummary,
-} from "./incubation";
+} from "./candidate-ladder";
 export {
   buildProjectionTree, buildAllProjectionTrees, unownedSystems,
 } from "./projection-tree";

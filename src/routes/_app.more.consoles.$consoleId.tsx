@@ -16,6 +16,7 @@ import {
 } from "@/modules/consoles";
 import { listRecentSystemEvents } from "@/modules/steward/lib/list.functions";
 import { DOMAIN_ACCENT, DOMAIN_ICON } from "./_app.more.consoles.index";
+import { IncubationPostureCard } from "@/components/atlas/IncubationPostureCard";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/consoles/$consoleId")({
@@ -110,6 +111,10 @@ function ConsoleSurface() {
             live={domainEvents.length > 0}
           />
         </div>
+
+        {domain.id === "steward" && <IncubationPostureCard />}
+
+
 
         <section>
           <SectionHeader

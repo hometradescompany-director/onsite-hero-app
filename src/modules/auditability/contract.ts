@@ -12,6 +12,11 @@ import {
   type AuditableLevel,
   type SpiralDirection,
 } from "./types";
+import {
+  deriveHeartbeat,
+  policyForLevel,
+  type HeartbeatPolicy,
+} from "./lib/heartbeat";
 
 const LEVEL_BY_COSMOS_KIND: Record<string, AuditableLevel> = {
   universe: "atlas",
@@ -61,7 +66,24 @@ export interface ComposeInput {
   provenance?: AuditProvenanceEntry[] | null;
   origin?: AuditOrigin[] | null;
   consequence?: AuditConsequence[] | null;
+  /**
+   * The body's most recent pulse. Defaults to the newest supplied event, so
+   * heartbeat is derived from the timeline that already exists rather than a
+   * second source of truth.
+   */
+  lastObservedAt?: string | null;
+  /** Overrides the level's declared expected interval. */
+  heartbeatPolicy?: HeartbeatPolicy | null;
   observedAt?: string;
+}
+
+/** Newest event timestamp in a timeline, or null. */
+function newestEventAt(events?: AuditEventEntry[] | null): string | null {
+  if (!events || events.length === 0) return null;
+  return events.reduce(
+    (max, e) => (max === null || Date.parse(e.occurredAt) > Date.parse(max) ? e.occurredAt : max),
+    null as string | null,
+  );
 }
 
 /**
@@ -70,6 +92,10 @@ export interface ComposeInput {
  */
 export function composeAuditableBody(input: ComposeInput): AuditableBody {
   const level = levelOf(input.kind);
+  const policy = input.heartbeatPolicy ?? policyForLevel(level);
+  const lastObservedAt =
+    input.lastObservedAt !== undefined ? input.lastObservedAt : newestEventAt(input.events);
+
   return {
     identity: { kind: input.kind, id: input.id, label: input.label, level },
     eventTimeline: input.events
@@ -87,6 +113,9 @@ export function composeAuditableBody(input: ComposeInput): AuditableBody {
     provenance: input.provenance
       ? observed(input.provenance)
       : unobserved("No provenance recorded for this body."),
+    heartbeat: policy
+      ? observed(deriveHeartbeat({ lastObservedAt, policy, now: input.observedAt ? new Date(input.observedAt) : undefined }))
+      : unobserved(`No expected pulse interval declared for the ${level} level.`),
     observedAt: input.observedAt ?? new Date().toISOString(),
   };
 }
