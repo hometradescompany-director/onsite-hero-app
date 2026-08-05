@@ -337,7 +337,20 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
 
   const rows = await ensureIntegrationRows(supabase);
   const row = rows.find((r) => r.service_key === "vertex_ai");
-  if (!row?.enabled) throw new Error("Vertex AI is not enabled in the Atlas cloud console.");
+  if (!row?.enabled) {
+    // A kill-switch refusal is still a governed refusal: ledger it and tell
+    // the spine, otherwise the switch is invisible to every other registry.
+    await recordUsage(supabase, {
+      service_key: "vertex_ai",
+      purpose: input.purpose,
+      model: input.model,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: "integration_disabled",
+    });
+    throw new Error("Vertex AI is not enabled in the Atlas cloud console (integration_disabled).");
+  }
 
   const settings = await readBudgetSettings(supabase);
   const spend = await readSpendRollup(supabase);
