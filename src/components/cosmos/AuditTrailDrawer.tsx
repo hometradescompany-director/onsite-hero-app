@@ -51,6 +51,10 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
   const [hours, setHours] = useState(168);
   const [tab, setTab] = useState<Tab>("access");
   const [kindFilter, setKindFilter] = useState<"all" | "read" | "write">("all");
+  const [grantFilter, setGrantFilter] = useState<"all" | "active" | "revoked" | "expired">(
+    "all",
+  );
+  const [stageFilter, setStageFilter] = useState<string>("all");
 
   const scope = useMemo(() => auditScopeOf(node), [node]);
   const fetchAudit = useServerFn(getAuditTrail);
@@ -74,13 +78,27 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
     (a) => kindFilter === "all" || a.kind === kindFilter,
   );
 
+  const grants = (data?.grants ?? []).filter(
+    (g) => grantFilter === "all" || g.state === grantFilter,
+  );
+
+  const denials = (data?.denials ?? []).filter(
+    (d) => stageFilter === "all" || d.stage === stageFilter,
+  );
+
+  /** Stages are derived from what actually refused, never a fixed list. */
+  const stages = useMemo(
+    () => [...new Set((data?.denials ?? []).map((d) => d.stage).filter(Boolean))].sort(),
+    [data],
+  );
+
   const TABS: Array<{ id: Tab; label: string; count: number }> = [
-    { id: "access", label: "Reads / writes", count: (data?.counts.reads ?? 0) + (data?.counts.writes ?? 0) },
-    { id: "grants", label: "Grants", count: data?.grants.length ?? 0 },
-    { id: "denials", label: "Denied", count: data?.counts.denials ?? 0 },
+    { id: "access", label: "Reads / writes", count: access.length },
+    { id: "grants", label: "Grants", count: grants.length },
+    { id: "denials", label: "Denied", count: denials.length },
   ];
 
-  const exportable = (data?.access.length ?? 0) + (data?.grants.length ?? 0) + (data?.denials.length ?? 0) > 0;
+  const exportable = access.length + grants.length + denials.length > 0;
 
   const runExport = (format: AuditExportFormat) => {
     if (!data) return;
@@ -91,14 +109,15 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
         sinceHours: hours,
         capturedAt: data.capturedAt,
         access,
-        grants: data.grants,
-        denials: data.denials,
+        grants,
+        denials,
       },
       format,
     );
     if (result.ok) toast.success(`Exported ${result.filename}`);
     else toast.error(result.reason);
   };
+
 
 
   return (
@@ -178,11 +197,12 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
             ))}
           </div>
           {tab === "access" && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto">
               {(["all", "read", "write"] as const).map((k) => (
                 <button
                   key={k}
                   onClick={() => setKindFilter(k)}
+                  aria-pressed={kindFilter === k}
                   className={chip(kindFilter === k)}
                 >
                   {k}
@@ -190,6 +210,35 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               ))}
             </div>
           )}
+          {tab === "grants" && (
+            <div className="flex gap-2 overflow-x-auto">
+              {(["all", "active", "revoked", "expired"] as const).map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGrantFilter(g)}
+                  aria-pressed={grantFilter === g}
+                  className={chip(grantFilter === g)}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === "denials" && (
+            <div className="flex gap-2 overflow-x-auto">
+              {["all", ...stages].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setStageFilter(s)}
+                  aria-pressed={stageFilter === s}
+                  className={chip(stageFilter === s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Export
@@ -247,13 +296,15 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               </ul>
             )
           ) : tab === "grants" ? (
-            (data?.grants.length ?? 0) === 0 ? (
+            grants.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No capability has been granted over this body's subjects.
+                {grantFilter === "all"
+                  ? "No capability has been granted over this body's subjects."
+                  : `No ${grantFilter} grants over this body's subjects.`}
               </p>
             ) : (
               <ul className="space-y-2">
-                {data!.grants.map((g) => (
+                {grants.map((g) => (
                   <li
                     key={g.id}
                     className="rounded-xl border border-border bg-background/40 px-3 py-2"
@@ -280,13 +331,16 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                 ))}
               </ul>
             )
-          ) : (data?.denials.length ?? 0) === 0 ? (
+          ) : denials.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No access attempt has been refused against this body in this window.
+              {stageFilter === "all"
+                ? "No access attempt has been refused against this body in this window."
+                : `No refusal at stage "${stageFilter}" in this window.`}
             </p>
           ) : (
             <ul className="space-y-2">
-              {data!.denials.map((d) => (
+              {denials.map((d) => (
+
                 <li
                   key={d.id}
                   className="rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2"
