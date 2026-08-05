@@ -197,11 +197,12 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
             ))}
           </div>
           {tab === "access" && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto">
               {(["all", "read", "write"] as const).map((k) => (
                 <button
                   key={k}
                   onClick={() => setKindFilter(k)}
+                  aria-pressed={kindFilter === k}
                   className={chip(kindFilter === k)}
                 >
                   {k}
@@ -209,6 +210,35 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               ))}
             </div>
           )}
+          {tab === "grants" && (
+            <div className="flex gap-2 overflow-x-auto">
+              {(["all", "active", "revoked", "expired"] as const).map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGrantFilter(g)}
+                  aria-pressed={grantFilter === g}
+                  className={chip(grantFilter === g)}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === "denials" && (
+            <div className="flex gap-2 overflow-x-auto">
+              {["all", ...stages].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setStageFilter(s)}
+                  aria-pressed={stageFilter === s}
+                  className={chip(stageFilter === s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Export
