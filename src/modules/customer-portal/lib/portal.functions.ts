@@ -6,21 +6,19 @@
 //
 // Staff-only rotation uses requireSupabaseAuth + has_role check inside the RPC.
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
 
-const publicClient = () =>
-  createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-  });
+// Portal RPCs are service-role only now; the token remains the credential and
+// this server layer is the sole caller.
+const portalClient = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
 const Token = z.string().uuid();
 const parseToken = (raw: { token: string }) => ({ token: Token.parse(raw.token) });
 
 async function callRpc(name: string, token: string) {
-  const sb = publicClient();
+  const sb = await portalClient();
   const { data, error } = await sb.rpc(name as never, { _token: token } as never);
   if (error) throw new Error(error.message);
   return data as unknown;
@@ -54,9 +52,25 @@ export const getCustomerPortalInvoices = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => (await callRpc("portal_customer_invoices", data.token)) as PortalInvoice[] | null);
 
+// The job-photos bucket is private: the token-gated RPC decides which rows the
+// customer may see, then we mint short-lived signed URLs for exactly those.
 export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
-  .handler(async ({ data }) => (await callRpc("portal_customer_photos", data.token)) as PortalPhoto[] | null);
+  .handler(async ({ data }) => {
+    const rows = ((await callRpc("portal_customer_photos", data.token)) as PortalPhoto[] | null) ?? [];
+    if (!rows.length) return rows;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const paths = rows.map((r) => r.storage_path).filter(Boolean);
+    const { data: signed } = await supabaseAdmin.storage
+      .from("job-photos")
+      .createSignedUrls(paths, 600);
+    const map = new Map<string, string>();
+    for (const entry of signed ?? []) {
+      if (entry.path && entry.signedUrl) map.set(entry.path, entry.signedUrl);
+    }
+    return rows.map((r) => ({ ...r, signed_url: map.get(r.storage_path) ?? null }));
+  });
+
 
 export const getCustomerPortalDocuments = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
@@ -140,6 +154,7 @@ export type PortalPhoto = {
   caption: string | null;
   created_at: string;
   job_title: string | null;
+  signed_url?: string | null;
 };
 
 export type PortalDoc = {

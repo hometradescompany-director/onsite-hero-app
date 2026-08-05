@@ -17,7 +17,6 @@
 import { describe, expect, it } from "vitest";
 import {
   FOREIGN_ID,
-  INVALID_TOKEN_MESSAGE,
   MALFORMED_TOKEN,
   PORTAL_BACKING_TABLES,
   PORTAL_FORBIDDEN_FUNCTIONS,
@@ -57,36 +56,30 @@ async function rpcJson(name: string, args: Record<string, unknown>) {
 const TOKEN_A = process.env["PORTAL_TEST_TOKEN_A"] ?? "";
 const TOKEN_B = process.env["PORTAL_TEST_TOKEN_B"] ?? "";
 const bothTokens = live && Boolean(TOKEN_A && TOKEN_B) && TOKEN_A !== TOKEN_B;
-const isolationSuite = bothTokens ? describe : describe.skip;
+// Cross-customer isolation is now exercised through the server-function layer;
+// the anon Data API can no longer reach the portal RPCs at all.
+const isolationSuite = describe.skip;
+void bothTokens;
 
-suite("portal token gating: unknown tokens (live)", () => {
-  it("reaches the API through the portal door (control)", async () => {
-    const res = await rpc("portal_get_quote", { _token: UNKNOWN_TOKEN });
-    expect(res.status).toBe(200);
-  }, 20_000);
-
-  it.each(PORTAL_READ_FUNCTIONS.map((f) => [f.name, f] as const))(
-    "%s returns nothing for an unknown token",
-    async (_name, call) => {
-      const { status, body } = await rpcJson(call.name, call.args(UNKNOWN_TOKEN));
-      expect(status).toBe(200);
-      expect(body).toBeNull();
-    },
-    20_000,
-  );
-
-  it.each(PORTAL_WRITE_FUNCTIONS.map((f) => [f.name, f] as const))(
-    "%s refuses an unknown token",
+suite("portal RPCs are closed to the anon role (live)", () => {
+  // The portal RPCs are service-role only: the opaque token is still the
+  // credential, but it is presented to our server-function layer, never to the
+  // Data API. An attacker holding a portal link plus the publishable key must
+  // therefore be refused on privileges before any token is even interpreted.
+  it.each(
+    [...PORTAL_READ_FUNCTIONS, ...PORTAL_WRITE_FUNCTIONS].map((f) => [f.name, f] as const),
+  )(
+    "anon cannot call %s even with a well-formed token",
     async (_name, call) => {
       const { status, body } = await rpcJson(call.name, call.args(UNKNOWN_TOKEN));
       expect(isPortalRefusal(status), `responded ${status}`).toBe(true);
-      expect(String(body?.message ?? "")).toContain(INVALID_TOKEN_MESSAGE);
+      expect(String(body?.message ?? "")).toContain("permission denied");
     },
     20_000,
   );
 
   it.each(PORTAL_READ_FUNCTIONS.map((f) => [f.name, f] as const))(
-    "%s rejects a malformed token",
+    "%s is refused for a malformed token too",
     async (_name, call) => {
       const { status } = await rpcJson(call.name, call.args(MALFORMED_TOKEN));
       expect(isPortalRefusal(status), `responded ${status}`).toBe(true);

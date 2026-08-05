@@ -58,12 +58,12 @@ export function AcceptDialog({ open, onClose, token, onDone }: {
 }) {
   const [stage, setStage] = useState<"identity" | "code">("identity");
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState(""); const [devCode, setDevCode] = useState<string | undefined>();
+  const [otp, setOtp] = useState("");
   const issueFn = useServerFn(issuePortalOtp);
   const acceptFn = useServerFn(acceptPortalQuote);
   const issueMut = useMutation({
     mutationFn: () => issueFn({ data: { token, email } }),
-    onSuccess: (r) => { setDevCode(r.devCode); setStage("code"); },
+    onSuccess: () => { setStage("code"); },
   });
   const acceptMut = useMutation({
     mutationFn: () => acceptFn({ data: {
@@ -99,12 +99,6 @@ export function AcceptDialog({ open, onClose, token, onDone }: {
           <>
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to {email}.</p>
-              {devCode && (
-                <div className="text-xs bg-secondary rounded-lg p-2 border border-border">
-                  <span className="text-muted-foreground">Dev code (email delivery pending):</span>{" "}
-                  <span className="font-mono font-semibold">{devCode}</span>
-                </div>
-              )}
               <Field label="Code">
                 <Input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   inputMode="numeric" maxLength={6} className="tracking-[0.4em] text-center text-lg" />

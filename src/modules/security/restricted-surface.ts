@@ -7,22 +7,13 @@
  * GRANT or a bucket flipped to public fails CI instead of shipping.
  */
 
-/** Database functions intentionally callable by `anon` (token-gated portal). */
-export const ANON_CALLABLE_FUNCTIONS = [
-  "portal_get_quote",
-  "portal_accept_quote",
-  "portal_decline_quote",
-  "portal_request_changes",
-  "portal_update_selection",
-  "portal_issue_otp",
-  "portal_customer_get",
-  "portal_customer_jobs",
-  "portal_customer_quotes",
-  "portal_customer_invoices",
-  "portal_customer_photos",
-  "portal_customer_documents",
-  "portal_customer_record_view",
-] as const;
+/**
+ * Database functions intentionally callable by `anon`.
+ *
+ * Empty by design: the portal RPCs are now service-role only and reached
+ * exclusively through the trusted server-function layer.
+ */
+export const ANON_CALLABLE_FUNCTIONS = [] as const;
 
 /**
  * Privileged functions that must NEVER be callable by `anon`.
@@ -63,6 +54,14 @@ export const ANON_FORBIDDEN_FUNCTIONS: ReadonlyArray<{
     name: "portal_customer_rotate_token",
     args: { _customer_id: "00000000-0000-0000-0000-000000000000" },
   },
+  { name: "portal_get_quote", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  {
+    name: "portal_issue_otp",
+    args: { _token: "00000000-0000-0000-0000-000000000000", _email: "probe@example.test" },
+  },
+  { name: "portal_customer_get", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  { name: "portal_customer_photos", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  { name: "portal_customer_documents", args: { _token: "00000000-0000-0000-0000-000000000000" } },
 ];
 
 /** Storage buckets that must stay private (no unauthenticated object reads). */
@@ -73,10 +72,12 @@ export const PRIVATE_BUCKETS = [
   "document-intake",
   "inspiration-uploads",
   "research-snapshots",
+  "job-photos",
+  "generated-documents",
 ] as const;
 
 /** Buckets deliberately served publicly. Adding one here is a policy decision. */
-export const PUBLIC_BUCKETS = ["job-photos"] as const;
+export const PUBLIC_BUCKETS = [] as const;
 
 /** Tables that must return no rows to an unauthenticated reader. */
 export const ANON_UNREADABLE_TABLES = [
