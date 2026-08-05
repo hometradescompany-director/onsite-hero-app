@@ -3,3 +3,4 @@ export { buildCosmos, buildConstellations, surveyCosmos, findNode } from "./buil
 export * from "./health";
 export * from "./search";
 export * from "./orbits";
+export * from "./audit";
