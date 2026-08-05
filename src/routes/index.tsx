@@ -79,36 +79,51 @@ function IndexPage() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-5xl px-5 pb-24">
-        <section className="pt-10 md:pt-20">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            Procedural operating system
-          </p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-            An atlas is a navigable collection of maps.
-            <span className="block text-muted-foreground">So is your business.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Atlas models reality as relationships and events, not screens and spreadsheets.
-            Properties carry their own history. Knowledge outlives the person who earned it.
-            The interface is a living map of the systems you already run.
-          </p>
+        <section className="grid items-center gap-10 pt-10 md:grid-cols-[1.15fr_0.85fr] md:pt-20">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+              Procedural operating system
+            </p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
+              An atlas is a navigable collection of maps.
+              <span className="block text-muted-foreground">So is your business.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              Atlas models reality as relationships and events, not screens and spreadsheets.
+              Properties carry their own history. Knowledge outlives the person who earned it.
+              The interface is a living map of the systems you already run.
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to={primary.to}
-              className="group inline-flex items-center gap-2 rounded-xl gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition active:scale-[0.98]"
-            >
-              {loading ? "Loading…" : primary.label}
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              to="/explore/tree"
-              className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
-            >
-              Explore the projection tree
-            </Link>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to={primary.to}
+                className="group inline-flex items-center gap-2 rounded-xl gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition active:scale-[0.98]"
+              >
+                {loading ? "Loading…" : primary.label}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/explore/tree"
+                className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
+              >
+                Explore the projection tree
+              </Link>
+            </div>
+          </div>
+
+          {/* Atlas auditing itself, at the universal registry level. The same
+              body shape repeats at every level below: inward arms read toward
+              origin, outward arms toward consequence. */}
+          <div className="flex flex-col items-center gap-3">
+            <SpiralCore body={atlasSelfBody()} size={300} direction="inward" />
+            <p className="max-w-[18rem] text-center text-[11px] leading-relaxed text-muted-foreground">
+              <span className="font-semibold text-foreground">Atlas · universal registry.</span>{" "}
+              Inward arms read toward origin, outward arms toward consequence. Event and
+              relationship timelines are unobserved here — the public door holds no data.
+            </p>
           </div>
         </section>
+
 
         <section className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3">
           {LENSES.map((l) => {
