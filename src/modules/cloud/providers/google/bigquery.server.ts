@@ -51,6 +51,13 @@ export const bigQueryProvider: WarehouseProvider = {
 
   async query(q: WarehouseQuery): Promise<WarehouseResult> {
     assertReadOnly(q.sql);
+    // Runtime governance: the live settings clamp the byte ceiling and can
+    // refuse the query outright, whatever the caller asked for.
+    const { maxBytesBilled } = await enforceWarehouseQuery({
+      requestedMaxBytesBilled: q.maxBytesBilled,
+      dryRun: Boolean(q.dryRun),
+      worstCaseAud: estimateBigQueryCostAud(q.maxBytesBilled),
+    });
     const token = await accessToken();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), q.timeoutMs);
@@ -64,12 +71,13 @@ export const bigQueryProvider: WarehouseProvider = {
             query: q.sql,
             useLegacySql: false,
             dryRun: q.dryRun ?? false,
-            maximumBytesBilled: String(q.maxBytesBilled),
+            maximumBytesBilled: String(maxBytesBilled),
             timeoutMs: Math.min(q.timeoutMs, 30_000),
           }),
           signal: controller.signal,
         },
       );
+
       if (!res.ok) {
         const text = await res.text();
         throw cloudError(classifyGoogleFailure(res.status, text), "response", SERVICE, {
