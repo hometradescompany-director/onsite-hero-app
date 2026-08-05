@@ -11,6 +11,8 @@ import type {
   StructuredModelRequest, StructuredModelResponse,
 } from "../types";
 import { isAllowedModel } from "../types";
+import { enforceModelCall, noteSpend } from "../../lib/enforcement.server";
+
 
 const SERVICE = "vertex_ai";
 
