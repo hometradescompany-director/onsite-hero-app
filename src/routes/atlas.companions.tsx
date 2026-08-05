@@ -1,12 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
+import { EmptyState, LoadingState } from "@/components/htc-ui";
 import { useAtlasContext } from "@/atlas/shell/AtlasContext";
 import { BanterControls } from "@/modules/companions/components/BanterControls";
 import { GalleryBanter } from "@/modules/companions/components/GalleryBanter";
 import { PersonaChat } from "@/modules/companions/components/PersonaChat";
 import { PortraitFrame } from "@/modules/companions/components/PortraitFrame";
-import { personas, type Persona } from "@/modules/companions/registry/personas";
+import { getActiveEntityPage } from "@/modules/companions/registry/entities.functions";
+import { toPersona } from "@/modules/companions/registry/to-persona";
+import type { Persona } from "@/modules/companions/registry/personas";
 
 export const Route = createFileRoute("/atlas/companions")({
   head: () => ({
