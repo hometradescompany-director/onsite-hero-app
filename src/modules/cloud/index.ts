@@ -8,6 +8,12 @@ export {
   CLOUD_INTEGRATIONS, getCloudIntegration, allRequiredApis, setupProgress,
 } from "./manifest";
 export {
+  guideIntegration, guidanceQueue, overallReadiness, outstandingSecrets,
+} from "./setup-guide";
+export type {
+  IntegrationGuidance, SetupStep, SetupStepState, NextAction, NextActionKind, SetupReadiness,
+} from "./setup-guide";
+export {
   BIGQUERY_ARCHITECTURE, bqDataset, personalFields, HEALTH_CHECK_SQL,
 } from "./bigquery-schema";
 export type { BqDataset, BqTable, BqField, BqType } from "./bigquery-schema";
