@@ -38,6 +38,23 @@ function CompanionsLens() {
 
   const context = selection ? { kind: selection.kind, id: selection.id } : null;
 
+  // The hall reads from the register a page at a time so it stays fast at
+  // thousands of companions; held and dormant identities never appear here.
+  const fetchPage = useServerFn(getActiveEntityPage);
+  const hall = useInfiniteQuery({
+    queryKey: ["companions-hall"],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => fetchPage({ data: { page: pageParam as number, pageSize: 20 } }),
+    getNextPageParam: (last) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
+  });
+
+  const companions = useMemo(
+    () => (hall.data?.pages ?? []).flatMap((p) => p.rows.map(toPersona)),
+    [hall.data],
+  );
+  const total = hall.data?.pages[0]?.total ?? 0;
+
   return (
     <div>
       <PageHeader
