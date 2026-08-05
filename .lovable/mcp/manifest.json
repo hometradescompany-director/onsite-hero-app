@@ -1039,6 +1039,194 @@
         "outputSchema": null
       },
       {
+        "name": "configure_invoice_reminders",
+        "title": "Configure invoice reminders",
+        "description": "View or change the automated unpaid-invoice reminder schedule: which days relative to the due date reminders fire on (negative = before due, 0 = on due date, positive = days overdue), the delivery channel, the message template, the maximum number of reminders and the minimum balance worth chasing. Staff only for changes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "action": {
+              "default": "list",
+              "type": "string",
+              "enum": [
+                "list",
+                "create",
+                "update",
+                "deactivate"
+              ]
+            },
+            "policy_id": {
+              "description": "Policy to update or deactivate.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "offsets_days": {
+              "description": "Days relative to the due date, e.g. [-3, 0, 7, 14].",
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -90,
+                "maximum": 365
+              }
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "email",
+                "sms",
+                "whatsapp",
+                "portal"
+              ]
+            },
+            "template_body": {
+              "description": "Message template. Placeholders: {{customer_name}}, {{invoice_number}}, {{invoice_total}}, {{balance_due}}, {{due_date}}, {{days_overdue}}, {{due_phrase}}, {{portal_link}}.",
+              "type": "string",
+              "minLength": 10
+            },
+            "max_reminders": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "min_balance": {
+              "description": "Skip invoices whose balance is below this amount.",
+              "type": "number",
+              "minimum": 0
+            },
+            "is_active": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice_reminders",
+        "title": "Generate invoice reminders",
+        "description": "Evaluate unpaid invoices against the active reminder schedule and generate the reminder messages that are due today. Returns a preview by default; pass commit=true to queue them for sending (each invoice/offset pair is queued at most once). Staff only when committing.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "policy_id": {
+              "description": "Reminder policy to apply (defaults to the first active one).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_id": {
+              "description": "Limit evaluation to a single invoice.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Limit evaluation to one customer's invoices.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "as_of": {
+              "description": "Evaluate as of this ISO date instead of today.",
+              "type": "string"
+            },
+            "commit": {
+              "default": false,
+              "description": "Queue the generated reminders instead of previewing them.",
+              "type": "boolean"
+            },
+            "force": {
+              "default": false,
+              "description": "Re-queue an offset that has already been logged for an invoice.",
+              "type": "boolean"
+            },
+            "portal_base_url": {
+              "description": "Base URL used to build customer portal links.",
+              "type": "string",
+              "format": "uri"
+            },
+            "limit": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "send_invoice_reminder",
+        "title": "Send invoice reminder",
+        "description": "Dispatch queued unpaid-invoice reminders: records each one against the customer's communication history, marks it sent and stamps the send time. Can also list a reminder history or mark a reminder as skipped. Staff only for sending. Outbound email/SMS delivery itself requires a configured sender domain or messaging connection; until then reminders are recorded as outbound communications ready to be relayed.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "action": {
+              "default": "send",
+              "type": "string",
+              "enum": [
+                "send",
+                "list",
+                "skip"
+              ]
+            },
+            "reminder_id": {
+              "description": "A specific queued reminder to send or skip.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_id": {
+              "description": "Send/list all reminders for one invoice.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "reason": {
+              "description": "Why the reminder is being skipped.",
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
         "name": "generate_quote_pdf",
         "title": "Generate quote PDF",
         "description": "Render a quote to a PDF using the standard quote template (line items, totals, inclusions, conditions, warranty). Returns a signed download URL and, optionally, the PDF bytes.",
