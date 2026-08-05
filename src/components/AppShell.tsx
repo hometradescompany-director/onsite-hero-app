@@ -6,7 +6,7 @@ import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { toast } from "sonner";
 
 const tabs = [
-  { to: "/dashboard", label: "Today", icon: Home },
+  { to: "/atlas/hub", label: "Hub", icon: Home },
   { to: "/jobs", label: "Jobs", icon: Hammer },
   { to: "/customers", label: "People", icon: Users },
   { to: "/quotes", label: "Quotes", icon: FileText },
@@ -21,7 +21,7 @@ function openPalette() {
 
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (to: string) => (to === "/dashboard" ? path === "/dashboard" : path.startsWith(to));
+  const isActive = (to: string) => path.startsWith(to);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
