@@ -1,9 +1,50 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ChevronRight, Compass, ExternalLink } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  Activity,
+  ChevronRight,
+  Compass,
+  ExternalLink,
+  HeartPulse,
+  Hourglass,
+  Layers,
+} from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
-import { buildCosmos, surveyCosmos, type CosmosNode } from "@/modules/cosmos";
+import {
+  buildCosmos,
+  computeCosmosHealth,
+  surveyCosmos,
+  EMPTY_TELEMETRY,
+  SEVERITY_LABEL,
+  type CosmosLayer,
+  type CosmosNode,
+  type HealthSeverity,
+} from "@/modules/cosmos";
+import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
+
+const LAYERS: Array<{
+  id: CosmosLayer;
+  label: string;
+  icon: typeof Layers;
+  hint: string;
+}> = [
+  { id: "none", label: "Structure", icon: Layers, hint: "Pure projection — luminosity only." },
+  { id: "decay", label: "Decay", icon: Hourglass, hint: "Time since each registry last emitted, against its declared cadence." },
+  { id: "liveness", label: "Liveness", icon: HeartPulse, hint: "Declared status against observed evidence, including device heartbeat." },
+  { id: "throughput", label: "Throughput", icon: Activity, hint: "Event volume observed in the last 7 days." },
+];
+
+const SEVERITY_DOT: Record<HealthSeverity, string> = {
+  ok: "bg-success",
+  watch: "bg-info",
+  warn: "bg-warning",
+  critical: "bg-destructive",
+  unknown: "bg-muted-foreground",
+};
+
 
 export const Route = createFileRoute("/_app/more/cosmos")({
   component: CosmosPage,
