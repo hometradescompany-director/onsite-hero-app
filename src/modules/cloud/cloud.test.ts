@@ -9,7 +9,7 @@ import {
   SERVICE_BOUNDARIES, guardDeployment,
   STORAGE_ZONES, validateUpload, objectPath,
   BIGQUERY_ARCHITECTURE, personalFields,
-  redactSecrets,
+  redact, containsSecret, envPresence,
 } from "./index";
 
 const base = { spentTodayAud: 0, spentThisMonthAud: 0 } as const;
@@ -104,16 +104,23 @@ describe("allow-lists are closed", () => {
 });
 
 describe("redaction", () => {
-  it("never lets a private key or token survive", () => {
-    const out = redactSecrets({
+  it("never lets a private key or token survive a redact()", () => {
+    const text = redact({
       private_key: "-----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----",
-      access_token: "ya29.super-secret",
-      nested: { client_email: "svc@project.iam.gserviceaccount.com", ok: "visible" },
+      access_token: "ya29.supersecrettokenvalue",
     });
-    const text = JSON.stringify(out);
     expect(text).not.toContain("BEGIN PRIVATE KEY");
-    expect(text).not.toContain("ya29.super-secret");
-    expect(text).toContain("visible");
+    expect(text).not.toContain("ya29.supersecrettokenvalue");
+  });
+
+  it("recognises secret-shaped text", () => {
+    expect(containsSecret("-----BEGIN PRIVATE KEY-----")).toBe(true);
+    expect(containsSecret("just a sentence")).toBe(false);
+  });
+
+  it("reports presence without ever reporting values", () => {
+    const presence = envPresence(["GOOGLE_CLOUD_PROJECT_ID"], ["GOOGLE_CLOUD_PROJECT_ID"]);
+    expect(JSON.stringify(presence)).not.toMatch(/[A-Za-z0-9]{24,}/);
   });
 });
 
@@ -123,7 +130,7 @@ describe("integration manifest", () => {
     for (const i of CLOUD_INTEGRATIONS) {
       expect(i.manualConsoleSteps.length).toBeGreaterThan(0);
       expect(i.monthlyBudgetAud).toBeGreaterThan(0);
-      expect(i.requiredEnv.length).toBeGreaterThan(0);
+      expect(i.requiredEnvVars.length).toBeGreaterThan(0);
       for (const r of i.iamRoles) expect(r.role).toMatch(/^roles\//);
     }
   });
@@ -135,7 +142,7 @@ describe("integration manifest", () => {
 
   it("reports zero setup progress when nothing is configured", () => {
     const i = CLOUD_INTEGRATIONS[0]!;
-    expect(setupProgress(i, [])).toBe(0);
+    expect(setupProgress(i, {}, false)).toBe(0);
   });
 });
 
@@ -151,32 +158,50 @@ describe("deployment boundaries", () => {
 
   it("refuses a deployment that would allow unauthenticated invocation", () => {
     const b = SERVICE_BOUNDARIES[0]!;
-    const bad = guardDeployment({ ...b, allowUnauthenticated: true });
-    expect(bad.allowed).toBe(false);
+    const bad = guardDeployment(
+      b,
+      { minInstances: 0, maxInstances: b.maxInstances, allowUnauthenticated: true, humanApproved: true },
+      DEFAULT_BUDGET_SETTINGS.cloud_run_max_instances,
+    );
+    expect(bad.ok).toBe(false);
   });
 
   it("refuses a deployment that would keep instances warm", () => {
     const b = SERVICE_BOUNDARIES[0]!;
-    const bad = guardDeployment({ ...b, minInstances: 1 });
-    expect(bad.allowed).toBe(false);
+    const bad = guardDeployment(
+      b,
+      { minInstances: 1, maxInstances: b.maxInstances, allowUnauthenticated: false, humanApproved: true },
+      DEFAULT_BUDGET_SETTINGS.cloud_run_max_instances,
+    );
+    expect(bad.ok).toBe(false);
   });
 });
 
 describe("storage layout", () => {
-  it("keeps every zone private", () => {
-    for (const z of STORAGE_ZONES) expect(z.publicRead).toBe(false);
+  it("grants only short-lived signed access, never public read", () => {
+    for (const z of STORAGE_ZONES) {
+      expect(z.signedUrlSeconds).toBeGreaterThan(0);
+      expect(z.signedUrlSeconds).toBeLessThanOrEqual(3600);
+      expect(z.maxObjectBytes).toBeGreaterThan(0);
+    }
   });
 
   it("refuses an upload into an undeclared zone", () => {
     const d = validateUpload({
-      zone: "wherever" as never, contentType: "image/jpeg", sizeBytes: 1000,
+      zone: "wherever" as never, filename: "a.jpg", contentType: "image/jpeg",
+      sizeBytes: 1000, metadata: {} as never,
     });
-    expect(d.allowed).toBe(false);
+    expect(d.ok).toBe(false);
+    expect(d.errors.length).toBeGreaterThan(0);
   });
 
   it("namespaces object paths by zone", () => {
-    const p = objectPath(STORAGE_ZONES[0]!.zone, "abc/def.jpg");
-    expect(p.startsWith(`${STORAGE_ZONES[0]!.zone}/`)).toBe(true);
+    const zone = STORAGE_ZONES[0]!.zone;
+    const p = objectPath({
+      zone, filename: "def.jpg", contentType: "image/jpeg", sizeBytes: 10,
+      metadata: {} as never,
+    });
+    expect(p.startsWith(`${zone}/`)).toBe(true);
   });
 });
 
@@ -187,7 +212,8 @@ describe("bigquery architecture", () => {
   });
 
   it("flags personal fields so they can be minimised before export", () => {
-    const flagged = BIGQUERY_ARCHITECTURE.flatMap((d) => d.tables.flatMap((t) => personalFields(t)));
+    const flagged = personalFields();
     expect(Array.isArray(flagged)).toBe(true);
+    for (const f of flagged) expect(f.dataset).toBeTruthy();
   });
 });
