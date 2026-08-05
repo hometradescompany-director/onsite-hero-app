@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -10,9 +10,11 @@ import {
   HeartPulse,
   Hourglass,
   Layers,
+  Search,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
+import { CosmosSearchPanel } from "@/components/cosmos/CosmosSearchPanel";
 import {
   buildCosmos,
   computeCosmosHealth,
@@ -89,6 +91,19 @@ function CosmosPage() {
   const [path, setPath] = useState<CosmosNode[]>([map.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
   const [layer, setLayer] = useState<CosmosLayer>("none");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // ⌘K / Ctrl+K opens the map's address bar.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const focus = path[path.length - 1];
   const survey = useMemo(() => surveyCosmos(focus), [focus]);
@@ -123,6 +138,28 @@ function CosmosPage() {
       />
 
       <div className="px-4 pt-3 pb-8 space-y-4">
+        {/* global address bar — jump to any body by name or ID */}
+        <button
+          onClick={() => setSearchOpen(true)}
+          className="surface flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2.5 text-left text-xs text-muted-foreground hover:text-foreground"
+        >
+          <Search className="h-4 w-4" />
+          <span className="flex-1">Jump to any module, console, domain or registry…</span>
+          <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+            ⌘K
+          </kbd>
+        </button>
+
+        <CosmosSearchPanel
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          universe={map.universe}
+          onJump={(nextPath, node) => {
+            setPath(nextPath.length > 0 ? nextPath : [map.universe]);
+            setSelected(node);
+          }}
+        />
+
         {/* breadcrumb — scale ladder */}
         <div className="flex flex-wrap items-center gap-1 text-xs">
           {path.map((n, i) => (
