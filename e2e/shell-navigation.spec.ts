@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { signInAs, isErrorSurface } from "./fixtures/auth";
+import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
 
 test.describe("authenticated shell navigation", () => {
   test.beforeEach(async ({ page }) => {
@@ -7,7 +7,7 @@ test.describe("authenticated shell navigation", () => {
   });
 
   test("the shell exposes all three lenses and switches between them", async ({ page }) => {
-    await page.goto("/atlas/hub");
+    await gotoSettled(page, "/atlas/hub");
     for (const lens of ["Map", "Hub", "Companions"]) {
       await expect(page.getByRole("link", { name: lens, exact: true }).first()).toBeVisible();
     }
@@ -22,8 +22,8 @@ test.describe("authenticated shell navigation", () => {
   });
 
   test("shell chrome persists across lens switches", async ({ page }) => {
-    await page.goto("/atlas/hub");
-    const search = page.getByRole("button", { name: /search atlas/i });
+    await gotoSettled(page, "/atlas/hub");
+    const search = page.getByRole("button", { name: /search everything/i });
     await expect(search).toBeVisible();
     await page.getByRole("link", { name: "Map", exact: true }).first().click();
     await expect(page).toHaveURL(/\/atlas\/map/);
@@ -55,8 +55,8 @@ test.describe("authenticated shell navigation", () => {
   });
 
   test("the command palette opens from the shell", async ({ page }) => {
-    await page.goto("/atlas/hub");
-    await page.getByRole("button", { name: /search atlas/i }).click();
+    await gotoSettled(page, "/atlas/hub");
+    await page.getByRole("button", { name: /search everything/i }).click();
     await expect(page.getByPlaceholder(/search/i).first()).toBeVisible();
   });
 
@@ -70,7 +70,7 @@ test.describe("authenticated shell navigation", () => {
 
   test("mobile viewport keeps the lenses reachable in the bottom bar", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/atlas/hub");
+    await gotoSettled(page, "/atlas/hub");
     const nav = page.locator("nav").last();
     await expect(nav.getByRole("link", { name: "Map", exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "More", exact: true })).toBeVisible();

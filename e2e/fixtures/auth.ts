@@ -159,3 +159,14 @@ export async function isErrorSurface(page: Page): Promise<boolean> {
     body.includes("unexpected application error")
   );
 }
+
+/**
+ * Navigate and wait until the client router has hydrated and the guard has
+ * settled. Auth state resolves asynchronously (stored session -> role read),
+ * so assertions taken on the first paint see a loading shell, not the truth.
+ */
+export async function gotoSettled(page: Page, url: string) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForTimeout(300);
+}
