@@ -4,3 +4,4 @@ export * from "./health";
 export * from "./search";
 export * from "./orbits";
 export * from "./audit";
+export * from "./audit-export";
