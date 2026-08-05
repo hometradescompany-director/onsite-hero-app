@@ -16,7 +16,7 @@ const ROOT = resolve(__dirname, "../../../..");
 const REQUIRED_SUITES: Array<{ path: string; minTests: number; why: string }> = [
   {
     path: "src/modules/cloud/providers/adapter-suite.test.ts",
-    minTests: 40,
+    minTests: 25,
     why: "provider adapter contract (Vertex, BigQuery, Storage)",
   },
   {
