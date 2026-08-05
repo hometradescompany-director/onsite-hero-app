@@ -9,8 +9,20 @@ import { toast } from "sonner";
 
 function safeNext(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
-  return value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+  // Only same-origin, single-slash absolute paths. Reject "//host", "/\host"
+  // (protocol-relative in browsers), backslashes, control chars and any
+  // scheme-bearing value.
+  if (!/^\/[^/\\]/.test(value)) return undefined;
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return undefined;
+  try {
+    const url = new URL(value, "https://internal.invalid");
+    if (url.origin !== "https://internal.invalid") return undefined;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
 }
+
 
 export const Route = createFileRoute("/login")({
   head: () => ({
