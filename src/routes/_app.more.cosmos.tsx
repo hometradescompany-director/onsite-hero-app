@@ -22,8 +22,10 @@ import {
   surveyCosmos,
   EMPTY_TELEMETRY,
   SEVERITY_LABEL,
+  orbitsForFocus,
   type CosmosLayer,
   type CosmosNode,
+  type CosmosOrbit,
   type HealthSeverity,
 } from "@/modules/cosmos";
 import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
