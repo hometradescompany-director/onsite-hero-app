@@ -402,6 +402,8 @@ export async function runGovernedQuery(
   if (!row?.enabled) throw new Error("BigQuery is not enabled in the Atlas cloud console.");
   const settings = await readBudgetSettings(supabase);
   if (settings.emergency_disable) throw new Error("Emergency disable switch is on.");
+  publishEnforcementSnapshot(rows, settings, await readSpendRollup(supabase));
+
 
   try {
     const result = await bigQueryProvider.query({
