@@ -125,7 +125,7 @@ function CloudConsole() {
     <div className="pb-24">
       <PageHeader
         title="Cloud Console"
-        description="Google Cloud is an adapter, never a dependency. Nothing spends without a purpose, a ceiling and a recorded event."
+        subtitle="Google Cloud is an adapter, never a dependency. Nothing spends without a purpose, a ceiling and a recorded event."
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-4">
@@ -146,7 +146,7 @@ function CloudConsole() {
         </div>
       )}
 
-      <SectionHeader title="Integrations" subtitle="Posture, configuration presence and connection tests" />
+      <SectionHeader className="px-4 mt-6" title="Integrations" eyebrow="Posture, configuration presence and connection tests" />
       <div className="px-4 space-y-3">
         {integrations.map((i) => {
           const Icon = ICONS[i.definition.key] ?? Cloud;
@@ -261,7 +261,7 @@ function CloudConsole() {
         onQuery={(sql) => queryTest({ data: { sql } })}
       />
 
-      <SectionHeader title="Required Google Cloud APIs" subtitle="Enable these in the Google Cloud Console" />
+      <SectionHeader className="px-4 mt-6" title="Required Google Cloud APIs" eyebrow="Enable these in the Google Cloud Console" />
       <div className="px-4">
         <HtcCard>
           <ul className="p-4 space-y-1.5 text-sm">
@@ -275,7 +275,7 @@ function CloudConsole() {
         </HtcCard>
       </div>
 
-      <SectionHeader title="Prepared service boundaries" subtitle="Cloud Run targets — prepared, not deployed" />
+      <SectionHeader className="px-4 mt-6" title="Prepared service boundaries" eyebrow="Cloud Run targets — prepared, not deployed" />
       <div className="px-4 grid md:grid-cols-2 gap-3">
         {SERVICE_BOUNDARIES.map((b) => (
           <HtcCard key={b.key}>
@@ -295,7 +295,7 @@ function CloudConsole() {
         ))}
       </div>
 
-      <SectionHeader title="Data architecture" subtitle="Declared, not created" />
+      <SectionHeader className="px-4 mt-6" title="Data architecture" eyebrow="Declared, not created" />
       <div className="px-4 grid md:grid-cols-2 gap-3">
         <HtcCard>
           <div className="p-4">
@@ -342,7 +342,7 @@ function BudgetPanel({
 
   return (
     <>
-      <SectionHeader title="Cost governance" subtitle="Conservative by default. Atlas refuses before it spends." />
+      <SectionHeader className="px-4 mt-6" title="Cost governance" eyebrow="Conservative by default. Atlas refuses before it spends." />
       <div className="px-4">
         <HtcCard>
           <div className="p-4 space-y-3">
@@ -417,7 +417,7 @@ function TestInterfaces({
 
   return (
     <>
-      <SectionHeader title="Test interfaces" subtitle="Smallest safe call per service. Every attempt is recorded." />
+      <SectionHeader className="px-4 mt-6" title="Test interfaces" eyebrow="Smallest safe call per service. Every attempt is recorded." />
       <div className="px-4 grid md:grid-cols-2 gap-3">
         <HtcCard>
           <div className="p-4 space-y-2">
