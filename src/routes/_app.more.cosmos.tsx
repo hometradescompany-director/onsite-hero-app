@@ -10,9 +10,11 @@ import {
   HeartPulse,
   Hourglass,
   Layers,
+  Search,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
+import { CosmosSearchPanel } from "@/components/cosmos/CosmosSearchPanel";
 import {
   buildCosmos,
   computeCosmosHealth,
