@@ -251,9 +251,9 @@
         "outputSchema": null
       },
       {
-        "name": "list_system_events",
-        "title": "List system events",
-        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub.",
+        "name": "list_job_photos",
+        "title": "List job photos",
+        "description": "List before/after/progress photos for jobs, with short-lived signed view URLs. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -263,9 +263,36 @@
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
           "properties": {
-            "name": {
-              "description": "Filter by event name, e.g. quote.sent.",
-              "type": "string"
+            "job_id": {
+              "description": "Only photos for this job.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Only photos on jobs belonging to this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "kind": {
+              "description": "Photo kind filter.",
+              "type": "string",
+              "enum": [
+                "before",
+                "after",
+                "progress"
+              ]
+            },
+            "include_urls": {
+              "description": "Include signed view URLs (default true).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Signed URL lifetime (default 600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600
             },
             "limit": {
               "description": "Maximum rows to return (default 25).",
@@ -278,9 +305,9 @@
         "outputSchema": null
       },
       {
-        "name": "list_registries",
-        "title": "List registries",
-        "description": "List Universal Registry Framework registries — kind, pillar, status, owning module, event prefix, duties and backing tables.",
+        "name": "get_job_photo",
+        "title": "View a job photo",
+        "description": "Fetch one job photo by id and return a short-lived signed URL for viewing it. Refused unless the signed-in user may see that job.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -290,25 +317,82 @@
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
           "properties": {
-            "pillar": {
-              "description": "Spine pillar, e.g. operations, intelligence, communication, finance, steward.",
-              "type": "string"
+            "photo_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Job photo id."
             },
-            "status": {
-              "description": "Lifecycle status, e.g. proposed, incubating, live, retired.",
-              "type": "string"
-            },
-            "search": {
-              "description": "Substring match on registry kind or name.",
-              "type": "string"
-            },
-            "limit": {
-              "description": "Maximum rows to return (default 100).",
+            "url_ttl_seconds": {
+              "description": "Signed URL lifetime (default 600).",
               "type": "integer",
-              "minimum": 1,
-              "maximum": 200
+              "minimum": 60,
+              "maximum": 3600
             }
-          }
+          },
+          "required": [
+            "photo_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "upload_job_photo",
+        "title": "Upload a job photo",
+        "description": "Upload a before/after/progress photo against a job. Requires staff access; the file lands in the private job-photos store and is recorded on the job's timeline.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Job the photo belongs to."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "before",
+                "after",
+                "progress"
+              ],
+              "description": "Photo kind."
+            },
+            "file_base64": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Image bytes, base64 encoded (a data: URL is accepted)."
+            },
+            "mime_type": {
+              "type": "string",
+              "enum": [
+                "image/jpeg",
+                "image/jpg",
+                "image/png",
+                "image/webp",
+                "image/heic"
+              ],
+              "description": "Image MIME type."
+            },
+            "caption": {
+              "description": "Optional caption.",
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "job_id",
+            "kind",
+            "file_base64",
+            "mime_type"
+          ]
         },
         "outputSchema": null
       },

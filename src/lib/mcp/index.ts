@@ -25,8 +25,8 @@ export default defineMcp({
   version: "0.1.0",
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
-    "Read customers, properties, jobs, quotes, documents and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health) and Cosmos telemetry, and create leads. " +
+    "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
+    "Universal Registry Framework (registries, health) and Cosmos telemetry, create leads and upload job photos. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -40,8 +40,9 @@ export default defineMcp({
     listQuotesTool,
     listDocumentsTool,
     listJobDocumentsTool,
-    listSystemEventsTool,
-    listRegistriesTool,
+    listJobPhotosTool,
+    getJobPhotoTool,
+    uploadJobPhotoTool,
     getRegistryHealthTool,
     getCosmosTelemetryTool,
     createLeadTool,
