@@ -1424,6 +1424,133 @@ export type Database = {
           },
         ]
       }
+      invoice_reminder_log: {
+        Row: {
+          balance_due: number | null
+          body: string
+          channel: Database["public"]["Enums"]["comm_channel"]
+          communication_id: string | null
+          contact_handle: string | null
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          failure_reason: string | null
+          id: string
+          invoice_id: string
+          offset_day: number
+          policy_id: string | null
+          scheduled_for: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          balance_due?: number | null
+          body: string
+          channel: Database["public"]["Enums"]["comm_channel"]
+          communication_id?: string | null
+          contact_handle?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          failure_reason?: string | null
+          id?: string
+          invoice_id: string
+          offset_day: number
+          policy_id?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          balance_due?: number | null
+          body?: string
+          channel?: Database["public"]["Enums"]["comm_channel"]
+          communication_id?: string | null
+          contact_handle?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          failure_reason?: string | null
+          id?: string
+          invoice_id?: string
+          offset_day?: number
+          policy_id?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_reminder_log_communication_id_fkey"
+            columns: ["communication_id"]
+            isOneToOne: false
+            referencedRelation: "communications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_reminder_log_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_reminder_log_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_reminder_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_reminder_policies: {
+        Row: {
+          channel: Database["public"]["Enums"]["comm_channel"]
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          max_reminders: number
+          min_balance: number
+          name: string
+          offsets_days: number[]
+          template_body: string
+          updated_at: string
+        }
+        Insert: {
+          channel?: Database["public"]["Enums"]["comm_channel"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          max_reminders?: number
+          min_balance?: number
+          name: string
+          offsets_days?: number[]
+          template_body: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["comm_channel"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          max_reminders?: number
+          min_balance?: number
+          name?: string
+          offsets_days?: number[]
+          template_body?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       invoices: {
         Row: {
           balance_due: number

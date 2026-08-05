@@ -1,5 +1,8 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import configureInvoiceRemindersTool from "./tools/configure-invoice-reminders";
 import createLeadTool from "./tools/create-lead";
+import generateInvoiceRemindersTool from "./tools/generate-invoice-reminders";
+import sendInvoiceReminderTool from "./tools/send-invoice-reminder";
 import generateInvoiceTool from "./tools/generate-invoice";
 import generateInvoicePdfTool from "./tools/generate-invoice-pdf";
 import generateQuotePdfTool from "./tools/generate-quote-pdf";
@@ -66,6 +69,9 @@ export default defineMcp({
     generateInvoiceTool,
     recordInvoiceDepositTool,
     recordInvoicePaymentTool,
+    configureInvoiceRemindersTool,
+    generateInvoiceRemindersTool,
+    sendInvoiceReminderTool,
     generateQuotePdfTool,
     generateInvoicePdfTool,
   ],
