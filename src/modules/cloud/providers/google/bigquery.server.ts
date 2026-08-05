@@ -89,12 +89,15 @@ export const bigQueryProvider: WarehouseProvider = {
       }
       const json = (await res.json()) as QueryResponse;
       const bytes = Number(json.totalBytesProcessed ?? 0);
+      const estimatedCostAud = estimateBigQueryCostAud(bytes);
+      if (!q.dryRun) noteSpend(estimatedCostAud);
       return {
         rows: q.dryRun ? [] : shapeRows(json),
         bytesProcessed: bytes,
-        estimatedCostAud: estimateBigQueryCostAud(bytes),
+        estimatedCostAud,
         dryRun: Boolean(q.dryRun),
       };
+
     } catch (e) {
       if (e instanceof Error && e.name === "AbortError") {
         throw cloudError("timeout", "request", SERVICE, { providerMessage: `Aborted after ${q.timeoutMs}ms` });
