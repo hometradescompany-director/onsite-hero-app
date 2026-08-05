@@ -6,6 +6,16 @@ import {
 } from "@/modules/auditability/contract";
 import type { AuditableBody, SpiralDirection } from "@/modules/auditability/types";
 import { buildSpiral } from "./spiral-geometry";
+import type { Liveness } from "@/modules/auditability/lib/heartbeat";
+
+/** Core brightness per liveness rung — the same ladder Cosmos glow uses. */
+const LIVENESS_LUMINOSITY: Record<Liveness, number> = {
+  live: 1,
+  idle: 0.85,
+  stale: 0.6,
+  silent: 0.4,
+  never_seen: 0.28,
+};
 
 export interface SpiralCoreProps {
   body: AuditableBody;
@@ -41,6 +51,12 @@ export function SpiralCore({
   const emphasis = direction ?? emphasisFor(level);
   const scale = scaleOf(level);
   const { ratio, missing } = auditCompleteness(body);
+
+  // Observed liveness dims the core. An unobserved heartbeat neither brightens
+  // nor darkens it — silence is never rendered as health.
+  const pulse = body.heartbeat.observed
+    ? LIVENESS_LUMINOSITY[body.heartbeat.value.liveness]
+    : 0.7;
 
   const origins = body.origin.observed ? body.origin.value : [];
   const consequences = body.consequence.observed ? body.consequence.value : [];
@@ -159,14 +175,15 @@ export function SpiralCore({
           })}
         </g>
 
-        {/* the core itself — brightness is observed audit completeness */}
+        {/* the core itself — brightness is observed audit completeness,
+            dimmed by observed liveness (one measured meaning everywhere). */}
         <circle cx={C} cy={C} r={78} fill={`url(#${gid}-core)`} />
         <circle
           cx={C}
           cy={C}
           r={coreRadius}
           className="fill-primary"
-          opacity={0.35 + ratio * 0.65}
+          opacity={(0.35 + ratio * 0.65) * pulse}
         />
         {ratio < 1 && (
           <circle

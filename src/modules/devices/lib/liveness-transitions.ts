@@ -13,15 +13,16 @@
 import type { DeviceRow } from "../types";
 import { deriveFreshness, type Liveness } from "./freshness";
 import type { AdminEmitEvent } from "@/modules/steward/lib/admin-emit";
+import {
+  DEGRADED_LIVENESS as UNIVERSAL_DEGRADED,
+  PRECEDING_RUNG as UNIVERSAL_PRECEDING,
+} from "@/modules/auditability/lib/heartbeat";
 
 /** Rungs a subscriber cares about — quiet enough to stop relying on. */
-export const DEGRADED_LIVENESS: ReadonlyArray<Liveness> = ["stale", "silent"];
+export const DEGRADED_LIVENESS: ReadonlyArray<Liveness> = UNIVERSAL_DEGRADED;
 
 /** The rung immediately below each degraded rung, used as `from`. */
-const PRECEDING_RUNG: Record<string, Liveness> = {
-  stale: "idle",
-  silent: "stale",
-};
+const PRECEDING_RUNG: Record<string, Liveness> = UNIVERSAL_PRECEDING;
 
 export interface LivenessTransition {
   deviceId: string;

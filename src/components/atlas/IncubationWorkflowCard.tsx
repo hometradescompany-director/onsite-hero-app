@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, CircleDashed, Lock, Eye, Database, Boxes, Swords, ShieldCheck } from "lucide-react";
 import { HtcCard } from "@/components/htc";
 import { HubIcon } from "@/components/atlas/HubSwitcher";
-import { PHASE_LABEL, type IncubationPhase, type IncubationWorkflow } from "@/atlas/incubation";
+import { PHASE_LABEL, type IncubationPhase, type IncubationWorkflow } from "@/atlas/candidate-ladder";
 import { cn } from "@/lib/utils";
 
 const PHASE_ICON: Record<IncubationPhase, typeof Eye> = {

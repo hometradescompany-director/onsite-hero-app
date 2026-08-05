@@ -13,22 +13,21 @@ import {
   policyFor,
   type LivenessPolicyMap,
 } from "./thresholds";
+import {
+  deriveHeartbeat,
+  type HeartbeatReading,
+  type Liveness,
+} from "@/modules/auditability/lib/heartbeat";
 
-/** How alive the device is, derived only from heartbeat recency. */
-export type Liveness = "live" | "idle" | "stale" | "silent" | "never_seen";
+// The ladder itself lives at the universal level (C17 / KERNEL §10): one
+// derivation shared by every body in Atlas. Devices supply the policy; the
+// ladder maths is not duplicated here.
+export type { Liveness };
 
 /** How much the Hub may rely on the device, derived from all three inputs. */
 export type TrustStanding = "trusted" | "provisional" | "degraded" | "untrusted";
 
-export interface FreshnessReading {
-  liveness: Liveness;
-  /** Seconds since the last heartbeat, or null if never seen. */
-  ageSeconds: number | null;
-  /** Expected heartbeat interval for this device kind, in seconds. */
-  expectedIntervalSeconds: number;
-  /** Age as a multiple of the expected interval. */
-  overdueFactor: number | null;
-}
+export type FreshnessReading = HeartbeatReading;
 
 export function expectedIntervalSeconds(
   kind: DeviceKind | null,
@@ -43,29 +42,11 @@ export function deriveFreshness(
   now: Date = new Date(),
   policies: Partial<LivenessPolicyMap> = DEFAULT_POLICIES,
 ): FreshnessReading {
-  const policy = policyFor(device.kind, policies);
-  const expected = policy.expectedIntervalSeconds;
-
-  if (!device.last_seen_at) {
-    return { liveness: "never_seen", ageSeconds: null, expectedIntervalSeconds: expected, overdueFactor: null };
-  }
-
-  const seen = Date.parse(device.last_seen_at);
-  if (Number.isNaN(seen)) {
-    return { liveness: "never_seen", ageSeconds: null, expectedIntervalSeconds: expected, overdueFactor: null };
-  }
-
-  // Clock skew: a future heartbeat is treated as "just now", never negative.
-  const ageSeconds = Math.max(0, Math.round((now.getTime() - seen) / 1000));
-  const overdueFactor = ageSeconds / expected;
-
-  const liveness: Liveness =
-    overdueFactor <= 1 ? "live"
-    : overdueFactor <= policy.idleFactor ? "idle"
-    : overdueFactor <= policy.staleFactor ? "stale"
-    : "silent";
-
-  return { liveness, ageSeconds, expectedIntervalSeconds: expected, overdueFactor };
+  return deriveHeartbeat({
+    lastObservedAt: device.last_seen_at,
+    policy: policyFor(device.kind, policies),
+    now,
+  });
 }
 
 
@@ -150,11 +131,5 @@ export function summariseFleet(
   return { total: devices.length, byLiveness, byStanding, needingAttention };
 }
 
-/** Human-readable relative age, e.g. "4m ago". */
-export function formatAge(ageSeconds: number | null): string {
-  if (ageSeconds === null) return "never";
-  if (ageSeconds < 60) return `${ageSeconds}s ago`;
-  if (ageSeconds < 3_600) return `${Math.floor(ageSeconds / 60)}m ago`;
-  if (ageSeconds < 86_400) return `${Math.floor(ageSeconds / 3_600)}h ago`;
-  return `${Math.floor(ageSeconds / 86_400)}d ago`;
-}
+/** Human-readable relative age, e.g. "4m ago". Shared with every level. */
+export { formatAge } from "@/modules/auditability/lib/heartbeat";

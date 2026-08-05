@@ -6,6 +6,10 @@
 //
 // See mem/doctrine/recursive-auditability.md (held, not ratified).
 
+import type { HeartbeatReading } from "./lib/heartbeat";
+export type { HeartbeatReading };
+
+
 /** The scales at which an auditable body can exist. */
 export type AuditableLevel =
   | "event"
@@ -113,6 +117,12 @@ export interface AuditableBody {
   origin: Observed<AuditOrigin[]>;
   consequence: Observed<AuditConsequence[]>;
   provenance: Observed<AuditProvenanceEntry[]>;
+  /**
+   * Observed liveness of this body, derived from the recency of its last
+   * event. Unobserved when the level declares no expected pulse interval —
+   * silence is never reported as health.
+   */
+  heartbeat: Observed<HeartbeatReading>;
   /** When this projection was assembled. */
   observedAt: string;
 }
