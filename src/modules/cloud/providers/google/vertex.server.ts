@@ -88,6 +88,15 @@ export const vertexProvider: ModelProvider = {
       });
     }
 
+    // Runtime governance: the live budget settings decide, not the caller.
+    await enforceModelCall({
+      service: "vertex_ai",
+      model: req.model,
+      estimatedAud: worstCase,
+      ...(req.approvedByHuman !== undefined ? { approvedByHuman: req.approvedByHuman } : {}),
+    });
+
+
     const body: Record<string, unknown> = {
       systemInstruction: { parts: [{ text: req.systemInstruction }] },
       contents: [{ role: "user", parts: [{ text: req.userContent }] }],
