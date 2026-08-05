@@ -257,6 +257,96 @@
         "outputSchema": null
       },
       {
+        "name": "export_invoices",
+        "title": "Export invoices",
+        "description": "Export invoices for a date range and/or filters (customer, property, quote, status, unpaid only) as a CSV for accounting review, with an optional combined PDF statement listing every exported invoice. Returns signed download URLs plus period totals; CSV text can also be returned inline.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "date_from": {
+              "description": "Start of the export period (inclusive), YYYY-MM-DD.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "date_to": {
+              "description": "End of the export period (inclusive), YYYY-MM-DD.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "date_field": {
+              "description": "Which date the range applies to (default created_at, i.e. issue date).",
+              "type": "string",
+              "enum": [
+                "created_at",
+                "due_date",
+                "paid_at"
+              ]
+            },
+            "customer_id": {
+              "description": "Only invoices for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Only invoices for this property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Only invoices raised against this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "status": {
+              "description": "Invoice status filter.",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent",
+                "deposit_paid",
+                "paid",
+                "overdue"
+              ]
+            },
+            "unpaid_only": {
+              "description": "Only invoices with a balance still outstanding.",
+              "type": "boolean"
+            },
+            "limit": {
+              "description": "Maximum invoices to export (default 500).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "include_pdf": {
+              "description": "Also render a combined PDF statement of the exported invoices (default false).",
+              "type": "boolean"
+            },
+            "include_csv_text": {
+              "description": "Also return the CSV content inline as text (default false; use the download URL).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URLs in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
         "name": "list_documents",
         "title": "List intake documents",
         "description": "List documents captured by Document Intake (invoices, receipts, quotes, plans), with extraction status and resolved relationships.",
