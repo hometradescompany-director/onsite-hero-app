@@ -1,8 +1,9 @@
-import type { comm_channel } from "./reminder-types";
+import type { Database } from "@/integrations/supabase/types";
 
 export const DEFAULT_PORTAL_BASE_URL = "https://project--d387b620-9214-499c-9e87-1890a12131ad.lovable.app";
 
-export type ReminderChannel = comm_channel;
+export type ReminderChannel = Database["public"]["Enums"]["comm_channel"];
+
 
 export type InvoiceForReminder = {
   id: string;
