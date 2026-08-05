@@ -1089,6 +1089,66 @@ export type Database = {
         }
         Relationships: []
       }
+      entity_register: {
+        Row: {
+          created_at: string
+          culture: string
+          domain: string
+          entity_code: string
+          epithet: string
+          hail: string
+          house: string
+          id: string
+          name: string
+          opening: string
+          portrait_key: string | null
+          slug: string
+          sort_order: number
+          status: string
+          system_prompt: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          culture: string
+          domain: string
+          entity_code: string
+          epithet: string
+          hail?: string
+          house: string
+          id?: string
+          name: string
+          opening?: string
+          portrait_key?: string | null
+          slug: string
+          sort_order?: number
+          status?: string
+          system_prompt?: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          culture?: string
+          domain?: string
+          entity_code?: string
+          epithet?: string
+          hail?: string
+          house?: string
+          id?: string
+          name?: string
+          opening?: string
+          portrait_key?: string | null
+          slug?: string
+          sort_order?: number
+          status?: string
+          system_prompt?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       entity_relationships: {
         Row: {
           created_at: string
@@ -2763,6 +2823,88 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      persona_messages: {
+        Row: {
+          client_message_id: string | null
+          created_at: string
+          id: string
+          parts: Json
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          client_message_id?: string | null
+          created_at?: string
+          id?: string
+          parts?: Json
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          client_message_id?: string | null
+          created_at?: string
+          id?: string
+          parts?: Json
+          role?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "persona_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "persona_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      persona_threads: {
+        Row: {
+          context_id: string
+          context_kind: string
+          created_at: string
+          entity_id: string | null
+          id: string
+          last_spoke_at: string
+          persona_slug: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          context_id?: string
+          context_kind?: string
+          created_at?: string
+          entity_id?: string | null
+          id?: string
+          last_spoke_at?: string
+          persona_slug: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          context_id?: string
+          context_kind?: string
+          created_at?: string
+          entity_id?: string | null
+          id?: string
+          last_spoke_at?: string
+          persona_slug?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "persona_threads_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "entity_register"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       portal_otp_challenges: {
         Row: {
@@ -4955,6 +5097,33 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+        }
+        Relationships: []
+      }
+      user_facts: {
+        Row: {
+          category: string
+          created_at: string
+          fact: string
+          id: string
+          recorded_by: string | null
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          fact: string
+          id?: string
+          recorded_by?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          fact?: string
+          id?: string
+          recorded_by?: string | null
+          user_id?: string
         }
         Relationships: []
       }

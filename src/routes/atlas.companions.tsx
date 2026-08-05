@@ -1,11 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sparkles, Puzzle } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAtlasContext } from "@/atlas/shell/AtlasContext";
-import {
-  companionsAdapter,
-  MYTHIC_INTEGRATION_REQUIREMENTS,
-} from "@/modules/companions/integration";
+import { BanterControls } from "@/modules/companions/components/BanterControls";
+import { GalleryBanter } from "@/modules/companions/components/GalleryBanter";
+import { PersonaChat } from "@/modules/companions/components/PersonaChat";
+import { PortraitFrame } from "@/modules/companions/components/PortraitFrame";
+import { personas, type Persona } from "@/modules/companions/registry/personas";
 
 export const Route = createFileRoute("/atlas/companions")({
   head: () => ({
@@ -13,7 +14,8 @@ export const Route = createFileRoute("/atlas/companions")({
       { title: "Companions — the interpretive lens of Atlas" },
       {
         name: "description",
-        content: "The Mythic philosopher framework as it accompanies, advises and challenges within Atlas.",
+        content:
+          "The Mythic companions as they accompany, advise and challenge inside Atlas — each summoned against the job, property or customer in view.",
       },
       { property: "og:title", content: "Companions — the interpretive lens of Atlas" },
       { property: "og:description", content: "How Atlas interprets, advises and accompanies." },
@@ -27,7 +29,9 @@ export const Route = createFileRoute("/atlas/companions")({
 
 function CompanionsLens() {
   const { selection } = useAtlasContext();
-  const connected = companionsAdapter !== null;
+  const [summoned, setSummoned] = useState<Persona | null>(null);
+
+  const context = selection ? { kind: selection.kind, id: selection.id } : null;
 
   return (
     <div>
@@ -36,62 +40,38 @@ function CompanionsLens() {
         subtitle="The interpretive lens · how Atlas advises, challenges and accompanies"
       />
 
-      <div className="px-4 pt-3 pb-10 space-y-4">
-        <div className="glass rounded-2xl p-5 space-y-3">
-          <span className="grid place-items-center h-10 w-10 rounded-xl bg-primary/10 text-primary">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <h2 className="text-base font-semibold">Companions are being integrated</h2>
-          <p className="text-[13px] text-muted-foreground leading-snug">
-            The Mythic philosopher framework lives in its own project. Atlas holds the lens,
-            the shared context contract and the navigation seat for it — but it will not
-            counterfeit philosophers, portraits or conversations while the real registry is
-            elsewhere.
+      <div className="px-4 pt-3 pb-16 space-y-5">
+        <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+          <p className="text-[12px] text-muted-foreground">
+            {context ? (
+              <>
+                Consulting on{" "}
+                <span className="font-semibold text-foreground">
+                  {selection?.label ?? context.id}
+                </span>{" "}
+                ({context.kind}). Each companion keeps a separate thread per subject.
+              </>
+            ) : (
+              <>No Atlas subject selected — companions will speak generally.</>
+            )}
           </p>
-          {selection && (
-            <p className="text-[12px] text-muted-foreground">
-              Active Atlas context ready to hand over:{" "}
-              <span className="text-foreground font-semibold">
-                {selection.label ?? selection.id}
-              </span>{" "}
-              ({selection.kind})
-            </p>
-          )}
-          <div className="flex gap-2 pt-1">
-            <Link
-              to="/atlas/map"
-              search={(prev: Record<string, unknown>) => prev}
-              className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"
-            >
-              Back to Map
-            </Link>
-            <Link
-              to="/atlas/hub"
-              search={(prev: Record<string, unknown>) => prev}
-              className="rounded-xl gradient-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-glow"
-            >
-              Back to Hub
-            </Link>
-          </div>
+          <BanterControls />
         </div>
 
-        {import.meta.env.DEV && (
-          <div className="surface rounded-2xl border border-dashed border-border p-4 space-y-2">
-            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              <Puzzle className="h-3.5 w-3.5" /> Integration diagnostics · development only
-            </p>
-            <p className="text-[12px] text-muted-foreground">
-              Adapter registered: <span className="font-semibold text-foreground">{connected ? "yes" : "no"}</span>
-            </p>
-            <p className="text-[12px] text-muted-foreground">Required from the Mythic project:</p>
-            <ul className="list-disc pl-5 space-y-1 text-[12px] text-muted-foreground">
-              {MYTHIC_INTEGRATION_REQUIREMENTS.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {personas.map((persona, index) => (
+            <PortraitFrame
+              key={persona.slug}
+              persona={persona}
+              eager={index < 5}
+              onSummon={setSummoned}
+            />
+          ))}
+        </div>
       </div>
+
+      <GalleryBanter summonedSlug={summoned?.slug ?? null} />
+      <PersonaChat persona={summoned} context={context} onClose={() => setSummoned(null)} />
     </div>
   );
 }

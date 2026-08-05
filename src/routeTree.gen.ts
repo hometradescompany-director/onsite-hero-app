@@ -21,6 +21,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AtlasCompanionsRouteImport } from './routes/atlas.companions'
 import { Route as AtlasHubRouteImport } from './routes/atlas.hub'
 import { Route as AtlasMapRouteImport } from './routes/atlas.map'
@@ -164,6 +165,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AtlasCompanionsRoute = AtlasCompanionsRouteImport.update({
   id: '/companions',
@@ -593,6 +599,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
+  '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
@@ -688,6 +695,7 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
+  '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
@@ -784,6 +792,7 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
@@ -881,6 +890,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/api/chat'
     | '/atlas/companions'
     | '/atlas/hub'
     | '/atlas/map'
@@ -976,6 +986,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/api/chat'
     | '/atlas/companions'
     | '/atlas/hub'
     | '/atlas/map'
@@ -1071,6 +1082,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_app/dashboard'
+    | '/api/chat'
     | '/atlas/companions'
     | '/atlas/hub'
     | '/atlas/map'
@@ -1167,6 +1179,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  ApiChatRoute: typeof ApiChatRoute
   ExploreTreeRoute: typeof ExploreTreeRoute
   PortalIndexRoute: typeof PortalIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -1266,6 +1279,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/atlas/companions': {
       id: '/atlas/companions'
@@ -2034,6 +2054,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  ApiChatRoute: ApiChatRoute,
   ExploreTreeRoute: ExploreTreeRoute,
   PortalIndexRoute: PortalIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
@@ -2050,13 +2071,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
