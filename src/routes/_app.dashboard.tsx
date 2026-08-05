@@ -77,8 +77,11 @@ function MissionControl() {
               {new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" })}
             </p>
             <h1 className="text-[26px] font-bold leading-tight tracking-tight mt-0.5">
-              {greeting()}{displayName ? `, ${displayName}` : ""}
+              Mission Control
             </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {greeting()}{displayName ? `, ${displayName}` : ""}
+            </p>
             <div className="mt-2 flex items-center gap-2">
               <LivePulse label="System live" />
               <span className="text-[11px] text-muted-foreground">·</span>
