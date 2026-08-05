@@ -98,3 +98,105 @@ export const REFUSAL_STATUSES = [401, 403, 404, 400] as const;
 export function isRefusal(status: number): boolean {
   return (REFUSAL_STATUSES as readonly number[]).includes(status);
 }
+
+/* ------------------------------------------------------------------ *
+ * Authenticated-but-unprivileged surface
+ *
+ * Signing in is not authorisation. A user holding a valid session but no
+ * staff/admin role must still be refused everything below. The manifest is
+ * the contract; `authenticated-access.live.test.ts` proves reality matches.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Internal trigger/helper functions with EXECUTE revoked from `authenticated`.
+ * Any signed-in caller — regardless of role — must be refused on privileges.
+ */
+export const AUTHENTICATED_FORBIDDEN_FUNCTIONS: ReadonlyArray<{
+  name: string;
+  args: Record<string, unknown>;
+}> = [
+  { name: "emit_attribute_event", args: {} },
+  { name: "emit_cost_event", args: {} },
+  { name: "emit_entity_attachment_event", args: {} },
+  { name: "emit_entity_note_event", args: {} },
+  { name: "emit_library_event", args: {} },
+  { name: "emit_migration_map_event", args: {} },
+  { name: "emit_relationship_event", args: {} },
+  { name: "enforce_quote_lock", args: {} },
+  { name: "handle_new_user", args: {} },
+  { name: "snapshot_cost_change", args: {} },
+];
+
+/**
+ * Functions a signed-in user may *call* but which must refuse the work unless
+ * the caller is staff. They raise inside the function body, so the assertion is
+ * "errored, and the error names the role gate" — never a silent success.
+ */
+export const STAFF_GATED_FUNCTIONS: ReadonlyArray<{
+  name: string;
+  args: Record<string, unknown>;
+  /** Lowercased fragment expected in the refusal message. */
+  denialFragment: string;
+}> = [
+  {
+    name: "merge_customers",
+    args: {
+      _source: "00000000-0000-0000-0000-000000000000",
+      _target: "00000000-0000-0000-0000-000000000001",
+    },
+    denialFragment: "forbidden",
+  },
+  {
+    name: "portal_customer_rotate_token",
+    args: { _customer_id: "00000000-0000-0000-0000-000000000000" },
+    denialFragment: "forbidden",
+  },
+  {
+    name: "portal_publish_quote",
+    args: {
+      _quote_id: "00000000-0000-0000-0000-000000000000",
+      _actor: "00000000-0000-0000-0000-000000000001",
+    },
+    denialFragment: "forbidden",
+  },
+];
+
+/**
+ * Tables whose every SELECT policy is staff/admin-only (or `false`). A
+ * non-staff session must see zero rows or be refused outright — there is no
+ * legitimate customer-owned row in any of them.
+ */
+export const NON_STAFF_UNREADABLE_TABLES = [
+  "gateway_tokens",
+  "portal_otp_challenges",
+  "system_events",
+  "permission_checks",
+  "cost_history",
+] as const;
+
+/**
+ * Tables readable by a signed-in user only for rows they own. The live test
+ * asserts every returned row carries the caller's id in the ownership column.
+ */
+export const OWNER_SCOPED_TABLES: ReadonlyArray<{
+  table: string;
+  ownerColumn: string;
+}> = [
+  { table: "user_roles", ownerColumn: "user_id" },
+  { table: "profiles", ownerColumn: "id" },
+  { table: "customers", ownerColumn: "user_id" },
+];
+
+/** Buckets that must never serve or list objects to a non-owner session. */
+export const NON_STAFF_UNLISTABLE_BUCKETS = PRIVATE_BUCKETS;
+
+/** True when a PostgREST body reports a privilege/role refusal. */
+export function isPrivilegeDenial(body: string): boolean {
+  const b = body.toLowerCase();
+  return (
+    b.includes("permission denied") ||
+    b.includes("not allowed") ||
+    b.includes("forbidden") ||
+    b.includes("does not exist") // EXECUTE revoked → function not exposed
+  );
+}
