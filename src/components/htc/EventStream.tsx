@@ -36,6 +36,10 @@ export function EventStream({ limit = 8, className }: Props) {
     staleTime: 4000,
   });
 
+  // The stream must degrade quietly: an unauthorised or failed read is a
+  // "quiet spine", never a crashed console.
+  const events = Array.isArray(q.data?.events) ? q.data.events : [];
+
   return (
     <HtcCard variant="glass" className={cn("p-4", className)}>
       <div className="flex items-center justify-between mb-3">
@@ -56,9 +60,9 @@ export function EventStream({ limit = 8, className }: Props) {
             <div key={i} className="h-8 rounded-lg shimmer" />
           ))}
         </div>
-      ) : q.data?.events.length ? (
+      ) : events.length ? (
         <ul className="space-y-1.5">
-          {q.data.events.slice(0, limit).map((e) => (
+          {events.slice(0, limit).map((e) => (
             <li key={e.id} className="animate-rise flex items-center gap-2 text-[12px]">
               <span className={cn("shrink-0 h-1.5 w-1.5 rounded-full", pillarTone[e.pillar] ?? "text-muted-foreground", "bg-current opacity-70")} />
               <span className="font-medium truncate flex-1">{e.name}</span>
