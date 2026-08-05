@@ -486,3 +486,160 @@ function TestInterfaces({
     </>
   );
 }
+
+const STEP_TONE: Record<SetupStepState, string> = {
+  done: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  current: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+  blocked: "bg-red-500/15 text-red-400 border-red-500/30",
+  pending: "bg-muted text-muted-foreground border-border",
+};
+
+const ACTION_TONE = {
+  critical: "border-red-500/30 text-red-400",
+  action: "border-sky-500/30 text-sky-400",
+  info: "border-amber-500/30 text-amber-400",
+  ok: "border-emerald-500/30 text-emerald-400",
+} as const;
+
+/**
+ * Guided setup. One ordered path per integration, one explicit next action,
+ * and credential presence stated without ever touching a value.
+ */
+function SetupGuide({
+  integrations,
+  busy,
+  onEnable,
+  onTest,
+}: {
+  integrations: Parameters<typeof guidanceQueue>[0];
+  busy: boolean;
+  onEnable: (serviceKey: CloudServiceKey) => void;
+  onTest: (serviceKey: CloudServiceKey) => void;
+}) {
+  const queue = guidanceQueue(integrations);
+  const readiness = overallReadiness(integrations);
+  const secrets = outstandingSecrets(integrations);
+
+  return (
+    <>
+      <SectionHeader
+        className="px-4 mt-6"
+        title="Setup guide"
+        eyebrow={`${readiness.ready}/${readiness.total} integrations proven · ${Math.round(readiness.percent * 100)}% complete`}
+      />
+
+      <div className="px-4">
+        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={Math.round(readiness.percent * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Overall cloud setup progress">
+          <div className="h-full bg-primary transition-all" style={{ width: `${readiness.percent * 100}%` }} />
+        </div>
+      </div>
+
+      {secrets.length > 0 && (
+        <div className="px-4 mt-3">
+          <HtcCard>
+            <div className="p-4">
+              <p className="text-sm font-medium">Secrets Atlas is waiting for</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Save each of these as an Atlas secret. Presence is detected automatically — values are never displayed here.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {secrets.map((s) => (
+                  <li key={s.name} className="flex items-baseline justify-between gap-3 text-xs">
+                    <span className="font-mono text-amber-400">{s.name}</span>
+                    <span className="text-muted-foreground">{s.neededBy.join(", ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </HtcCard>
+        </div>
+      )}
+
+      <div className="px-4 mt-3 space-y-3">
+        {queue.map((g) => (
+          <GuidanceCard
+            key={g.key}
+            guidance={g}
+            busy={busy}
+            onEnable={() => onEnable(g.key)}
+            onTest={() => onTest(g.key)}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function GuidanceCard({
+  guidance,
+  busy,
+  onEnable,
+  onTest,
+}: {
+  guidance: IntegrationGuidance;
+  busy: boolean;
+  onEnable: () => void;
+  onTest: () => void;
+}) {
+  const Icon = ICONS[guidance.key] ?? Cloud;
+  const { nextAction } = guidance;
+
+  return (
+    <HtcCard>
+      <div className="p-4 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-primary/10 p-2">
+              <Icon className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-sm">{guidance.name}</h3>
+              <p className={`text-xs mt-0.5 ${ACTION_TONE[nextAction.severity].split(" ")[1]}`}>
+                {nextAction.label}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">{nextAction.detail}</p>
+            </div>
+          </div>
+          <span className={`text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${ACTION_TONE[nextAction.severity]}`}>
+            {Math.round(guidance.percent * 100)}%
+          </span>
+        </div>
+
+        <ol className="space-y-1.5">
+          {guidance.steps.map((s, index) => (
+            <li key={s.id} className="flex items-start gap-2 text-xs">
+              <span className={`mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 font-mono ${STEP_TONE[s.state]}`}>
+                {s.state === "done" ? "✓" : s.state === "blocked" ? "!" : index + 1}
+              </span>
+              <span>
+                <span className={s.state === "done" ? "text-muted-foreground line-through" : "text-foreground"}>
+                  {s.label}
+                </span>
+                {s.manual && <span className="ml-1 text-[10px] text-muted-foreground">(manual)</span>}
+                <span className="block text-muted-foreground">{s.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        {(nextAction.kind === "enable_integration" ||
+          nextAction.kind === "run_test" ||
+          nextAction.kind === "fix_failure") && (
+          <div className="flex items-center gap-2">
+            {nextAction.kind === "enable_integration" ? (
+              <Button size="sm" disabled={busy} onClick={onEnable}>
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                Switch on
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled={busy} onClick={onTest}>
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Activity className="h-3.5 w-3.5" />}
+                {nextAction.kind === "fix_failure" ? "Retry test" : "Run test"}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </HtcCard>
+  );
+}
