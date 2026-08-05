@@ -1053,6 +1053,36 @@ export type Database = {
         }
         Relationships: []
       }
+      entity_culture_blocks: {
+        Row: {
+          block_end: number
+          block_start: number
+          created_at: string
+          culture: string
+          label: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          block_end: number
+          block_start: number
+          created_at?: string
+          culture: string
+          label: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          block_end?: number
+          block_start?: number
+          created_at?: string
+          culture?: string
+          label?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       entity_notes: {
         Row: {
           created_at: string
@@ -1095,6 +1125,7 @@ export type Database = {
           culture: string
           domain: string
           entity_code: string
+          entity_number: number
           epithet: string
           hail: string
           house: string
@@ -1114,6 +1145,7 @@ export type Database = {
           culture: string
           domain: string
           entity_code: string
+          entity_number: number
           epithet: string
           hail?: string
           house: string
@@ -1133,6 +1165,7 @@ export type Database = {
           culture?: string
           domain?: string
           entity_code?: string
+          entity_number?: number
           epithet?: string
           hail?: string
           house?: string
@@ -1187,6 +1220,51 @@ export type Database = {
           strength?: number | null
           to_id?: string
           to_kind?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      entity_release_waves: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          culture: string
+          id: string
+          label: string
+          notes: string
+          release_at: string
+          released_at: string | null
+          released_count: number
+          target_status: string
+          tier: string | null
+          updated_at: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          culture: string
+          id?: string
+          label: string
+          notes?: string
+          release_at?: string
+          released_at?: string | null
+          released_count?: number
+          target_status?: string
+          tier?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          culture?: string
+          id?: string
+          label?: string
+          notes?: string
+          release_at?: string
+          released_at?: string | null
+          released_count?: number
+          target_status?: string
+          tier?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -5371,6 +5449,7 @@ export type Database = {
       }
     }
     Functions: {
+      allocate_entity_number: { Args: { _culture: string }; Returns: number }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
         Returns: {
