@@ -214,6 +214,13 @@
   .animate-breathe { animation: htc-breathe 6s ease-in-out infinite; }
   .animate-rise { animation: htc-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
+  /* Recursive auditability — the spiral body turns slowly at every level */
+  .spiral-core-rotate { animation: atlas-spiral-rotate 90s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .spiral-core-rotate { animation: none; }
+  }
+
+
   .shimmer {
     background: linear-gradient(
       90deg,
