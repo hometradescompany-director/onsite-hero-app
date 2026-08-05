@@ -163,6 +163,100 @@
         "outputSchema": null
       },
       {
+        "name": "list_invoices",
+        "title": "List invoices",
+        "description": "List invoices with totals, deposit and balance, filtered by customer, job, quote, property or status. A job filter resolves the job's quote and returns invoices raised against it.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "customer_id": {
+              "description": "Only invoices for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "job_id": {
+              "description": "Only invoices raised against this job's quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Only invoices raised against this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Only invoices for this property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "status": {
+              "description": "Invoice status filter.",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent",
+                "deposit_paid",
+                "paid",
+                "overdue"
+              ]
+            },
+            "unpaid_only": {
+              "description": "Only invoices with a balance still outstanding.",
+              "type": "boolean"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_invoice",
+        "title": "Get invoice",
+        "description": "Fetch a single invoice by id or invoice number, including the customer, property, originating quote, the quote's line items and any jobs raised against that quote.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "description": "Invoice id. Provide this or invoice_number.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_number": {
+              "description": "Invoice number, e.g. INV-1042.",
+              "type": "string",
+              "minLength": 1
+            },
+            "include_line_items": {
+              "description": "Include the originating quote's line items (default true).",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
         "name": "list_documents",
         "title": "List intake documents",
         "description": "List documents captured by Document Intake (invoices, receipts, quotes, plans), with extraction status and resolved relationships.",
@@ -740,6 +834,79 @@
           "required": [
             "job_id"
           ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice",
+        "title": "Generate invoice",
+        "description": "Raise a new invoice for a customer, job or accepted quote. When a job or quote is supplied the invoice inherits the quote's customer, property, subtotal, tax, total and deposit; otherwise supply the amounts directly. Staff only — customers may read invoices but never create them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "description": "Raise the invoice from this job's linked quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Raise the invoice from this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Customer to invoice. Required when no job or quote is given.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Property the invoice relates to (defaults to the quote's property).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "subtotal": {
+              "description": "Subtotal excluding tax. Required when no quote is given.",
+              "type": "number",
+              "minimum": 0
+            },
+            "tax": {
+              "description": "Tax amount. Defaults to 10% GST of the subtotal when not supplied.",
+              "type": "number",
+              "minimum": 0
+            },
+            "deposit_amount": {
+              "description": "Deposit expected on this invoice.",
+              "type": "number",
+              "minimum": 0
+            },
+            "due_date": {
+              "description": "ISO date the invoice falls due.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Initial status (default draft).",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent"
+              ]
+            },
+            "allow_duplicate": {
+              "description": "Allow a second invoice against a quote that already has one.",
+              "type": "boolean"
+            }
+          }
         },
         "outputSchema": null
       },

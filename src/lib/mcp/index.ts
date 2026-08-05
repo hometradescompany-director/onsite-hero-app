@@ -1,8 +1,10 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import createLeadTool from "./tools/create-lead";
+import generateInvoiceTool from "./tools/generate-invoice";
 import generateInvoicePdfTool from "./tools/generate-invoice-pdf";
 import generateQuotePdfTool from "./tools/generate-quote-pdf";
 import getCosmosTelemetryTool from "./tools/get-cosmos-telemetry";
+import getInvoiceTool from "./tools/get-invoice";
 import getEventStreamSummaryTool from "./tools/get-event-stream-summary";
 import getJobPhotoTool from "./tools/get-job-photo";
 import getPropertyTimelineTool from "./tools/get-property-timeline";
@@ -10,6 +12,7 @@ import getRegistryHealthTool from "./tools/get-registry-health";
 import getSyncStatusTool from "./tools/get-sync-status";
 import listCustomersTool from "./tools/list-customers";
 import listDocumentsTool from "./tools/list-documents";
+import listInvoicesTool from "./tools/list-invoices";
 import listJobDocumentsTool from "./tools/list-job-documents";
 import listJobPhotosTool from "./tools/list-job-photos";
 import listJobsTool from "./tools/list-jobs";
@@ -32,7 +35,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, upload job photos, update job status, record invoice deposits (staff only) and render quote/invoice PDFs from the standard templates. " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits (staff only) and render quote/invoice PDFs from the standard templates. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -44,6 +47,8 @@ export default defineMcp({
     getPropertyTimelineTool,
     listJobsTool,
     listQuotesTool,
+    listInvoicesTool,
+    getInvoiceTool,
     listDocumentsTool,
     listJobDocumentsTool,
     listJobPhotosTool,
@@ -57,6 +62,7 @@ export default defineMcp({
     getSyncStatusTool,
     createLeadTool,
     updateJobStatusTool,
+    generateInvoiceTool,
     recordInvoiceDepositTool,
     generateQuotePdfTool,
     generateInvoicePdfTool,
