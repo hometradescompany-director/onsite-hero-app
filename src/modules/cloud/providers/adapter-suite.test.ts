@@ -251,6 +251,16 @@ describe("budget ceilings bind at every provider before I/O", () => {
 // -------------------------------------------------------- write-SQL refusal
 
 describe("bigquery refuses write SQL", () => {
+  /** Synchronous guard probe: returns the normalised refusal detail, or null. */
+  function detailFor(sql: string): CloudErrorDetail | null {
+    try {
+      assertReadOnly(sql);
+      return null;
+    } catch (e) {
+      return isCloudError(e) ? e.detail : null;
+    }
+  }
+
   const writes = [
     "DROP TABLE atlas.events",
     "delete from atlas.events where 1=1",
