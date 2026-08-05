@@ -18,6 +18,8 @@ import { bigQueryProvider } from "../providers/google/bigquery.server";
 import { cloudStorageProvider } from "../providers/google/storage.server";
 import type { ModelProvider, ObjectStoreProvider, WarehouseProvider } from "../providers/types";
 import { isAllowedModel, isModelPurpose } from "../providers/types";
+import { invalidateBudgetSnapshot, setBudgetSnapshot } from "./enforcement.server";
+
 
 type Sb = { from: (t: string) => any; rpc: (n: string, a: unknown) => any };
 
@@ -60,8 +62,27 @@ export async function writeBudgetSettings(
     const { error } = await supabase.from("cloud_budget_settings").update(patch).eq("id", existing.id);
     if (error) throw new Error(error.message);
   }
+  // New limits must bind immediately, not after the snapshot TTL.
+  invalidateBudgetSnapshot();
   return readBudgetSettings(supabase);
 }
+
+/** Hand the adapters the settings this request already paid to read. */
+export function publishEnforcementSnapshot(
+  rows: CloudIntegrationRow[],
+  settings: CloudBudgetSettings,
+  spend: { spentTodayAud: number; spentThisMonthAud: number },
+): void {
+  const enabled: Partial<Record<CloudServiceKey, boolean>> = {};
+  for (const r of rows) enabled[r.service_key] = Boolean(r.enabled);
+  setBudgetSnapshot({
+    settings,
+    spentTodayAud: spend.spentTodayAud,
+    spentThisMonthAud: spend.spentThisMonthAud,
+    enabled,
+  });
+}
+
 
 // ------------------------------------------------------------ integrations
 
@@ -302,8 +323,11 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
 
   const settings = await readBudgetSettings(supabase);
   const spend = await readSpendRollup(supabase);
+  publishEnforcementSnapshot(rows, settings, spend);
   const inputTokens = estimateTokens(input.systemInstruction + input.userContent);
   const estimatedAud = estimateVertexCostAud(input.model, inputTokens, input.maxOutputTokens);
+
+
 
   const assessment = assessSpend(
     {
@@ -338,7 +362,9 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
       ...(input.responseSchema ? { responseSchema: input.responseSchema } : {}),
       attribution: input.attribution,
       costCeilingAud: settings.vertex_per_request_ceiling_aud,
+      ...(input.approvedByHuman !== undefined ? { approvedByHuman: input.approvedByHuman } : {}),
       timeoutMs: 60_000,
+
       retry: { attempts: 1, backoffMs: 500 },
     });
     await recordUsage(supabase, {
@@ -376,6 +402,8 @@ export async function runGovernedQuery(
   if (!row?.enabled) throw new Error("BigQuery is not enabled in the Atlas cloud console.");
   const settings = await readBudgetSettings(supabase);
   if (settings.emergency_disable) throw new Error("Emergency disable switch is on.");
+  publishEnforcementSnapshot(rows, settings, await readSpendRollup(supabase));
+
 
   try {
     const result = await bigQueryProvider.query({
@@ -448,7 +476,10 @@ export async function setIntegrationEnabled(
     checked_by: actorUserId,
   });
 
+  // A kill switch must bind on the very next call.
+  invalidateBudgetSnapshot();
   return data as CloudIntegrationRow;
+
 }
 
 export interface ModelTestOutcome {

@@ -8,6 +8,8 @@ import { redactedExcerpt } from "../../redaction";
 import { accessToken, projectId } from "./auth.server";
 import { HEALTH_CHECK_SQL } from "../../bigquery-schema";
 import type { WarehouseProvider, WarehouseQuery, WarehouseResult } from "../types";
+import { enforceWarehouseQuery, noteSpend } from "../../lib/enforcement.server";
+
 
 const SERVICE = "bigquery";
 /** Pessimistic AUD per TiB scanned (list is ~USD 6.25/TiB). */
@@ -51,6 +53,13 @@ export const bigQueryProvider: WarehouseProvider = {
 
   async query(q: WarehouseQuery): Promise<WarehouseResult> {
     assertReadOnly(q.sql);
+    // Runtime governance: the live settings clamp the byte ceiling and can
+    // refuse the query outright, whatever the caller asked for.
+    const { maxBytesBilled } = await enforceWarehouseQuery({
+      requestedMaxBytesBilled: q.maxBytesBilled,
+      dryRun: Boolean(q.dryRun),
+      worstCaseAud: estimateBigQueryCostAud(q.maxBytesBilled),
+    });
     const token = await accessToken();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), q.timeoutMs);
@@ -64,12 +73,13 @@ export const bigQueryProvider: WarehouseProvider = {
             query: q.sql,
             useLegacySql: false,
             dryRun: q.dryRun ?? false,
-            maximumBytesBilled: String(q.maxBytesBilled),
+            maximumBytesBilled: String(maxBytesBilled),
             timeoutMs: Math.min(q.timeoutMs, 30_000),
           }),
           signal: controller.signal,
         },
       );
+
       if (!res.ok) {
         const text = await res.text();
         throw cloudError(classifyGoogleFailure(res.status, text), "response", SERVICE, {
@@ -79,12 +89,15 @@ export const bigQueryProvider: WarehouseProvider = {
       }
       const json = (await res.json()) as QueryResponse;
       const bytes = Number(json.totalBytesProcessed ?? 0);
+      const estimatedCostAud = estimateBigQueryCostAud(bytes);
+      if (!q.dryRun) noteSpend(estimatedCostAud);
       return {
         rows: q.dryRun ? [] : shapeRows(json),
         bytesProcessed: bytes,
-        estimatedCostAud: estimateBigQueryCostAud(bytes),
+        estimatedCostAud,
         dryRun: Boolean(q.dryRun),
       };
+
     } catch (e) {
       if (e instanceof Error && e.name === "AbortError") {
         throw cloudError("timeout", "request", SERVICE, { providerMessage: `Aborted after ${q.timeoutMs}ms` });

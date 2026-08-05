@@ -11,6 +11,8 @@ import type {
   StructuredModelRequest, StructuredModelResponse,
 } from "../types";
 import { isAllowedModel } from "../types";
+import { enforceModelCall, noteSpend } from "../../lib/enforcement.server";
+
 
 const SERVICE = "vertex_ai";
 
@@ -88,6 +90,15 @@ export const vertexProvider: ModelProvider = {
       });
     }
 
+    // Runtime governance: the live budget settings decide, not the caller.
+    await enforceModelCall({
+      service: "vertex_ai",
+      model: req.model,
+      estimatedAud: worstCase,
+      ...(req.approvedByHuman !== undefined ? { approvedByHuman: req.approvedByHuman } : {}),
+    });
+
+
     const body: Record<string, unknown> = {
       systemInstruction: { parts: [{ text: req.systemInstruction }] },
       contents: [{ role: "user", parts: [{ text: req.userContent }] }],
@@ -152,7 +163,9 @@ export const vertexProvider: ModelProvider = {
       }
     }
 
+    noteSpend(usage.estimatedCostAud);
     return { text, parsed, usage };
+
   },
 
   async generateEmbeddings(req: EmbeddingRequest): Promise<EmbeddingResponse> {
@@ -168,7 +181,14 @@ export const vertexProvider: ModelProvider = {
         providerMessage: `Estimated ${cost.toFixed(4)} AUD exceeds the ceiling of ${req.costCeilingAud.toFixed(4)} AUD`,
       });
     }
+    await enforceModelCall({
+      service: "vertex_ai",
+      model: req.model,
+      estimatedAud: cost,
+      ...(req.approvedByHuman !== undefined ? { approvedByHuman: req.approvedByHuman } : {}),
+    });
     const started = Date.now();
+
     const json = (await callVertex(
       endpoint(req.model, "predict"),
       { instances: req.inputs.map((content) => ({ content })) },
@@ -176,7 +196,9 @@ export const vertexProvider: ModelProvider = {
     )) as { predictions?: { embeddings?: { values?: number[] } }[] };
 
     const vectors = (json.predictions ?? []).map((p) => p.embeddings?.values ?? []);
+    noteSpend(cost);
     return {
+
       vectors,
       usage: {
         provider: "google_cloud",

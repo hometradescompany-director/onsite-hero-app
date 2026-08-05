@@ -9,6 +9,8 @@ import { accessToken, projectId } from "./auth.server";
 import { validateUpload, zonePolicy } from "../../storage-layout";
 import type { UploadIntent } from "../../storage-layout";
 import type { ObjectStoreProvider } from "../types";
+import { enforceStorageRead, enforceStorageUpload, noteStoredBytes } from "../../lib/enforcement.server";
+
 
 const SERVICE = "cloud_storage";
 
@@ -32,8 +34,11 @@ export async function uploadObject(
   if (!decision.ok || !decision.objectPath) {
     throw cloudError("upload_rejected", "policy", SERVICE, { providerMessage: decision.errors.join("; ") });
   }
+  // Runtime governance: kill switch and stored-volume ceiling, before any I/O.
+  await enforceStorageUpload(intent.sizeBytes);
   const token = await accessToken();
   const bucket = bucketName();
+
   const url =
     `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o` +
     `?uploadType=media&name=${encodeURIComponent(decision.objectPath)}`;
@@ -50,7 +55,9 @@ export async function uploadObject(
       providerMessage: redactedExcerpt(text),
     });
   }
+  noteStoredBytes(intent.sizeBytes);
   return { objectPath: decision.objectPath, sizeBytes: intent.sizeBytes };
+
 }
 
 export const cloudStorageProvider: ObjectStoreProvider = {
@@ -65,7 +72,9 @@ export const cloudStorageProvider: ObjectStoreProvider = {
     if (objectPath.includes("..")) {
       throw cloudError("permission_denied", "policy", SERVICE, { providerMessage: "Path traversal rejected" });
     }
+    await enforceStorageRead();
     const zone = objectPath.split("/")[0] ?? "tmp";
+
     const max = (() => {
       try {
         return zonePolicy(zone as never).signedUrlSeconds;
