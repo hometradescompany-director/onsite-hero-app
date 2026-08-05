@@ -407,6 +407,118 @@ export async function runGovernedQuery(
   }
 }
 
+/** Human act: switch an integration on or off. Recorded, never inferred. */
+export async function setIntegrationEnabled(
+  supabase: Sb,
+  serviceKey: CloudServiceKey,
+  enabled: boolean,
+  actorUserId: string | null,
+): Promise<CloudIntegrationRow> {
+  const def = getCloudIntegration(serviceKey);
+  if (!def) throw new Error(`Unknown cloud service '${serviceKey}'.`);
+  await ensureIntegrationRows(supabase);
+
+  if (enabled) {
+    const env = envMap(def);
+    const missing = def.requiredEnvVars.filter((n) => !env[n]);
+    if (missing.length > 0) {
+      throw new Error(`Cannot enable ${def.name}: missing configuration (${missing.join(", ")}).`);
+    }
+  }
+
+  const { data, error } = await supabase
+    .from("cloud_integrations")
+    .update({
+      enabled,
+      status: enabled ? "configured" : "disabled",
+      auth_method: serviceKey === "google_maps" ? "connector_gateway" : authMethodInUse(),
+      ...(enabled ? {} : { last_error: null }),
+    })
+    .eq("service_key", serviceKey)
+    .select("*")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+
+  await supabase.from("cloud_health_checks").insert({
+    service_key: serviceKey,
+    ok: enabled,
+    latency_ms: 0,
+    detail: enabled ? "enabled by operator" : "disabled by operator",
+    error_code: enabled ? null : "integration_disabled",
+    checked_by: actorUserId,
+  });
+
+  return data as CloudIntegrationRow;
+}
+
+export interface ModelTestOutcome {
+  text: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  estimatedCostAud: number;
+  latencyMs: number;
+}
+
+/** Test interface: the smallest possible governed model call. */
+export async function runModelTest(
+  supabase: Sb,
+  input: { model: string; prompt: string; structured: boolean },
+  actorUserId: string | null,
+): Promise<ModelTestOutcome> {
+  const schema = {
+    type: "object",
+    properties: {
+      summary: { type: "string" },
+      confidence: { type: "number" },
+    },
+    required: ["summary", "confidence"],
+  } as Record<string, unknown>;
+
+  const result = await invokeGovernedModel(supabase, {
+    model: input.model,
+    purpose: "health_check",
+    systemInstruction:
+      "You are the Atlas connectivity probe. Answer in one short sentence. Contribute no facts of your own.",
+    userContent: input.prompt,
+    maxOutputTokens: 256,
+    ...(input.structured ? { responseSchema: schema } : {}),
+    attribution: { purpose: "health_check", actorUserId },
+  });
+
+  return {
+    text: result.text.slice(0, 2000),
+    model: result.usage.model,
+    inputTokens: result.usage.inputTokensEstimated,
+    outputTokens: result.usage.outputTokens,
+    estimatedCostAud: result.usage.estimatedCostAud,
+    latencyMs: result.usage.latencyMs,
+  };
+}
+
+export interface QueryTestOutcome {
+  rows: string;
+  rowCount: number;
+  bytesProcessed: number;
+  estimatedCostAud: number;
+  dryRun: boolean;
+}
+
+/** Serialisable wrapper: rows are returned as JSON text, never loose unknowns. */
+export async function runGovernedQueryForConsole(
+  supabase: Sb,
+  input: { sql: string; dryRun: boolean; attribution: CloudSpendAttribution },
+): Promise<QueryTestOutcome> {
+  const r = await runGovernedQuery(supabase, input);
+  return {
+    rows: JSON.stringify(r.rows.slice(0, 50)),
+    rowCount: r.rows.length,
+    bytesProcessed: r.bytesProcessed,
+    estimatedCostAud: r.estimatedCostAud,
+    dryRun: r.dryRun,
+  };
+}
+
 function round(n: number, dp = 4): number {
   const f = 10 ** dp;
   return Math.round(n * f) / f;
