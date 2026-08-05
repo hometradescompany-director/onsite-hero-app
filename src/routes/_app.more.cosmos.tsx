@@ -138,6 +138,28 @@ function CosmosPage() {
       />
 
       <div className="px-4 pt-3 pb-8 space-y-4">
+        {/* global address bar — jump to any body by name or ID */}
+        <button
+          onClick={() => setSearchOpen(true)}
+          className="surface flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2.5 text-left text-xs text-muted-foreground hover:text-foreground"
+        >
+          <Search className="h-4 w-4" />
+          <span className="flex-1">Jump to any module, console, domain or registry…</span>
+          <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+            ⌘K
+          </kbd>
+        </button>
+
+        <CosmosSearchPanel
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          universe={map.universe}
+          onJump={(nextPath, node) => {
+            setPath(nextPath.length > 0 ? nextPath : [map.universe]);
+            setSelected(node);
+          }}
+        />
+
         {/* breadcrumb — scale ladder */}
         <div className="flex flex-wrap items-center gap-1 text-xs">
           {path.map((n, i) => (
