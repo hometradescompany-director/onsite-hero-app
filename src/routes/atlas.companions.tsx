@@ -60,14 +60,14 @@ function CompanionsLens() {
           <div className="flex gap-2 pt-1">
             <Link
               to="/atlas/map"
-              search={(prev) => prev}
+              search={(prev: Record<string, unknown>) => prev}
               className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"
             >
               Back to Map
             </Link>
             <Link
               to="/atlas/hub"
-              search={(prev) => prev}
+              search={(prev: Record<string, unknown>) => prev}
               className="rounded-xl gradient-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-glow"
             >
               Back to Hub
