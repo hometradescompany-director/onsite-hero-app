@@ -34,8 +34,11 @@ export async function uploadObject(
   if (!decision.ok || !decision.objectPath) {
     throw cloudError("upload_rejected", "policy", SERVICE, { providerMessage: decision.errors.join("; ") });
   }
+  // Runtime governance: kill switch and stored-volume ceiling, before any I/O.
+  await enforceStorageUpload(intent.sizeBytes);
   const token = await accessToken();
   const bucket = bucketName();
+
   const url =
     `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o` +
     `?uploadType=media&name=${encodeURIComponent(decision.objectPath)}`;
