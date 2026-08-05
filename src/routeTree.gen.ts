@@ -89,6 +89,7 @@ import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
+import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
 import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
@@ -510,6 +511,12 @@ const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
   path: '/more/properties/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicHooksReleaseWavesRoute =
+  ApiPublicHooksReleaseWavesRouteImport.update({
+    id: '/api/public/hooks/release-waves',
+    path: '/api/public/hooks/release-waves',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1CapabilitiesRoute = ApiPublicV1CapabilitiesRouteImport.update({
   id: '/api/public/v1/capabilities',
   path: '/api/public/v1/capabilities',
@@ -663,6 +670,7 @@ export interface FileRoutesByFullPath {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -758,6 +766,7 @@ export interface FileRoutesByTo {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -856,6 +865,7 @@ export interface FileRoutesById {
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -954,6 +964,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/events'
@@ -1049,6 +1060,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/events'
@@ -1146,6 +1158,7 @@ export interface FileRouteTypes {
     | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
+    | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/events'
@@ -1187,6 +1200,7 @@ export interface RootRouteChildren {
   ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
+  ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
   ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
@@ -1756,6 +1770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMorePropertiesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/hooks/release-waves': {
+      id: '/api/public/hooks/release-waves'
+      path: '/api/public/hooks/release-waves'
+      fullPath: '/api/public/hooks/release-waves'
+      preLoaderRoute: typeof ApiPublicHooksReleaseWavesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/capabilities': {
       id: '/api/public/v1/capabilities'
       path: '/api/public/v1/capabilities'
@@ -2062,6 +2083,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
+  ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
   ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
