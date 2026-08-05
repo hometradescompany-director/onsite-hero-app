@@ -8,10 +8,10 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const emitSpy = vi.fn(async () => 1);
+const emitSpy = vi.fn(async (_events: unknown, _options?: unknown) => 1);
 
 vi.mock("@/modules/steward/lib/admin-emit", () => ({
-  adminEmitEvents: (events: unknown, options: unknown) => emitSpy(events as never, options as never),
+  adminEmitEvents: (events: unknown, options: unknown) => emitSpy(events, options),
 }));
 
 vi.mock("../providers/google/auth.server", () => ({
