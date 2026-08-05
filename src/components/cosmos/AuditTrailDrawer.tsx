@@ -80,6 +80,27 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
     { id: "denials", label: "Denied", count: data?.counts.denials ?? 0 },
   ];
 
+  const exportable = (data?.access.length ?? 0) + (data?.grants.length ?? 0) + (data?.denials.length ?? 0) > 0;
+
+  const runExport = (format: AuditExportFormat) => {
+    if (!data) return;
+    const result = downloadAuditExport(
+      {
+        node: { id: node.id, label: node.label },
+        scope,
+        sinceHours: hours,
+        capturedAt: data.capturedAt,
+        access,
+        grants: data.grants,
+        denials: data.denials,
+      },
+      format,
+    );
+    if (result.ok) toast.success(`Exported ${result.filename}`);
+    else toast.error(result.reason);
+  };
+
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button
