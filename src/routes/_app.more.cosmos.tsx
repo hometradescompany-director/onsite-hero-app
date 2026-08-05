@@ -88,15 +88,31 @@ function CosmosPage() {
   const map = useMemo(() => buildCosmos(), []);
   const [path, setPath] = useState<CosmosNode[]>([map.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
+  const [layer, setLayer] = useState<CosmosLayer>("none");
 
   const focus = path[path.length - 1];
   const survey = useMemo(() => surveyCosmos(focus), [focus]);
+
+  const fetchTelemetry = useServerFn(getCosmosTelemetry);
+  const telemetryQuery = useQuery({
+    queryKey: ["cosmos", "telemetry"],
+    queryFn: () => fetchTelemetry(),
+    enabled: layer !== "none",
+    staleTime: 60_000,
+  });
+  const telemetry = telemetryQuery.data ?? EMPTY_TELEMETRY;
+
+  const health = useMemo(() => {
+    if (layer === "none") return null;
+    return computeCosmosHealth(focus, layer, telemetry);
+  }, [focus, layer, telemetry]);
 
   const descend = (node: CosmosNode) => {
     if (node.children.length === 0) return;
     setPath((p) => [...p, node]);
     setSelected(null);
   };
+
 
   return (
     <div>
