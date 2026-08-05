@@ -214,6 +214,18 @@ export async function recordUsage(supabase: Sb, u: UsageRecord): Promise<void> {
     success: u.success,
     error_code: u.error_code ?? null,
   });
+  // The usage table is the ledger; the spine is how every other registry
+  // learns that Atlas spent — or refused to spend — on its behalf.
+  await emitCallOutcome({
+    serviceKey: u.service_key,
+    purpose: u.purpose,
+    model: u.model ?? null,
+    estimatedCostAud: u.estimated_cost_aud,
+    success: u.success,
+    errorCode: u.error_code ?? null,
+    actorUserId: u.attribution.actorUserId ?? null,
+    missionId: u.attribution.missionId ?? null,
+  });
 }
 
 // ------------------------------------------------------------ health check
