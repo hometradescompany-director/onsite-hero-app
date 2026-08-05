@@ -112,6 +112,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
+      { to: "/more/hall", label: "Hall Manager", desc: "Companion register · continuity numbers · held identities · culture waves", icon: Users },
       { to: "/more/steward-research", label: "Steward Research", desc: "Missions · boundaries · evidence · promotion candidates", icon: Network },
       { to: "/more/steward-induction", label: "Steward Indoctrination", desc: "Threshold ritual · readiness · oath · standing", icon: Award },
       { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
