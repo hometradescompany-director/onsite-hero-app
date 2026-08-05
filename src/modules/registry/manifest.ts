@@ -364,7 +364,6 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
       emits: ["backup.created","backup.restored","backup.verified"],
       subscribes: [], audit: "self" }),
 
-  // ---------- Planned ----------
   // ---------- Cloud (live) ----------
   live("cloud_integration", "Cloud Integrations", "strategy",
     "External cloud services adapted into Atlas: posture, credential presence, health and enablement. Google Cloud is an adapter, never a dependency.",
