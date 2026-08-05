@@ -19,6 +19,9 @@ import { cloudStorageProvider } from "../providers/google/storage.server";
 import type { ModelProvider, ObjectStoreProvider, WarehouseProvider } from "../providers/types";
 import { isAllowedModel, isModelPurpose } from "../providers/types";
 import { invalidateBudgetSnapshot, setBudgetSnapshot } from "./enforcement.server";
+import {
+  emitBudgetUpdated, emitCallOutcome, emitIntegrationTested, emitIntegrationToggled,
+} from "./cloud-events.server";
 
 
 type Sb = { from: (t: string) => any; rpc: (n: string, a: unknown) => any };
@@ -52,6 +55,7 @@ export async function readBudgetSettings(supabase: Sb): Promise<CloudBudgetSetti
 export async function writeBudgetSettings(
   supabase: Sb,
   patch: Partial<CloudBudgetSettings>,
+  actorUserId: string | null = null,
 ): Promise<CloudBudgetSettings> {
   const errors = validateBudgetSettings(patch);
   if (errors.length > 0) throw new Error(errors.join(" "));
@@ -64,6 +68,7 @@ export async function writeBudgetSettings(
   }
   // New limits must bind immediately, not after the snapshot TTL.
   invalidateBudgetSnapshot();
+  await emitBudgetUpdated(Object.keys(patch), actorUserId);
   return readBudgetSettings(supabase);
 }
 
@@ -209,6 +214,18 @@ export async function recordUsage(supabase: Sb, u: UsageRecord): Promise<void> {
     success: u.success,
     error_code: u.error_code ?? null,
   });
+  // The usage table is the ledger; the spine is how every other registry
+  // learns that Atlas spent — or refused to spend — on its behalf.
+  await emitCallOutcome({
+    serviceKey: u.service_key,
+    purpose: u.purpose,
+    model: u.model ?? null,
+    estimatedCostAud: u.estimated_cost_aud,
+    success: u.success,
+    errorCode: u.error_code ?? null,
+    actorUserId: u.attribution.actorUserId ?? null,
+    missionId: u.attribution.missionId ?? null,
+  });
 }
 
 // ------------------------------------------------------------ health check
@@ -289,6 +306,7 @@ export async function runHealthCheck(
     })
     .eq("service_key", serviceKey);
 
+  await emitIntegrationTested(serviceKey, outcome, actorUserId);
   return outcome;
 }
 
@@ -478,7 +496,9 @@ export async function setIntegrationEnabled(
 
   // A kill switch must bind on the very next call.
   invalidateBudgetSnapshot();
+  await emitIntegrationToggled(serviceKey, enabled, actorUserId);
   return data as CloudIntegrationRow;
+
 
 }
 
