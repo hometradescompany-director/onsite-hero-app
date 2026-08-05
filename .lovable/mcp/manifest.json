@@ -786,6 +786,80 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "generate_quote_pdf",
+        "title": "Generate quote PDF",
+        "description": "Render a quote to a PDF using the standard quote template (line items, totals, inclusions, conditions, warranty). Returns a signed download URL and, optionally, the PDF bytes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "quote_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Quote to render."
+            },
+            "include_base64": {
+              "description": "Also return the PDF bytes as base64 (default false; the download URL is usually enough).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "quote_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice_pdf",
+        "title": "Generate invoice PDF",
+        "description": "Render a tax invoice to a PDF using the standard invoice template (line items from the originating quote, GST, deposit and balance due). Returns a signed download URL and, optionally, the PDF bytes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Invoice to render."
+            },
+            "include_base64": {
+              "description": "Also return the PDF bytes as base64 (default false; the download URL is usually enough).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }
