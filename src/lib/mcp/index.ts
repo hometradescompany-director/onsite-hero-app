@@ -1,5 +1,7 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import createLeadTool from "./tools/create-lead";
+import generateInvoicePdfTool from "./tools/generate-invoice-pdf";
+import generateQuotePdfTool from "./tools/generate-quote-pdf";
 import getCosmosTelemetryTool from "./tools/get-cosmos-telemetry";
 import getEventStreamSummaryTool from "./tools/get-event-stream-summary";
 import getJobPhotoTool from "./tools/get-job-photo";
@@ -30,7 +32,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, upload job photos, update job status and record invoice deposits (staff only). " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, upload job photos, update job status, record invoice deposits (staff only) and render quote/invoice PDFs from the standard templates. " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -56,6 +58,8 @@ export default defineMcp({
     createLeadTool,
     updateJobStatusTool,
     recordInvoiceDepositTool,
+    generateQuotePdfTool,
+    generateInvoicePdfTool,
   ],
 
 });
