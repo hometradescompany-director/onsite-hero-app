@@ -52,6 +52,7 @@ export async function readBudgetSettings(supabase: Sb): Promise<CloudBudgetSetti
 export async function writeBudgetSettings(
   supabase: Sb,
   patch: Partial<CloudBudgetSettings>,
+  actorUserId: string | null = null,
 ): Promise<CloudBudgetSettings> {
   const errors = validateBudgetSettings(patch);
   if (errors.length > 0) throw new Error(errors.join(" "));
@@ -64,6 +65,7 @@ export async function writeBudgetSettings(
   }
   // New limits must bind immediately, not after the snapshot TTL.
   invalidateBudgetSnapshot();
+  await emitBudgetUpdated(Object.keys(patch), actorUserId);
   return readBudgetSettings(supabase);
 }
 
