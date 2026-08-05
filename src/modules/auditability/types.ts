@@ -34,30 +34,111 @@ export const LEVEL_SCALE: Record<AuditableLevel, number> = {
 };
 
 /**
+ * Epistemic status of a returned fact.
+ *
+ * - `observed`   — read directly from a source of truth.
+ * - `inferred`   — derived from observed facts by a declared rule.
+ * - `expected`   — asserted by declaration or policy, not yet witnessed.
+ * - `unobserved` — no reachable source; the absence itself is the fact.
+ *
+ * These four are never collapsed. Representation may style them differently
+ * but must not merge them (C16 representation envelope).
+ */
+export type ObservabilityState = "observed" | "inferred" | "expected" | "unobserved";
+
+export const OBSERVABILITY_STATES: ReadonlyArray<ObservabilityState> = [
+  "observed",
+  "inferred",
+  "expected",
+  "unobserved",
+];
+
+export const OBSERVABILITY_LABEL: Record<ObservabilityState, string> = {
+  observed: "Observed",
+  inferred: "Inferred",
+  expected: "Expected",
+  unobserved: "Unobserved",
+};
+
+/**
+ * The epistemic standing carried by every returned fact: what kind of knowing
+ * it is, where it came from, and how strongly it is held.
+ */
+export interface EpistemicStanding {
+  observability: ObservabilityState;
+  /** Source of the claim, e.g. "system_events", "derived:edge_direction". */
+  provenance: string;
+  /** 0..1 when quantified, null when the source does not quantify it. */
+  confidence: number | null;
+  /** Required when observability is `unobserved`; optional otherwise. */
+  reason?: string;
+}
+
+export function standing(
+  observability: ObservabilityState,
+  provenance: string,
+  confidence: number | null = null,
+  reason?: string,
+): EpistemicStanding {
+  return { observability, provenance, confidence, ...(reason ? { reason } : {}) };
+}
+
+/**
  * A field that has not been observed yet. Never fabricate a value —
  * representation must declare its own boundaries.
  */
 export interface Unobserved {
   observed: false;
+  state: "unobserved";
   reason: string;
 }
 
-export type Observed<T> = { observed: true; value: T } | Unobserved;
+export type Observed<T> =
+  | {
+      observed: true;
+      /** Never "unobserved" on this arm — a present value is one of the other three. */
+      state: Exclude<ObservabilityState, "unobserved">;
+      value: T;
+      /** Why the value carries that state, when it is not directly observed. */
+      reason?: string;
+    }
+  | Unobserved;
 
 export function observed<T>(value: T): Observed<T> {
-  return { observed: true, value };
+  return { observed: true, state: "observed", value };
+}
+
+export function inferred<T>(value: T, reason: string): Observed<T> {
+  return { observed: true, state: "inferred", value, reason };
+}
+
+export function expected<T>(value: T, reason: string): Observed<T> {
+  return { observed: true, state: "expected", value, reason };
 }
 
 export function unobserved(reason: string): Unobserved {
-  return { observed: false, reason };
+  return { observed: false, state: "unobserved", reason };
 }
 
 export function valueOf<T>(o: Observed<T>, fallback: T): T {
   return o.observed ? o.value : fallback;
 }
 
+/** How much a field's epistemic state counts toward audit completeness. */
+export const OBSERVABILITY_WEIGHT: Record<ObservabilityState, number> = {
+  observed: 1,
+  inferred: 0.66,
+  expected: 0.33,
+  unobserved: 0,
+};
+
+/** Every returned fact declares its own standing. */
+export interface AuditFact {
+  standing: EpistemicStanding;
+}
+
 /** One thing that happened to this body. */
-export interface AuditEventEntry {
+export interface AuditEventEntry extends AuditFact {
   id: string;
   name: string;
   pillar: string;
@@ -66,7 +147,7 @@ export interface AuditEventEntry {
 }
 
 /** One binding this body holds, and since when. */
-export interface AuditEdgeEntry {
+export interface AuditEdgeEntry extends AuditFact {
   id: string;
   relation: string;
   direction: "outbound" | "inbound";
@@ -76,7 +157,7 @@ export interface AuditEdgeEntry {
 }
 
 /** Where a fact about this body came from. */
-export interface AuditProvenanceEntry {
+export interface AuditProvenanceEntry extends AuditFact {
   id: string;
   source: string;
   sourceRef: string | null;
@@ -85,7 +166,7 @@ export interface AuditProvenanceEntry {
 }
 
 /** Inward spiral: origin, provenance, inherited constraints. */
-export interface AuditOrigin {
+export interface AuditOrigin extends AuditFact {
   kind: string;
   id: string;
   label: string;
@@ -94,12 +175,17 @@ export interface AuditOrigin {
 }
 
 /** Outward spiral: consequence, emitted effects, downstream obligations. */
-export interface AuditConsequence {
+export interface AuditConsequence extends AuditFact {
   /** An event name pattern or a downstream body. */
   target: string;
   label: string;
   reason: string;
 }
+
+/** Inputs may omit standing; the contract fills it before it is returned. */
+export type FactInput<T extends AuditFact> = Omit<T, "standing"> & {
+  standing?: EpistemicStanding;
+};
 
 /**
  * The single shape every level answers with. Composed from existing sources
