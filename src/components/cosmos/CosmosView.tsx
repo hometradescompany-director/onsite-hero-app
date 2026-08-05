@@ -213,10 +213,14 @@ export function CosmosView({ map, path, onDescend, onSelect, selectedId }: Cosmo
           {bodies.map((b) => {
             const selected = b.node.id === selectedId;
             const hasChildren = b.node.children.length > 0;
+            const health = layer === "none" ? undefined : healthByNodeId?.get(b.node.id);
+            const tone = health ? SEVERITY_FILL[health.severity] : "fill-primary";
+            const stroke = health ? SEVERITY_STROKE[health.severity] : "stroke-primary";
+            const halo = health ? 6 + health.intensity * 22 : 0;
             return (
               <g
                 key={b.node.id}
-                opacity={LIGHT_OPACITY[b.node.luminosity]}
+                opacity={layer === "none" ? LIGHT_OPACITY[b.node.luminosity] : 1}
                 className="cursor-pointer"
                 onPointerUp={(e) => {
                   e.stopPropagation();
@@ -225,6 +229,17 @@ export function CosmosView({ map, path, onDescend, onSelect, selectedId }: Cosmo
                 }}
                 onDoubleClick={() => hasChildren && onDescend(b.node)}
               >
+                {/* overlay halo — intensity of the active layer */}
+                {health && halo > 0 && (
+                  <circle
+                    cx={b.x}
+                    cy={b.y}
+                    r={b.r + halo}
+                    className={`fill-none ${stroke}`}
+                    strokeOpacity={0.18 + health.intensity * 0.35}
+                    strokeWidth={halo * 0.55}
+                  />
+                )}
                 {selected && (
                   <circle
                     cx={b.x}
@@ -234,7 +249,7 @@ export function CosmosView({ map, path, onDescend, onSelect, selectedId }: Cosmo
                     strokeWidth={1.5}
                   />
                 )}
-                {b.node.luminosity === "dark" ? (
+                {b.node.luminosity === "dark" && layer === "none" ? (
                   <circle
                     cx={b.x}
                     cy={b.y}
@@ -244,7 +259,7 @@ export function CosmosView({ map, path, onDescend, onSelect, selectedId }: Cosmo
                     strokeWidth={1}
                   />
                 ) : (
-                  <circle cx={b.x} cy={b.y} r={b.r} className="fill-primary" />
+                  <circle cx={b.x} cy={b.y} r={b.r} className={tone} />
                 )}
 
                 {/* moons */}
@@ -254,17 +269,30 @@ export function CosmosView({ map, path, onDescend, onSelect, selectedId }: Cosmo
                   .map((moon, i, arr) => {
                     const a = (i / arr.length) * Math.PI * 2;
                     const mr = b.r + 14;
+                    const mh = layer === "none" ? undefined : healthByNodeId?.get(moon.id);
                     return (
                       <circle
                         key={moon.id}
                         cx={b.x + Math.cos(a) * mr}
                         cy={b.y + Math.sin(a) * mr * 0.8}
-                        r={2.6}
-                        className="fill-foreground"
-                        opacity={LIGHT_OPACITY[moon.luminosity]}
+                        r={mh ? 3.4 : 2.6}
+                        className={mh ? SEVERITY_FILL[mh.severity] : "fill-foreground"}
+                        opacity={layer === "none" ? LIGHT_OPACITY[moon.luminosity] : 1}
                       />
                     );
                   })}
+
+                {health && (
+                  <text
+                    x={b.x}
+                    y={b.y + b.r + 38}
+                    textAnchor="middle"
+                    className="fill-muted-foreground text-[9px]"
+                  >
+                    {health.label}
+                  </text>
+                )}
+
 
                 <text
                   x={b.x}
