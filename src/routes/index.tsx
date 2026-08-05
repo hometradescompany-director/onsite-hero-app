@@ -1,36 +1,138 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Compass, LayoutGrid, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HTC Hub — Mobile-first CRM for residential trades" },
-      { name: "description", content: "Manage residential maintenance and renovation jobs, quotes, invoices and customer communication from one mobile-friendly app." },
-      { property: "og:title", content: "HTC Hub — Mobile-first CRM for residential trades" },
-      { property: "og:description", content: "Jobs, quotes, invoices and customer communication in one connected operating system for residential trades." },
+      { title: "Atlas — the operating system for continuity" },
+      {
+        name: "description",
+        content:
+          "Atlas is an event-driven operating system for residential construction: a living map of properties, projects, people and knowledge rather than a collection of forms.",
+      },
+      { property: "og:title", content: "Atlas — the operating system for continuity" },
+      {
+        property: "og:description",
+        content: "A navigable map of your systems. Operations, intelligence and stewardship in one spine.",
+      },
       { property: "og:url", content: "/" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
   component: IndexPage,
 });
 
+const LENSES = [
+  {
+    icon: Compass,
+    title: "Map",
+    body: "Every domain, console, module and registry as a real body in space. Descend until you reach the thing itself.",
+  },
+  {
+    icon: LayoutGrid,
+    title: "Hub",
+    body: "Live operations: today's work, the schedule, what needs attention and what money is moving.",
+  },
+  {
+    icon: Sparkles,
+    title: "Companions",
+    body: "The interpretive layer — how Atlas advises, challenges and keeps knowledge from dying with the individual.",
+  },
+];
+
 function IndexPage() {
-  const nav = useNavigate();
   const { user, loading, isStaff, isCustomer } = useAuth();
 
-  useEffect(() => {
-    if (loading) return;
-    if (!user) { nav({ to: "/login" }); return; }
-    if (isStaff) { nav({ to: "/dashboard" }); return; }
-    if (isCustomer) { nav({ to: "/portal" }); return; }
-    nav({ to: "/login" });
-  }, [user, loading, isStaff, isCustomer, nav]);
+  const primary = !user
+    ? { to: "/login" as const, label: "Sign in to Atlas" }
+    : isStaff
+      ? { to: "/atlas/hub" as const, label: "Enter Atlas" }
+      : isCustomer
+        ? { to: "/portal" as const, label: "Open your portal" }
+        : { to: "/login" as const, label: "Sign in" };
 
   return (
-    <div className="min-h-screen grid place-items-center bg-background">
-      <div className="text-sm text-muted-foreground">Loading…</div>
+    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      {/* Ambient field — soft light, depth, no imagery dependency */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[140px]" />
+        <div className="absolute bottom-[-18rem] right-[-10rem] h-[34rem] w-[34rem] rounded-full bg-accent/20 blur-[130px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,transparent_0%,hsl(var(--background)/0.85)_75%)]" />
+      </div>
+
+      <header className="relative z-10 safe-top">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+          <span className="text-sm font-semibold tracking-[0.28em] uppercase">Atlas</span>
+          <Link
+            to={primary.to}
+            className="rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
+          >
+            {loading ? "…" : primary.label}
+          </Link>
+        </div>
+      </header>
+
+      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-24">
+        <section className="pt-10 md:pt-20">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+            Procedural operating system
+          </p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
+            An atlas is a navigable collection of maps.
+            <span className="block text-muted-foreground">So is your business.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+            Atlas models reality as relationships and events, not screens and spreadsheets.
+            Properties carry their own history. Knowledge outlives the person who earned it.
+            The interface is a living map of the systems you already run.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              to={primary.to}
+              className="group inline-flex items-center gap-2 rounded-xl gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition active:scale-[0.98]"
+            >
+              {loading ? "Loading…" : primary.label}
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              to="/explore/tree"
+              className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
+            >
+              Explore the projection tree
+            </Link>
+          </div>
+        </section>
+
+        <section className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3">
+          {LENSES.map((l) => {
+            const Icon = l.icon;
+            return (
+              <article
+                key={l.title}
+                className="glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
+              >
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h2 className="mt-4 text-base font-semibold">{l.title}</h2>
+                <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">{l.body}</p>
+              </article>
+            );
+          })}
+        </section>
+
+        <section className="mt-16 rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-xl md:mt-24">
+          <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">The principle</p>
+          <p className="mt-3 max-w-2xl text-lg leading-snug md:text-xl">
+            Relationships before objects. Events before state. Knowledge preserved rather than lost.
+            One job, one apprentice, one property, one generation at a time.
+          </p>
+        </section>
+      </main>
     </div>
   );
 }
