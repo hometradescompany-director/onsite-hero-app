@@ -1,0 +1,35 @@
+// Atlas Cloud — public barrel.
+// Server-only modules (*.server.ts) are deliberately NOT re-exported here.
+export * from "./types";
+export * from "./errors";
+export * from "./redaction";
+export * from "./budgets";
+export {
+  CLOUD_INTEGRATIONS, getCloudIntegration, allRequiredApis, setupProgress,
+} from "./manifest";
+export {
+  BIGQUERY_ARCHITECTURE, bqDataset, personalFields, HEALTH_CHECK_SQL,
+} from "./bigquery-schema";
+export type { BqDataset, BqTable, BqField, BqType } from "./bigquery-schema";
+export {
+  STORAGE_ZONES, zonePolicy, objectPath, validateUpload, lifecycleRules,
+} from "./storage-layout";
+export type {
+  StorageZone, ZonePolicy, UploadIntent, UploadDecision, ObjectMetadata,
+} from "./storage-layout";
+export {
+  SERVICE_BOUNDARIES, serviceBoundary, guardDeployment, deployCommand,
+} from "./cloudrun";
+export type { ServiceBoundary, ServiceBoundaryKey, DeploymentGuardResult } from "./cloudrun";
+export {
+  MODEL_PURPOSES, ALLOWED_MODELS, isModelPurpose, isAllowedModel,
+} from "./providers/types";
+export type {
+  ModelProvider, WarehouseProvider, ObjectStoreProvider, ModelPurpose,
+  StructuredModelRequest, StructuredModelResponse, ModelUsage,
+  WarehouseQuery, WarehouseResult,
+} from "./providers/types";
+export {
+  getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
+  testCloudIntegration, testCloudModelCall, testCloudQuery,
+} from "./lib/cloud.functions";
