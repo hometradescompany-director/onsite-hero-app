@@ -41,39 +41,63 @@ intentional boundary instead.
 
 ## How it will be built
 
-1. **Add a read-shape dimension to the generator.** `generatePureRead` gains a shape
-   picker (`simple`, `cte`, `multi_cte`, `set_op`, `windowed`) built from the existing
-   column/table/tail pools, so every fuzz iteration can emit any of the shapes. The
-   independent oracle check stays exactly where it is: any generated read that trips
-   `containsWriteVerb` is still discarded and regenerated, so accidental concatenation
-   can never be scored as a false positive.
+1. **Add a read-shape dimension to the generator, valid by construction.**
+   `generatePureRead` gains a shape picker (`simple`, `cte`, `multi_cte`, `set_op`,
+   `windowed`). Each shape is assembled from typed fragments rather than string
+   concatenation, so the output is always valid BigQuery Standard SQL:
+   - set-operation branches are generated from one shared column list, so both
+     branches have identical arity and compatible types;
+   - `ORDER BY` / `LIMIT` are only emitted at the outer statement level (never
+     inside a `UNION` branch), and `OFFSET` only ever follows a `LIMIT`;
+   - window functions appear only in the select list, never in `WHERE`;
+   - `HAVING` is only emitted when a `GROUP BY` is present, and grouped queries
+     only select grouping keys or aggregates;
+   - `WITH` clauses always define every CTE they reference, before use.
+   The independent oracle stays: any generated read that trips `containsWriteVerb`
+   is discarded and regenerated, so accidental concatenation can never be scored
+   as a false positive.
 
-2. **Add a fixed named corpus.** Randomised shapes prove breadth but produce unstable
-   failure names. Alongside them, a table-driven `it.each` runs a hand-written list of
-   ~20 named queries ("single CTE", "two CTEs, one reused", "UNION ALL with ORDER BY
-   and LIMIT", "LIMIT with OFFSET", "window function over partition", "GROUP BY with
-   HAVING", "column named created_at", "CTE named updates", …). Each asserts
-   `assertReadOnly` does not throw, so a regression names the exact pattern that broke.
+2. **Guarantee family coverage in every run.** Shape selection is not left to
+   chance. The per-iteration shape is chosen by round-robin over the family list
+   offset by a seeded draw, so with the default `READ_ONLY_FUZZ_CASES` every
+   family is generated at least once (and the suite asserts that afterwards:
+   each family's count must be > 0). The seeded `mulberry32` stream still drives
+   all content choices, so `READ_ONLY_FUZZ_SEED` reproduces a run exactly.
 
-3. **Add a documented-boundary test.** A small `it.each` asserting the three shapes
-   above *are* refused, with a comment explaining this is intentional conservatism, so
-   nobody "fixes" it by loosening the regex without a deliberate decision.
+3. **Report per-family counts in diagnostics.** The failure header gains a
+   `families` line listing generation counts per shape
+   (`simple=… cte=… multi_cte=… set_op=… windowed=…`) plus the failing case's own
+   family, so a red run says immediately which shape family broke and how much of
+   the corpus each family contributed.
 
-4. **Extend the negative control.** The existing "a pure read does reach governance,
-   auth and fetch" test currently uses a simple `SELECT`. It will be parameterised over
-   one query per shape family, proving a CTE and a UNION query reach
-   `enforceWarehouseQuery`, `accessToken` and `fetch` rather than being short-circuited.
+4. **Add a fixed named corpus.** Alongside the randomised shapes, a table-driven
+   `it.each` runs ~20 hand-written named queries ("single CTE", "two CTEs, one
+   reused", "UNION ALL with ORDER BY and LIMIT", "LIMIT with OFFSET", "window
+   function over partition", "GROUP BY with HAVING", "column named created_at",
+   "CTE named updates", …). Each asserts `assertReadOnly` does not throw, so a
+   regression names the exact pattern that broke.
 
-5. **Verify.** Run the suite at default scale, then a deep pass with
-   `READ_ONLY_FUZZ_CASES=5000`, then the full cloud suite against its coverage gate,
-   then `tsgo --noEmit`.
+5. **Add a documented-boundary test.** A small `it.each` asserting the three
+   shapes above *are* refused, with a comment explaining this is intentional
+   conservatism. These refusals are not weakened and the production guard is not
+   touched.
+
+6. **Extend the negative control.** The existing "a pure read does reach
+   governance, auth and fetch" test is parameterised over one query per shape
+   family, proving a CTE and a UNION query reach `enforceWarehouseQuery`,
+   `accessToken` and `fetch` rather than being short-circuited.
+
+7. **Verify.** Run the suite at default scale, then a deep pass with
+   `READ_ONLY_FUZZ_CASES=5000`, then the full cloud suite against its coverage
+   gate, then `tsgo --noEmit`.
 
 ## Technical notes
 
 - Single file touched: `src/modules/cloud/providers/read-only-fuzz.test.ts`. No
-  production code changes — the guard in `bigquery.server.ts` is not modified.
-- Determinism is preserved: shape selection draws from the same seeded `mulberry32`
-  stream, so `READ_ONLY_FUZZ_SEED` still reproduces a run exactly.
+  production code changes — the guard in `bigquery.server.ts` is not modified,
+  and the three conservative refusals stay refused.
+- Determinism is preserved: shape selection and content both derive from the same
+  seeded stream, so `READ_ONLY_FUZZ_SEED` still reproduces a run exactly.
 - No new registration needed; the file is already listed in the cloud coverage gate.
 - Fixed-corpus cases run unconditionally and do not consume fuzz iterations, so the
   `READ_ONLY_FUZZ_CASES` budget still means what it means today.
