@@ -1,9 +1,50 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ChevronRight, Compass, ExternalLink } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  Activity,
+  ChevronRight,
+  Compass,
+  ExternalLink,
+  HeartPulse,
+  Hourglass,
+  Layers,
+} from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
-import { buildCosmos, surveyCosmos, type CosmosNode } from "@/modules/cosmos";
+import {
+  buildCosmos,
+  computeCosmosHealth,
+  surveyCosmos,
+  EMPTY_TELEMETRY,
+  SEVERITY_LABEL,
+  type CosmosLayer,
+  type CosmosNode,
+  type HealthSeverity,
+} from "@/modules/cosmos";
+import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
+
+const LAYERS: Array<{
+  id: CosmosLayer;
+  label: string;
+  icon: typeof Layers;
+  hint: string;
+}> = [
+  { id: "none", label: "Structure", icon: Layers, hint: "Pure projection — luminosity only." },
+  { id: "decay", label: "Decay", icon: Hourglass, hint: "Time since each registry last emitted, against its declared cadence." },
+  { id: "liveness", label: "Liveness", icon: HeartPulse, hint: "Declared status against observed evidence, including device heartbeat." },
+  { id: "throughput", label: "Throughput", icon: Activity, hint: "Event volume observed in the last 7 days." },
+];
+
+const SEVERITY_DOT: Record<HealthSeverity, string> = {
+  ok: "bg-success",
+  watch: "bg-info",
+  warn: "bg-warning",
+  critical: "bg-destructive",
+  unknown: "bg-muted-foreground",
+};
+
 
 export const Route = createFileRoute("/_app/more/cosmos")({
   component: CosmosPage,
@@ -47,15 +88,31 @@ function CosmosPage() {
   const map = useMemo(() => buildCosmos(), []);
   const [path, setPath] = useState<CosmosNode[]>([map.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
+  const [layer, setLayer] = useState<CosmosLayer>("none");
 
   const focus = path[path.length - 1];
   const survey = useMemo(() => surveyCosmos(focus), [focus]);
+
+  const fetchTelemetry = useServerFn(getCosmosTelemetry);
+  const telemetryQuery = useQuery({
+    queryKey: ["cosmos", "telemetry"],
+    queryFn: () => fetchTelemetry(),
+    enabled: layer !== "none",
+    staleTime: 60_000,
+  });
+  const telemetry = telemetryQuery.data ?? EMPTY_TELEMETRY;
+
+  const health = useMemo(() => {
+    if (layer === "none") return null;
+    return computeCosmosHealth(focus, layer, telemetry);
+  }, [focus, layer, telemetry]);
 
   const descend = (node: CosmosNode) => {
     if (node.children.length === 0) return;
     setPath((p) => [...p, node]);
     setSelected(null);
   };
+
 
   return (
     <div>
@@ -90,28 +147,115 @@ function CosmosPage() {
           ))}
         </div>
 
+        {/* health overlay switch */}
+        <div className="space-y-2">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {LAYERS.map((l) => {
+              const Icon = l.icon;
+              const active = layer === l.id;
+              return (
+                <button
+                  key={l.id}
+                  onClick={() => setLayer(l.id)}
+                  aria-pressed={active}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    active
+                      ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
+                      : "surface border-border text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {l.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {LAYERS.find((l) => l.id === layer)!.hint}
+            {layer !== "none" && telemetryQuery.isFetching && " · reading telemetry…"}
+            {layer !== "none" && telemetryQuery.isError && " · telemetry unavailable"}
+          </p>
+        </div>
+
         <CosmosView
           map={map}
           path={path}
           onDescend={descend}
           onSelect={setSelected}
           selectedId={selected?.id}
+          layer={layer}
+          healthByNodeId={health?.byNodeId}
         />
 
-        {/* civilisation health at this scale */}
-        <div className="grid grid-cols-4 gap-2">
-          {(["bright", "lit", "dim", "dark"] as const).map((k) => (
-            <div
-              key={k}
-              className="surface rounded-xl border border-border px-3 py-2 text-center"
-            >
-              <p className="text-lg font-semibold">{survey[k]}</p>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                {k === "dark" ? "dark" : k}
+        {/* readout at this scale */}
+        {health ? (
+          <div className="grid grid-cols-5 gap-2">
+            {(["critical", "warn", "watch", "ok", "unknown"] as const).map((s) => (
+              <div
+                key={s}
+                className="surface rounded-xl border border-border px-2 py-2 text-center"
+              >
+                <span
+                  className={`mx-auto mb-1 block h-1.5 w-1.5 rounded-full ${SEVERITY_DOT[s]}`}
+                />
+                <p className="text-lg font-semibold">{health.counts[s]}</p>
+                <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
+                  {s}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-2">
+            {(["bright", "lit", "dim", "dark"] as const).map((k) => (
+              <div
+                key={k}
+                className="surface rounded-xl border border-border px-3 py-2 text-center"
+              >
+                <p className="text-lg font-semibold">{survey[k]}</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {k === "dark" ? "dark" : k}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* what needs attention, worst first */}
+        {health && (
+          <div className="surface rounded-2xl border border-border p-4 space-y-3">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Needs attention · {LAYERS.find((l) => l.id === layer)!.label}
+            </p>
+            {health.attention.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nothing at this scale is warning or critical on this layer.
               </p>
-            </div>
-          ))}
-        </div>
+            ) : (
+              <ul className="space-y-2">
+                {health.attention.slice(0, 8).map(({ node, health: h }) => (
+                  <li key={node.id}>
+                    <button
+                      onClick={() => setSelected(node)}
+                      className="flex w-full items-start gap-2.5 rounded-xl border border-border bg-background/40 px-3 py-2 text-left hover:bg-muted"
+                    >
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[h.severity]}`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{node.label}</span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {SEVERITY_LABEL[h.severity]} · {h.label}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
 
         {/* inspector */}
         <div className="surface rounded-2xl border border-border p-4 space-y-2">
@@ -126,6 +270,24 @@ function CosmosPage() {
               <p className="text-[11px] text-muted-foreground">
                 {LIGHT_LABEL[selected.luminosity]}
               </p>
+              {health &&
+                (() => {
+                  const h = health.byNodeId.get(selected.id);
+                  if (!h) return null;
+                  return (
+                    <div className="rounded-xl border border-border bg-background/40 px-3 py-2">
+                      <p className="flex items-center gap-2 text-xs font-semibold">
+                        <span
+                          className={`h-2 w-2 rounded-full ${SEVERITY_DOT[h.severity]}`}
+                        />
+                        {LAYERS.find((l) => l.id === layer)!.label} ·{" "}
+                        {SEVERITY_LABEL[h.severity]} · {h.label}
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{h.detail}</p>
+                    </div>
+                  );
+                })()}
+
               <div className="flex flex-wrap gap-2 pt-1">
                 {selected.children.length > 0 && (
                   <button
