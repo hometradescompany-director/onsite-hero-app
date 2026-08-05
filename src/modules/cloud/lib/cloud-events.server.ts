@@ -100,7 +100,7 @@ export async function emitCallOutcome(call: CallEmission): Promise<void> {
       call.errorCode === "cost_ceiling_exceeded" ||
       call.errorCode === "emergency_disabled");
 
-  const events = [
+  const events: AdminEmitEvent[] = [
     {
       name: call.success ? ("cloud.call.recorded" as const) : ("cloud.call.refused" as const),
       pillar: PILLAR,
