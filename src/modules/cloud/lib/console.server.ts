@@ -15,7 +15,9 @@ import { isCloudError } from "../errors";
 import { authMethodInUse } from "../providers/google/auth.server";
 import { vertexProvider, estimateVertexCostAud } from "../providers/google/vertex.server";
 import { bigQueryProvider } from "../providers/google/bigquery.server";
-import { cloudStorageProvider } from "../providers/google/storage.server";
+import { cloudStorageProvider, uploadObject } from "../providers/google/storage.server";
+import type { UploadIntent } from "../storage-layout";
+
 import type { ModelProvider, ObjectStoreProvider, WarehouseProvider } from "../providers/types";
 import { isAllowedModel, isModelPurpose } from "../providers/types";
 import { invalidateBudgetSnapshot, setBudgetSnapshot } from "./enforcement.server";
