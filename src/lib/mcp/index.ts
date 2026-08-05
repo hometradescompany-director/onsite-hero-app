@@ -15,6 +15,8 @@ import listPropertiesTool from "./tools/list-properties";
 import listQuotesTool from "./tools/list-quotes";
 import listRegistriesTool from "./tools/list-registries";
 import listSystemEventsTool from "./tools/list-system-events";
+import recordInvoiceDepositTool from "./tools/record-invoice-deposit";
+import updateJobStatusTool from "./tools/update-job-status";
 import uploadJobPhotoTool from "./tools/upload-job-photo";
 
 // The OAuth issuer must be the direct Supabase host; the project ref is the only
@@ -28,7 +30,7 @@ export default defineMcp({
   instructions:
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
-    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads and upload job photos. " +
+    "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, upload job photos, update job status and record invoice deposits (staff only). " +
     "All calls act as the signed-in user, so results respect that user's access.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
@@ -52,6 +54,8 @@ export default defineMcp({
     getEventStreamSummaryTool,
     getSyncStatusTool,
     createLeadTool,
+    updateJobStatusTool,
+    recordInvoiceDepositTool,
   ],
 
 });
