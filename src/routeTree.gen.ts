@@ -30,6 +30,7 @@ import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
+import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
@@ -202,6 +203,11 @@ const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
 const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
   id: '/more/communications',
   path: '/more/communications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCosmosRoute = AppMoreCosmosRouteImport.update({
+  id: '/more/cosmos',
+  path: '/more/cosmos',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
@@ -557,6 +563,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
@@ -645,6 +652,7 @@ export interface FileRoutesByTo {
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
@@ -734,6 +742,7 @@ export interface FileRoutesById {
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
+  '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
@@ -824,6 +833,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/assemblies'
     | '/more/communications'
+    | '/more/cosmos'
     | '/more/cost-review'
     | '/more/device-events'
     | '/more/devices'
@@ -912,6 +922,7 @@ export interface FileRouteTypes {
     | '/jobs/$id'
     | '/more/assemblies'
     | '/more/communications'
+    | '/more/cosmos'
     | '/more/cost-review'
     | '/more/device-events'
     | '/more/devices'
@@ -1000,6 +1011,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/$id'
     | '/_app/more/assemblies'
     | '/_app/more/communications'
+    | '/_app/more/cosmos'
     | '/_app/more/cost-review'
     | '/_app/more/device-events'
     | '/_app/more/devices'
@@ -1242,6 +1254,13 @@ declare module '@tanstack/react-router' {
       path: '/more/communications'
       fullPath: '/more/communications'
       preLoaderRoute: typeof AppMoreCommunicationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/cosmos': {
+      id: '/_app/more/cosmos'
+      path: '/more/cosmos'
+      fullPath: '/more/cosmos'
+      preLoaderRoute: typeof AppMoreCosmosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/cost-review': {
@@ -1726,6 +1745,7 @@ interface AppRouteChildren {
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
+  AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
@@ -1786,6 +1806,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
+  AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
