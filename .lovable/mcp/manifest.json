@@ -399,7 +399,7 @@
       {
         "name": "list_system_events",
         "title": "List system events",
-        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub.",
+        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub. Filter by event name (exact or prefix), pillar, the entity the event was emitted about, and a time window.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -410,14 +410,46 @@
           "type": "object",
           "properties": {
             "name": {
-              "description": "Filter by event name, e.g. quote.sent.",
+              "description": "Filter by exact event name, e.g. quote.sent.",
               "type": "string"
+            },
+            "name_prefix": {
+              "description": "Filter by event-name prefix, e.g. device. or quote.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Filter by spine pillar, e.g. operations, intelligence, steward.",
+              "type": "string"
+            },
+            "cell_kind": {
+              "description": "Filter by the entity kind the event concerns, e.g. quote, device.",
+              "type": "string"
+            },
+            "cell_id": {
+              "description": "Filter by the entity id the event concerns.",
+              "type": "string"
+            },
+            "since": {
+              "description": "ISO timestamp — only events that occurred at or after this time.",
+              "type": "string"
+            },
+            "until": {
+              "description": "ISO timestamp — only events that occurred at or before this time.",
+              "type": "string"
+            },
+            "order": {
+              "description": "Ordering by occurrence time (default newest).",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
             },
             "limit": {
               "description": "Maximum rows to return (default 25).",
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             }
           }
         },
