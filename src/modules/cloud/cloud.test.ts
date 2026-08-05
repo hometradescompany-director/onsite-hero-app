@@ -119,7 +119,7 @@ describe("redaction", () => {
   });
 
   it("reports presence without ever reporting values", () => {
-    const presence = envPresence(["GOOGLE_CLOUD_PROJECT_ID"], ["GOOGLE_CLOUD_PROJECT_ID"]);
+    const presence = envPresence(["GOOGLE_CLOUD_PROJECT_ID"], { GOOGLE_CLOUD_PROJECT_ID: "atlas-prod-123456789" });
     expect(JSON.stringify(presence)).not.toMatch(/[A-Za-z0-9]{24,}/);
   });
 });
