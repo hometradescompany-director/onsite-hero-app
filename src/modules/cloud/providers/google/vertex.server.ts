@@ -196,7 +196,9 @@ export const vertexProvider: ModelProvider = {
     )) as { predictions?: { embeddings?: { values?: number[] } }[] };
 
     const vectors = (json.predictions ?? []).map((p) => p.embeddings?.values ?? []);
+    noteSpend(cost);
     return {
+
       vectors,
       usage: {
         provider: "google_cloud",
