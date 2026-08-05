@@ -323,8 +323,11 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
 
   const settings = await readBudgetSettings(supabase);
   const spend = await readSpendRollup(supabase);
+  publishEnforcementSnapshot(rows, settings, spend);
   const inputTokens = estimateTokens(input.systemInstruction + input.userContent);
   const estimatedAud = estimateVertexCostAud(input.model, inputTokens, input.maxOutputTokens);
+
+
 
   const assessment = assessSpend(
     {
@@ -359,7 +362,9 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
       ...(input.responseSchema ? { responseSchema: input.responseSchema } : {}),
       attribution: input.attribution,
       costCeilingAud: settings.vertex_per_request_ceiling_aud,
+      ...(input.approvedByHuman !== undefined ? { approvedByHuman: input.approvedByHuman } : {}),
       timeoutMs: 60_000,
+
       retry: { attempts: 1, backoffMs: 500 },
     });
     await recordUsage(supabase, {
