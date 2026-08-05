@@ -602,6 +602,117 @@ export async function runGovernedQueryForConsole(
   };
 }
 
+// ------------------------------------------------------- governed storage
+
+/**
+ * The only sanctioned path to the object store. Storage is billable in bytes
+ * held rather than per call, but doctrine is unchanged: no access without a
+ * ledger row and a spine event, accepted or refused.
+ */
+export async function storeGovernedObject(
+  supabase: Sb,
+  input: { intent: UploadIntent; body: ArrayBuffer | Uint8Array | string; attribution: CloudSpendAttribution },
+): Promise<{ objectPath: string; sizeBytes: number }> {
+  const rows = await ensureIntegrationRows(supabase);
+  const settings = await readBudgetSettings(supabase);
+  const blocked = storageBlockReason(rows, settings);
+  if (blocked) {
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: blocked,
+    });
+    throw new Error(storageBlockMessage(blocked));
+  }
+  publishEnforcementSnapshot(rows, settings, await readSpendRollup(supabase));
+
+  try {
+    const result = await uploadObject(input.intent, input.body);
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      bytes_processed: result.sizeBytes,
+      estimated_cost_aud: 0,
+      success: true,
+    });
+    return result;
+  } catch (e) {
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: isCloudError(e) ? e.detail.code : "unknown",
+    });
+    throw new Error(isCloudError(e) ? `${e.detail.code} (${e.detail.stage})` : redact(String(e)).slice(0, 200));
+  }
+}
+
+/** Short-lived read access to a stored object, governed and recorded. */
+export async function issueGovernedReadUrl(
+  supabase: Sb,
+  input: { objectPath: string; expiresInSeconds: number; attribution: CloudSpendAttribution },
+): Promise<{ url: string }> {
+  const rows = await ensureIntegrationRows(supabase);
+  const settings = await readBudgetSettings(supabase);
+  const blocked = storageBlockReason(rows, settings);
+  if (blocked) {
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: blocked,
+    });
+    throw new Error(storageBlockMessage(blocked));
+  }
+  publishEnforcementSnapshot(rows, settings, await readSpendRollup(supabase));
+
+  try {
+    const url = await cloudStorageProvider.signedReadUrl(input.objectPath, input.expiresInSeconds);
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: true,
+    });
+    return { url };
+  } catch (e) {
+    await recordUsage(supabase, {
+      service_key: "cloud_storage",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: isCloudError(e) ? e.detail.code : "unknown",
+    });
+    throw new Error(isCloudError(e) ? `${e.detail.code} (${e.detail.stage})` : redact(String(e)).slice(0, 200));
+  }
+}
+
+function storageBlockReason(
+  rows: CloudIntegrationRow[],
+  settings: CloudBudgetSettings,
+): "integration_disabled" | "emergency_disabled" | null {
+  const row = rows.find((r) => r.service_key === "cloud_storage");
+  if (!row?.enabled) return "integration_disabled";
+  if (settings.emergency_disable) return "emergency_disabled";
+  return null;
+}
+
+function storageBlockMessage(reason: "integration_disabled" | "emergency_disabled"): string {
+  return reason === "integration_disabled"
+    ? "Cloud Storage is not enabled in the Atlas cloud console (integration_disabled)."
+    : "Emergency disable switch is on (emergency_disabled).";
+}
+
 function round(n: number, dp = 4): number {
   const f = 10 ** dp;
   return Math.round(n * f) / f;
