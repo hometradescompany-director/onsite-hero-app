@@ -32,10 +32,10 @@ export default defineConfig({
       // Ratchet floor pinned to the measured baseline. Raise as coverage grows;
       // never lower it to make a red build green.
       thresholds: {
-        lines: 0,
-        functions: 0,
-        statements: 0,
-        branches: 0,
+        lines: 62,
+        functions: 61,
+        statements: 60,
+        branches: 54,
       },
     },
   },
