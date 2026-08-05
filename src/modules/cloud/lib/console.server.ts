@@ -430,9 +430,28 @@ export async function runGovernedQuery(
 ) {
   const rows = await ensureIntegrationRows(supabase);
   const row = rows.find((r) => r.service_key === "bigquery");
-  if (!row?.enabled) throw new Error("BigQuery is not enabled in the Atlas cloud console.");
   const settings = await readBudgetSettings(supabase);
-  if (settings.emergency_disable) throw new Error("Emergency disable switch is on.");
+  const blocked = !row?.enabled
+    ? "integration_disabled"
+    : settings.emergency_disable
+      ? "emergency_disabled"
+      : null;
+  if (blocked) {
+    // Ledger and emit before refusing: the switch must be visible on the spine.
+    await recordUsage(supabase, {
+      service_key: "bigquery",
+      purpose: input.attribution.purpose,
+      attribution: input.attribution,
+      estimated_cost_aud: 0,
+      success: false,
+      error_code: blocked,
+    });
+    throw new Error(
+      blocked === "integration_disabled"
+        ? "BigQuery is not enabled in the Atlas cloud console (integration_disabled)."
+        : "Emergency disable switch is on (emergency_disabled).",
+    );
+  }
   publishEnforcementSnapshot(rows, settings, await readSpendRollup(supabase));
 
 
