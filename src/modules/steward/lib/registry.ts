@@ -122,6 +122,8 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "device.stale",
   "device.silent",
   "device.alert.raised",
+  // ---- Cosmos
+  "cosmos.denial.alert.raised",
   // ---- System
   "system.boot",
 
