@@ -955,6 +955,90 @@
         "outputSchema": null
       },
       {
+        "name": "record_invoice_payment",
+        "title": "Record invoice payment",
+        "description": "Record a customer payment against an invoice, reverse a previously recorded payment, or list an invoice's payment ledger. Recording or reversing recalculates the invoice's deposit, balance due and status (sent / deposit_paid / paid) from the surviving payments. Staff only for writes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The invoice the payment belongs to."
+            },
+            "action": {
+              "default": "record",
+              "description": "record a new payment, reverse an existing one, or list the ledger.",
+              "type": "string",
+              "enum": [
+                "record",
+                "reverse",
+                "list"
+              ]
+            },
+            "amount": {
+              "description": "Payment amount (required for action=record).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "method": {
+              "description": "How the payment was made.",
+              "type": "string",
+              "enum": [
+                "bank_transfer",
+                "card",
+                "cash",
+                "cheque",
+                "direct_debit",
+                "other",
+                "unspecified"
+              ]
+            },
+            "reference": {
+              "description": "Bank/receipt reference for reconciliation.",
+              "type": "string",
+              "maxLength": 200
+            },
+            "note": {
+              "description": "Free-text note about this payment.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "is_deposit": {
+              "description": "Mark this payment as the invoice deposit.",
+              "type": "boolean"
+            },
+            "paid_at": {
+              "description": "ISO timestamp the payment was received (defaults to now).",
+              "type": "string"
+            },
+            "payment_id": {
+              "description": "The payment to reverse (required for action=reverse).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "reversal_reason": {
+              "description": "Why the payment is being reversed.",
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
         "name": "generate_quote_pdf",
         "title": "Generate quote PDF",
         "description": "Render a quote to a PDF using the standard quote template (line items, totals, inclusions, conditions, warranty). Returns a signed download URL and, optionally, the PDF bytes.",
