@@ -6,13 +6,18 @@
  *
  *   - an unknown token reads nothing and writes nothing;
  *   - a malformed token is rejected before any lookup;
- *   - portal-backed tables and privileged portal functions stay closed;
- *   - (when two real tokens are supplied) customer A's token cannot read or
- *     modify customer B's quotes, invoices, photos or selections.
+ *   - portal-backed tables and privileged portal functions stay closed.
  *
- * Cross-customer isolation needs two real portal tokens. Supply them as
- * PORTAL_TEST_TOKEN_A / PORTAL_TEST_TOKEN_B; those blocks self-skip otherwise,
- * so nothing turns red for the wrong reason and no token lives in the repo.
+ * Cross-customer isolation is deliberately NOT tested here. The portal RPCs are
+ * now service-role only, so the anon Data API cannot resolve any token at all —
+ * a two-token isolation probe through this surface can no longer distinguish
+ * "isolated" from "refused on privileges", and would pass vacuously.
+ *
+ * That guarantee is asserted, unconditionally and offline, in
+ * `portal-server-function-isolation.test.ts` (token-scoped reads/writes,
+ * A-vs-B leakage, foreign-instance writes) and
+ * `portal-authenticated-isolation.test.ts` (staff path under RLS).
+ * Do not reinstate an isolation block here without removing it there.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -23,9 +28,10 @@ import {
   PORTAL_READ_FUNCTIONS,
   PORTAL_WRITE_FUNCTIONS,
   UNKNOWN_TOKEN,
-  collectIds,
   isPortalRefusal,
 } from "../portal-token-surface";
+
+
 
 const URL_ = process.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? "";
 const KEY =
