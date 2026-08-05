@@ -476,7 +476,10 @@ export async function setIntegrationEnabled(
     checked_by: actorUserId,
   });
 
+  // A kill switch must bind on the very next call.
+  invalidateBudgetSnapshot();
   return data as CloudIntegrationRow;
+
 }
 
 export interface ModelTestOutcome {
