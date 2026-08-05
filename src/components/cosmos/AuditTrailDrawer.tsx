@@ -296,13 +296,15 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
               </ul>
             )
           ) : tab === "grants" ? (
-            (data?.grants.length ?? 0) === 0 ? (
+            grants.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No capability has been granted over this body's subjects.
+                {grantFilter === "all"
+                  ? "No capability has been granted over this body's subjects."
+                  : `No ${grantFilter} grants over this body's subjects.`}
               </p>
             ) : (
               <ul className="space-y-2">
-                {data!.grants.map((g) => (
+                {grants.map((g) => (
                   <li
                     key={g.id}
                     className="rounded-xl border border-border bg-background/40 px-3 py-2"
@@ -329,13 +331,16 @@ export function AuditTrailDrawer({ node, onClose }: Props) {
                 ))}
               </ul>
             )
-          ) : (data?.denials.length ?? 0) === 0 ? (
+          ) : denials.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No access attempt has been refused against this body in this window.
+              {stageFilter === "all"
+                ? "No access attempt has been refused against this body in this window."
+                : `No refusal at stage "${stageFilter}" in this window.`}
             </p>
           ) : (
             <ul className="space-y-2">
-              {data!.denials.map((d) => (
+              {denials.map((d) => (
+
                 <li
                   key={d.id}
                   className="rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2"
