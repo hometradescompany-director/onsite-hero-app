@@ -2910,6 +2910,7 @@ export type Database = {
         Row: {
           attempts: number
           code_hash: string
+          code_plain: string | null
           consumed_at: string | null
           created_at: string
           email: string
@@ -2920,6 +2921,7 @@ export type Database = {
         Insert: {
           attempts?: number
           code_hash: string
+          code_plain?: string | null
           consumed_at?: string | null
           created_at?: string
           email: string
@@ -2930,6 +2932,7 @@ export type Database = {
         Update: {
           attempts?: number
           code_hash?: string
+          code_plain?: string | null
           consumed_at?: string | null
           created_at?: string
           email?: string
@@ -5431,6 +5434,7 @@ export type Database = {
         Args: { _email: string; _token: string }
         Returns: Json
       }
+      portal_pending_otp: { Args: { _quote_id: string }; Returns: Json }
       portal_publish_quote: {
         Args: { _actor: string; _quote_id: string }
         Returns: Json

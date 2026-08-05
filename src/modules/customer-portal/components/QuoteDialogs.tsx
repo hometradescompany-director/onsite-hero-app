@@ -82,8 +82,10 @@ export function AcceptDialog({ open, onClose, token, onDone }: {
           <>
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                We'll send a 6-digit code to confirm this acceptance.
+                We'll issue a 6-digit code to confirm this acceptance. Our team can read it to you
+                over the phone if it doesn't reach your inbox.
               </p>
+
               <Field label="Full name"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></Field>
               <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} /></Field>
               {issueMut.error && <p className="text-xs text-destructive">{(issueMut.error as Error).message}</p>}
@@ -98,7 +100,11 @@ export function AcceptDialog({ open, onClose, token, onDone }: {
         ) : (
           <>
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to {email}.</p>
+              <p className="text-sm text-muted-foreground">
+                We've notified the team that {email} requested a code. If you haven't received it,
+                call us and we'll read it to you — it expires in 15 minutes.
+              </p>
+
               <Field label="Code">
                 <Input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   inputMode="numeric" maxLength={6} className="tracking-[0.4em] text-center text-lg" />

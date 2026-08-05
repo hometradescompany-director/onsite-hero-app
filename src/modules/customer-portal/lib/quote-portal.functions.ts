@@ -65,9 +65,11 @@ export const requestPortalChanges = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Issues an OTP. Phase 2 stub: the code is written to system_events so staff
-// can hand-deliver it while email infra is wired. When email sending is
-// added later, this handler dispatches the message instead of logging it.
+// Issues a verification code. The plaintext code is NEVER returned to the
+// portal caller — that would defeat the check, since the quote link alone
+// would then be enough to accept. Until automated email delivery is
+// configured, the code is held staff-side for 15 minutes so the team can
+// relay it to the customer (see getPendingPortalOtp below).
 export const issuePortalOtp = createServerFn({ method: "POST" })
   .inputValidator((raw: { token: string; email: string }) => ({
     token: TokenSchema.parse(raw.token),
@@ -79,10 +81,30 @@ export const issuePortalOtp = createServerFn({ method: "POST" })
       _token: data.token, _email: data.email,
     } as never);
     if (error) throw new Error(error.message);
-    // The code is never returned to the caller — it is recorded internally and
-    // delivered out of band. Returning it here would defeat the OTP check.
     return { ok: true };
   });
+
+// Staff-only: reads the pending (unused, unexpired) verification code for a
+// quote so the team can relay it to the customer. Gated in-database by
+// is_staff(auth.uid()).
+export type PendingPortalOtp =
+  | { pending: false }
+  | { pending: true; code: string; email: string; expires_at: string; requested_at: string };
+
+export const getPendingPortalOtp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: { quoteId: string }) => ({
+    quoteId: z.string().uuid().parse(raw.quoteId),
+  }))
+  .handler(async ({ data, context }) => {
+    const { data: res, error } = await context.supabase.rpc("portal_pending_otp" as never, {
+      _quote_id: data.quoteId,
+    } as never);
+    if (error) throw new Error(error.message);
+    return (res ?? { pending: false }) as unknown as PendingPortalOtp;
+  });
+
+
 
 export const acceptPortalQuote = createServerFn({ method: "POST" })
   .inputValidator((raw: {
