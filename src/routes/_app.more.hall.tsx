@@ -142,7 +142,7 @@ function HallManager() {
 
   const bulk = useMutation({
     mutationFn: useServerFn(bulkSetState),
-    onSuccess: (res) => {
+    onSuccess: (res: { affected: number }) => {
       refresh();
       toast.success(`${res.affected} identities updated`);
     },
@@ -151,7 +151,7 @@ function HallManager() {
 
   const prepopulate = useMutation({
     mutationFn: useServerFn(prepopulateContinuity),
-    onSuccess: (res) => {
+    onSuccess: (res: { seeded: { created: number; updated: number }; scheduled: number }) => {
       refresh();
       toast.success(
         `Seated ${res.seeded.created} new, updated ${res.seeded.updated}, scheduled ${res.scheduled} waves`,
@@ -478,7 +478,7 @@ function WavesPanel({
   });
   const releaseNow = useMutation({
     mutationFn: useServerFn(releaseWaveNow),
-    onSuccess: (res) => {
+    onSuccess: (res: { released: number }) => {
       onChanged();
       toast.success(`${res.released} identities released`);
     },
@@ -617,7 +617,7 @@ function ImportDrawer({ onClose, onDone }: { onClose: () => void; onDone: () => 
 
   const runImport = useMutation({
     mutationFn: useServerFn(importCultureEntities),
-    onSuccess: (res) => {
+    onSuccess: (res: { created: number; updated: number; skipped: number; issues: unknown[] }) => {
       onDone();
       toast.success(
         `Created ${res.created}, updated ${res.updated}, skipped ${res.skipped}${
