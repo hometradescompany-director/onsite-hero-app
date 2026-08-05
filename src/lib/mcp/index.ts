@@ -44,5 +44,4 @@ export default defineMcp({
     createLeadTool,
   ],
 
-  ],
 });
