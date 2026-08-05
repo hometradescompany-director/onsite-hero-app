@@ -58,8 +58,8 @@ export interface AuditAccessEntry {
   source: "event" | "gateway";
   at: string;
   /** Real objects this row names, so the drawer can travel to them. */
-  subjectKind: string | null;
-  pillar: string | null;
+  subjectKind?: string | null;
+  pillar?: string | null;
 }
 
 export interface AuditGrantEntry {
@@ -78,8 +78,8 @@ export interface AuditDenialEntry {
   stage: string;
   source: "gateway" | "permission";
   at: string;
-  subjectKind: string | null;
-  entityType: string | null;
+  subjectKind?: string | null;
+  entityType?: string | null;
 }
 
 export interface AuditTrail {
