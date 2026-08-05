@@ -14,7 +14,7 @@ import {
 import { StatusBadge, toneForJob } from "@/components/StatusBadge";
 import {
   Calendar, ChevronRight, DollarSign, Hammer, Phone,
-  TrendingUp, Zap, Layers, FileText, Users, Building2,
+  TrendingUp, Zap, FileText, Users, Building2, Crosshair, X,
 } from "lucide-react";
 import { HtcCard, MetricCard, SectionHeader, EventStream, LivePulse } from "@/components/htc";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -35,7 +35,6 @@ const QUICK_ACTIONS = [
   { to: "/customers", label: "New customer", icon: Users },
   { to: "/more/properties", label: "New property", icon: Building2 },
   { to: "/more/document-intake", label: "Upload doc", icon: Zap },
-  { to: "/more/assemblies", label: "Assemblies", icon: Layers },
 ] as const;
 
 export function HubConsole({ context }: { context?: { kind: string; id: string; label: string } | null }) {
@@ -59,6 +58,36 @@ export function HubConsole({ context }: { context?: { kind: string; id: string; 
 
   return (
     <div className="animate-rise">
+      {context && (
+        <section className="px-4 pt-3">
+          <div className="glass rounded-2xl px-3.5 py-3 flex items-center gap-3">
+            <span className="grid place-items-center h-9 w-9 rounded-xl bg-primary/10 text-primary shrink-0">
+              <Crosshair className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                Active context · {context.kind}
+              </p>
+              <p className="text-[13px] font-semibold truncate">{context.label}</p>
+            </div>
+            <Link
+              to="/atlas/map"
+              search={{ selKind: context.kind, selId: context.id, selLabel: context.label }}
+              className="shrink-0 text-[11px] font-semibold text-primary"
+            >
+              View on Map
+            </Link>
+            <Link
+              to="/atlas/hub"
+              search={{ selKind: undefined, selId: undefined, selLabel: undefined }}
+              className="shrink-0 grid place-items-center h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+              aria-label="Clear active context"
+            >
+              <X className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </section>
+      )}
       {/* Hero band — greeting + live indicator */}
       <section className="px-4 pt-4 pb-5">
         <div className="flex items-start justify-between gap-3">
