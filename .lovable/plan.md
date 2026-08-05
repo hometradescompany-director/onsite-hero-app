@@ -1,43 +1,49 @@
-# Richer refusal details for the BigQuery read-only guard
+# Restore quote acceptance: deliver the verification code
 
-Today a refused write produces a deliberately vague error: code `permission_denied`, stage `policy`, service `bigquery`, and one fixed sentence. It does not say **which** forbidden pattern was detected, and it carries **no actor attribution**, so a refusal in a log or an event tells you that something was blocked but not what or for whom.
+## Confirmed problem
 
-Verified current state: `assertReadOnly(sql)` in `src/modules/cloud/providers/google/bigquery.server.ts` takes only the SQL, matches one regex, and throws with a constant `providerMessage`. It runs before `enforceWarehouseQuery`, so the caller's `attribution` (which carries `actorUserId`, `purpose`, `missionId`) is never consulted on the refusal path. The `detailFor` helper in `adapter-suite.test.ts` therefore can only assert `code` and `stage` today — the fields the request wants asserted do not yet exist.
+The customer quote portal asks for a 6-digit code that nothing delivers.
 
-## What changes
+- `portal_issue_otp` generates the code, stores only its SHA-256 hash, and returns just an expiry. The plaintext is discarded inside the database function.
+- `issuePortalOtp` no longer returns the code to the caller.
+- The accept dialog's dev-code display was removed.
+- There is no email sender: no email domain is configured for this project and nothing in the portal path dispatches a message.
 
-### 1. The guard reports what it detected
+Result: a customer with a quote link cannot accept or decline, so quotes cannot be won through the portal. This is a real break, not a false positive.
 
-`assertReadOnly` gains an optional second argument carrying the call's attribution. The thrown `CloudError` keeps `permission_denied` / `policy` / `bigquery` unchanged, and adds structured refusal facts:
+Important: the missing code display is not a bug to undo. Returning the code to the browser is exactly the leak that was closed by a security fix, and re-adding it would let anyone holding the quote link accept on the customer's behalf. The fix is to deliver the code, not to reveal it.
 
-- `detectedPattern` — the exact forbidden token as matched, e.g. `DELETE`, preserving the casing found in the statement.
-- `matchIndex` — character offset of the match, so a reviewer can locate it without the guard echoing the statement.
-- `actorUserId`, `purpose`, `missionId` — copied from the caller's attribution when present, `null` when the caller supplied none.
+## Two-part fix
 
-The SQL itself is never attached. Only the matched token and offset travel, and the token is passed through the existing redaction helper before it lands in `providerMessage`, so a statement containing a credential cannot leak through a refusal.
+### Part 1 — unblock acceptance now (staff-relayed code)
 
-The `providerMessage` becomes readable and specific: the refused verb plus the actor, still one short line.
+Keeps the code out of the customer's browser while making acceptance possible today.
 
-### 2. The adapter passes attribution into the guard
+- Add a staff-only, short-lived view of the pending code: the issuing function records the plaintext alongside the existing hash in a column readable only by staff, cleared on use and expiry (15 minutes, unchanged).
+- Surface it on the staff quote detail page: when a customer requests a code, the quote shows "Verification code requested — 482913, expires in 14:32", with the requesting email.
+- The customer-facing dialog gains honest copy and a path forward: "We've sent your code request to the team — if it doesn't arrive, call us on <number>." No code is ever rendered in the portal.
+- Every code issue and use continues to emit its event to the spine, so the audit trail is unchanged.
 
-`bigQueryProvider.query` already receives `attribution`; it forwards it to `assertReadOnly`. Ordering is unchanged — the guard still short-circuits before governance, credential minting and network I/O.
+This makes the portal usable immediately for phone-confirmed acceptances, which is how most residential quotes are confirmed anyway.
 
-### 3. Tests assert the full payload
+### Part 2 — automatic email delivery (needs your domain)
 
-Promote `detailFor` out of its current inline scope in `adapter-suite.test.ts` into a shared test helper so all three suites use one probe, then assert, per forbidden verb:
+Once a sender domain you own is connected:
 
-- exact `detectedPattern`, including for lowercase and mixed-case occurrences;
-- `matchIndex` pointing at the real offset;
-- `actorUserId` / `purpose` / `missionId` echoed from the attribution the caller passed, and explicit `null` when it did not;
-- the unchanged `permission_denied` / `policy` / `bigquery` / `retryable: false` core;
-- redaction: a statement containing a token-shaped secret produces a detail that contains neither the secret nor the statement.
+- Set up the email infrastructure and an app email template for the verification code, branded to the portal.
+- The issuing server function enqueues that email to the address the customer entered, with the code, the quote number and the expiry.
+- The staff-visible code from Part 1 stays as the fallback for customers who don't receive the email, and its storage window can then be shortened.
 
-The normalization suite gets one added class asserting that `detectedPattern` is stable under formatting variants (the pattern text follows the casing in the statement; the refusal fields otherwise do not move).
+Part 2 cannot start until an email domain is configured — that step needs you to nominate a domain you own.
 
 ## Technical notes
 
-- New optional field group on `CloudErrorDetail` in `src/modules/cloud/errors.ts`: a `refusal?: { detectedPattern: string; matchIndex: number; actorUserId: string | null; purpose: string | null; missionId: string | null }`. Optional, so every other `cloudError` call site is untouched and no existing assertion breaks.
-- `assertReadOnly(sql, attribution?)` — second parameter optional, so current callers (including the health check and the fuzz suite) keep compiling unchanged.
-- Shared probe lives in a new `src/modules/cloud/providers/__test-helpers__/refusal.ts` (test-only, excluded from coverage by the existing `*.test.ts` pattern — the file is added to the coverage `exclude` list in `vitest.cloud.config.ts` since it is not a `.test.ts`).
-- No new emission: a read-only refusal still writes nothing to the event spine and still costs nothing. Enriching the error is the whole change.
-- Verification: full cloud suite (`bunx vitest run --config vitest.cloud.config.ts`) plus a typecheck. The coverage ratchet floor stays where it is.
+- Migration: add a nullable `code_plain text` and `issued_by_email` handling to `portal_otp_challenges`, written by `portal_issue_otp`, nulled by `portal_accept_quote` / `portal_decline_quote` on consumption. Staff read it through a new staff-only function guarded by `is_staff(auth.uid())`; anon and authenticated keep no direct table access, and the portal RPCs continue to return only the expiry.
+- A cleanup predicate ensures expired challenges expose nothing: the staff read filters on `expires_at > now() AND consumed_at IS NULL`.
+- Client: `QuoteDialogs.tsx` accept/decline copy updated; no code rendering. Staff quote detail (`_app.quotes.$id.tsx`) gains the pending-code card behind the existing permission gate.
+- No change to the hash comparison in `portal_accept_quote` — verification logic is untouched.
+- Part 2 uses Lovable's built-in email infrastructure and an app email template, not a third-party provider.
+
+## What I need from you
+
+Do you want Part 1 built now as the interim unblock, and do you have a domain you own for the email step?
