@@ -15,7 +15,20 @@ import {
 import { HtcCard, MetricCard, SectionHeader, EventStream, LivePulse } from "@/components/htc";
 import { useAuth } from "@/features/auth/AuthProvider";
 
-export const Route = createFileRoute("/_app/dashboard")({ component: MissionControl });
+export const Route = createFileRoute("/_app/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Mission Control — HTC Hub dashboard" },
+      { name: "description", content: "Mission Control gives a live overview of active jobs, leads, quotes and system health across your HTC Hub workspace." },
+      { property: "og:title", content: "Mission Control — HTC Hub dashboard" },
+      { property: "og:description", content: "A live overview of active jobs, leads, quotes and system health." },
+      { property: "og:url", content: "/dashboard" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: "/dashboard" }],
+  }),
+  component: MissionControl,
+});
 
 function greeting() {
   const h = new Date().getHours();

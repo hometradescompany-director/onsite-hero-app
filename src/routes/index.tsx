@@ -5,9 +5,13 @@ import { useAuth } from "@/features/auth/AuthProvider";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Home Trades Co CRM — Mobile-first jobs CRM" },
+      { title: "HTC Hub — Mobile-first CRM for residential trades" },
       { name: "description", content: "Manage residential maintenance and renovation jobs, quotes, invoices and customer communication from one mobile-friendly app." },
+      { property: "og:title", content: "HTC Hub — Mobile-first CRM for residential trades" },
+      { property: "og:description", content: "Jobs, quotes, invoices and customer communication in one connected operating system for residential trades." },
+      { property: "og:url", content: "/" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
   component: IndexPage,
 });
