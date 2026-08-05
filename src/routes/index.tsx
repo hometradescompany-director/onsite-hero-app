@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Compass, LayoutGrid, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { SpiralCore } from "@/components/atlas/SpiralCore";
+import { atlasSelfBody } from "@/modules/auditability/contract";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
