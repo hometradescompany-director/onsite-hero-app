@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { composeAuditableBody } from "../contract";
+import { standing } from "../types";
 import type { AuditableBody } from "../types";
 import {
   readEdgeTimeline,
@@ -61,6 +62,12 @@ export const getAuditableBody = createServerFn({ method: "GET" })
               id: e.otherId,
               label: `${e.otherKind}:${e.otherId}`,
               reason: `Bound inbound by "${e.relation}" since ${e.since.slice(0, 10)}.`,
+              standing: standing(
+                "inferred",
+                "derived:entity_relationships.inbound",
+                0.7,
+                "Origin read off an inbound binding, not a declared ancestry.",
+              ),
             }))
         : null,
       consequence: edges
@@ -71,6 +78,12 @@ export const getAuditableBody = createServerFn({ method: "GET" })
               target: `${e.otherKind}:${e.otherId}`,
               label: `${e.otherKind}:${e.otherId}`,
               reason: `Emits into "${e.relation}" since ${e.since.slice(0, 10)}.`,
+              standing: standing(
+                "inferred",
+                "derived:entity_relationships.outbound",
+                0.7,
+                "Consequence read off an outbound binding, not a witnessed effect.",
+              ),
             }))
         : null,
     });

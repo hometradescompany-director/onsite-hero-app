@@ -52,6 +52,12 @@ expected to go. As above, so below.
 5. The visual body (the glowing core with spiral arms) is a *projection*, never
    a source. Arms, ring dots and core brightness must each map to an observed
    fact; decorative arms are forbidden.
+6. Each returned fact must explicitly declare its observability state:
+   **observed, inferred, expected, or unobserved** — carried alongside
+   provenance and confidence on every origin, consequence, relationship and
+   timeline fact. Visual treatment may reflect that state, but must never
+   collapse those categories, and the projection layer must never
+   reverse-engineer epistemic status from missing fields or source names.
 
 ## Implementation
 

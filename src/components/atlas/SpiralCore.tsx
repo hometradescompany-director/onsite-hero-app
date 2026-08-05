@@ -4,7 +4,12 @@ import {
   emphasisFor,
   scaleOf,
 } from "@/modules/auditability/contract";
-import type { AuditableBody, SpiralDirection } from "@/modules/auditability/types";
+import {
+  OBSERVABILITY_LABEL,
+  type AuditableBody,
+  type ObservabilityState,
+  type SpiralDirection,
+} from "@/modules/auditability/types";
 import { buildSpiral } from "./spiral-geometry";
 import type { Liveness } from "@/modules/auditability/lib/heartbeat";
 
@@ -15,6 +20,25 @@ const LIVENESS_LUMINOSITY: Record<Liveness, number> = {
   stale: 0.6,
   silent: 0.4,
   never_seen: 0.28,
+};
+
+/**
+ * Each epistemic state gets its own stroke signature. Observed is solid,
+ * inferred is long-dashed, expected is finely dotted, unobserved is a ghost
+ * trace. The four are never collapsed into one another (C16).
+ */
+const STATE_DASH: Record<ObservabilityState, string | undefined> = {
+  observed: undefined,
+  inferred: "7 4",
+  expected: "1.5 5",
+  unobserved: "0.5 6",
+};
+
+const STATE_OPACITY: Record<ObservabilityState, number> = {
+  observed: 1,
+  inferred: 0.78,
+  expected: 0.55,
+  unobserved: 0.3,
 };
 
 export interface SpiralCoreProps {
@@ -50,13 +74,16 @@ export function SpiralCore({
   const level = body.identity.level;
   const emphasis = direction ?? emphasisFor(level);
   const scale = scaleOf(level);
-  const { ratio, missing } = auditCompleteness(body);
+  const { ratio, missing, states } = auditCompleteness(body);
+  const stateOf = (field: string): ObservabilityState =>
+    states[field] ?? "unobserved";
 
   // Observed liveness dims the core. An unobserved heartbeat neither brightens
   // nor darkens it — silence is never rendered as health.
   const pulse = body.heartbeat.observed
     ? LIVENESS_LUMINOSITY[body.heartbeat.value.liveness]
     : 0.7;
+  const heartbeatState: ObservabilityState = body.heartbeat.state;
 
   const origins = body.origin.observed ? body.origin.value : [];
   const consequences = body.consequence.observed ? body.consequence.value : [];
@@ -105,6 +132,9 @@ export function SpiralCore({
     `${body.identity.label} — ${level} level. ` +
     `${events.length} events, ${edges.length} relationships, ` +
     `${origins.length} declared origins, ${consequences.length} declared consequences.` +
+    ` Origin ${OBSERVABILITY_LABEL[stateOf("origin")].toLowerCase()}, ` +
+    `consequence ${OBSERVABILITY_LABEL[stateOf("consequence")].toLowerCase()}, ` +
+    `pulse ${OBSERVABILITY_LABEL[heartbeatState].toLowerCase()}.` +
     (missing.length ? ` Unobserved: ${missing.join(", ")}.` : "");
 
   const Wrapper = onAudit ? "button" : "div";
@@ -151,7 +181,7 @@ export function SpiralCore({
               cy={d.y}
               r={d.inbound ? 1.8 : 2.4}
               className={d.inbound ? "fill-accent" : "fill-primary"}
-              opacity={0.85}
+              opacity={0.85 * STATE_OPACITY[stateOf("relationships")]}
             />
           ))}
 
@@ -159,6 +189,10 @@ export function SpiralCore({
           {arms.map((arm, i) => {
             const emphasised =
               emphasis === "both" || emphasis === arm.direction;
+            const armState = stateOf(
+              arm.direction === "inward" ? "origin" : "consequence",
+            );
+            const base = emphasised ? 0.55 + ratio * 0.35 : 0.22;
             return (
               <path
                 key={i}
@@ -168,7 +202,8 @@ export function SpiralCore({
                   arm.direction === "inward" ? "stroke-primary" : "stroke-accent"
                 }
                 strokeWidth={emphasised ? 1.6 : 0.8}
-                strokeOpacity={emphasised ? 0.55 + ratio * 0.35 : 0.22}
+                strokeOpacity={base * STATE_OPACITY[armState]}
+                strokeDasharray={STATE_DASH[armState]}
                 strokeLinecap="round"
               />
             );
@@ -192,7 +227,7 @@ export function SpiralCore({
             r={coreRadius + 5}
             className="fill-none stroke-muted-foreground"
             strokeWidth={0.9}
-            strokeDasharray="2 4"
+            strokeDasharray={STATE_DASH[heartbeatState] ?? "2 4"}
           />
         )}
       </svg>

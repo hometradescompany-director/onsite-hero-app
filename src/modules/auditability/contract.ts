@@ -1,15 +1,23 @@
 // Recursive Auditability — pure composition. No storage, no I/O.
 import {
   LEVEL_SCALE,
+  OBSERVABILITY_WEIGHT,
+  inferred,
   observed,
+  standing,
   unobserved,
   type AuditConsequence,
   type AuditEdgeEntry,
   type AuditEventEntry,
+  type AuditFact,
   type AuditOrigin,
   type AuditProvenanceEntry,
   type AuditableBody,
   type AuditableLevel,
+  type EpistemicStanding,
+  type FactInput,
+  type ObservabilityState,
+  type Observed,
   type SpiralDirection,
 } from "./types";
 import {
@@ -57,15 +65,56 @@ export function emphasisFor(level: AuditableLevel): SpiralDirection {
   return "both";
 }
 
+/** Fill in a default standing for any fact that did not declare one. */
+function withStanding<T extends AuditFact>(
+  entries: ReadonlyArray<FactInput<T>> | null | undefined,
+  fallback: EpistemicStanding,
+): T[] | null {
+  if (!entries) return null;
+  return entries.map((e) => ({ ...e, standing: e.standing ?? fallback }) as T);
+}
+
+/**
+ * The weakest standing present in a set of facts — a collection is only as
+ * firmly known as its least certain member.
+ */
+export function weakestStanding(
+  facts: ReadonlyArray<AuditFact>,
+  fallback: ObservabilityState = "observed",
+): ObservabilityState {
+  return facts.reduce<ObservabilityState>(
+    (worst, f) =>
+      OBSERVABILITY_WEIGHT[f.standing.observability] < OBSERVABILITY_WEIGHT[worst]
+        ? f.standing.observability
+        : worst,
+    fallback,
+  );
+}
+
+/** Wrap a fact list in the field-level state implied by its members. */
+function fieldOf<T extends AuditFact>(
+  entries: T[] | null,
+  missingReason: string,
+  inferredReason: string,
+): Observed<T[]> {
+  if (!entries) return unobserved(missingReason);
+  const worst = weakestStanding(entries);
+  if (worst === "observed") return observed(entries);
+  if (worst === "unobserved") return unobserved(missingReason);
+  return worst === "inferred"
+    ? inferred(entries, inferredReason)
+    : { observed: true, state: "expected", value: entries, reason: inferredReason };
+}
+
 export interface ComposeInput {
   kind: string;
   id: string;
   label: string;
-  events?: AuditEventEntry[] | null;
-  edges?: AuditEdgeEntry[] | null;
-  provenance?: AuditProvenanceEntry[] | null;
-  origin?: AuditOrigin[] | null;
-  consequence?: AuditConsequence[] | null;
+  events?: ReadonlyArray<FactInput<AuditEventEntry>> | null;
+  edges?: ReadonlyArray<FactInput<AuditEdgeEntry>> | null;
+  provenance?: ReadonlyArray<FactInput<AuditProvenanceEntry>> | null;
+  origin?: ReadonlyArray<FactInput<AuditOrigin>> | null;
+  consequence?: ReadonlyArray<FactInput<AuditConsequence>> | null;
   /**
    * The body's most recent pulse. Defaults to the newest supplied event, so
    * heartbeat is derived from the timeline that already exists rather than a
@@ -78,7 +127,9 @@ export interface ComposeInput {
 }
 
 /** Newest event timestamp in a timeline, or null. */
-function newestEventAt(events?: AuditEventEntry[] | null): string | null {
+function newestEventAt(
+  events?: ReadonlyArray<{ occurredAt: string }> | null,
+): string | null {
   if (!events || events.length === 0) return null;
   return events.reduce(
     (max, e) => (max === null || Date.parse(e.occurredAt) > Date.parse(max) ? e.occurredAt : max),
@@ -88,7 +139,9 @@ function newestEventAt(events?: AuditEventEntry[] | null): string | null {
 
 /**
  * Compose an auditable body. Missing inputs become an explicit `unobserved`
- * standing, never an empty pretence of completeness.
+ * standing, never an empty pretence of completeness. Every returned fact
+ * carries its own observability state, so the projection layer never has to
+ * reverse-engineer epistemic status from missing fields or source names.
  */
 export function composeAuditableBody(input: ComposeInput): AuditableBody {
   const level = levelOf(input.kind);
@@ -96,44 +149,92 @@ export function composeAuditableBody(input: ComposeInput): AuditableBody {
   const lastObservedAt =
     input.lastObservedAt !== undefined ? input.lastObservedAt : newestEventAt(input.events);
 
+  const events = withStanding<AuditEventEntry>(
+    input.events,
+    standing("observed", "system_events", 1),
+  );
+  const edges = withStanding<AuditEdgeEntry>(
+    input.edges,
+    standing("observed", "entity_relationships", 1),
+  );
+  const provenance = withStanding<AuditProvenanceEntry>(
+    input.provenance,
+    standing("observed", "registry_provenance", 1),
+  );
+  const origin = withStanding<AuditOrigin>(
+    input.origin,
+    standing("inferred", "derived:inbound_edges", 0.6, "Derived from inbound relationships."),
+  );
+  const consequence = withStanding<AuditConsequence>(
+    input.consequence,
+    standing("inferred", "derived:outbound_edges", 0.6, "Derived from outbound relationships."),
+  );
+
   return {
     identity: { kind: input.kind, id: input.id, label: input.label, level },
-    eventTimeline: input.events
-      ? observed(input.events)
-      : unobserved("No event stream reachable for this body yet."),
-    edgeTimeline: input.edges
-      ? observed(input.edges)
-      : unobserved("No relationship stream reachable for this body yet."),
-    origin: input.origin
-      ? observed(input.origin)
-      : unobserved("Origin not declared at this level."),
-    consequence: input.consequence
-      ? observed(input.consequence)
-      : unobserved("Downstream obligations not declared at this level."),
-    provenance: input.provenance
-      ? observed(input.provenance)
-      : unobserved("No provenance recorded for this body."),
+    eventTimeline: fieldOf(
+      events,
+      "No event stream reachable for this body yet.",
+      "Timeline contains facts that were not read directly from the spine.",
+    ),
+    edgeTimeline: fieldOf(
+      edges,
+      "No relationship stream reachable for this body yet.",
+      "Bindings contain facts that were not read directly from the relationship registry.",
+    ),
+    origin: fieldOf(
+      origin,
+      "Origin not declared at this level.",
+      "Origin derived from inbound relationships rather than declared.",
+    ),
+    consequence: fieldOf(
+      consequence,
+      "Downstream obligations not declared at this level.",
+      "Consequence derived from outbound relationships rather than declared.",
+    ),
+    provenance: fieldOf(
+      provenance,
+      "No provenance recorded for this body.",
+      "Provenance partially derived rather than recorded.",
+    ),
     heartbeat: policy
-      ? observed(deriveHeartbeat({ lastObservedAt, policy, now: input.observedAt ? new Date(input.observedAt) : undefined }))
+      ? inferred(
+          deriveHeartbeat({
+            lastObservedAt,
+            policy,
+            now: input.observedAt ? new Date(input.observedAt) : undefined,
+          }),
+          "Liveness derived from the recency of the newest observed event.",
+        )
       : unobserved(`No expected pulse interval declared for the ${level} level.`),
     observedAt: input.observedAt ?? new Date().toISOString(),
   };
 }
 
-/** How complete this body's own audit is — 0..1, and what is missing. */
+/**
+ * How complete this body's own audit is — 0..1, and what is missing.
+ * Inferred and expected fields count partially; they are never treated as
+ * either fully observed or wholly absent.
+ */
 export function auditCompleteness(body: AuditableBody): {
   ratio: number;
   missing: string[];
+  states: Record<string, ObservabilityState>;
 } {
-  const fields: Array<[string, { observed: boolean }]> = [
+  const fields: Array<[string, { state: ObservabilityState }]> = [
     ["events", body.eventTimeline],
     ["relationships", body.edgeTimeline],
     ["origin", body.origin],
     ["consequence", body.consequence],
     ["provenance", body.provenance],
   ];
-  const missing = fields.filter(([, f]) => !f.observed).map(([n]) => n);
-  return { ratio: (fields.length - missing.length) / fields.length, missing };
+  const missing = fields.filter(([, f]) => f.state === "unobserved").map(([n]) => n);
+  const total = fields.reduce((sum, [, f]) => sum + OBSERVABILITY_WEIGHT[f.state], 0);
+  return {
+    ratio: total / fields.length,
+    missing,
+    states: Object.fromEntries(fields.map(([n, f]) => [n, f.state])),
+  };
 }
 
 /** A body Atlas can always answer for itself, without a database round-trip. */
@@ -148,12 +249,14 @@ export function atlasSelfBody(observedAt?: string): AuditableBody {
         id: "kernel",
         label: "Kernel doctrine",
         reason: "Atlas inherits its event shape and identity contract from the Kernel.",
+        standing: standing("observed", "doctrine:kernel", 1),
       },
       {
         kind: "doctrine",
         id: "universal-registry",
         label: "Universal Registry Framework",
         reason: "Every meaningful domain becomes a registry with the seven duties.",
+        standing: standing("observed", "doctrine:universal-registry", 1),
       },
     ],
     consequence: [
@@ -161,6 +264,12 @@ export function atlasSelfBody(observedAt?: string): AuditableBody {
         target: "*.*",
         label: "Every registry event",
         reason: "Atlas is obliged to keep every emitted event auditable and replayable.",
+        standing: standing(
+          "expected",
+          "doctrine:kernel",
+          null,
+          "An obligation Atlas holds itself to, not a witnessed effect.",
+        ),
       },
     ],
     observedAt,
