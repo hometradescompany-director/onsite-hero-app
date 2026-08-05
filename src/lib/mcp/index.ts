@@ -1,16 +1,19 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import createLeadTool from "./tools/create-lead";
 import getCosmosTelemetryTool from "./tools/get-cosmos-telemetry";
+import getJobPhotoTool from "./tools/get-job-photo";
 import getPropertyTimelineTool from "./tools/get-property-timeline";
 import getRegistryHealthTool from "./tools/get-registry-health";
 import listCustomersTool from "./tools/list-customers";
 import listDocumentsTool from "./tools/list-documents";
 import listJobDocumentsTool from "./tools/list-job-documents";
+import listJobPhotosTool from "./tools/list-job-photos";
 import listJobsTool from "./tools/list-jobs";
 import listPropertiesTool from "./tools/list-properties";
 import listQuotesTool from "./tools/list-quotes";
 import listRegistriesTool from "./tools/list-registries";
 import listSystemEventsTool from "./tools/list-system-events";
+import uploadJobPhotoTool from "./tools/upload-job-photo";
 
 // The OAuth issuer must be the direct Supabase host; the project ref is the only
 // value that survives publish unchanged and is inlined by Vite at build time.
