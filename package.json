@@ -17,6 +17,8 @@
     "test:cloud": "vitest run --config vitest.cloud.config.ts",
     "test:cloud:coverage": "vitest run --config vitest.cloud.config.ts --coverage",
     "test:security": "vitest run src/modules/security",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts"
   },
   "dependencies": {
@@ -83,6 +85,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@lovable.dev/vite-tanstack-config": "2.8.5",
+    "@playwright/test": "1.56.0",
     "@types/node": "^22.20.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
