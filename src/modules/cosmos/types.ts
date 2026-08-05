@@ -47,6 +47,10 @@ export interface CosmosConstellation {
   toGalaxyId: string;
   /** Why the line exists — an event pattern and the registry it reaches. */
   reason: string;
+  /** The registry whose events travel this line, when known. */
+  registryKind?: string;
+  /** The subscription pattern that created the line. */
+  pattern?: string;
 }
 
 export interface CosmosMap {

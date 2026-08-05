@@ -5,6 +5,7 @@ import type {
   CosmosNode,
   HealthSeverity,
   NodeHealth,
+  CosmosOrbit,
 } from "@/modules/cosmos";
 
 const SEVERITY_FILL: Record<HealthSeverity, string> = {
@@ -90,6 +91,11 @@ export interface CosmosViewProps {
   layer?: CosmosLayer;
   /** Overlay readings keyed by body id, from computeCosmosHealth. */
   healthByNodeId?: Map<string, NodeHealth>;
+  /** Orbits visible at this scale — ring paths and constellation lines. */
+  orbits?: CosmosOrbit[];
+  /** Clicking an orbit opens its event timeline. */
+  onSelectOrbit?: (orbit: CosmosOrbit) => void;
+  selectedOrbitId?: string;
 }
 
 export function CosmosView({
@@ -100,6 +106,9 @@ export function CosmosView({
   selectedId,
   layer = "none",
   healthByNodeId,
+  orbits = [],
+  onSelectOrbit,
+  selectedOrbitId,
 }: CosmosViewProps) {
 
   const focus = path[path.length - 1] ?? map.universe;
@@ -189,19 +198,43 @@ export function CosmosView({
         </defs>
 
         <g transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}>
-          {/* orbital paths */}
-          {[...new Set(bodies.map((b) => b.ring))].map((ring) => (
-            <ellipse
-              key={ring}
-              cx={CENTER}
-              cy={CENTER}
-              rx={ring}
-              ry={ring * 0.72}
-              className="fill-none stroke-border"
-              strokeWidth={0.8}
-              strokeDasharray="3 7"
-            />
-          ))}
+          {/* orbital paths — clickable: each ring is a relationship */}
+          {[...new Set(bodies.map((b) => b.ring))].map((ring) => {
+            const onRing = bodies.filter((b) => b.ring === ring);
+            const isBelt = onRing.every((b) => b.node.kind === "belt");
+            const orbit = orbits.find((o) =>
+              isBelt ? o.id.endsWith(":belt") : o.id.endsWith(":inner"),
+            );
+            const active = !!orbit && orbit.id === selectedOrbitId;
+            return (
+              <g key={ring}>
+                <ellipse
+                  cx={CENTER}
+                  cy={CENTER}
+                  rx={ring}
+                  ry={ring * 0.72}
+                  className={`fill-none ${active ? "stroke-primary" : "stroke-border"}`}
+                  strokeWidth={active ? 2 : 0.8}
+                  strokeDasharray="3 7"
+                />
+                {orbit && onSelectOrbit && (
+                  <ellipse
+                    cx={CENTER}
+                    cy={CENTER}
+                    rx={ring}
+                    ry={ring * 0.72}
+                    className="fill-none stroke-transparent cursor-pointer"
+                    strokeWidth={16}
+                    onPointerUp={(e) => {
+                      e.stopPropagation();
+                      if (drag.current) return;
+                      onSelectOrbit(orbit);
+                    }}
+                  />
+                )}
+              </g>
+            );
+          })}
 
           {/* constellations — cross-domain subscriptions */}
           {focus.kind === "universe" &&
@@ -209,17 +242,40 @@ export function CosmosView({
               const a = galaxyPositions.get(c.fromGalaxyId);
               const b = galaxyPositions.get(c.toGalaxyId);
               if (!a || !b) return null;
+              const orbit = orbits.find(
+                (o) =>
+                  o.kind === "constellation" &&
+                  o.id.includes(`${c.fromGalaxyId}->${c.toGalaxyId}`) &&
+                  (!c.registryKind || o.id.endsWith(c.registryKind)),
+              );
+              const active = !!orbit && orbit.id === selectedOrbitId;
               return (
-                <line
-                  key={`${c.fromGalaxyId}-${c.toGalaxyId}-${i}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  className="stroke-primary"
-                  strokeOpacity={0.16}
-                  strokeWidth={0.9}
-                />
+                <g key={`${c.fromGalaxyId}-${c.toGalaxyId}-${i}`}>
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    className="stroke-primary"
+                    strokeOpacity={active ? 0.8 : 0.16}
+                    strokeWidth={active ? 2.4 : 0.9}
+                  />
+                  {orbit && onSelectOrbit && (
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      className="stroke-transparent cursor-pointer"
+                      strokeWidth={12}
+                      onPointerUp={(e) => {
+                        e.stopPropagation();
+                        if (drag.current) return;
+                        onSelectOrbit(orbit);
+                      }}
+                    />
+                  )}
+                </g>
               );
             })}
 
@@ -345,7 +401,7 @@ export function CosmosView({
       </svg>
 
       <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        drag to pan · scroll to zoom · tap to inspect · double-tap to descend
+        drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline · double-tap to descend
       </p>
     </div>
   );

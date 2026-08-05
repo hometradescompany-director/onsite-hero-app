@@ -15,14 +15,17 @@ import {
 import { PageHeader } from "@/components/PageHeader";
 import { CosmosView } from "@/components/cosmos/CosmosView";
 import { CosmosSearchPanel } from "@/components/cosmos/CosmosSearchPanel";
+import { OrbitTimelineInspector } from "@/components/cosmos/OrbitTimelineInspector";
 import {
   buildCosmos,
   computeCosmosHealth,
   surveyCosmos,
   EMPTY_TELEMETRY,
   SEVERITY_LABEL,
+  orbitsForFocus,
   type CosmosLayer,
   type CosmosNode,
+  type CosmosOrbit,
   type HealthSeverity,
 } from "@/modules/cosmos";
 import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
@@ -92,6 +95,7 @@ function CosmosPage() {
   const [selected, setSelected] = useState<CosmosNode | null>(null);
   const [layer, setLayer] = useState<CosmosLayer>("none");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
 
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
@@ -107,6 +111,7 @@ function CosmosPage() {
 
   const focus = path[path.length - 1];
   const survey = useMemo(() => surveyCosmos(focus), [focus]);
+  const orbits = useMemo(() => orbitsForFocus(focus, map), [focus, map]);
 
   const fetchTelemetry = useServerFn(getCosmosTelemetry);
   const telemetryQuery = useQuery({
@@ -126,6 +131,7 @@ function CosmosPage() {
     if (node.children.length === 0) return;
     setPath((p) => [...p, node]);
     setSelected(null);
+    setOrbit(null);
   };
 
 
@@ -157,6 +163,7 @@ function CosmosPage() {
           onJump={(nextPath, node) => {
             setPath(nextPath.length > 0 ? nextPath : [map.universe]);
             setSelected(node);
+            setOrbit(null);
           }}
         />
 
@@ -222,7 +229,14 @@ function CosmosPage() {
           selectedId={selected?.id}
           layer={layer}
           healthByNodeId={health?.byNodeId}
+          orbits={orbits}
+          onSelectOrbit={setOrbit}
+          selectedOrbitId={orbit?.id}
         />
+
+        {orbit && (
+          <OrbitTimelineInspector orbit={orbit} onClose={() => setOrbit(null)} />
+        )}
 
         {/* readout at this scale */}
         {health ? (
