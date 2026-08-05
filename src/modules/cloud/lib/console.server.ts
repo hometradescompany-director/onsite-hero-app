@@ -306,6 +306,7 @@ export async function runHealthCheck(
     })
     .eq("service_key", serviceKey);
 
+  await emitIntegrationTested(serviceKey, outcome, actorUserId);
   return outcome;
 }
 
@@ -495,7 +496,9 @@ export async function setIntegrationEnabled(
 
   // A kill switch must bind on the very next call.
   invalidateBudgetSnapshot();
+  await emitIntegrationToggled(serviceKey, enabled, actorUserId);
   return data as CloudIntegrationRow;
+
 
 }
 
