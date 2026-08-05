@@ -126,6 +126,16 @@ export const AUTHENTICATED_FORBIDDEN_FUNCTIONS: ReadonlyArray<{
   { name: "enforce_quote_lock", args: {} },
   { name: "handle_new_user", args: {} },
   { name: "snapshot_cost_change", args: {} },
+  // Portal RPCs are service-role only: neither anon nor a signed-in session
+  // may reach them through the Data API.
+  { name: "portal_get_quote", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  {
+    name: "portal_issue_otp",
+    args: { _token: "00000000-0000-0000-0000-000000000000", _email: "probe@example.test" },
+  },
+  { name: "portal_customer_get", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  { name: "portal_customer_photos", args: { _token: "00000000-0000-0000-0000-000000000000" } },
+  { name: "portal_customer_documents", args: { _token: "00000000-0000-0000-0000-000000000000" } },
 ];
 
 /**

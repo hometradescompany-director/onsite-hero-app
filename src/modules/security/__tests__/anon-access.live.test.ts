@@ -38,14 +38,12 @@ async function rpc(name: string, args: Record<string, unknown>) {
 }
 
 suite("anonymous access is refused (live)", () => {
-  it("still reaches the API through a permitted portal function", async () => {
+  it("still reaches the API (control)", async () => {
     // Control: proves the anon key works, so refusals below are authorization,
-    // not connectivity. Unknown token resolves to a null payload, not an error.
-    const res = await rpc("portal_get_quote", {
-      _token: "00000000-0000-0000-0000-000000000000",
-    });
+    // not connectivity. A readable public row set returns 200 with an array.
+    const res = await fetch(`${URL_}/rest/v1/customers?select=id&limit=1`, { headers });
     expect(res.status).toBe(200);
-    expect(await res.json()).toBeNull();
+    expect(Array.isArray(await res.json())).toBe(true);
   }, 20_000);
 
   it.each(ANON_FORBIDDEN_FUNCTIONS.map((fn) => [fn.name, fn.args] as const))(
