@@ -6,7 +6,16 @@ import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 
 
 export const Route = createFileRoute("/signup")({
-  head: () => ({ meta: [{ title: "Create account — Home Trades Co CRM" }] }),
+  head: () => ({
+    meta: [
+      { title: "Create your HTC Hub account" },
+      { name: "description", content: "Create an HTC Hub account to manage residential jobs, quotes, invoices and customers from one connected mobile workspace." },
+      { property: "og:title", content: "Create your HTC Hub account" },
+      { property: "og:description", content: "Sign up to run jobs, quotes, invoices and customer updates from one connected trades workspace." },
+      { property: "og:url", content: "/signup" },
+    ],
+    links: [{ rel: "canonical", href: "/signup" }],
+  }),
   component: SignupPage,
 });
 

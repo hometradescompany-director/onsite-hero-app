@@ -13,7 +13,16 @@ function safeNext(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — Home Trades Co CRM" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in to HTC Hub" },
+      { name: "description", content: "Sign in to HTC Hub to view your jobs, quotes, invoices, properties and customer activity across the connected trades spine." },
+      { property: "og:title", content: "Sign in to HTC Hub" },
+      { property: "og:description", content: "Access your jobs, quotes, invoices and customer activity in HTC Hub." },
+      { property: "og:url", content: "/login" },
+    ],
+    links: [{ rel: "canonical", href: "/login" }],
+  }),
   validateSearch: (s: Record<string, unknown>): { next?: string } => ({ next: safeNext(s.next) }),
   component: LoginPage,
 });

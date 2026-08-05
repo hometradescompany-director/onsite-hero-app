@@ -265,7 +265,7 @@ function RegistryDrawer({ kind, onClose }: { kind: string; onClose: () => void }
   return (
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex flex-col">
       <div className="safe-top sticky top-0 border-b border-border px-4 py-3 flex items-center gap-3 bg-background/70">
-        <button onClick={onClose} className="grid place-items-center h-9 w-9 rounded-full hover:bg-accent"><X className="h-5 w-5" /></button>
+        <button aria-label="Close" onClick={onClose} className="grid place-items-center h-9 w-9 rounded-full hover:bg-accent"><X className="h-5 w-5" /></button>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{def?.pillar}</p>
           <h2 className="text-lg font-semibold truncate">{def?.name ?? kind}</h2>
@@ -406,7 +406,7 @@ function BirthDialog({ onClose }: { onClose: () => void }) {
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Birth pattern</p>
             <h3 className="text-lg font-semibold">New registry</h3>
           </div>
-          <button onClick={onClose} className="grid place-items-center h-8 w-8 rounded-full hover:bg-accent"><X className="h-4 w-4" /></button>
+          <button aria-label="Close" onClick={onClose} className="grid place-items-center h-8 w-8 rounded-full hover:bg-accent"><X className="h-4 w-4" /></button>
         </div>
         <input value={kind} onChange={(e) => setKind(e.target.value)} placeholder="kind (snake_case)"
                className="w-full bg-muted rounded-lg px-3 py-2 text-sm font-mono" />

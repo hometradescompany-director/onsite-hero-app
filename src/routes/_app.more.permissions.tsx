@@ -127,6 +127,7 @@ function MatrixTab() {
                     <TableCell key={role} className="text-center">
                       <button
                         onClick={() => onToggle(p, role, granted)}
+                        aria-label={`${granted ? "Revoke" : "Grant"} ${p.key} for ${role}`}
                         title={granted ? (needsApproval ? "Allowed — approval required" : "Allowed") : "Denied"}
                         className={`h-6 w-6 rounded-md border text-xs ${
                           granted

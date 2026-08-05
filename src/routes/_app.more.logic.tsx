@@ -174,7 +174,7 @@ function LogicLayerPage() {
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Trade Assistant</p>
                 <p className="font-semibold">{openAction}</p>
               </div>
-              <button onClick={() => setOpenAction(null)} className="p-1 -m-1 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+              <button aria-label="Close" onClick={() => setOpenAction(null)} className="p-1 -m-1 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
             </div>
             <p className="text-sm text-muted-foreground">
               This assistant will use your approved business rules, service templates, SOP library

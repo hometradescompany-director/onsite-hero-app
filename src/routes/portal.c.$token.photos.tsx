@@ -79,7 +79,15 @@ function PhotosGrid() {
             >
               <img
                 src={publicUrl(p.storage_path)}
-                alt={p.caption ?? p.job_title ?? "Job photo"}
+                alt={
+                  p.caption
+                    ? p.job_title
+                      ? `${p.caption} — ${p.job_title}`
+                      : p.caption
+                    : p.job_title
+                      ? `Work completed at your property for ${p.job_title}`
+                      : "Site record image from work carried out at your property"
+                }
                 loading="lazy"
                 className="w-full aspect-square object-cover transition-transform duration-500 group-active:scale-[1.02]"
               />

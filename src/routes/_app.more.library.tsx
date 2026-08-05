@@ -315,7 +315,7 @@ function EditorSheet({ tpl, onClose }: { tpl: LibraryTemplate; onClose: () => vo
       <div className="surface-elevated w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-border" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-background/95 backdrop-blur px-4 py-3 border-b border-border flex items-center justify-between">
           <p className="font-semibold">Edit template</p>
-          <button onClick={onClose} className="p-1 -m-1 text-muted-foreground"><X className="h-5 w-5" /></button>
+          <button aria-label="Close" onClick={onClose} className="p-1 -m-1 text-muted-foreground"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-4 space-y-3">
           <Field label="Name">
@@ -433,7 +433,7 @@ function IntentDemo({ onClose }: { onClose: () => void }) {
       <div className="surface-elevated rounded-2xl border border-border max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-background/95 backdrop-blur px-4 py-3 border-b border-border flex items-center justify-between">
           <p className="font-semibold">Intent recognition demo</p>
-          <button onClick={onClose} className="p-1 -m-1 text-muted-foreground"><X className="h-5 w-5" /></button>
+          <button aria-label="Close" onClick={onClose} className="p-1 -m-1 text-muted-foreground"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-4 space-y-3">
           <input value={input} onChange={(e) => setInput(e.target.value)}

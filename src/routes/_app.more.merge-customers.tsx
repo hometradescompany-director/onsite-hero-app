@@ -123,7 +123,7 @@ function Picker({ title, q, setQ, hits, onSearch, selected, onSelect, tone }: {
             <Input value={q} onChange={(e) => setQ(e.target.value)}
               placeholder="Search customers…"
               onKeyDown={(e) => e.key === "Enter" && onSearch()} />
-            <Button size="sm" variant="outline" onClick={onSearch}><Search className="h-4 w-4" /></Button>
+            <Button size="sm" variant="outline" aria-label="Search customers" onClick={onSearch}><Search className="h-4 w-4" /></Button>
           </div>
           <div className="space-y-1 max-h-64 overflow-auto">
             {hits.map((h) => (

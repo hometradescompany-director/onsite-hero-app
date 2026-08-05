@@ -53,12 +53,36 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "HTC Hub is the event-driven operating system for residential construction: properties, jobs, quotes, customers and the Steward event spine — alive, connected, engineered.",
+          "HTC Hub is the event-driven operating system for residential construction: properties, jobs, quotes and customers in one connected spine.",
       },
+      { property: "og:site_name", content: "HTC Hub" },
       { property: "og:title", content: "HTC Hub — Operating system for construction" },
       { property: "og:description", content: "Alive, connected, engineered. The procedural OS for residential trades." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "Home Trades Co",
+              alternateName: "HTC Hub",
+              url: "/",
+              logo: "/favicon.png",
+            },
+            {
+              "@type": "WebSite",
+              name: "HTC Hub",
+              url: "/",
+            },
+          ],
+        }),
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
