@@ -8,7 +8,7 @@
 // Emission is best-effort by design: cloud governance must never fail
 // because observability failed.
 
-import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { adminEmitEvents, type AdminEmitEvent } from "@/modules/steward/lib/admin-emit";
 import type { CloudServiceKey } from "../types";
 
 const PILLAR = "strategy" as const;
