@@ -87,7 +87,7 @@ export const getAuditTrail = createServerFn({ method: "GET" })
         grants: (grants.data ?? []) as AuditGrantRow[],
         checks: (checks.data ?? []) as AuditPermissionCheckRow[],
       },
-      data,
+      { prefixes: data.prefixes, subjects: data.subjects, domains: data.domainIds },
       data.sinceHours,
       data.limit,
       now,
