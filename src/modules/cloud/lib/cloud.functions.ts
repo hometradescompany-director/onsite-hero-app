@@ -46,7 +46,7 @@ export const updateCloudBudgetSettings = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const m = await import("./console.server");
     await m.requireCloudAdmin(context.supabase as never, context.userId);
-    return m.writeBudgetSettings(context.supabase as never, data);
+    return m.writeBudgetSettings(context.supabase as never, data, context.userId);
   });
 
 export const testCloudIntegration = createServerFn({ method: "POST" })

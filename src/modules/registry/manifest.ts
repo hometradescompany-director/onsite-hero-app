@@ -365,8 +365,31 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
       subscribes: [], audit: "self" }),
 
   // ---------- Planned ----------
-  planned("cloud_integration", "Cloud Integrations", "strategy", "External cloud services adapted into Atlas: posture, credentials presence, health."),
-  planned("cloud_budget", "Cloud Budgets", "strategy", "Cost ceilings, spend rollups and refusal thresholds for every billable cloud action."),
+  // ---------- Cloud (live) ----------
+  live("cloud_integration", "Cloud Integrations", "strategy",
+    "External cloud services adapted into Atlas: posture, credential presence, health and enablement. Google Cloud is an adapter, never a dependency.",
+    "cloud", "cloud.integration.", ["cloud_integrations", "cloud_health_checks"],
+    { identity: "service_key (unique) on public.cloud_integrations, seeded from the cloud manifest",
+      history: "cloud_health_checks + system_events",
+      provenance: "manifest doctrine + operator enablement + provider health responses",
+      relationships: ["governed_by:cloud_budget", "serves:steward_research", "serves:property", "records_to:event"],
+      emits: ["cloud.integration.enabled", "cloud.integration.disabled", "cloud.integration.tested", "cloud.call.recorded", "cloud.call.refused"],
+      subscribes: ["cloud.budget.updated", "cloud.budget.exceeded"],
+      audit: "system_events + cloud_health_checks + updated_at" },
+    ["cloud.admin"]),
+  live("cloud_budget", "Cloud Budgets", "strategy",
+    "Cost ceilings, spend rollups and refusal thresholds for every billable cloud action. Atlas refuses before it spends.",
+    "cloud", "cloud.budget.", ["cloud_budget_settings", "cloud_usage_events"],
+    { identity: "singleton row on public.cloud_budget_settings",
+      history: "cloud_usage_events (per-call ledger) + system_events",
+      provenance: "operator-set ceilings + provider-reported usage",
+      relationships: ["governs:cloud_integration", "attributes_to:steward_mission", "attributes_to:user"],
+      emits: ["cloud.budget.updated", "cloud.budget.exceeded"],
+      subscribes: ["cloud.call.recorded", "cloud.call.refused"],
+      audit: "system_events + cloud_usage_events + updated_at" },
+    ["cloud.admin"]),
+
+  // ---------- Planned ----------
   planned("sensor", "Sensors", "intelligence", "Field/IoT sensors emitting readings."),
 
   planned("weather", "Weather", "intelligence", "External weather observations attached to properties and jobs."),
