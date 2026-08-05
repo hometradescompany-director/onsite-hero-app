@@ -98,7 +98,10 @@ export async function emitCallOutcome(call: CallEmission): Promise<void> {
     (call.errorCode === "budget_exhausted" ||
       call.errorCode === "human_approval_required" ||
       call.errorCode === "cost_ceiling_exceeded" ||
-      call.errorCode === "emergency_disabled");
+      call.errorCode === "emergency_disabled" ||
+      // The kill switch is a governance ceiling too: the adapters raise it as
+      // `integration_disabled`, and the budget registry must hear about it.
+      call.errorCode === "integration_disabled");
 
   const events: AdminEmitEvent[] = [
     {
