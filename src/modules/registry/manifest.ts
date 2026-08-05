@@ -365,7 +365,10 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
       subscribes: [], audit: "self" }),
 
   // ---------- Planned ----------
+  planned("cloud_integration", "Cloud Integrations", "strategy", "External cloud services adapted into Atlas: posture, credentials presence, health."),
+  planned("cloud_budget", "Cloud Budgets", "strategy", "Cost ceilings, spend rollups and refusal thresholds for every billable cloud action."),
   planned("sensor", "Sensors", "intelligence", "Field/IoT sensors emitting readings."),
+
   planned("weather", "Weather", "intelligence", "External weather observations attached to properties and jobs."),
   planned("threat", "Threats", "steward", "Security threats and abuse vectors."),
   planned("certificate", "Certificates", "steward", "Licences, insurances, and cryptographic certificates."),

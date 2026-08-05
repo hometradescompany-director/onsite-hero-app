@@ -21,6 +21,7 @@ import {
   GitMerge,
   Award,
 } from "lucide-react";
+import { Cloud } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
@@ -116,6 +117,8 @@ const PILLARS: Pillar[] = [
       { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
       { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
       { to: "/more/gateway", label: "Atlas Gateway", desc: "Capability grants · tokens · context capsules · proposal queue", icon: Network },
+      { to: "/more/cloud", label: "Cloud Console", desc: "Google Cloud adapters · budgets · health · test interfaces", icon: Cloud },
+
 
     ],
   },

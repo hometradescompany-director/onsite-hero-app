@@ -30,6 +30,7 @@ import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
+import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
@@ -204,6 +205,11 @@ const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
 const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
   id: '/more/assemblies',
   path: '/more/assemblies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCloudRoute = AppMoreCloudRouteImport.update({
+  id: '/more/cloud',
+  path: '/more/cloud',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
@@ -569,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
+  '/more/cloud': typeof AppMoreCloudRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -659,6 +666,7 @@ export interface FileRoutesByTo {
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
+  '/more/cloud': typeof AppMoreCloudRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -750,6 +758,7 @@ export interface FileRoutesById {
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
+  '/_app/more/cloud': typeof AppMoreCloudRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
@@ -842,6 +851,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/assemblies'
+    | '/more/cloud'
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -932,6 +942,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/jobs/$id'
     | '/more/assemblies'
+    | '/more/cloud'
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -1022,6 +1033,7 @@ export interface FileRouteTypes {
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
     | '/_app/more/assemblies'
+    | '/_app/more/cloud'
     | '/_app/more/communications'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
@@ -1267,6 +1279,13 @@ declare module '@tanstack/react-router' {
       path: '/more/assemblies'
       fullPath: '/more/assemblies'
       preLoaderRoute: typeof AppMoreAssembliesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/cloud': {
+      id: '/_app/more/cloud'
+      path: '/more/cloud'
+      fullPath: '/more/cloud'
+      preLoaderRoute: typeof AppMoreCloudRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/communications': {
@@ -1764,6 +1783,7 @@ interface AppRouteChildren {
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
+  AppMoreCloudRoute: typeof AppMoreCloudRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
@@ -1825,6 +1845,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
+  AppMoreCloudRoute: AppMoreCloudRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
