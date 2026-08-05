@@ -99,7 +99,7 @@ function uploadIntent(over: Partial<UploadIntent> = {}): UploadIntent {
     filename: "probe.json",
     contentType: "application/json",
     sizeBytes: 1024,
-    metadata: {},
+    metadata: { sha256: "a".repeat(64) },
     ...over,
   };
 }
