@@ -1,5 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CosmosMap, CosmosNode } from "@/modules/cosmos";
+import type {
+  CosmosLayer,
+  CosmosMap,
+  CosmosNode,
+  HealthSeverity,
+  NodeHealth,
+} from "@/modules/cosmos";
+
+const SEVERITY_FILL: Record<HealthSeverity, string> = {
+  ok: "fill-success",
+  watch: "fill-info",
+  warn: "fill-warning",
+  critical: "fill-destructive",
+  unknown: "fill-muted-foreground",
+};
+
+const SEVERITY_STROKE: Record<HealthSeverity, string> = {
+  ok: "stroke-success",
+  watch: "stroke-info",
+  warn: "stroke-warning",
+  critical: "stroke-destructive",
+  unknown: "stroke-muted-foreground",
+};
+
 
 const VIEW = 900;
 const CENTER = VIEW / 2;
