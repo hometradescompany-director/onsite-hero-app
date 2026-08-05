@@ -1,9 +1,23 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, KeyRound, PenLine, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { toast } from "sonner";
+import {
+  Download,
+  Eye,
+  KeyRound,
+  PenLine,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { getAuditTrail } from "@/lib/cosmos-audit.functions";
-import { auditScopeOf, type CosmosNode } from "@/modules/cosmos";
+import {
+  auditScopeOf,
+  downloadAuditExport,
+  type AuditExportFormat,
+  type CosmosNode,
+} from "@/modules/cosmos";
 
 const RANGES: Array<{ label: string; hours: number }> = [
   { label: "24h", hours: 24 },
