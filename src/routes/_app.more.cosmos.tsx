@@ -358,7 +358,15 @@ function CosmosPage() {
                     Open the real surface
                   </button>
                 )}
+                <button
+                  onClick={() => setAudited(selected)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Audit trail
+                </button>
               </div>
+
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
