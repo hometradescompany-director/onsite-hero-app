@@ -119,6 +119,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
       { to: "/more/gateway", label: "Atlas Gateway", desc: "Capability grants · tokens · context capsules · proposal queue", icon: Network },
       { to: "/more/cloud", label: "Cloud Console", desc: "Google Cloud adapters · budgets · health · test interfaces", icon: Cloud },
+      { to: "/more/skill-diagnostics", label: "Skill Diagnostics", desc: "Which skills fire for a request · flagged invariants · ownership questions", icon: Shield },
 
 
     ],

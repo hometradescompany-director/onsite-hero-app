@@ -1,0 +1,160 @@
+// Skill Diagnostics Console — shows which skill(s) fire for a request and
+// which invariants / ownership questions they put on the table.
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { HtcCard, SectionHeader } from "@/components/htc";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { CheckCircle2, ShieldAlert, HelpCircle } from "lucide-react";
+import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
+
+export const Route = createFileRoute("/_app/more/skill-diagnostics")({
+  component: SkillDiagnosticsConsole,
+  head: () => ({
+    meta: [
+      { title: "Skill Diagnostics — Atlas Hub" },
+      { name: "description", content: "See which Atlas skills fire for a request and which architectural invariants and ownership questions they flag." },
+      { property: "og:title", content: "Skill Diagnostics — Atlas Hub" },
+      { property: "og:description", content: "Inspect skill triggering: matched phrases, flagged invariants and the four ownership questions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
+
+const EXAMPLES = [
+  "Add a new module for tracking warranty claims with its own table",
+  "Change the button colour on the invoice list",
+  "Build a scheduling feature that stores customer addresses again",
+];
+
+function SkillDiagnosticsConsole() {
+  const skills = useMemo(() => loadSkills(), []);
+  const [request, setRequest] = useState(EXAMPLES[0]!);
+  const results = useMemo(() => diagnoseAll(skills, request), [skills, request]);
+  const fired = results.filter((r) => r.fired);
+  const silent = results.filter((r) => !r.fired);
+
+  return (
+    <div className="space-y-6 pb-24">
+      <PageHeader
+        title="Skill Diagnostics"
+        subtitle="Paste a request. See which skills fire, why they fired, and what they flag."
+      />
+
+      <HtcCard className="p-4 space-y-3">
+        <label htmlFor="skill-request" className="text-sm font-medium text-muted-foreground">
+          Request under inspection
+        </label>
+        <Textarea
+          id="skill-request"
+          value={request}
+          onChange={(e) => setRequest(e.target.value)}
+          rows={3}
+          placeholder="e.g. add a new table for supplier rebates"
+          className="font-mono text-sm"
+        />
+        <div className="flex flex-wrap gap-2">
+          {EXAMPLES.map((ex) => (
+            <Button key={ex} variant="outline" size="sm" onClick={() => setRequest(ex)} className="text-xs">
+              {ex.length > 44 ? `${ex.slice(0, 44)}…` : ex}
+            </Button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {skills.length} skill{skills.length === 1 ? "" : "s"} loaded · {fired.length} firing
+        </p>
+      </HtcCard>
+
+      <section className="space-y-3">
+        <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
+        {fired.length === 0 && (
+          <HtcCard className="p-4 text-sm text-muted-foreground">
+            No skill fires for this request — it will be handled with general reasoning only.
+          </HtcCard>
+        )}
+        {fired.map((r) => (
+          <HtcCard key={r.skill.name} className="p-4 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  {r.skill.name}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">{r.skill.description}</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-400">
+                score {r.score}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">Why it fired</p>
+              <div className="flex flex-wrap gap-1.5">
+                {r.hits.map((h, i) => (
+                  <span
+                    key={`${h.kind}-${h.value}-${i}`}
+                    className={`rounded border px-1.5 py-0.5 text-xs font-mono ${
+                      h.kind === "phrase"
+                        ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
+                        : "border-border bg-muted text-muted-foreground"
+                    }`}
+                    title={`${h.kind} match at offset ${h.index}`}
+                  >
+                    {h.value}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {r.flaggedInvariants.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+                  <ShieldAlert className="h-3.5 w-3.5 text-amber-400" /> Invariants flagged
+                </p>
+                <ul className="space-y-1.5">
+                  {r.flaggedInvariants.map((c) => (
+                    <li key={c.text} className="rounded-md border border-amber-500/20 bg-amber-500/5 p-2 text-sm">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{c.section}</span>
+                      <p className="text-foreground/90">{c.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {r.flaggedOwnershipQuestions.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+                  <HelpCircle className="h-3.5 w-3.5 text-sky-400" /> Questions to answer first
+                </p>
+                <ul className="space-y-1">
+                  {r.flaggedOwnershipQuestions.map((c) => (
+                    <li key={c.text} className="rounded-md border border-sky-500/20 bg-sky-500/5 p-2 text-sm text-foreground/90">
+                      {c.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </HtcCard>
+        ))}
+      </section>
+
+      {silent.length > 0 && (
+        <section className="space-y-3">
+          <SectionHeader eyebrow="Loaded but not triggered by this request" title="Silent" />
+          <HtcCard className="p-4 space-y-2">
+            {silent.map((r) => (
+              <div key={r.skill.name} className="text-sm">
+                <span className="font-medium text-muted-foreground">{r.skill.name}</span>
+                <span className="text-xs text-muted-foreground/70"> · no trigger match</span>
+              </div>
+            ))}
+          </HtcCard>
+        </section>
+      )}
+    </div>
+  );
+}
