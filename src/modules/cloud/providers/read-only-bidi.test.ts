@@ -247,7 +247,10 @@ describe("read-only guard — pinned bidi boundaries (documented, not defects)",
     expect(verdict("TRUN\u2066CATE TABLE `p.d.t`")).toBe("allow");
   });
 
-  it("pins: bidi controls inside string literals do not create a refusal", () => {
-    expect(verdict("SELECT '\u202EDELETE\u202C' AS label FROM `p.d.t`")).toBe("allow");
+  it("pins: a bidi-wrapped verb inside a string literal is conservatively refused", () => {
+    // The guard is lexical and does not parse string literals, so a forbidden
+    // verb hidden in a quoted value denies. That is one of the documented
+    // conservative refusals — pinned here so a future change is visible.
+    expect(verdict("SELECT '\u202EDELETE\u202C' AS label FROM `p.d.t`")).toBe("deny");
   });
 });
