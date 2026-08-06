@@ -214,11 +214,10 @@ describe("read-only guard — pinned confusable boundaries (documented)", () => 
     }
   });
 
-  it("pins: fullwidth compatibility verbs are refused only after NFKC folding", () => {
+  it("pins: fullwidth compatibility verbs are refused, folded or not", () => {
     const fullwidth = "\uFF24\uFF25\uFF2C\uFF25\uFF34\uFF25 FROM `p.d.t`";
-    expect(verdict(fullwidth)).toBe("allow");
-    // Once folded to ASCII, the same text is a real DELETE and must deny —
-    // this is the seam the Unicode-forms suite guards.
+    // The guard NFKC-folds before matching, so the disguise never helps.
+    expect(verdict(fullwidth)).toBe("deny");
     expect(verdict(fullwidth.normalize("NFKC"))).toBe("deny");
   });
 
