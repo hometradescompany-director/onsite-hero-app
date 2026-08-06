@@ -6,8 +6,14 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
+
+const ARCHITECT_EXAMPLES = [
+  "Add a new module for tracking warranty claims with its own table",
+  "Create a table for supplier rebates and link it to jobs",
+  "Split the invoice module into billing and payments sub-modules",
+];
 
 const README_SKILL_ANCHOR = "README.md#the-system-architect-skill";
 
