@@ -6,6 +6,9 @@ import {
   buildScoreboard,
   PIPELINE_STAGES,
   triageProposition,
+  assessMaturity,
+  scoreDoctrineCandidate,
+  MIDDLEWARE_SELF_ENTRY_FRAMEWORK,
   type PropositionRecord,
 } from "..";
 
@@ -143,5 +146,93 @@ describe("museum principle", () => {
       proposedAction: "use",
     });
     expect(a.permitted).toBe(true);
+  });
+});
+
+describe("fruit maturity", () => {
+  it("reads green when nothing has passed through, however complete the structure", () => {
+    const p = full({
+      supportingObservations: 1,
+      predictionsMade: 1,
+      predictionsSucceeded: 1,
+      predictionsFailed: 0,
+    });
+    const a = assessPipeline(p);
+    const m = assessMaturity({ ...p, supportingObservations: 0, predictionsSucceeded: 0, predictionsFailed: 0, predictionsMade: 1 });
+    expect(a.mayEnterDoctrine).toBe(true);
+    expect(m.band).toBe("green");
+    expect(m.structuralCompletionIsNotMaturity).toBe(true);
+  });
+
+  it("climbs bands only as resolved predictions and revisions accumulate", () => {
+    expect(assessMaturity({ ...base, supportingObservations: 4 }).band).toBe("forming");
+    expect(
+      assessMaturity({ ...base, supportingObservations: 5, predictionsSucceeded: 2, predictionsFailed: 1 }).band,
+    ).toBe("ripening");
+    expect(
+      assessMaturity({
+        ...base,
+        supportingObservations: 12,
+        predictionsSucceeded: 5,
+        predictionsFailed: 3,
+        failureModesDiscovered: 2,
+        revisions: 3,
+      }).band,
+    ).toBe("seasoned");
+  });
+
+  it("never reports seasoned without a revision or a discovered failure mode", () => {
+    const m = assessMaturity({ ...base, supportingObservations: 100 });
+    expect(m.band).toBe("ripening");
+  });
+
+  it("puts the middleware on its own scoreboard alongside atlas", () => {
+    const rows = buildScoreboard([]);
+    const names = rows.map((r) => r.framework);
+    expect(names).toContain(ATLAS_SELF_ENTRY_FRAMEWORK);
+    expect(names).toContain(MIDDLEWARE_SELF_ENTRY_FRAMEWORK);
+    expect(rows.every((r) => r.eliminated === false)).toBe(true);
+  });
+});
+
+describe("scoring api", () => {
+  it("holds a proposition that is not ratified", () => {
+    const s = scoreDoctrineCandidate({ ...base, completedStages: ["observation"] });
+    expect(s.verdict).not.toBe("eligible_for_review");
+  });
+
+  it("holds a ratified but green proposition — the fruit rule with teeth", () => {
+    const s = scoreDoctrineCandidate(
+      full({ supportingObservations: 1, predictionsMade: 1, predictionsSucceeded: 1 }),
+    );
+    expect(s.pipeline.mayEnterDoctrine).toBe(true);
+    expect(s.maturity.band).toBe("green");
+    expect(s.verdict).not.toBe("eligible_for_review");
+    expect(s.reason).toMatch(/juice/i);
+  });
+
+  it("becomes eligible once ratified and past green", () => {
+    const s = scoreDoctrineCandidate(
+      full({
+        supportingObservations: 8,
+        predictionsMade: 5,
+        predictionsSucceeded: 4,
+        predictionsFailed: 1,
+        revisions: 2,
+      }),
+    );
+    expect(s.verdict).toBe("eligible_for_review");
+    expect(s.confidence).toBeLessThan(1);
+  });
+
+  it("scores an appeals-only proposition at the floor", () => {
+    const s = scoreDoctrineCandidate({
+      ...base,
+      completedStages: ["observation", "capture"],
+      appealsOffered: ["age", "authority", "popularity"],
+    });
+    expect(s.discountedAppeals).toHaveLength(3);
+    expect(s.confidence).toBeLessThanOrEqual(0.1);
+    expect(s.maturity.band).toBe("green");
   });
 });
