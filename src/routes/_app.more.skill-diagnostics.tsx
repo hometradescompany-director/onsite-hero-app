@@ -40,8 +40,23 @@ const EXAMPLES = [
 ];
 
 // Lightweight collapsible JSON tree for on-page payload inspection.
-function JsonTree({ value, label, depth = 0 }: { value: unknown; label?: string; depth?: number }) {
+function JsonTree({
+  value,
+  label,
+  depth = 0,
+  resetKey = 0,
+  resetOpen,
+}: {
+  value: unknown;
+  label?: string;
+  depth?: number;
+  resetKey?: number;
+  resetOpen?: boolean;
+}) {
   const [open, setOpen] = useState(depth < 2);
+  useEffect(() => {
+    if (resetOpen !== undefined) setOpen(resetOpen);
+  }, [resetKey, resetOpen]);
   const indent = "pl-4 border-l border-border/40";
 
   if (value === null) {
