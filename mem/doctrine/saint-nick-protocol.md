@@ -17,3 +17,23 @@ Required properties: recipient-specific payloads (no identical-object expectatio
 Constitutional position: Projection over Event + Capability + Relationship + Provenance. No new primitive, no new pillar. Not autonomous — it proposes, a steward delivers, the recipient proves receipt. Declining is a valid outcome.
 
 Implementation: `src/modules/saint-nick` (pure; `planDistribution`, `reconcileDelivery`, `withheldByReason`). See `src/modules/saint-nick/DOCTRINE.md`.
+
+## Amendment — eligibility, package, chimney (2026-08-06)
+
+Promotion boundary: Discovery → Candidate → Tested → Accepted → Saint Nick
+Eligible → Packaged → Distributed → Reconciled. Only accepted developments
+board the sleigh.
+
+Eligibility threshold: consequences cross multiple organs, multiple speeds of
+system, or alter a continuity dimension (identity, permissions, auditability,
+provenance, interpretation). Not a file count.
+
+Sealed package freezes authority, doctrine basis, gift variants, dependencies,
+activation conditions, delivery window, verification rules, rollback path,
+derived exception registry and continuity record.
+
+Children receive through a chimney — inspect, validate, accept, defer,
+reject-with-reason, activate, report-state — never through an open wall.
+Delivery does not imply activation.
+
+Modules: `src/modules/saint-nick/lib/{eligibility,package,chimney}.ts`.

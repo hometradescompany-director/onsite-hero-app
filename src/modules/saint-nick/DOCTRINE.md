@@ -61,3 +61,48 @@ not a failure.
 2026-08-06 — Recorded from a steward proposition. Replaces nothing. Named the
 gap between "a development is accepted" and "every downstream system somehow
 finds out", which was previously handled by rediscovery and manual import.
+
+## Eligibility (the promotion boundary)
+
+Discovery → Candidate → Tested → **Accepted** → Saint Nick Eligible → Packaged →
+Distributed → Reconciled.
+
+Only an *accepted* development boards the sleigh. Exploratory ideas, speculative
+doctrine, half-tested code and exciting midnight revelations stay in incubation.
+
+A development becomes Saint Nick eligible when its accepted consequences cross
+multiple Atlas organs, affect multiple speeds of system, or require coordinated
+propagation to preserve continuity. Eligibility is not a file count: a one-line
+doctrine amendment qualifies if it alters identity, permissions, auditability,
+provenance or downstream interpretation everywhere.
+
+## The sealed package
+
+`SaintNickDistribution` freezes the plan before the passage: originating
+development, acceptance authority, doctrine basis, affected domains, recipient
+manifest, gift variants, dependency requirements, activation conditions,
+delivery window, verification rules, rollback package, exception registry and
+continuity record.
+
+The exception registry is derived from the manifest, never hand-kept — every
+excluded recipient and every withheld facet is named with its reason.
+
+## Lifecycle
+
+1. **The List** — every potentially affected identity (`planDistribution`).
+2. **Naughty-or-Nice** — compatibility, permissions, readiness, risk, exclusions.
+3. **Workshop Packaging** — recipient-specific gift variants.
+4. **Sleigh Manifest** — `sealDistribution` freezes plan, deps, rollback.
+5. **Midnight Passage** — bounded window (`windowState`).
+6. **Opening** — recipients validate and activate when locally safe.
+7. **Morning Reconciliation** — `reconcileDelivery`.
+8. **Thank-You Ledger** — `thankYouLedger`: what changed, where, when, why,
+   under whose authority. Divergence is recorded, not hidden.
+
+## The chimney
+
+Child systems (Home Flow and siblings) expose a receiving boundary, not an open
+wall: `inspect-manifest`, `validate-gift`, `accept`, `defer`,
+`reject-with-reason`, `activate`, `report-state`. Delivery never implies forced
+activation. Declining, within a lawful boundary and with a stated reason, is a
+valid outcome.

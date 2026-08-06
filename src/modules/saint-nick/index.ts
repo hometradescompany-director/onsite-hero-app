@@ -4,3 +4,7 @@
 
 export * from "./types";
 export { planDistribution, reconcileDelivery, withheldByReason } from "./lib/distribution";
+export { PROMOTION_ORDER, assessEligibility, promote, reachOf } from "./lib/eligibility";
+export { sealDistribution, thankYouLedger, windowState } from "./lib/package";
+export type { SealOptions } from "./lib/package";
+export * as chimney from "./lib/chimney";

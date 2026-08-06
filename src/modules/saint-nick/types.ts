@@ -47,6 +47,12 @@ export interface Consequence {
   requiresCapability: string;
   /** One line describing what the recipient actually gets. */
   payload: string;
+  /** Which Atlas organ this consequence lands in. Drives reach. */
+  organ?: string;
+  /** Speed of the receiving system. Multiple speeds means coordination. */
+  speed?: SystemSpeed;
+  /** identity | permissions | auditability | provenance | interpretation. */
+  continuityDimensions?: string[];
 }
 
 export interface Development {
@@ -55,6 +61,8 @@ export interface Development {
   /** Why this was accepted — provenance travels with the gift. */
   origin: string;
   acceptedAt: string;
+  /** Where this sits on the promotion boundary. Only "accepted" may be sealed. */
+  stage: PromotionStage;
   consequences: Consequence[];
 }
 
@@ -122,4 +130,115 @@ export interface DeliveryLedger {
   failed: string[];
   /** True only when every non-excluded recipient has reported. */
   complete: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Promotion boundary, reach, the sealed package, and the chimney.
+// ---------------------------------------------------------------------------
+
+/**
+ * Discovery → Candidate → Tested → Accepted → Saint Nick Eligible →
+ * Packaged → Distributed → Reconciled. The sleigh departs only from accepted.
+ */
+export type PromotionStage =
+  | "discovery"
+  | "candidate"
+  | "tested"
+  | "accepted"
+  | "saint_nick_eligible"
+  | "packaged"
+  | "distributed"
+  | "reconciled";
+
+/** How fast the receiving system moves. Multiple speeds means coordination. */
+export type SystemSpeed = "realtime" | "operational" | "slow" | "archival" | "dormant";
+
+/** Reach is derived from declared consequences, never from files changed. */
+export interface ReachProfile {
+  organs: string[];
+  speeds: SystemSpeed[];
+  /** Touches identity, permissions, auditability, provenance or interpretation. */
+  continuityCritical: boolean;
+  facets: number;
+}
+
+export interface EligibilityVerdict {
+  eligible: boolean;
+  stage: PromotionStage;
+  reach: ReachProfile;
+  /** Why it crosses the threshold. */
+  reasons: string[];
+  /** Why it does not. Empty when eligible. */
+  blockers: string[];
+}
+
+/** Every exclusion is named, scoped and reasoned. Never a silent omission. */
+export interface ExceptionEntry {
+  recipientId: string;
+  recipientName: string;
+  scope: "recipient" | "facet";
+  facet: string | null;
+  reason: WithheldFacet["reason"];
+  note: string;
+}
+
+/** The sleigh manifest: the frozen plan, sealed before the midnight passage. */
+export interface SaintNickDistribution {
+  distributionId: string;
+  originatingDevelopment: string;
+  acceptanceAuthority: string;
+  doctrineBasis: string[];
+  affectedDomains: string[];
+  recipientManifest: DistributionManifest;
+  giftVariants: GiftKind[];
+  dependencyRequirements: string[];
+  activationConditions: string[];
+  deliveryWindow: { opensAt: string; closesAt: string };
+  verificationRules: string[];
+  rollbackPackage: string[];
+  exceptionRegistry: ExceptionEntry[];
+  continuityRecord: {
+    acceptedAt: string;
+    sealedReach: ReachProfile;
+    eligibilityReasons: string[];
+  };
+  stage: PromotionStage;
+}
+
+/** Permanent record of what changed, where, when, why, under whose authority. */
+export interface ThankYouLedger {
+  distributionId: string;
+  developmentId: string;
+  authority: string;
+  doctrineBasis: string[];
+  reconciledAt: string;
+  delivered: string[];
+  declined: string[];
+  failed: string[];
+  stillOutstanding: string[];
+  exceptions: ExceptionEntry[];
+  complete: boolean;
+  stage: PromotionStage;
+  note: string;
+}
+
+export interface GiftValidation {
+  valid: boolean;
+  gift: Gift | null;
+  problems: string[];
+}
+
+/** A child system's own account of where it stands. Self-reported, always. */
+export interface ChimneyState {
+  distributionId: string;
+  recipientId: string;
+  localVersion: string;
+  hasGift: boolean;
+  giftState: DeliveryState | null;
+  grantedFacets: string[];
+  withheldFacets: string[];
+  valid: boolean;
+  problems: string[];
+  activated: boolean;
+  reportedAt: string;
 }
