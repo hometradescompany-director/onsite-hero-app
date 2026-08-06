@@ -226,6 +226,10 @@ function SkillDiagnosticsConsole() {
   const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
   const [previewCopied, setPreviewCopied] = useState(false);
   const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
+  const [previewQuery, setPreviewQuery] = useState("");
+  const normalizedQuery = previewQuery.trim().toLowerCase();
+  const previewHasMatches = normalizedQuery === "" || subtreeMatches(previewPayload, undefined, normalizedQuery);
+
 
   // Build the request + expected diagnostics payload used by copy and preview.
   const buildPayload = (text: string) => {
