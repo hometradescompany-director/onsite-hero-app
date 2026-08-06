@@ -3296,6 +3296,62 @@ export type Database = {
           },
         ]
       }
+      proposition_scores: {
+        Row: {
+          claim: string
+          confidence: number
+          created_at: string
+          evidence_weight: number
+          gateway_client_id: string | null
+          id: string
+          maturity_band: string
+          may_enter_doctrine: boolean
+          proposition_id: string
+          reached_stage: string
+          score: Json
+          user_id: string | null
+          verdict: string
+        }
+        Insert: {
+          claim: string
+          confidence?: number
+          created_at?: string
+          evidence_weight?: number
+          gateway_client_id?: string | null
+          id?: string
+          maturity_band: string
+          may_enter_doctrine?: boolean
+          proposition_id: string
+          reached_stage: string
+          score: Json
+          user_id?: string | null
+          verdict: string
+        }
+        Update: {
+          claim?: string
+          confidence?: number
+          created_at?: string
+          evidence_weight?: number
+          gateway_client_id?: string | null
+          id?: string
+          maturity_band?: string
+          may_enter_doctrine?: boolean
+          proposition_id?: string
+          reached_stage?: string
+          score?: Json
+          user_id?: string | null
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposition_scores_gateway_client_id_fkey"
+            columns: ["gateway_client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_actions: {
         Row: {
           action: Database["public"]["Enums"]["quote_action_type"]
