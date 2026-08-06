@@ -40,8 +40,23 @@ const EXAMPLES = [
 ];
 
 // Lightweight collapsible JSON tree for on-page payload inspection.
-function JsonTree({ value, label, depth = 0 }: { value: unknown; label?: string; depth?: number }) {
+function JsonTree({
+  value,
+  label,
+  depth = 0,
+  resetKey = 0,
+  resetOpen,
+}: {
+  value: unknown;
+  label?: string;
+  depth?: number;
+  resetKey?: number;
+  resetOpen?: boolean;
+}) {
   const [open, setOpen] = useState(depth < 2);
+  useEffect(() => {
+    if (resetOpen !== undefined) setOpen(resetOpen);
+  }, [resetKey, resetOpen]);
   const indent = "pl-4 border-l border-border/40";
 
   if (value === null) {
@@ -72,7 +87,7 @@ function JsonTree({ value, label, depth = 0 }: { value: unknown; label?: string;
           <div className={indent}>
             {value.map((item, i) => (
               <div key={i} className="py-0.5">
-                <JsonTree value={item} depth={depth + 1} />
+                <JsonTree value={item} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
                 {i < value.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
@@ -100,7 +115,7 @@ function JsonTree({ value, label, depth = 0 }: { value: unknown; label?: string;
               <div key={key} className="py-0.5">
                 <span className="text-foreground/70">{JSON.stringify(key)}</span>
                 <span className="text-muted-foreground">: </span>
-                <JsonTree value={val} depth={depth + 1} />
+                <JsonTree value={val} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
                 {i < entries.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
@@ -164,6 +179,7 @@ function SkillDiagnosticsConsole() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
   const [previewCopied, setPreviewCopied] = useState(false);
+  const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
 
   // Build the request + expected diagnostics payload used by copy and preview.
   const buildPayload = (text: string) => {
@@ -410,6 +426,26 @@ function SkillDiagnosticsConsole() {
               <Button
                 variant="ghost"
                 size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => setTreeReset((r) => ({ key: r.key + 1, open: true }))}
+                aria-label="Expand all"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+                Expand
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => setTreeReset((r) => ({ key: r.key + 1, open: false }))}
+                aria-label="Collapse all"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+                Collapse
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className="h-7 w-7 p-0"
                 onClick={copyPreviewPayload}
                 aria-label="Copy preview payload"
@@ -422,7 +458,7 @@ function SkillDiagnosticsConsole() {
             </div>
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
-            <JsonTree value={previewPayload} />
+            <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} />
           </div>
         </HtcCard>
       )}
