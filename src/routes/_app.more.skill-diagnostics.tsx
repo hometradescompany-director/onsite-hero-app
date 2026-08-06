@@ -209,6 +209,30 @@ function SkillDiagnosticsConsole() {
     window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
   };
 
+  // Copy the payload currently shown in the preview panel exactly as rendered.
+  const copyPreviewPayload = async () => {
+    if (previewPayload === null) return;
+    const json = JSON.stringify(previewPayload, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      toast.success("Preview payload copied", {
+        description: "The JSON shown in the preview panel is on your clipboard.",
+      });
+    } catch {
+      const el = document.createElement("textarea");
+      el.value = json;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      el.remove();
+      toast.success("Preview payload copied", {
+        description: "Used fallback copy. The preview JSON is ready to paste.",
+      });
+    }
+    setPreviewCopied(true);
+    window.setTimeout(() => setPreviewCopied(false), 1800);
+  };
+
   const showPayloadPreview = (text: string) => {
     setPreviewPayload(buildPayload(text));
   };
