@@ -21,9 +21,24 @@ export function estimateBigQueryCostAud(bytes: number): number {
 
 const FORBIDDEN = /\b(DROP|DELETE|TRUNCATE|ALTER|CREATE|INSERT|UPDATE|MERGE|GRANT|REVOKE)\b/i;
 
+/**
+ * Compatibility fold applied before the lexical match. Fullwidth, mathematical
+ * and other compatibility look-alikes of a write verb fold to plain ASCII under
+ * NFKC, so they cannot slip past the guard on their appearance alone. Folding is
+ * defensive only — it never widens what is allowed, since NFKC cannot turn an
+ * ASCII write verb into something else.
+ */
+function foldForGuard(sql: string): string {
+  try {
+    return sql.normalize("NFKC");
+  } catch {
+    return sql;
+  }
+}
+
 /** Atlas only reads from BigQuery through this adapter. Writes go via export jobs. */
 export function assertReadOnly(sql: string): void {
-  if (FORBIDDEN.test(sql)) {
+  if (FORBIDDEN.test(foldForGuard(sql))) {
     throw cloudError("permission_denied", "policy", SERVICE, {
       providerMessage: "Only read queries may run through the Atlas BigQuery adapter",
     });

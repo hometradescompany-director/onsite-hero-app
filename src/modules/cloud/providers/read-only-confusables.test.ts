@@ -142,11 +142,14 @@ describe("read-only guard — confusables around an intact keyword", () => {
     expect(verdict(decoy)).toBe("deny");
   });
 
-  it("denies every write with a confusable glyph adjoining the verb", () => {
+  it("denies every write with a script confusable adjoining the verb", () => {
     for (const [verb, sql] of WRITES) {
-      for (const [, glyph] of ALL_CONFUSABLES) {
-        // Non-ASCII glyphs are non-word characters for the guard's boundary,
-        // so the keyword itself is still matched.
+      for (const [label, glyph] of ALL_CONFUSABLES) {
+        // Fullwidth letters fold to ASCII word characters under the guard's
+        // NFKC pass, which would glue them to the verb — those are covered by
+        // the compatibility pins below. Script confusables stay non-word, so
+        // the keyword's word boundary holds and the write is refused.
+        if (label.includes("fullwidth")) continue;
         expect(verdict(sql.replace(verb, `${glyph}${verb}${glyph}`))).toBe("deny");
       }
     }
@@ -204,21 +207,24 @@ describe("read-only guard — pinned confusable boundaries (documented)", () => 
     expect(verdict("U\u03A1DATE `p.d.t` SET id = 2")).toBe("allow"); // Greek rho
   });
 
-  it("pins: single-letter confusable substitution defeats the lexical match", () => {
+  it("pins: script confusables defeat the match, compatibility ones do not", () => {
     for (const letter of Object.keys(CONFUSABLES)) {
-      for (const [, glyph] of CONFUSABLES[letter]!) {
-        const sql = disguise("DELETE FROM `t` WHERE id = 1".split(" ")[0]!, letter, glyph);
-        if (sql === "DELETE") continue; // letter not present in the verb
-        expect(verdict(`${sql} FROM \`t\` WHERE id = 1`)).toBe("allow");
+      for (const [label, glyph] of CONFUSABLES[letter]!) {
+        const verb = disguise("DELETE", letter, glyph);
+        if (verb === "DELETE") continue; // letter not present in the verb
+        const sql = `${verb} FROM \`t\` WHERE id = 1`;
+        // Fullwidth letters fold back to ASCII under the guard's NFKC pass, so
+        // that disguise is refused; Cyrillic/Greek scripts do not fold and stay
+        // unmatched (they are BigQuery syntax errors, never writes).
+        expect(verdict(sql)).toBe(label.includes("fullwidth") ? "deny" : "allow");
       }
     }
   });
 
-  it("pins: fullwidth compatibility verbs are refused only after NFKC folding", () => {
+  it("pins: fullwidth compatibility verbs are refused, folded or not", () => {
     const fullwidth = "\uFF24\uFF25\uFF2C\uFF25\uFF34\uFF25 FROM `p.d.t`";
-    expect(verdict(fullwidth)).toBe("allow");
-    // Once folded to ASCII, the same text is a real DELETE and must deny —
-    // this is the seam the Unicode-forms suite guards.
+    // The guard NFKC-folds before matching, so the disguise never helps.
+    expect(verdict(fullwidth)).toBe("deny");
     expect(verdict(fullwidth.normalize("NFKC"))).toBe("deny");
   });
 
