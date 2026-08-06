@@ -6,8 +6,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
+
+const README_SKILL_ANCHOR = "README.md#the-system-architect-skill";
 
 export const Route = createFileRoute("/_app/more/skill-diagnostics")({
   component: SkillDiagnosticsConsole,
@@ -42,6 +44,16 @@ function SkillDiagnosticsConsole() {
         title="Skill Diagnostics"
         subtitle="Paste a request. See which skills fire, why they fired, and what they flag."
       />
+
+      <a
+        href={README_SKILL_ANCHOR}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 transition-colors"
+      >
+        <ExternalLink className="h-3.5 w-3.5" />
+        Read how the System Architect skill auto-applies and how to invoke it manually
+      </a>
 
       <HtcCard className="p-4 space-y-3">
         <label htmlFor="skill-request" className="text-sm font-medium text-muted-foreground">
