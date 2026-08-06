@@ -15,10 +15,10 @@
 // Tune with:
 //   READ_ONLY_BENCH_ITERATIONS=<n> READ_ONLY_BENCH_BUDGET_US=<us> bunx vitest run src/modules/cloud/providers/read-only-performance.test.ts
 
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { assertReadOnly } from "./google/bigquery.server";
-import { clearReadOnlyRefusalLog } from "./read-only-audit";
+import { clearReadOnlyRefusalLog, setReadOnlyRefusalLogging } from "./read-only-audit";
 import { isCloudError } from "../errors";
 
 function intFromEnv(name: string, fallback: number): number {
@@ -96,6 +96,13 @@ const CASES: readonly { label: string; sql: string; iterations: number }[] = [
 // ------------------------------------------------------------------ tests
 
 describe("assertReadOnly performance", () => {
+  // Refusal benchmarks would otherwise emit thousands of structured warnings.
+  beforeAll(() => setReadOnlyRefusalLogging(false));
+  afterAll(() => {
+    setReadOnlyRefusalLogging(true);
+    clearReadOnlyRefusalLog();
+  });
+
   it(`stays under ${BUDGET_US}us per call across representative statements`, () => {
     const report: Record<string, string> = {};
     for (const c of CASES) {
