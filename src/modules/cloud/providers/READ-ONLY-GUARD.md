@@ -253,3 +253,21 @@ fails the build if the test count drops below `NORMALIZATION_TEST_FLOOR`.
 3. Add the equivalence class to the matching suite and raise the test floor.
 4. Re-run `read-only-performance.test.ts`: the guard is on the hot path
    (~1–5µs per call today, ~5x a bare regex).
+
+## Debug-safe inspector
+
+`inspectReadOnly(sql)` (`read-only-inspect.ts`) reports what the guard would do
+without executing anything: it returns the NFKC-folded view, the canonical view,
+the matched verb with offset/line/column, which view caught it, the lexical
+context (code, string, identifier, comment), every occurrence, and the transform
+counts. `read-only-inspect.ts` owns `FORBIDDEN`, `INVISIBLE`, `UNICODE_SPACE`,
+`COMMENTS`, `foldForGuard` and `canonicalForGuard`; `bigquery.server.ts` imports
+them, so the inspector cannot drift from production.
+
+Staff surface: **Cloud Console → Read-only guard inspector**, backed by the
+`inspectReadOnlyQuery` server function (cloud-admin only, input capped at 20k
+chars). It never resolves credentials, never enters governance or budget, and
+never calls BigQuery.
+
+Agreement with the guard is pinned in
+`src/modules/cloud/providers/__tests__/read-only-inspect.test.ts`.

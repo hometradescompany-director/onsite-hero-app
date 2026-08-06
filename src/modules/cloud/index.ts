@@ -37,5 +37,9 @@ export type {
 } from "./providers/types";
 export {
   getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
-  testCloudIntegration, testCloudModelCall, testCloudQuery,
+  testCloudIntegration, testCloudModelCall, testCloudQuery, inspectReadOnlyQuery,
 } from "./lib/cloud.functions";
+export { inspectReadOnly } from "./providers/read-only-inspect";
+export type {
+  ReadOnlyInspection, GuardMatch, GuardView, InspectionTransforms,
+} from "./providers/read-only-inspect";

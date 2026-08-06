@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
+import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPanel";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -271,6 +272,8 @@ function CloudConsole() {
         onModel={(prompt) => modelTest({ data: { model: "gemini-2.5-flash", prompt } })}
         onQuery={(sql) => queryTest({ data: { sql } })}
       />
+
+      <ReadOnlyInspectorPanel />
 
       <SectionHeader className="px-4 mt-6" title="Required Google Cloud APIs" eyebrow="Enable these in the Google Cloud Console" />
       <div className="px-4">
