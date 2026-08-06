@@ -1,0 +1,125 @@
+// Saint Nick Protocol — types. Declarative only.
+//
+// A distribution is a *proposal to deliver*, never an act of authority.
+// Every recipient keeps local authority: it receives only the portion it is
+// permitted and capable of accepting, and it may decline what it receives.
+
+/** What a recipient is able to receive, in ascending order of intrusiveness. */
+export type GiftKind =
+  | "notification" // "this happened" — no local change required
+  | "migration_marker" // "something changed; catch up when you wake"
+  | "decision_rule" // new rule for a planning organ
+  | "schema" // structural change to a registry
+  | "capability"; // new permitted action
+
+/** Operational state of a recipient at distribution time. */
+export type RecipientState =
+  | "awake" // can open now
+  | "sleeping" // deferred opening
+  | "slow_arrival" // may receive only a marker
+  | "migrating" // mid-change; defer
+  | "quarantined"; // excluded until cleared
+
+export interface Recipient {
+  id: string;
+  name: string;
+  /** Registry, console, hub, module, organ — descriptive, not enumerated. */
+  kind: string;
+  state: RecipientState;
+  /** Capabilities the recipient currently holds. */
+  capabilities: string[];
+  /** Gift kinds this recipient is capable of accepting at all. */
+  accepts: GiftKind[];
+  /**
+   * Consequence facets this recipient must never receive, regardless of
+   * capability. Incompatible or unsafe — an explicit exclusion list.
+   */
+  unsafeFacets?: string[];
+}
+
+/** One consequence of an accepted development, in deliverable form. */
+export interface Consequence {
+  /** Stable id for the facet of the development, e.g. "provenance-column". */
+  facet: string;
+  /** How this consequence must arrive to be usable. */
+  giftKind: GiftKind;
+  /** Capability the recipient must already hold to accept it. */
+  requiresCapability: string;
+  /** One line describing what the recipient actually gets. */
+  payload: string;
+}
+
+export interface Development {
+  id: string;
+  title: string;
+  /** Why this was accepted — provenance travels with the gift. */
+  origin: string;
+  acceptedAt: string;
+  consequences: Consequence[];
+}
+
+export type DeliveryState =
+  | "ready" // may be opened now
+  | "deferred" // recipient asleep or migrating; opens later
+  | "marker_only" // slow arrival: told that something changed, nothing more
+  | "excluded" // unsafe or quarantined
+  | "not_applicable"; // nothing in this development concerns the recipient
+
+export interface WithheldFacet {
+  facet: string;
+  reason:
+    | "lacks_capability"
+    | "cannot_accept_gift_kind"
+    | "unsafe_for_recipient"
+    | "recipient_quarantined";
+}
+
+export interface Gift {
+  recipientId: string;
+  recipientName: string;
+  state: DeliveryState;
+  /** What this recipient is actually permitted and capable of receiving. */
+  granted: Consequence[];
+  /** What was deliberately not sent, and why. Never silent. */
+  withheld: WithheldFacet[];
+  /** Human-readable statement of the delivery decision. */
+  note: string;
+}
+
+export interface DistributionManifest {
+  developmentId: string;
+  title: string;
+  origin: string;
+  acceptedAt: string;
+  gifts: Gift[];
+  /** Counts, derived — never stored. */
+  summary: {
+    recipients: number;
+    ready: number;
+    deferred: number;
+    markerOnly: number;
+    excluded: number;
+    notApplicable: number;
+    facetsGranted: number;
+    facetsWithheld: number;
+  };
+}
+
+/** Proof of delivery, supplied by the recipient — never assumed by the sender. */
+export interface DeliveryReceipt {
+  recipientId: string;
+  /** accepted = opened and applied. declined = local authority refused. */
+  outcome: "accepted" | "declined" | "opened_later" | "failed";
+  at: string;
+  note?: string;
+}
+
+export interface DeliveryLedger {
+  developmentId: string;
+  outstanding: string[];
+  accepted: string[];
+  declined: string[];
+  failed: string[];
+  /** True only when every non-excluded recipient has reported. */
+  complete: boolean;
+}
