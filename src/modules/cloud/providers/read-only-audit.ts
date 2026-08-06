@@ -76,6 +76,21 @@ export function onReadOnlyRefusal(sink: ReadOnlyRefusalSink): () => void {
   return () => sinks.delete(sink);
 }
 
+// --------------------------------------------------------------- logging
+
+/**
+ * Structured console logging is on in the running app and off under test, where
+ * the fuzz suites drive thousands of refusals per run and would drown the
+ * reporter. The audit record itself is always written either way.
+ */
+let loggingEnabled = !(globalThis as { process?: { env?: Record<string, string | undefined> } })
+  .process?.env?.["VITEST"];
+
+/** Test hook: opt back into (or out of) the structured warn line. */
+export function setReadOnlyRefusalLogging(enabled: boolean): void {
+  loggingEnabled = enabled;
+}
+
 // ------------------------------------------------------------ fingerprint
 
 /** FNV-1a over the statement. Non-reversible, stable, cheap. */
@@ -133,7 +148,7 @@ export function recordReadOnlyRefusal(
   if (ring.length > RING_CAPACITY) ring.splice(0, ring.length - RING_CAPACITY);
 
   // Structured server log — one line, already redacted, greppable by request id.
-  console.warn(
+  if (loggingEnabled) console.warn(
     "[cloud.readonly.refused]",
     JSON.stringify({
       requestId: record.requestId,

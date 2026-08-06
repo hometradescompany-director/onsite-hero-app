@@ -13,6 +13,7 @@ import {
   clearReadOnlyRefusalLog,
   onReadOnlyRefusal,
   recentReadOnlyRefusals,
+  setReadOnlyRefusalLogging,
   type ReadOnlyRefusalRecord,
 } from "./read-only-audit";
 import { isCloudError } from "../errors";
@@ -31,10 +32,12 @@ let warn: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   clearReadOnlyRefusalLog();
+  setReadOnlyRefusalLogging(true);
   warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  setReadOnlyRefusalLogging(false);
   warn.mockRestore();
 });
 
