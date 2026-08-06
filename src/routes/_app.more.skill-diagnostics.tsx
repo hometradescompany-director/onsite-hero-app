@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download, ListTree, Braces } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
 
@@ -227,6 +227,7 @@ function SkillDiagnosticsConsole() {
   const [previewCopied, setPreviewCopied] = useState(false);
   const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
   const [previewQuery, setPreviewQuery] = useState("");
+  const [previewMode, setPreviewMode] = useState<"tree" | "raw">("tree");
   const normalizedQuery = previewQuery.trim().toLowerCase();
   const previewHasMatches = normalizedQuery === "" || subtreeMatches(previewPayload, undefined, normalizedQuery);
 
@@ -493,6 +494,28 @@ function SkillDiagnosticsConsole() {
                 <ChevronRight className="h-3.5 w-3.5" />
                 Collapse
               </Button>
+              <div className="flex items-center rounded-md border border-border/60 overflow-hidden">
+                <Button
+                  variant={previewMode === "tree" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1 rounded-none"
+                  onClick={() => setPreviewMode("tree")}
+                  aria-label="Tree view"
+                >
+                  <ListTree className="h-3.5 w-3.5" />
+                  Tree
+                </Button>
+                <Button
+                  variant={previewMode === "raw" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1 rounded-none"
+                  onClick={() => setPreviewMode("raw")}
+                  aria-label="Raw JSON view"
+                >
+                  <Braces className="h-3.5 w-3.5" />
+                  Raw
+                </Button>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -530,11 +553,22 @@ function SkillDiagnosticsConsole() {
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
             {previewHasMatches ? (
-              <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+              previewMode === "tree" ? (
+                <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+              ) : (
+                <pre className="font-mono text-xs whitespace-pre-wrap text-foreground/90">
+                  {JSON.stringify(previewPayload, null, 2)
+                    .split("\n")
+                    .map((line, i) => (
+                      <div key={i}>
+                        <Highlight text={line} query={normalizedQuery} />
+                      </div>
+                    ))}
+                </pre>
+              )
             ) : (
               <p className="text-xs text-muted-foreground">No keys or values match “{previewQuery}”.</p>
             )}
-
           </div>
         </HtcCard>
       )}
