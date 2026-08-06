@@ -30,6 +30,15 @@ export interface CloudErrorDetail {
   httpStatus?: number;
   /** Provider text, already redacted. */
   providerMessage?: string;
+  /** Present when a policy guard refused: what matched, and under which request id. */
+  refusal?: {
+    requestId: string;
+    matchedPattern: string;
+    matchIndex: number;
+    matchedIn: "raw" | "canonical";
+    sqlFingerprint: string;
+    actorUserId?: string;
+  };
   retryable: boolean;
 }
 
@@ -48,7 +57,11 @@ export function cloudError(
   code: CloudErrorCode,
   stage: CloudErrorDetail["stage"],
   service: string,
-  extra: { httpStatus?: number; providerMessage?: string } = {},
+  extra: {
+    httpStatus?: number;
+    providerMessage?: string;
+    refusal?: CloudErrorDetail["refusal"];
+  } = {},
 ): CloudError {
   return new CloudError({
     code,
@@ -57,6 +70,7 @@ export function cloudError(
     retryable: RETRYABLE.has(code),
     ...(extra.httpStatus !== undefined ? { httpStatus: extra.httpStatus } : {}),
     ...(extra.providerMessage !== undefined ? { providerMessage: extra.providerMessage } : {}),
+    ...(extra.refusal !== undefined ? { refusal: extra.refusal } : {}),
   });
 }
 

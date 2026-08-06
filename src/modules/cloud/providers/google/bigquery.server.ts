@@ -9,6 +9,8 @@ import { accessToken, projectId } from "./auth.server";
 import { HEALTH_CHECK_SQL } from "../../bigquery-schema";
 import type { WarehouseProvider, WarehouseQuery, WarehouseResult } from "../types";
 import { enforceWarehouseQuery, noteSpend } from "../../lib/enforcement.server";
+import { recordReadOnlyRefusal } from "../read-only-audit";
+import type { ReadOnlyGuardContext } from "../read-only-audit";
 
 
 const SERVICE = "bigquery";
@@ -60,16 +62,43 @@ function canonicalForGuard(sql: string): string {
 }
 
 /** Atlas only reads from BigQuery through this adapter. Writes go via export jobs. */
-export function assertReadOnly(sql: string): void {
+export function assertReadOnly(sql: string, context: ReadOnlyGuardContext = {}): void {
   // Both views are checked, and either match refuses. Canonicalisation can only
   // add refusals — it never rescues a statement the raw text already condemned,
   // so the documented conservative refusals (a write verb inside a comment or a
   // string literal) still stand.
-  if (FORBIDDEN.test(foldForGuard(sql)) || FORBIDDEN.test(canonicalForGuard(sql))) {
-    throw cloudError("permission_denied", "policy", SERVICE, {
-      providerMessage: "Only read queries may run through the Atlas BigQuery adapter",
-    });
-  }
+  const raw = foldForGuard(sql);
+  const rawMatch = FORBIDDEN.exec(raw);
+  const canonical = rawMatch ? null : canonicalForGuard(sql);
+  const canonicalMatch = canonical === null ? null : FORBIDDEN.exec(canonical);
+  const match = rawMatch ?? canonicalMatch;
+  if (!match) return;
+
+  // Audit before throwing: a block that leaves no trace is not a block we can
+  // reason about later.
+  const record = recordReadOnlyRefusal(
+    {
+      matchedText: match[0],
+      matchIndex: match.index,
+      matchedIn: rawMatch ? "raw" : "canonical",
+      patternSource: FORBIDDEN.source,
+      sql,
+      service: SERVICE,
+    },
+    context,
+  );
+
+  throw cloudError("permission_denied", "policy", SERVICE, {
+    providerMessage: "Only read queries may run through the Atlas BigQuery adapter",
+    refusal: {
+      requestId: record.requestId,
+      matchedPattern: record.matchedPattern,
+      matchIndex: record.matchIndex,
+      matchedIn: record.matchedIn,
+      sqlFingerprint: record.sqlFingerprint,
+      ...(record.actorUserId !== undefined ? { actorUserId: record.actorUserId } : {}),
+    },
+  });
 }
 
 
@@ -95,7 +124,10 @@ export const bigQueryProvider: WarehouseProvider = {
   providerKey: "google_cloud",
 
   async query(q: WarehouseQuery): Promise<WarehouseResult> {
-    assertReadOnly(q.sql);
+    assertReadOnly(q.sql, {
+      ...(q.attribution?.actorUserId ? { actorUserId: q.attribution.actorUserId } : {}),
+      ...(q.attribution?.purpose ? { purpose: q.attribution.purpose } : {}),
+    });
     // Runtime governance: the live settings clamp the byte ceiling and can
     // refuse the query outright, whatever the caller asked for.
     const { maxBytesBilled } = await enforceWarehouseQuery({
