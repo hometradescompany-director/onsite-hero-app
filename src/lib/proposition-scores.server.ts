@@ -46,9 +46,17 @@ export interface PropositionScoreHistoryEntry {
   scoredAt: string;
 }
 
-/** Columns written for every recorded scoring run. */
-export function scoreToRow(score: DoctrineCandidateScore) {
+/**
+ * Columns written for every recorded scoring run. The proposition payload is
+ * stored alongside the reading so a later replay can re-run the same input
+ * rather than a reconstruction of it.
+ */
+export function scoreToRow(
+  score: DoctrineCandidateScore,
+  proposition?: PropositionRecord,
+) {
   return {
+    proposition: proposition ?? null,
     proposition_id: score.id,
     claim: score.claim,
     verdict: score.verdict,
