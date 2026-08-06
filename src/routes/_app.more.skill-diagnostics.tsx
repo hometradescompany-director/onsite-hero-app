@@ -553,11 +553,22 @@ function SkillDiagnosticsConsole() {
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
             {previewHasMatches ? (
-              <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+              previewMode === "tree" ? (
+                <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+              ) : (
+                <pre className="font-mono text-xs whitespace-pre-wrap text-foreground/90">
+                  {JSON.stringify(previewPayload, null, 2)
+                    .split("\n")
+                    .map((line, i) => (
+                      <div key={i}>
+                        <Highlight text={line} query={normalizedQuery} />
+                      </div>
+                    ))}
+                </pre>
+              )
             ) : (
               <p className="text-xs text-muted-foreground">No keys or values match “{previewQuery}”.</p>
             )}
-
           </div>
         </HtcCard>
       )}
