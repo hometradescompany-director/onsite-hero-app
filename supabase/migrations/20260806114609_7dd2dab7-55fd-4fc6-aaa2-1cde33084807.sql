@@ -1,0 +1,1 @@
+ALTER TABLE public.proposition_scores ADD COLUMN IF NOT EXISTS proposition jsonb;
