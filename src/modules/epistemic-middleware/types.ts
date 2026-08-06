@@ -77,7 +77,34 @@ export interface PropositionRecord {
   humanRatified?: boolean;
   /** ISO timestamp of the most recent audit of this record. */
   lastReviewedAt?: string;
+  /** Times this proposition was revised after contact with reality. */
+  revisions?: number;
+  /** Failure modes discovered in practice, not merely anticipated. */
+  failureModesDiscovered?: number;
 }
+
+/**
+ * Fruit Maturity Principle — how much reality has flowed through, independent
+ * of how structurally complete the thing looks.
+ */
+export type MaturityBand = "green" | "forming" | "ripening" | "seasoned";
+
+export interface MaturityAssessment {
+  id: string;
+  band: MaturityBand;
+  /** Accumulated evidence weight the band was derived from. */
+  evidenceWeight: number;
+  observations: number;
+  predictionsResolved: number;
+  contradictionsFound: number;
+  failureModesDiscovered: number;
+  revisions: number;
+  lastReviewedAt: string | null;
+  /** Always true. Architecture is the vessel; evidence is the juice. */
+  structuralCompletionIsNotMaturity: true;
+  reason: string;
+}
+
 
 export interface StageGate {
   stage: PipelineStage;
