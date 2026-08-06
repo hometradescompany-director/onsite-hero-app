@@ -212,6 +212,29 @@ function SkillDiagnosticsConsole() {
     setPreviewPayload(buildPayload(text));
   };
 
+  // Download the request + expected diagnostics as a JSON file.
+  const downloadPayload = (text: string) => {
+    const payload = buildPayload(text);
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const safeName = text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "skill-diagnostics-payload";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeName}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Payload downloaded", {
+      description: `${safeName}.json saved with the request and expected diagnostics.`,
+    });
+  };
+
   return (
     <div className="space-y-6 pb-24">
       <PageHeader
