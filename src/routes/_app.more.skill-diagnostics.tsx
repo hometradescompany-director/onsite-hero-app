@@ -7,9 +7,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download, ListTree, Braces } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download, ListTree, Braces, GitCompare } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
+import { buildPayloadDiff } from "@/modules/skill-diagnostics/payload-diff";
 
 const ARCHITECT_EXAMPLES = [
   "Add a new module for tracking warranty claims with its own table",
@@ -319,6 +320,41 @@ function SkillDiagnosticsConsole() {
     });
   };
 
+  // Most recent history entry that differs from the request currently previewed.
+  const previewRequest =
+    previewPayload !== null && typeof previewPayload === "object" && "request" in (previewPayload as Record<string, unknown>)
+      ? String((previewPayload as { request: unknown }).request)
+      : null;
+  const previousRun = runs.find((r) => r.text !== previewRequest) ?? null;
+
+  // Download a unified diff between the previous run's payload and the current preview.
+  const downloadPreviewDiff = () => {
+    if (previewPayload === null || previousRun === null) return;
+    const diff = buildPayloadDiff(buildPayload(previousRun.text), previewPayload, {
+      previous: previousRun.text,
+      current: previewRequest ?? "current preview",
+    });
+    if (diff.identical) {
+      toast.info("No differences to download", {
+        description: "The previous run's payload is identical to the current preview.",
+      });
+      return;
+    }
+    const blob = new Blob([diff.text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const fileName = "skill-diagnostics-preview.diff";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Diff downloaded", {
+      description: `${fileName} saved — ${diff.added} added, ${diff.removed} removed lines vs the previous run.`,
+    });
+  };
+
   const showPayloadPreview = (text: string) => {
     setPreviewPayload(buildPayload(text));
   };
@@ -552,6 +588,18 @@ function SkillDiagnosticsConsole() {
                 aria-label="Download preview payload"
               >
                 <Download className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={downloadPreviewDiff}
+                disabled={previousRun === null}
+                title={previousRun ? `Diff against previous run: ${previousRun.text}` : "No previous run to diff against"}
+                aria-label="Download diff against previous run"
+              >
+                <GitCompare className="h-3.5 w-3.5" />
+                Diff
               </Button>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
                 <X className="h-4 w-4" />
