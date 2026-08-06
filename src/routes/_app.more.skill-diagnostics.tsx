@@ -7,9 +7,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download, ListTree, Braces } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download, ListTree, Braces, GitCompare } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
+import { buildPayloadDiff } from "@/modules/skill-diagnostics/payload-diff";
 
 const ARCHITECT_EXAMPLES = [
   "Add a new module for tracking warranty claims with its own table",
