@@ -2,6 +2,7 @@
 // which invariants / ownership questions they put on the table.
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
@@ -188,6 +189,9 @@ function SkillDiagnosticsConsole() {
     const json = JSON.stringify(payload, null, 2);
     try {
       await navigator.clipboard.writeText(json);
+      toast.success("Payload copied to clipboard", {
+        description: "The JSON request + expected diagnostics are ready to paste into your test.",
+      });
     } catch {
       // Clipboard blocked (insecure context / permissions) — fall back to a temporary textarea.
       const el = document.createElement("textarea");
@@ -196,6 +200,9 @@ function SkillDiagnosticsConsole() {
       el.select();
       document.execCommand("copy");
       el.remove();
+      toast.success("Payload copied to clipboard", {
+        description: "Used fallback copy. The JSON payload is ready to paste into your test.",
+      });
     }
     setCopiedIndex(index);
     window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
