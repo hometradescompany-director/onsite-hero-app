@@ -187,10 +187,22 @@ function SkillDiagnosticsConsole() {
                   ))}
                 </div>
               )}
-              <Button size="sm" onClick={() => runExample(text)} className="text-xs h-7 gap-1.5">
-                <Play className="h-3 w-3" />
-                Run this example
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => runExample(text)} className="text-xs h-7 gap-1.5">
+                  <Play className="h-3 w-3" />
+                  Run this example
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-xs h-7 gap-1.5"
+                  onClick={() => copyPayload(index, text)}
+                >
+                  {copiedIndex === index ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedIndex === index ? "Copied" : "Copy payload"}
+                </Button>
+              </div>
+
             </li>
           ))}
         </ul>
