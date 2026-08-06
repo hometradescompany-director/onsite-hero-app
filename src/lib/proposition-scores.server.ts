@@ -4,7 +4,7 @@
 // scored, by whom, and what the middleware said at the time. A recorded score
 // is a historical reading, never a truth claim, and is never re-scored on read.
 import { z } from "zod";
-import type { DoctrineCandidateScore } from "@/modules/epistemic-middleware";
+import type { DoctrineCandidateScore, PropositionRecord } from "@/modules/epistemic-middleware";
 
 export const PROPOSITION_SCORES_TABLE = "proposition_scores";
 
