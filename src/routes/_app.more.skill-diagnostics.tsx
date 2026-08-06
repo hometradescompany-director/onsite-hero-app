@@ -227,6 +227,7 @@ function SkillDiagnosticsConsole() {
   const [previewCopied, setPreviewCopied] = useState(false);
   const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
   const [previewQuery, setPreviewQuery] = useState("");
+  const [previewMode, setPreviewMode] = useState<"tree" | "raw">("tree");
   const normalizedQuery = previewQuery.trim().toLowerCase();
   const previewHasMatches = normalizedQuery === "" || subtreeMatches(previewPayload, undefined, normalizedQuery);
 
