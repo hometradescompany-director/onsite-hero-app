@@ -129,6 +129,22 @@ It does **not** load for pure UI/styling changes, copy edits, bug fixes, or test
 
 The **Skill Diagnostics** console at `/more/skill-diagnostics` (linked from More → Steward) takes a pasted request and shows which skills fire, the exact trigger phrases and terms that matched, the invariants flagged, and the ownership questions to answer. Use it when a request should have triggered the gate and did not — the matcher lives in `src/modules/skill-diagnostics/`, and the skill body itself is pinned by tests in `src/skills/__tests__/system-architect-skill.test.ts`.
 
+### Worked examples
+
+Paste any of these into the diagnostics console to see the gate behave. "Score" is the matcher's weight — quoted trigger phrases from the skill description count 3, bare trigger terms count 1.
+
+| Request | Fires? | Score | Matched | Reported |
+|---|---|---|---|---|
+| `Add a module for warranty claims` | yes | 1 | term `module` | Invariants: *normalize relationships before adding a module*, *names are descriptive and consistent across modules*. All 6 ownership questions. |
+| `Create a new table for supplier rebates` | yes | 3 | phrase `new table` | Invariants: *NEVER duplicate storage*, *NEVER create a parallel system*. All 6 ownership questions. |
+| `Build a scheduling feature that stores the customer address again` | yes | 1 | term `feature` | Invariants: *NEVER duplicate storage*, *Property is a first-class memory object* — the address already lives on the property timeline. |
+| `Redesign how the quotes and invoices modules relate` | yes | 1 | term `module` | Four invariants: duplicate storage, relationship normalization, property-as-memory, naming consistency. |
+| `Make the invoice list button green` | no | 0 | — | Listed under **Silent** — pure styling, no architecture gate. |
+| `Fix the typo on the login page` | no | 0 | — | Listed under **Silent** — copy edit, no architecture gate. |
+
+Rule of thumb: if the request names a module, table, feature, workflow, or architecture change, expect it to fire and expect to answer the ownership questions before code is written. If it only changes pixels or copy, expect silence — that is the gate working, not failing.
+
+
 
 ## Deployment
 
