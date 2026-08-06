@@ -204,12 +204,16 @@ describe("read-only guard — pinned confusable boundaries (documented)", () => 
     expect(verdict("U\u03A1DATE `p.d.t` SET id = 2")).toBe("allow"); // Greek rho
   });
 
-  it("pins: single-letter confusable substitution defeats the lexical match", () => {
+  it("pins: script confusables defeat the match, compatibility ones do not", () => {
     for (const letter of Object.keys(CONFUSABLES)) {
-      for (const [, glyph] of CONFUSABLES[letter]!) {
-        const sql = disguise("DELETE FROM `t` WHERE id = 1".split(" ")[0]!, letter, glyph);
-        if (sql === "DELETE") continue; // letter not present in the verb
-        expect(verdict(`${sql} FROM \`t\` WHERE id = 1`)).toBe("allow");
+      for (const [label, glyph] of CONFUSABLES[letter]!) {
+        const verb = disguise("DELETE", letter, glyph);
+        if (verb === "DELETE") continue; // letter not present in the verb
+        const sql = `${verb} FROM \`t\` WHERE id = 1`;
+        // Fullwidth letters fold back to ASCII under the guard's NFKC pass, so
+        // that disguise is refused; Cyrillic/Greek scripts do not fold and stay
+        // unmatched (they are BigQuery syntax errors, never writes).
+        expect(verdict(sql)).toBe(label.includes("fullwidth") ? "deny" : "allow");
       }
     }
   });
