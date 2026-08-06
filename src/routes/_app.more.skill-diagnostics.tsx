@@ -1,12 +1,12 @@
 // Skill Diagnostics Console — shows which skill(s) fire for a request and
 // which invariants / ownership questions they put on the table.
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 
 const ARCHITECT_EXAMPLES = [
@@ -51,6 +51,13 @@ function SkillDiagnosticsConsole() {
   );
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
+  const resultsRef = useRef<HTMLElement>(null);
+
+  // One click: load the example into the input and scroll its report into view.
+  const runExample = (example: string) => {
+    setRequest(example);
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   return (
     <div className="space-y-6 pb-24">
@@ -141,15 +148,16 @@ function SkillDiagnosticsConsole() {
                   ))}
                 </div>
               )}
-              <Button variant="secondary" size="sm" onClick={() => setRequest(example)} className="text-xs h-7">
-                Use this request
+              <Button size="sm" onClick={() => runExample(example)} className="text-xs h-7 gap-1.5">
+                <Play className="h-3 w-3" />
+                Run this example
               </Button>
             </li>
           ))}
         </ul>
       </HtcCard>
 
-      <section className="space-y-3">
+      <section ref={resultsRef} className="space-y-3 scroll-mt-20">
         <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
         {fired.length === 0 && (
           <HtcCard className="p-4 text-sm text-muted-foreground">
