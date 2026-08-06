@@ -589,6 +589,18 @@ function SkillDiagnosticsConsole() {
               >
                 <Download className="h-4 w-4" />
               </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={downloadPreviewDiff}
+                disabled={previousRun === null}
+                title={previousRun ? `Diff against previous run: ${previousRun.text}` : "No previous run to diff against"}
+                aria-label="Download diff against previous run"
+              >
+                <GitCompare className="h-3.5 w-3.5" />
+                Diff
+              </Button>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
                 <X className="h-4 w-4" />
               </Button>
