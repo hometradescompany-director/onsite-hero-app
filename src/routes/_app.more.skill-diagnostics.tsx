@@ -196,7 +196,52 @@ function SkillDiagnosticsConsole() {
         </ul>
       </HtcCard>
 
+      <HtcCard className="p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-muted-foreground" />
+            <h2 className="text-sm font-medium">Recent runs</h2>
+          </div>
+          {runs.length > 0 && (
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setRuns(clearRuns())}>
+              <Trash2 className="h-3 w-3" />
+              Clear
+            </Button>
+          )}
+        </div>
+        {runs.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No saved runs yet. Run an example above and your last {MAX_RUNS} will appear here.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {runs.map((run) => (
+              <li
+                key={run.id}
+                className="rounded-lg border border-border/70 bg-muted/20 p-2.5 flex items-start justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <p className="font-mono text-xs truncate">{run.text}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {run.topSkill
+                      ? `${run.topSkill} · score ${run.score} · ${run.invariants} invariant${run.invariants === 1 ? "" : "s"} · ${run.questions} question${run.questions === 1 ? "" : "s"}`
+                      : "No skill fired"}
+                    {" · "}
+                    {new Date(run.ranAt).toLocaleString()}
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" className="h-7 shrink-0 text-xs gap-1.5" onClick={() => reopenRun(run)}>
+                  <RotateCcw className="h-3 w-3" />
+                  Re-open
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HtcCard>
+
       <section ref={resultsRef} className="space-y-3 scroll-mt-20">
+
         <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
         {fired.length === 0 && (
           <HtcCard className="p-4 text-sm text-muted-foreground">
