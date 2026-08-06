@@ -271,3 +271,62 @@ never calls BigQuery.
 
 Agreement with the guard is pinned in
 `src/modules/cloud/providers/__tests__/read-only-inspect.test.ts`.
+
+## Procedure: changing the FORBIDDEN patterns
+
+`FORBIDDEN` lives in `read-only-inspect.ts` and is imported by both the guard
+and the inspector. Changing it changes what Atlas will execute against a
+warehouse, so treat every edit as a security change.
+
+**1. Decide the direction.** Adding a verb tightens the guard and is low risk.
+Loosening it — removing a verb, narrowing a boundary, adding an exception — is a
+policy change: state in the PR which real query it unblocks and why that query
+cannot be rewritten instead. Never relax a pattern to make a failing test pass.
+
+**2. Edit only the shared source.** Change `FORBIDDEN` in
+`read-only-inspect.ts`. Do not add a second copy in `bigquery.server.ts` or in
+any test file; drift between the guard and the inspector is the failure mode the
+shared module exists to prevent. Keep the `\b` word boundaries and the
+case-insensitive flag, and keep the pattern free of capture groups the callers
+do not expect.
+
+**3. Regenerate the fuzz cases.** The fuzzers derive their corpus from the
+pattern rather than hardcoding verbs, so a new verb is exercised automatically
+once it is listed in the generator's verb source. Confirm this:
+
+```bash
+# each run reseeds; run a few times to widen coverage
+bunx vitest run src/modules/cloud/providers/read-only-transform-fuzz.test.ts
+bunx vitest run src/modules/cloud/providers/read-only-unicode-fuzz.test.ts
+```
+
+If a new verb does not appear in fuzz output, add it to the generator's verb
+list in the same commit — an unfuzzed verb is only covered by its literal case.
+
+**4. Rerun the suites, in this order.**
+
+```bash
+# fast lexical feedback
+bunx vitest run src/modules/cloud/providers
+
+# the CI gate exactly as it runs on PRs
+bunx vitest run --config vitest.normalization.config.ts
+
+# whole-module regression plus types
+bunx vitest run src/modules/cloud
+bunx tsgo --noEmit
+```
+
+**5. Reconcile the floor.** Adding equivalence classes raises the test count:
+update `NORMALIZATION_TEST_FLOOR` in `.github/workflows/normalization-gate.yml`
+to the new total. Lowering the floor is permitted but must be a deliberate,
+reviewed edit with a reason in the PR body — it is the only way to delete a
+class, and it is meant to be visible.
+
+**6. Re-check the documented refusals and the docs.** Confirm the three
+conservative refusals above still behave as written, refresh the Examples tables
+if canonical output changed, and paste a before/after `inspectReadOnly` verdict
+for one representative query into the PR.
+
+**Ship gate:** all four commands green, floor updated, docs current, and — for
+any loosening — an explicit note naming the query it unblocks.
