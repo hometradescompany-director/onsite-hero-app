@@ -382,7 +382,7 @@ describe("unicode fuzz: formatting noise never turns a pure read into a refusal"
       const rng = makeRng("reads", i);
       const base = pick(rng, READ_CORPUS);
       const depth = intBetween(rng, 1, 4);
-      let variant = base;
+      let variant: string = base;
       const labels: string[] = [];
       for (let d = 0; d < depth; d++) {
         const t = pick(rng, READ_SAFE);
