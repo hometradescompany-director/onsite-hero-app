@@ -10,6 +10,7 @@ import { HEALTH_CHECK_SQL } from "../../bigquery-schema";
 import type { WarehouseProvider, WarehouseQuery, WarehouseResult } from "../types";
 import { enforceWarehouseQuery, noteSpend } from "../../lib/enforcement.server";
 import { recordReadOnlyRefusal } from "../read-only-audit";
+import { FORBIDDEN, foldForGuard, canonicalForGuard } from "../read-only-inspect";
 import type { ReadOnlyGuardContext } from "../read-only-audit";
 
 
