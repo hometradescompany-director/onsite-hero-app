@@ -319,6 +319,15 @@ function SkillDiagnosticsConsole() {
                   {copiedIndex === index ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                   {copiedIndex === index ? "Copied" : "Copy payload"}
                 </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-xs h-7 gap-1.5"
+                  onClick={() => showPayloadPreview(text)}
+                >
+                  <Eye className="h-3 w-3" />
+                  Preview payload
+                </Button>
               </div>
 
             </li>
