@@ -85,6 +85,23 @@ function SkillDiagnosticsConsole() {
         </p>
       </HtcCard>
 
+      <HtcCard className="p-4 space-y-3 border-sky-500/30">
+        <div className="flex items-center gap-2">
+          <Lightbulb className="h-4 w-4 text-sky-400" />
+          <h2 className="text-sm font-medium">Try a System Architect example</h2>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          These requests exercise the System Architect skill: module changes, new tables, and relationship edits.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {ARCHITECT_EXAMPLES.map((ex) => (
+            <Button key={ex} variant="secondary" size="sm" onClick={() => setRequest(ex)} className="text-xs">
+              {ex.length > 48 ? `${ex.slice(0, 48)}…` : ex}
+            </Button>
+          ))}
+        </div>
+      </HtcCard>
+
       <section className="space-y-3">
         <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
         {fired.length === 0 && (
