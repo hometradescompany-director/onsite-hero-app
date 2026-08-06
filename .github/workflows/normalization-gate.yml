@@ -1,0 +1,60 @@
+name: Read-only normalization gate
+
+# Blocks any change that lets a formatting-only rewrite move a SQL statement
+# across the BigQuery read-only policy boundary.
+#
+# Two failure conditions:
+#   1. any test failure in the normalization / equivalence suites
+#   2. the total executed test count dropping below the pinned floor, so an
+#      equivalence class cannot be quietly deleted to make a red build green
+#
+# Raise NORMALIZATION_TEST_FLOOR when classes are added. Lowering it is allowed
+# but must be an explicit, reviewable edit in the same change.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: normalization-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NORMALIZATION_TEST_FLOOR: "133"
+
+jobs:
+  normalization-gate:
+    name: Equivalence-class regression check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run read-only normalization suites
+        env:
+          CI: "true"
+        run: bun run test:normalization
+
+      - name: Assert no equivalence class was removed
+        if: always()
+        run: |
+          node scripts/assert-test-floor.mjs \
+            test-results/normalization-junit.xml \
+            "$NORMALIZATION_TEST_FLOOR" \
+            "Read-only normalization gate"
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normalization-gate-results
+          path: test-results/
+          if-no-files-found: ignore
