@@ -192,11 +192,12 @@ export function inspectReadOnly(sql: string): ReadOnlyInspection {
       "Refused on the canonical view only: the write verb is disguised in the original text (comments, invisible characters or unusual spacing) and becomes visible after canonicalisation.",
     );
   }
-  if (match && match.view === "raw" && !canonicalMatches.length) {
+  if (match && match.view === "raw" && match.context !== "code") {
     notes.push(
-      "Refused on the raw view only: the verb sits inside a comment or string literal that canonicalisation removes. This is a documented conservative refusal — the guard is lexical, not a parser.",
+      `Documented conservative refusal: the verb sits inside a ${match.context === "comment" ? "comment" : match.context === "identifier" ? "quoted identifier" : "string literal"}, not in executable position. The guard is lexical, not a parser, so it refuses anyway.`,
     );
   }
+
   if (!match) {
     notes.push("No forbidden verb in either view. The guard would let this query proceed to governance and budget checks.");
   }
