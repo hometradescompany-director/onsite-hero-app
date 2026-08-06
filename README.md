@@ -85,6 +85,25 @@ Future enhancement: an "Invite customer" button on the customer detail page that
 - **AI** (Lovable AI Gateway, no key needed when running on Lovable) — `analyzeRoomPhoto`, `draftQuoteFromBrief`
 - **Recurring maintenance** — `recurring_schedules` table + cron via `pg_cron` calling `/api/public/cron/maintenance-due`
 
+## Cloud & warehouse safety
+
+Atlas connects to read-only analytics warehouses through a defensive SQL guard.
+
+- **Full guide:** [`src/modules/cloud/providers/READ-ONLY-GUARD.md`](src/modules/cloud/providers/READ-ONLY-GUARD.md)
+- **Guard:** `assertReadOnly()` in `src/modules/cloud/providers/google/bigquery.server.ts`
+
+### When to use `assertReadOnly`
+
+Call `assertReadOnly(sql)` as the **first** step in any code path that sends a query to a read-only warehouse adapter, before governance, budget checks, credential resolution, or any network call. It is the lexical gate that guarantees Atlas only reads from BigQuery — writes must go through export jobs or native APIs, never through the warehouse query path.
+
+Use it whenever:
+
+- A server function forwards SQL to BigQuery or any other read-only warehouse.
+- The SQL is built from user input, external payloads, AI-generated fragments, or any non-hard-coded source.
+- You are adding a new provider that is intended to be read-only.
+
+The guard is intentionally conservative: it refuses statements containing `DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `CREATE`, `INSERT`, `UPDATE`, `MERGE`, `GRANT`, or `REVOKE`, including variants hidden by Unicode, comments, or unusual whitespace. It also audits every refusal with the matched pattern, request id, and actor attribution. See the guide for the canonicalisation rules, examples, test coverage, and the safe procedure for changing the forbidden patterns.
+
 ## Deployment
 
 - **Lovable hosting** (recommended): click Publish — frontend + backend both live.
