@@ -300,6 +300,25 @@ function SkillDiagnosticsConsole() {
     window.setTimeout(() => setPreviewCopied(false), 1800);
   };
 
+  // Download the payload currently shown in the preview panel as a .json file.
+  const downloadPreviewPayload = () => {
+    if (previewPayload === null) return;
+    const json = JSON.stringify(previewPayload, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const fileName = "skill-diagnostics-preview.json";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Preview payload downloaded", {
+      description: `${fileName} saved with the JSON shown in the preview panel.`,
+    });
+  };
+
   const showPayloadPreview = (text: string) => {
     setPreviewPayload(buildPayload(text));
   };
