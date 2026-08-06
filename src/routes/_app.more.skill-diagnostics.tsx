@@ -335,7 +335,7 @@ function SkillDiagnosticsConsole() {
         </ul>
       </HtcCard>
 
-      {previewPayload && (
+      {previewPayload !== null && (
         <HtcCard className="p-0 overflow-hidden border-sky-500/30" variant="glass">
           <div className="flex items-center justify-between gap-3 px-4 py-3 bg-sky-500/10 border-b border-sky-500/20">
             <div className="flex items-center gap-2">
