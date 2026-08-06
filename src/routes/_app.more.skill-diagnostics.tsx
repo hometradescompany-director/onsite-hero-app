@@ -57,11 +57,34 @@ function SkillDiagnosticsConsole() {
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
   const resultsRef = useRef<HTMLElement>(null);
+  const [runs, setRuns] = useState<DiagnosticsRun[]>([]);
 
-  // Load the edited example into the main inspector and scroll its report into view.
+  // localStorage is browser-only — hydrate history after mount.
+  useEffect(() => setRuns(loadRuns()), []);
+
+  const focusResults = () =>
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  // Load the edited example into the main inspector, save it to history, and scroll to its report.
   const runExample = (text: string) => {
     setRequest(text);
-    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const preview = diagnoseAll(skills, text);
+    const top = preview.find((r) => r.fired) ?? null;
+    setRuns((prev) =>
+      recordRun(prev, {
+        text,
+        topSkill: top?.skill.name ?? null,
+        score: top?.score ?? 0,
+        invariants: top?.flaggedInvariants.length ?? 0,
+        questions: top?.flaggedOwnershipQuestions.length ?? 0,
+      }),
+    );
+    focusResults();
+  };
+
+  const reopenRun = (run: DiagnosticsRun) => {
+    setRequest(run.text);
+    focusResults();
   };
 
   return (
