@@ -406,9 +406,20 @@ function SkillDiagnosticsConsole() {
               <Eye className="h-4 w-4 text-sky-400" />
               <h2 className="text-sm font-medium">Payload preview</h2>
             </div>
-            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0"
+                onClick={copyPreviewPayload}
+                aria-label="Copy preview payload"
+              >
+                {previewCopied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+              </Button>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
             <JsonTree value={previewPayload} />
