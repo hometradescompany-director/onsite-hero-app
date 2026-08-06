@@ -494,6 +494,28 @@ function SkillDiagnosticsConsole() {
                 <ChevronRight className="h-3.5 w-3.5" />
                 Collapse
               </Button>
+              <div className="flex items-center rounded-md border border-border/60 overflow-hidden">
+                <Button
+                  variant={previewMode === "tree" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1 rounded-none"
+                  onClick={() => setPreviewMode("tree")}
+                  aria-label="Tree view"
+                >
+                  <ListTree className="h-3.5 w-3.5" />
+                  Tree
+                </Button>
+                <Button
+                  variant={previewMode === "raw" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1 rounded-none"
+                  onClick={() => setPreviewMode("raw")}
+                  aria-label="Raw JSON view"
+                >
+                  <Braces className="h-3.5 w-3.5" />
+                  Raw
+                </Button>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
