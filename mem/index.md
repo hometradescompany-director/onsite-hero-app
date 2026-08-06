@@ -37,6 +37,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
 - [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
+- [Developmental Provenance](mem://protocols/developmental-provenance) — during incubation, capture major transitions (what changed, what it replaced, why) in the doctrine article or module DOCTRINE.md; no parallel changelog, no exhaustive logging, never blocks development.
 - [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait. Implemented as a pure evaluator at `src/modules/incubation` (posture, six triggers, permitted/forbidden verbs, five exit criteria with evidence). Declared state lives in `state.ts`; nothing mutates it at runtime. The hub candidate ladder is now `src/atlas/candidate-ladder.ts` so "incubation" means only the protocol.
 - [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation
 - [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent, Subscription/Interest, Epistemic Stewardship
