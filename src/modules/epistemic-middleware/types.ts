@@ -77,7 +77,34 @@ export interface PropositionRecord {
   humanRatified?: boolean;
   /** ISO timestamp of the most recent audit of this record. */
   lastReviewedAt?: string;
+  /** Times this proposition was revised after contact with reality. */
+  revisions?: number;
+  /** Failure modes discovered in practice, not merely anticipated. */
+  failureModesDiscovered?: number;
 }
+
+/**
+ * Fruit Maturity Principle — how much reality has flowed through, independent
+ * of how structurally complete the thing looks.
+ */
+export type MaturityBand = "green" | "forming" | "ripening" | "seasoned";
+
+export interface MaturityAssessment {
+  id: string;
+  band: MaturityBand;
+  /** Accumulated evidence weight the band was derived from. */
+  evidenceWeight: number;
+  observations: number;
+  predictionsResolved: number;
+  contradictionsFound: number;
+  failureModesDiscovered: number;
+  revisions: number;
+  lastReviewedAt: string | null;
+  /** Always true. Architecture is the vessel; evidence is the juice. */
+  structuralCompletionIsNotMaturity: true;
+  reason: string;
+}
+
 
 export interface StageGate {
   stage: PipelineStage;
@@ -164,5 +191,22 @@ export interface ArtifactStewardshipAssessment {
   recommendedAction: ArtifactAction;
   /** Use is not automatically stewardship. */
   useIsNotStewardship: true;
+  reason: string;
+}
+
+/** Composite verdict returned by the scoring API. */
+export type DoctrineVerdict = "held" | "research" | "eligible_for_review";
+
+export interface DoctrineCandidateScore {
+  id: string;
+  claim: string;
+  verdict: DoctrineVerdict;
+  pipeline: PipelineAssessment;
+  triage: TriageAssessment;
+  maturity: MaturityAssessment;
+  /** Mirrors pipeline.confidence. Never certainty. */
+  confidence: number;
+  /** Appeals offered in place of evidence, discounted. */
+  discountedAppeals: NonEvidentialAppeal[];
   reason: string;
 }

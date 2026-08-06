@@ -91,3 +91,29 @@ Held as a **candidate**, implemented as a pure evaluator at
 Five-Gate Gauntlet before ratification — noting that it largely *names* the
 process by which C16 and C17 were already earned, which is itself evidence of
 independent rediscovery.
+
+## Fruit Maturity Principle (C18 amendment, candidate)
+
+Structural completion is not equivalent to experiential maturity. A system may
+appear complete long before it has accumulated sufficient interaction with
+reality to justify deep confidence.
+
+Architecture is the vessel. Evidence is the juice.
+
+Maturity is read separately from the pipeline and never merged into it: a
+proposition may be structurally complete, ratified, and still `green`. The
+bands are `green → forming → ripening → seasoned`, derived only from counts
+already recorded — observations, predictions resolved in both directions,
+contradictions found, failure modes discovered, and revisions. A framework
+never revised and with no failure mode discovered in practice has not been
+through a season, whatever its raw counts say.
+
+The middleware is not exempt for being foundational. It carries its own
+scoreboard entry (`epistemic-middleware`) alongside Atlas: predictions made,
+failure modes discovered, revisions, confidence, last reviewed. The mechanism
+that decides what becomes knowledge must itself remain open to improvement.
+
+**Developmental provenance:** added the day the pipeline was first built, as a
+caution against mistaking a beautiful framework for a mature one. No existing
+gate, threshold or confidence formula was altered to accommodate it. Held as a
+candidate under C18, which is itself held.

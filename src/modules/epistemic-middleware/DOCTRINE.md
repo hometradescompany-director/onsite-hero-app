@@ -50,3 +50,16 @@ returns a judgement about whether a proposition has *earned* its next step.
   by which doctrine was already being earned.
 - The word "middleware" was chosen deliberately over "protocol": it is the
   operating discipline every expedition passes through, not a document.
+8. **Structural completion is not experiential maturity** (Fruit Maturity
+   Principle). `assessMaturity` reports a band orthogonal to the pipeline;
+   `scoreDoctrineCandidate` refuses `eligible_for_review` while the band is
+   `green`, however complete and ratified the record is. The middleware itself
+   holds a scoreboard entry and is not exempt for being foundational.
+
+## Scoring API
+
+`lib/score.ts` composes pipeline + triage + maturity into one
+`DoctrineCandidateScore` with a verdict of `held` / `research` /
+`eligible_for_review`. Transports are thin: `src/lib/epistemic-middleware.functions.ts`
+(server fn) and `/api/public/v1/epistemic-score` (gateway-scoped). Neither
+stores, emits, nor mutates anything.
