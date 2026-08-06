@@ -358,6 +358,15 @@ function SkillDiagnosticsConsole() {
                   <Eye className="h-3 w-3" />
                   Preview payload
                 </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-xs h-7 gap-1.5"
+                  onClick={() => downloadPayload(text)}
+                >
+                  <Download className="h-3 w-3" />
+                  Download payload
+                </Button>
               </div>
 
             </li>
