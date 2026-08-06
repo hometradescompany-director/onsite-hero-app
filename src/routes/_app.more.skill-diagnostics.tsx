@@ -161,6 +161,26 @@ function SkillDiagnosticsConsole() {
   };
 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
+
+  // Build the request + expected diagnostics payload used by copy and preview.
+  const buildPayload = (text: string) => {
+    const preview = diagnoseAll(skills, text);
+    return {
+      request: text,
+      expected: {
+        firedSkills: preview
+          .filter((r) => r.fired)
+          .map((r) => ({
+            name: r.skill.name,
+            score: r.score,
+            matchedTriggers: r.hits.map((h) => ({ kind: h.kind, value: h.value, index: h.index })),
+            flaggedInvariants: r.flaggedInvariants,
+            flaggedOwnershipQuestions: r.flaggedOwnershipQuestions,
+          })),
+      },
+    };
+  };
 
   // Copy the request plus its expected diagnostics as JSON for use in external tests.
   const copyPayload = async (index: number, text: string) => {
