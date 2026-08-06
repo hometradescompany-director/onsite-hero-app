@@ -104,6 +104,32 @@ Use it whenever:
 
 The guard is intentionally conservative: it refuses statements containing `DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `CREATE`, `INSERT`, `UPDATE`, `MERGE`, `GRANT`, or `REVOKE`, including variants hidden by Unicode, comments, or unusual whitespace. It also audits every refusal with the matched pattern, request id, and actor attribution. See the guide for the canonicalisation rules, examples, test coverage, and the safe procedure for changing the forbidden patterns.
 
+## The System Architect skill
+
+`system-architect` is an active skill that acts as the architecture gatekeeper for the Hub. It enforces the five-pillar spine (Operations, Intelligence, Communication, Strategy, Steward), forbids duplicate storage and parallel systems, and requires four ownership questions to be answered before code is written: what does it **own**, what does it **know**, what **events** does it emit, what **relationships** does it maintain.
+
+### When it applies automatically
+
+Skills are retrieved by relevance, so this one loads on its own when a request touches architecture. Typical triggers:
+
+- Adding or renaming a module, console, registry, or domain.
+- Creating, altering, or splitting database tables and relationships.
+- Building a new feature, workflow, or integration.
+- Redesigning or refactoring how existing modules relate to each other.
+
+It does **not** load for pure UI/styling changes, copy edits, bug fixes, or test-only work — that is intentional, not a failure.
+
+### How to invoke it manually
+
+- Type `/` in the chat composer and pick **system-architect** to attach it to the next message.
+- Or say so in plain language: "apply the System Architect skill to this", "run the architecture gate on this change".
+- Manage activation under **Settings → Skills**.
+
+### Checking whether it fired
+
+The **Skill Diagnostics** console at `/more/skill-diagnostics` (linked from More → Steward) takes a pasted request and shows which skills fire, the exact trigger phrases and terms that matched, the invariants flagged, and the ownership questions to answer. Use it when a request should have triggered the gate and did not — the matcher lives in `src/modules/skill-diagnostics/`, and the skill body itself is pinned by tests in `src/skills/__tests__/system-architect-skill.test.ts`.
+
+
 ## Deployment
 
 - **Lovable hosting** (recommended): click Publish — frontend + backend both live.
