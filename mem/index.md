@@ -37,6 +37,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Origin is never evidence** — age, novelty, popularity, ridicule and authority are discounted appeals. Doctrine is earned; Atlas may investigate everything and conclude almost nothing.
 **Ideas are cheap to preserve, expensive to ratify.** Default disposition is capture or dormant registry. Uncertainty is preserved; confidence never reaches certainty.
 **Use is not stewardship.** Ask what role an object already holds in continuity before asking what action is appropriate.
+**Fruit Maturity Principle:** structural completion is not experiential maturity. Architecture is the vessel, evidence is the juice. Maturity (green/forming/ripening/seasoned) is read alongside the pipeline, never merged into it, and the middleware carries its own scoreboard entry.
+
 
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
