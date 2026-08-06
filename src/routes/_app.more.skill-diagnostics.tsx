@@ -163,6 +163,7 @@ function SkillDiagnosticsConsole() {
 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
+  const [previewCopied, setPreviewCopied] = useState(false);
 
   // Build the request + expected diagnostics payload used by copy and preview.
   const buildPayload = (text: string) => {
@@ -206,6 +207,30 @@ function SkillDiagnosticsConsole() {
     }
     setCopiedIndex(index);
     window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
+  };
+
+  // Copy the payload currently shown in the preview panel exactly as rendered.
+  const copyPreviewPayload = async () => {
+    if (previewPayload === null) return;
+    const json = JSON.stringify(previewPayload, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      toast.success("Preview payload copied", {
+        description: "The JSON shown in the preview panel is on your clipboard.",
+      });
+    } catch {
+      const el = document.createElement("textarea");
+      el.value = json;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      el.remove();
+      toast.success("Preview payload copied", {
+        description: "Used fallback copy. The preview JSON is ready to paste.",
+      });
+    }
+    setPreviewCopied(true);
+    window.setTimeout(() => setPreviewCopied(false), 1800);
   };
 
   const showPayloadPreview = (text: string) => {
@@ -381,9 +406,20 @@ function SkillDiagnosticsConsole() {
               <Eye className="h-4 w-4 text-sky-400" />
               <h2 className="text-sm font-medium">Payload preview</h2>
             </div>
-            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0"
+                onClick={copyPreviewPayload}
+                aria-label="Copy preview payload"
+              >
+                {previewCopied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+              </Button>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
             <JsonTree value={previewPayload} />
