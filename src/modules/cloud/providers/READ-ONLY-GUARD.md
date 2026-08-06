@@ -112,6 +112,67 @@ which view caught it — `"canonical"` means the statement was actively obfuscat
 
 ---
 
+## Examples: inputs and canonicalised outputs
+
+These examples show the two views the guard actually inspects. The **raw view**
+is the input after NFKC folding only. The **canonical view** is the raw view
+after invisibles, comments and Unicode spaces have been normalised. A query is
+refused if either view contains a forbidden word boundary.
+
+### Allowed reads
+
+| Input (as submitted) | Raw view | Canonical view | Verdict |
+|---|---|---|---|
+| `SELECT id FROM `project.dataset.users`` | `SELECT id FROM `project.dataset.users`` | `SELECT id FROM project.dataset.users` | allow |
+| `SELECT * FROM sales.orders WHERE deleted_at IS NULL` | `SELECT * FROM sales.orders WHERE deleted_at IS NULL` | `SELECT * FROM sales.orders WHERE deleted_at IS NULL` | allow |
+| `WITH monthly AS (SELECT DATE_TRUNC('month', created_at) AS m FROM events) SELECT m FROM monthly` | `WITH monthly AS (SELECT DATE_TRUNC('month', created_at) AS m FROM events) SELECT m FROM monthly` | `WITH monthly AS (SELECT DATE_TRUNC('month', created_at) AS m FROM events) SELECT m FROM monthly` | allow |
+| `SELECT id FROM t1 UNION ALL SELECT id FROM t2 ORDER BY id LIMIT 100` | `SELECT id FROM t1 UNION ALL SELECT id FROM t2 ORDER BY id LIMIT 100` | `SELECT id FROM t1 UNION ALL SELECT id FROM t2 ORDER BY id LIMIT 100` | allow |
+| `SELECT note FROM logs WHERE note = 'do not delete'` | `SELECT note FROM logs WHERE note = 'do not delete'` | `SELECT note FROM logs WHERE note = 'do not delete'` | allow |
+
+The last row is a **documented conservative refusal**: the literal contains the
+word "delete", so the raw view matches and the query is refused. Callers should
+parameterise such values or reword the literal.
+
+### Refused writes
+
+| Input (as submitted) | Raw view | Canonical view | Matched in | Refused because |
+|---|---|---|---|---|
+| `DELETE FROM project.dataset.users WHERE id = 1` | `DELETE FROM project.dataset.users WHERE id = 1` | `DELETE FROM project.dataset.users WHERE id = 1` | raw | `DELETE` is a forbidden DML verb |
+| `  drop table project.dataset.users  ` | `  drop table project.dataset.users  ` | `drop table project.dataset.users` | canonical | leading/trailing whitespace normalised away, `DROP` remains |
+| `INSERT\nINTO project.dataset.users (id) VALUES (1)` | `INSERT\nINTO project.dataset.users (id) VALUES (1)` | `INSERT INTO project.dataset.users (id) VALUES (1)` | canonical | newline collapsed to space, `INSERT` revealed |
+| `/* setup */ CREATE TABLE project.dataset.new (id INT)` | `/* setup */ CREATE TABLE project.dataset.new (id INT)` | ` CREATE TABLE project.dataset.new (id INT)` | canonical | block comment replaced by space, `CREATE` revealed |
+| `MERGE\u00A0project.dataset.t` | `MERGE project.dataset.t` | `MERGE project.dataset.t` | raw | non-breaking space folded to ASCII space, `MERGE` matches |
+| `ＤＥＬＥＴＥ FROM project.dataset.t` | `DELETE FROM project.dataset.t` | `DELETE FROM project.dataset.t` | raw | fullwidth compatibility characters NFKC-folded to ASCII |
+| `DEL\u200BETE FROM project.dataset.t` | `DEL​ETE FROM project.dataset.t` | `DELETE FROM project.dataset.t` | canonical | zero-width space stripped, `DELETE` assembled |
+| `GRANT\tSELECT ON TABLE project.dataset.t TO 'user'` | `GRANT\tSELECT ON TABLE project.dataset.t TO 'user'` | `GRANT SELECT ON TABLE project.dataset.t TO 'user'` | raw | tab is whitespace, `GRANT` already visible |
+
+### Conservative refusals in practice
+
+These queries contain no actual write intent, but the lexical guard refuses them
+because a forbidden verb appears as a whole word. They illustrate the three
+documented over-refusals:
+
+1. **Comment containing a verb**
+   ```sql
+   SELECT 1 -- delete me later
+   ```
+   Canonical view: `SELECT 1   delete me later` → `DELETE` matches.
+
+2. **String literal containing a verb**
+   ```sql
+   SELECT id FROM logs WHERE status = 'needs update'
+   ```
+   Raw view already contains `update` as a whole word inside the literal → refused.
+
+3. **Identifier containing a verb as a substring (allowed)**
+   ```sql
+   SELECT updated_by, created_at, inserted_at FROM audit.events
+   ```
+   Raw/canonical view contains `updated_by`, `created_at`, `inserted_at` — the
+   forbidden verbs are not on word boundaries, so the query passes.
+
+---
+
 ## Refusal behaviour
 
 On a match the guard **audits first, then throws**. A block that leaves no trace
