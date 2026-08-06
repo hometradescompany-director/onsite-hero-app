@@ -24,6 +24,7 @@ export default defineConfig({
       "src/modules/cloud/providers/read-only-bidi.test.ts",
       "src/modules/cloud/providers/read-only-confusables.test.ts",
       "src/modules/cloud/providers/read-only-comments-whitespace.test.ts",
+      "src/modules/cloud/providers/read-only-unicode-fuzz.test.ts",
     ],
     reporters: process.env["CI"] ? ["default", "junit"] : ["default", "junit"],
     outputFile: { junit: "./test-results/normalization-junit.xml" },

@@ -22,7 +22,7 @@ export function estimateBigQueryCostAud(bytes: number): number {
 const FORBIDDEN = /\b(DROP|DELETE|TRUNCATE|ALTER|CREATE|INSERT|UPDATE|MERGE|GRANT|REVOKE)\b/i;
 
 /** Zero-width, invisible and bidi control characters — never semantic in SQL. */
-const INVISIBLE = /[\u00AD\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+const INVISIBLE = /[\u00AD\u061C\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
 
 /** Unicode separators that BigQuery's lexer treats as ordinary whitespace. */
 const UNICODE_SPACE = /[\u0009-\u000D\u0085\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]+/g;
