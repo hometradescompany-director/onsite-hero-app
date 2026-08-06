@@ -179,6 +179,7 @@ function SkillDiagnosticsConsole() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
   const [previewCopied, setPreviewCopied] = useState(false);
+  const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
 
   // Build the request + expected diagnostics payload used by copy and preview.
   const buildPayload = (text: string) => {
