@@ -38,6 +38,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Ideas are cheap to preserve, expensive to ratify.** Default disposition is capture or dormant registry. Uncertainty is preserved; confidence never reaches certainty.
 **Use is not stewardship.** Ask what role an object already holds in continuity before asking what action is appropriate.
 **Fruit Maturity Principle:** structural completion is not experiential maturity. Architecture is the vessel, evidence is the juice. Maturity (green/forming/ripening/seasoned) is read alongside the pipeline, never merged into it, and the middleware carries its own scoreboard entry.
+**Saint Nick Protocol (candidate):** an accepted development with wide consequences is packaged into recipient-appropriate gifts — schema, decision rule, or migration marker — never an identical object. Local authority is never replaced: each recipient receives only what it is permitted and capable of accepting; deferred opening for sleeping systems, exclusion lists for unsafe ones, proof of delivery from the recipient, and a stated reason for every withholding.
 
 
 ## Memories
