@@ -115,7 +115,7 @@ function JsonTree({
               <div key={key} className="py-0.5">
                 <span className="text-foreground/70">{JSON.stringify(key)}</span>
                 <span className="text-muted-foreground">: </span>
-                <JsonTree value={val} depth={depth + 1} />
+                <JsonTree value={val} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
                 {i < entries.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
