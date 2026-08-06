@@ -16,6 +16,7 @@
     "test:steward-research": "vitest run src/modules/steward-research --coverage",
     "test:cloud": "vitest run --config vitest.cloud.config.ts",
     "test:cloud:coverage": "vitest run --config vitest.cloud.config.ts --coverage",
+    "test:normalization": "vitest run --config vitest.normalization.config.ts",
     "test:security": "vitest run src/modules/security",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
