@@ -426,6 +426,26 @@ function SkillDiagnosticsConsole() {
               <Button
                 variant="ghost"
                 size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => setTreeReset((r) => ({ key: r.key + 1, open: true }))}
+                aria-label="Expand all"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+                Expand
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1"
+                onClick={() => setTreeReset((r) => ({ key: r.key + 1, open: false }))}
+                aria-label="Collapse all"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+                Collapse
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className="h-7 w-7 p-0"
                 onClick={copyPreviewPayload}
                 aria-label="Copy preview payload"
@@ -438,7 +458,7 @@ function SkillDiagnosticsConsole() {
             </div>
           </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
-            <JsonTree value={previewPayload} />
+            <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} />
           </div>
         </HtcCard>
       )}
