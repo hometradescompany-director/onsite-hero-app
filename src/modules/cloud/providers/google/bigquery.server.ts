@@ -21,6 +21,15 @@ export function estimateBigQueryCostAud(bytes: number): number {
 
 const FORBIDDEN = /\b(DROP|DELETE|TRUNCATE|ALTER|CREATE|INSERT|UPDATE|MERGE|GRANT|REVOKE)\b/i;
 
+/** Zero-width, invisible and bidi control characters — never semantic in SQL. */
+const INVISIBLE = /[\u00AD\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+
+/** Unicode separators that BigQuery's lexer treats as ordinary whitespace. */
+const UNICODE_SPACE = /[\u0009-\u000D\u0085\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]+/g;
+
+/** `-- line`, `# line` and `/* block *\/` comments. */
+const COMMENTS = /--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//g;
+
 /**
  * Compatibility fold applied before the lexical match. Fullwidth, mathematical
  * and other compatibility look-alikes of a write verb fold to plain ASCII under
@@ -36,14 +45,33 @@ function foldForGuard(sql: string): string {
   }
 }
 
+/**
+ * Formatting-insensitive view of the statement: invisible characters removed,
+ * comments stripped, Unicode separators collapsed to single spaces. This closes
+ * bypasses such as a verb split by zero-width joiners or interrupted by an
+ * inline block comment (`DEL/**\/ETE`).
+ */
+function canonicalForGuard(sql: string): string {
+  return foldForGuard(sql)
+    .replace(INVISIBLE, "")
+    .replace(COMMENTS, " ")
+    .replace(UNICODE_SPACE, " ")
+    .trim();
+}
+
 /** Atlas only reads from BigQuery through this adapter. Writes go via export jobs. */
 export function assertReadOnly(sql: string): void {
-  if (FORBIDDEN.test(foldForGuard(sql))) {
+  // Both views are checked, and either match refuses. Canonicalisation can only
+  // add refusals — it never rescues a statement the raw text already condemned,
+  // so the documented conservative refusals (a write verb inside a comment or a
+  // string literal) still stand.
+  if (FORBIDDEN.test(foldForGuard(sql)) || FORBIDDEN.test(canonicalForGuard(sql))) {
     throw cloudError("permission_denied", "policy", SERVICE, {
       providerMessage: "Only read queries may run through the Atlas BigQuery adapter",
     });
   }
 }
+
 
 interface QueryResponse {
   rows?: { f: { v: unknown }[] }[];
