@@ -193,3 +193,20 @@ export interface ArtifactStewardshipAssessment {
   useIsNotStewardship: true;
   reason: string;
 }
+
+/** Composite verdict returned by the scoring API. */
+export type DoctrineVerdict = "held" | "research" | "eligible_for_review";
+
+export interface DoctrineCandidateScore {
+  id: string;
+  claim: string;
+  verdict: DoctrineVerdict;
+  pipeline: PipelineAssessment;
+  triage: TriageAssessment;
+  maturity: MaturityAssessment;
+  /** Mirrors pipeline.confidence. Never certainty. */
+  confidence: number;
+  /** Appeals offered in place of evidence, discounted. */
+  discountedAppeals: NonEvidentialAppeal[];
+  reason: string;
+}
