@@ -3,7 +3,7 @@
 // a separate, explicit act.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { scoreDoctrineCandidate } from "@/modules/epistemic-middleware";
+import { applyOutcomes, scoreDoctrineCandidate, tallyOutcomes } from "@/modules/epistemic-middleware";
 import { propositionSchema } from "./epistemic-middleware.server";
 import {
   PROPOSITION_SCORES_TABLE,
@@ -14,6 +14,14 @@ import {
   type HistoryQuery,
   type PropositionScoreHistoryRow,
 } from "./proposition-scores.server";
+import {
+  PROPOSITION_OUTCOMES_TABLE,
+  outcomeQuerySchema,
+  outcomeSubmissionSchema,
+  rowToOutcome,
+  submissionToRow,
+  type PropositionOutcomeRow,
+} from "./proposition-outcomes.server";
 
 export const scoreProposition = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => propositionSchema.parse(data))
@@ -60,3 +68,68 @@ export const listPropositionScoreHistory = createServerFn({ method: "GET" })
   });
 
 export type { HistoryQuery };
+
+/** Submit a real outcome for a proposition. Append-only. */
+export const submitPropositionOutcome = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => outcomeSubmissionSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await (context.supabase as any)
+      .from(PROPOSITION_OUTCOMES_TABLE)
+      .insert({ ...submissionToRow(data), user_id: context.userId })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return rowToOutcome(row as PropositionOutcomeRow);
+  });
+
+/** The steward's own outcomes ledger, newest reality first. */
+export const listPropositionOutcomes = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => outcomeQuerySchema.parse(data ?? {}))
+  .handler(async ({ data, context }) => {
+    let query = (context.supabase as any)
+      .from(PROPOSITION_OUTCOMES_TABLE)
+      .select("*")
+      .eq("user_id", context.userId)
+      .order("occurred_at", { ascending: false })
+      .limit(data.limit);
+    if (data.propositionId) query = query.eq("proposition_id", data.propositionId);
+    if (data.kind) query = query.eq("kind", data.kind);
+
+    const { data: rows, error } = await query;
+    if (error) throw new Error(error.message);
+
+    const outcomes = ((rows ?? []) as PropositionOutcomeRow[]).map(rowToOutcome);
+    return { outcomes, tally: tallyOutcomes(outcomes) };
+  });
+
+/**
+ * Score a proposition against its recorded outcomes, then record the run.
+ * The ledger is folded in first, so the verdict reflects what reality did
+ * rather than what the caller remembered to type.
+ */
+export const scoreWithRecordedOutcomes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => propositionSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await (context.supabase as any)
+      .from(PROPOSITION_OUTCOMES_TABLE)
+      .select("*")
+      .eq("user_id", context.userId)
+      .eq("proposition_id", data.id)
+      .order("occurred_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+
+    const outcomes = ((rows ?? []) as PropositionOutcomeRow[]).map(rowToOutcome);
+    const enriched = applyOutcomes(data, outcomes);
+    const score = scoreDoctrineCandidate(enriched);
+
+    const { error: insertError } = await (context.supabase as any)
+      .from(PROPOSITION_SCORES_TABLE)
+      .insert({ ...scoreToRow(score), user_id: context.userId });
+    if (insertError) throw new Error(insertError.message);
+
+    return { score, outcomesApplied: outcomes.length, tally: tallyOutcomes(outcomes) };
+  });
