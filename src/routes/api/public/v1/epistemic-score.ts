@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/public/v1/epistemic-score")({
             // never re-scored on read.
             await (ctx.admin as any)
               .from(PROPOSITION_SCORES_TABLE)
-              .insert({ ...scoreToRow(score), gateway_client_id: ctx.client.id });
+              .insert({ ...scoreToRow(score, parsed.data), gateway_client_id: ctx.client.id });
             return {
               score,
               contract:
