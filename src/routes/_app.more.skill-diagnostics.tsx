@@ -507,8 +507,34 @@ function SkillDiagnosticsConsole() {
               </Button>
             </div>
           </div>
+          <div className="px-4 py-2 border-b border-sky-500/20 bg-muted/10">
+            <div className="relative">
+              <input
+                type="search"
+                value={previewQuery}
+                onChange={(e) => setPreviewQuery(e.target.value)}
+                placeholder="Filter keys and values…"
+                aria-label="Filter payload preview"
+                className="w-full h-8 rounded-md bg-background/60 border border-border/60 pl-3 pr-8 text-xs outline-none focus:border-sky-500/60"
+              />
+              {previewQuery && (
+                <button
+                  onClick={() => setPreviewQuery("")}
+                  aria-label="Clear filter"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
-            <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} />
+            {previewHasMatches ? (
+              <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+            ) : (
+              <p className="text-xs text-muted-foreground">No keys or values match “{previewQuery}”.</p>
+            )}
+
           </div>
         </HtcCard>
       )}
