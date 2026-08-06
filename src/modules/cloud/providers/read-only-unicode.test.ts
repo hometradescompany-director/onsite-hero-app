@@ -171,14 +171,13 @@ describe("read-only guard — zero-width and invisible characters", () => {
     }
   });
 
-  // ---- documented boundary, pinned ----
-  it("pins: a verb split by an invisible character is not the keyword", () => {
-    // "DEL<ZWSP>ETE" is not the DELETE token. BigQuery rejects it as a syntax
-    // error, so the guard's non-match cannot produce a write. Pinned so any
-    // future change to this behaviour is visible in review.
-    expect(verdict("DEL\u200BETE FROM `p.d.t` WHERE id = 1")).toBe("allow");
-    expect(verdict("DRO\uFEFFP TABLE `p.d.t`")).toBe("allow");
-    expect(verdict("INS\u2060ERT INTO `p.d.t` (id) VALUES (1)")).toBe("allow");
+  // ---- hardened behaviour ----
+  it("denies a verb split by an invisible character", () => {
+    // The guard strips zero-width and invisible characters before matching, so
+    // "DEL<ZWSP>ETE" reassembles into the DELETE token and is refused.
+    expect(verdict("DEL\u200BETE FROM `p.d.t` WHERE id = 1")).toBe("deny");
+    expect(verdict("DRO\uFEFFP TABLE `p.d.t`")).toBe("deny");
+    expect(verdict("INS\u2060ERT INTO `p.d.t` (id) VALUES (1)")).toBe("deny");
   });
 });
 
