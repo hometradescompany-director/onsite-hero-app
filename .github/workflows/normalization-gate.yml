@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NORMALIZATION_TEST_FLOOR: "207"
+  NORMALIZATION_TEST_FLOOR: "233"
 
 jobs:
   normalization-gate:
