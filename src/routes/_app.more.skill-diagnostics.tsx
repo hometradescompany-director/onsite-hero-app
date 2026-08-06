@@ -41,6 +41,14 @@ function SkillDiagnosticsConsole() {
   const skills = useMemo(() => loadSkills(), []);
   const [request, setRequest] = useState(EXAMPLES[0]!);
   const results = useMemo(() => diagnoseAll(skills, request), [skills, request]);
+  const architectPreviews = useMemo(
+    () =>
+      ARCHITECT_EXAMPLES.map((example) => {
+        const preview = diagnoseAll(skills, example);
+        return { example, top: preview[0], firedCount: preview.filter((r) => r.fired).length };
+      }),
+    [skills],
+  );
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
 
@@ -91,15 +99,54 @@ function SkillDiagnosticsConsole() {
           <h2 className="text-sm font-medium">Try a System Architect example</h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          These requests exercise the System Architect skill: module changes, new tables, and relationship edits.
+          These requests exercise the System Architect skill. Each shows the report it will produce before you submit it.
         </p>
-        <div className="flex flex-wrap gap-2">
-          {ARCHITECT_EXAMPLES.map((ex) => (
-            <Button key={ex} variant="secondary" size="sm" onClick={() => setRequest(ex)} className="text-xs">
-              {ex.length > 48 ? `${ex.slice(0, 48)}…` : ex}
-            </Button>
+        <ul className="space-y-2">
+          {architectPreviews.map(({ example, top, firedCount }) => (
+            <li key={example} className="rounded-lg border border-border/70 bg-muted/20 p-2.5 space-y-2">
+              <p className="text-xs text-foreground/90">{example}</p>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                {top?.fired ? (
+                  <>
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-emerald-400">
+                      {top.skill.name} · score {top.score}
+                    </span>
+                    <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-amber-300">
+                      {top.flaggedInvariants.length} invariant{top.flaggedInvariants.length === 1 ? "" : "s"}
+                    </span>
+                    <span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
+                      {top.flaggedOwnershipQuestions.length} question{top.flaggedOwnershipQuestions.length === 1 ? "" : "s"}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {firedCount} skill{firedCount === 1 ? "" : "s"} firing
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">No skill fires — general reasoning only</span>
+                )}
+              </div>
+              {top?.fired && (
+                <div className="flex flex-wrap gap-1">
+                  {top.hits.slice(0, 6).map((h, i) => (
+                    <span
+                      key={`${h.kind}-${h.value}-${i}`}
+                      className={`rounded border px-1 py-0.5 text-[10px] font-mono ${
+                        h.kind === "phrase"
+                          ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
+                          : "border-border bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {h.value}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => setRequest(example)} className="text-xs h-7">
+                Use this request
+              </Button>
+            </li>
           ))}
-        </div>
+        </ul>
       </HtcCard>
 
       <section className="space-y-3">
