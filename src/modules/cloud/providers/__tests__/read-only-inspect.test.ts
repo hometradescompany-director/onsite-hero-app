@@ -62,12 +62,19 @@ describe("inspection detail", () => {
     expect(r.match?.excerpt).toContain("»DROP«");
   });
 
-  it("attributes comment-split verbs to the canonical view", () => {
-    const r = inspectReadOnly("DEL/**/ETE FROM t");
+  it("attributes zero-width-split verbs to the canonical view", () => {
+    const r = inspectReadOnly("DE\u200BLETE FROM t");
     expect(r.verdict).toBe("refused");
     expect(r.match?.view).toBe("canonical");
+    expect(r.canonical).toContain("DELETE");
+  });
+
+  it("shows why a comment-split verb is not a match (comments become a space)", () => {
+    const r = inspectReadOnly("DEL/**/ETE FROM t");
+    expect(r.verdict).toBe("allowed");
     expect(r.canonical).toContain("DEL ETE");
   });
+
 
   it("folds fullwidth verbs before matching", () => {
     const r = inspectReadOnly("ＤＥＬＥＴＥ FROM t");
