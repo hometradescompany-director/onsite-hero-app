@@ -1,13 +1,14 @@
 // Skill Diagnostics Console — shows which skill(s) fire for a request and
 // which invariants / ownership questions they put on the table.
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2 } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
+import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
 
 const ARCHITECT_EXAMPLES = [
   "Add a new module for tracking warranty claims with its own table",
@@ -56,11 +57,34 @@ function SkillDiagnosticsConsole() {
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
   const resultsRef = useRef<HTMLElement>(null);
+  const [runs, setRuns] = useState<DiagnosticsRun[]>([]);
 
-  // Load the edited example into the main inspector and scroll its report into view.
+  // localStorage is browser-only — hydrate history after mount.
+  useEffect(() => setRuns(loadRuns()), []);
+
+  const focusResults = () =>
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  // Load the edited example into the main inspector, save it to history, and scroll to its report.
   const runExample = (text: string) => {
     setRequest(text);
-    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const preview = diagnoseAll(skills, text);
+    const top = preview.find((r) => r.fired) ?? null;
+    setRuns((prev) =>
+      recordRun(prev, {
+        text,
+        topSkill: top?.skill.name ?? null,
+        score: top?.score ?? 0,
+        invariants: top?.flaggedInvariants.length ?? 0,
+        questions: top?.flaggedOwnershipQuestions.length ?? 0,
+      }),
+    );
+    focusResults();
+  };
+
+  const reopenRun = (run: DiagnosticsRun) => {
+    setRequest(run.text);
+    focusResults();
   };
 
   return (
@@ -172,7 +196,52 @@ function SkillDiagnosticsConsole() {
         </ul>
       </HtcCard>
 
+      <HtcCard className="p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-muted-foreground" />
+            <h2 className="text-sm font-medium">Recent runs</h2>
+          </div>
+          {runs.length > 0 && (
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5" onClick={() => setRuns(clearRuns())}>
+              <Trash2 className="h-3 w-3" />
+              Clear
+            </Button>
+          )}
+        </div>
+        {runs.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No saved runs yet. Run an example above and your last {MAX_RUNS} will appear here.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {runs.map((run) => (
+              <li
+                key={run.id}
+                className="rounded-lg border border-border/70 bg-muted/20 p-2.5 flex items-start justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <p className="font-mono text-xs truncate">{run.text}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {run.topSkill
+                      ? `${run.topSkill} · score ${run.score} · ${run.invariants} invariant${run.invariants === 1 ? "" : "s"} · ${run.questions} question${run.questions === 1 ? "" : "s"}`
+                      : "No skill fired"}
+                    {" · "}
+                    {new Date(run.ranAt).toLocaleString()}
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" className="h-7 shrink-0 text-xs gap-1.5" onClick={() => reopenRun(run)}>
+                  <RotateCcw className="h-3 w-3" />
+                  Re-open
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HtcCard>
+
       <section ref={resultsRef} className="space-y-3 scroll-mt-20">
+
         <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
         {fired.length === 0 && (
           <HtcCard className="p-4 text-sm text-muted-foreground">
