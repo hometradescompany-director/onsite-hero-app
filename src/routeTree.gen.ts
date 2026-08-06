@@ -64,6 +64,7 @@ import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quot
 import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
+import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.skill-diagnostics'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
 import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
@@ -384,6 +385,11 @@ const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
   path: '/more/services',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreSkillDiagnosticsRoute = AppMoreSkillDiagnosticsRouteImport.update({
+  id: '/more/skill-diagnostics',
+  path: '/more/skill-diagnostics',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreStewardEvaluationRoute =
   AppMoreStewardEvaluationRouteImport.update({
     id: '/more/steward-evaluation',
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
@@ -750,6 +757,7 @@ export interface FileRoutesByTo {
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
+  '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
@@ -849,6 +857,7 @@ export interface FileRoutesById {
   '/_app/more/registry': typeof AppMoreRegistryRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
+  '/_app/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/_app/more/steward-research': typeof AppMoreStewardResearchRoute
@@ -949,6 +958,7 @@ export interface FileRouteTypes {
     | '/more/registry'
     | '/more/relationships'
     | '/more/services'
+    | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
     | '/more/steward-research'
@@ -1047,6 +1057,7 @@ export interface FileRouteTypes {
     | '/more/registry'
     | '/more/relationships'
     | '/more/services'
+    | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
     | '/more/steward-research'
@@ -1145,6 +1156,7 @@ export interface FileRouteTypes {
     | '/_app/more/registry'
     | '/_app/more/relationships'
     | '/_app/more/services'
+    | '/_app/more/skill-diagnostics'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
     | '/_app/more/steward-research'
@@ -1607,6 +1619,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreServicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/skill-diagnostics': {
+      id: '/_app/more/skill-diagnostics'
+      path: '/more/skill-diagnostics'
+      fullPath: '/more/skill-diagnostics'
+      preLoaderRoute: typeof AppMoreSkillDiagnosticsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/steward-evaluation': {
       id: '/_app/more/steward-evaluation'
       path: '/more/steward-evaluation'
@@ -1949,6 +1968,7 @@ interface AppRouteChildren {
   AppMoreRegistryRoute: typeof AppMoreRegistryRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
+  AppMoreSkillDiagnosticsRoute: typeof AppMoreSkillDiagnosticsRoute
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
   AppMoreStewardResearchRoute: typeof AppMoreStewardResearchRoute
@@ -2012,6 +2032,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreRegistryRoute: AppMoreRegistryRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
+  AppMoreSkillDiagnosticsRoute: AppMoreSkillDiagnosticsRoute,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
   AppMoreStewardResearchRoute: AppMoreStewardResearchRoute,
