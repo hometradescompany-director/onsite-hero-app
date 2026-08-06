@@ -40,22 +40,26 @@ const EXAMPLES = [
 function SkillDiagnosticsConsole() {
   const skills = useMemo(() => loadSkills(), []);
   const [request, setRequest] = useState(EXAMPLES[0]!);
+  const [draftExamples, setDraftExamples] = useState<Record<number, string>>(() =>
+    Object.fromEntries(ARCHITECT_EXAMPLES.map((ex, i) => [i, ex])),
+  );
   const results = useMemo(() => diagnoseAll(skills, request), [skills, request]);
   const architectPreviews = useMemo(
     () =>
-      ARCHITECT_EXAMPLES.map((example) => {
-        const preview = diagnoseAll(skills, example);
-        return { example, top: preview[0], firedCount: preview.filter((r) => r.fired).length };
+      ARCHITECT_EXAMPLES.map((example, index) => {
+        const text = draftExamples[index] ?? example;
+        const preview = diagnoseAll(skills, text);
+        return { example, index, text, top: preview[0], firedCount: preview.filter((r) => r.fired).length };
       }),
-    [skills],
+    [skills, draftExamples],
   );
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
   const resultsRef = useRef<HTMLElement>(null);
 
-  // One click: load the example into the input and scroll its report into view.
-  const runExample = (example: string) => {
-    setRequest(example);
+  // Load the edited example into the main inspector and scroll its report into view.
+  const runExample = (text: string) => {
+    setRequest(text);
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
