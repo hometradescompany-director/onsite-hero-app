@@ -92,3 +92,22 @@ export const testCloudQuery = createServerFn({ method: "POST" })
       attribution: { purpose: "health_check", actorUserId: context.userId },
     });
   });
+
+/**
+ * Debug-safe guard inspector: canonicalises the pasted SQL and reports which
+ * forbidden pattern matched and where. It never executes the statement, never
+ * reaches governance, budget or the warehouse, and returns no credentials.
+ */
+export const inspectReadOnlyQuery = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { sql: string }) => {
+    const sql = i?.sql ?? "";
+    if (!sql.trim()) throw new Error("SQL is required.");
+    return { sql: sql.slice(0, 20000) };
+  })
+  .handler(async ({ data, context }) => {
+    const m = await import("./console.server");
+    await m.requireCloudAdmin(context.supabase as never, context.userId);
+    const { inspectReadOnly } = await import("../providers/read-only-inspect");
+    return inspectReadOnly(data.sql);
+  });
