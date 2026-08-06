@@ -33,6 +33,10 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Auditability recurs at every level (candidate C17):** every body answers the same shape — events, relationships, origin, consequence, provenance. Unobserved is declared, never faked.
 **Every returned fact declares its observability state** — observed · inferred · expected · unobserved — alongside provenance and confidence. Visuals may style the four differently but must never collapse them.
 
+**Epistemic Middleware sits between Constitution and Doctrine (C18 candidate).** Twelve stages, no step skipped: observation → capture → evidence → cross-domain → contradiction → alternatives → prediction → confidence → registry → doctrine review → implementation → continuous audit.
+**Origin is never evidence** — age, novelty, popularity, ridicule and authority are discounted appeals. Doctrine is earned; Atlas may investigate everything and conclude almost nothing.
+**Ideas are cheap to preserve, expensive to ratify.** Default disposition is capture or dormant registry. Uncertainty is preserved; confidence never reaches certainty.
+**Use is not stewardship.** Ask what role an object already holds in continuity before asking what action is appropriate.
 
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
