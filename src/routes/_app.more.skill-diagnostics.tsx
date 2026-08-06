@@ -40,22 +40,26 @@ const EXAMPLES = [
 function SkillDiagnosticsConsole() {
   const skills = useMemo(() => loadSkills(), []);
   const [request, setRequest] = useState(EXAMPLES[0]!);
+  const [draftExamples, setDraftExamples] = useState<Record<number, string>>(() =>
+    Object.fromEntries(ARCHITECT_EXAMPLES.map((ex, i) => [i, ex])),
+  );
   const results = useMemo(() => diagnoseAll(skills, request), [skills, request]);
   const architectPreviews = useMemo(
     () =>
-      ARCHITECT_EXAMPLES.map((example) => {
-        const preview = diagnoseAll(skills, example);
-        return { example, top: preview[0], firedCount: preview.filter((r) => r.fired).length };
+      ARCHITECT_EXAMPLES.map((example, index) => {
+        const text = draftExamples[index] ?? example;
+        const preview = diagnoseAll(skills, text);
+        return { example, index, text, top: preview[0], firedCount: preview.filter((r) => r.fired).length };
       }),
-    [skills],
+    [skills, draftExamples],
   );
   const fired = results.filter((r) => r.fired);
   const silent = results.filter((r) => !r.fired);
   const resultsRef = useRef<HTMLElement>(null);
 
-  // One click: load the example into the input and scroll its report into view.
-  const runExample = (example: string) => {
-    setRequest(example);
+  // Load the edited example into the main inspector and scroll its report into view.
+  const runExample = (text: string) => {
+    setRequest(text);
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -109,9 +113,20 @@ function SkillDiagnosticsConsole() {
           These requests exercise the System Architect skill. Each shows the report it will produce before you submit it.
         </p>
         <ul className="space-y-2">
-          {architectPreviews.map(({ example, top, firedCount }) => (
-            <li key={example} className="rounded-lg border border-border/70 bg-muted/20 p-2.5 space-y-2">
-              <p className="text-xs text-foreground/90">{example}</p>
+          {architectPreviews.map(({ index, text, top, firedCount }) => (
+            <li key={index} className="rounded-lg border border-border/70 bg-muted/20 p-2.5 space-y-2">
+              <label htmlFor={`architect-example-${index}`} className="text-[11px] text-muted-foreground">
+                Edit this example before running it
+              </label>
+              <Textarea
+                id={`architect-example-${index}`}
+                value={text}
+                onChange={(e) =>
+                  setDraftExamples((prev) => ({ ...prev, [index]: e.target.value }))
+                }
+                rows={2}
+                className="font-mono text-xs"
+              />
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                 {top?.fired ? (
                   <>
@@ -148,7 +163,7 @@ function SkillDiagnosticsConsole() {
                   ))}
                 </div>
               )}
-              <Button size="sm" onClick={() => runExample(example)} className="text-xs h-7 gap-1.5">
+              <Button size="sm" onClick={() => runExample(text)} className="text-xs h-7 gap-1.5">
                 <Play className="h-3 w-3" />
                 Run this example
               </Button>
