@@ -184,21 +184,7 @@ function SkillDiagnosticsConsole() {
 
   // Copy the request plus its expected diagnostics as JSON for use in external tests.
   const copyPayload = async (index: number, text: string) => {
-    const preview = diagnoseAll(skills, text);
-    const payload = {
-      request: text,
-      expected: {
-        firedSkills: preview
-          .filter((r) => r.fired)
-          .map((r) => ({
-            name: r.skill.name,
-            score: r.score,
-            matchedTriggers: r.hits.map((h) => ({ kind: h.kind, value: h.value, index: h.index })),
-            flaggedInvariants: r.flaggedInvariants,
-            flaggedOwnershipQuestions: r.flaggedOwnershipQuestions,
-          })),
-      },
-    };
+    const payload = buildPayload(text);
     const json = JSON.stringify(payload, null, 2);
     try {
       await navigator.clipboard.writeText(json);
@@ -213,6 +199,10 @@ function SkillDiagnosticsConsole() {
     }
     setCopiedIndex(index);
     window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
+  };
+
+  const showPayloadPreview = (text: string) => {
+    setPreviewPayload(buildPayload(text));
   };
 
   return (
