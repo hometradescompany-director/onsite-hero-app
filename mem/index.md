@@ -27,6 +27,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
 **Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
 **Incubation is enforced, not remembered.** Any active trigger forces incubation posture; expansion work (new feature/module/table/route/registry) is blocked without an explicit human override. Evaluator: `src/modules/incubation`.
+**Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
+
 **Heartbeat is one ladder for every level** — live · idle · stale · silent · never_seen, derived from the newest event of a body. A level with no declared interval reports unobserved, never healthy.
 **Auditability recurs at every level (candidate C17):** every body answers the same shape — events, relationships, origin, consequence, provenance. Unobserved is declared, never faked.
 **Every returned fact declares its observability state** — observed · inferred · expected · unobserved — alongside provenance and confidence. Visuals may style the four differently but must never collapse them.
