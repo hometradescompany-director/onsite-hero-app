@@ -319,6 +319,41 @@ function SkillDiagnosticsConsole() {
     });
   };
 
+  // Most recent history entry that differs from the request currently previewed.
+  const previewRequest =
+    previewPayload !== null && typeof previewPayload === "object" && "request" in (previewPayload as Record<string, unknown>)
+      ? String((previewPayload as { request: unknown }).request)
+      : null;
+  const previousRun = runs.find((r) => r.text !== previewRequest) ?? null;
+
+  // Download a unified diff between the previous run's payload and the current preview.
+  const downloadPreviewDiff = () => {
+    if (previewPayload === null || previousRun === null) return;
+    const diff = buildPayloadDiff(buildPayload(previousRun.text), previewPayload, {
+      previous: previousRun.text,
+      current: previewRequest ?? "current preview",
+    });
+    if (diff.identical) {
+      toast.info("No differences to download", {
+        description: "The previous run's payload is identical to the current preview.",
+      });
+      return;
+    }
+    const blob = new Blob([diff.text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const fileName = "skill-diagnostics-preview.diff";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Diff downloaded", {
+      description: `${fileName} saved — ${diff.added} added, ${diff.removed} removed lines vs the previous run.`,
+    });
+  };
+
   const showPayloadPreview = (text: string) => {
     setPreviewPayload(buildPayload(text));
   };
