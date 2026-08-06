@@ -7,13 +7,27 @@ import type { ParsedSkill, SkillDiagnosis, TriggerHit } from "./types";
 const PHRASE_WEIGHT = 3;
 const TERM_WEIGHT = 1;
 
-/** Clause keywords that mark a clause as relevant to a request. */
+const CLAUSE_STOP_WORDS = new Set([
+  "that", "this", "with", "they", "them", "then", "than", "each", "into",
+  "have", "does", "will", "when", "what", "from", "your", "must", "also",
+  "same", "other", "which", "could", "should", "never", "always", "avoid",
+  "there", "their", "would", "about", "where", "while", "these", "those",
+  "thing", "things", "alongside", "before", "after", "under", "every",
+]);
+
+/** Content words of a clause, long enough to be meaningful. */
 function clauseTerms(text: string): string[] {
   return text
     .toLowerCase()
     .split(/[^a-z]+/)
-    .filter((w) => w.length > 3);
+    .filter((w) => w.length >= 5 && !CLAUSE_STOP_WORDS.has(w));
 }
+
+/** Crude stemming so "stores" in a request reaches "storage" in a clause. */
+function sharesStem(a: string, b: string): boolean {
+  return a.length >= 5 && b.length >= 5 && a.slice(0, 4) === b.slice(0, 4);
+}
+
 
 export function diagnose(skill: ParsedSkill, request: string): SkillDiagnosis {
   const q = request.toLowerCase();
