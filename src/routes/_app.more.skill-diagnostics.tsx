@@ -38,6 +38,79 @@ const EXAMPLES = [
   "Build a scheduling feature that stores customer addresses again",
 ];
 
+// Lightweight collapsible JSON tree for on-page payload inspection.
+function JsonTree({ value, label, depth = 0 }: { value: unknown; label?: string; depth?: number }) {
+  const [open, setOpen] = useState(depth < 2);
+  const indent = "pl-4 border-l border-border/40";
+
+  if (value === null) {
+    return <span className="text-muted-foreground">null</span>;
+  }
+  if (typeof value === "boolean") {
+    return <span className="text-amber-400">{String(value)}</span>;
+  }
+  if (typeof value === "number") {
+    return <span className="text-emerald-400">{value}</span>;
+  }
+  if (typeof value === "string") {
+    return <span className="text-sky-300">{JSON.stringify(value)}</span>;
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) return <span className="text-muted-foreground">[]</span>;
+    return (
+      <div className="font-mono text-xs">
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="inline-flex items-center gap-1 text-foreground/80 hover:text-foreground transition-colors"
+          aria-expanded={open}
+        >
+          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          <span className="text-muted-foreground">{label ? `${label}: ` : ""}[{value.length}]</span>
+        </button>
+        {open && (
+          <div className={indent}>
+            {value.map((item, i) => (
+              <div key={i} className="py-0.5">
+                <JsonTree value={item} depth={depth + 1} />
+                {i < value.length - 1 && <span className="text-muted-foreground">,</span>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value);
+    if (entries.length === 0) return <span className="text-muted-foreground">{"{}"}</span>;
+    return (
+      <div className="font-mono text-xs">
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="inline-flex items-center gap-1 text-foreground/80 hover:text-foreground transition-colors"
+          aria-expanded={open}
+        >
+          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          <span className="text-muted-foreground">{label ? `${label}: ` : ""}{"{"}{entries.length}{"}"}</span>
+        </button>
+        {open && (
+          <div className={indent}>
+            {entries.map(([key, val], i) => (
+              <div key={key} className="py-0.5">
+                <span className="text-foreground/70">{JSON.stringify(key)}</span>
+                <span className="text-muted-foreground">: </span>
+                <JsonTree value={val} depth={depth + 1} />
+                {i < entries.length - 1 && <span className="text-muted-foreground">,</span>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+  return <span>{String(value)}</span>;
+}
+
 function SkillDiagnosticsConsole() {
   const skills = useMemo(() => loadSkills(), []);
   const [request, setRequest] = useState(EXAMPLES[0]!);
