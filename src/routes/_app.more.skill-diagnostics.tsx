@@ -544,6 +544,15 @@ function SkillDiagnosticsConsole() {
               >
                 {previewCopied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
               </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0"
+                onClick={downloadPreviewPayload}
+                aria-label="Download preview payload"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
                 <X className="h-4 w-4" />
               </Button>
