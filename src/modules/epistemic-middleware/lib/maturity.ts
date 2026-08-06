@@ -8,7 +8,7 @@ import type { MaturityAssessment, MaturityBand, PropositionRecord } from "../typ
 
 /** Lower bound of accumulated evidence weight required for each band. */
 export const MATURITY_THRESHOLDS: Readonly<Record<Exclude<MaturityBand, "green">, number>> = {
-  forming: 4,
+  forming: 6,
   ripening: 14,
   seasoned: 36,
 };

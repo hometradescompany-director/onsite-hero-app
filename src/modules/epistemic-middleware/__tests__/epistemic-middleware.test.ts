@@ -165,7 +165,7 @@ describe("fruit maturity", () => {
   });
 
   it("climbs bands only as resolved predictions and revisions accumulate", () => {
-    expect(assessMaturity({ ...base, supportingObservations: 4 }).band).toBe("forming");
+    expect(assessMaturity({ ...base, supportingObservations: 6 }).band).toBe("forming");
     expect(
       assessMaturity({ ...base, supportingObservations: 5, predictionsSucceeded: 2, predictionsFailed: 1 }).band,
     ).toBe("ripening");
