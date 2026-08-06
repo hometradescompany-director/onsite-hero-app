@@ -10,5 +10,13 @@ export {
   RESEARCH_POSTURE_QUESTIONS,
 } from "./lib/pipeline";
 export { triageProposition } from "./lib/economics";
-export { buildScoreboard, AUDIT_WINDOW_DAYS, ATLAS_SELF_ENTRY_FRAMEWORK } from "./lib/scoreboard";
+export { assessMaturity, MATURITY_THRESHOLDS } from "./lib/maturity";
+export { scoreDoctrineCandidate } from "./lib/score";
+export {
+  buildScoreboard,
+  AUDIT_WINDOW_DAYS,
+  ATLAS_SELF_ENTRY_FRAMEWORK,
+  MIDDLEWARE_SELF_ENTRY_FRAMEWORK,
+} from "./lib/scoreboard";
 export { assessArtifactStewardship } from "./lib/museum";
+
