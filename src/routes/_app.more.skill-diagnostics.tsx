@@ -6,8 +6,14 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
+
+const ARCHITECT_EXAMPLES = [
+  "Add a new module for tracking warranty claims with its own table",
+  "Create a table for supplier rebates and link it to jobs",
+  "Split the invoice module into billing and payments sub-modules",
+];
 
 const README_SKILL_ANCHOR = "README.md#the-system-architect-skill";
 
@@ -77,6 +83,23 @@ function SkillDiagnosticsConsole() {
         <p className="text-xs text-muted-foreground">
           {skills.length} skill{skills.length === 1 ? "" : "s"} loaded · {fired.length} firing
         </p>
+      </HtcCard>
+
+      <HtcCard className="p-4 space-y-3 border-sky-500/30">
+        <div className="flex items-center gap-2">
+          <Lightbulb className="h-4 w-4 text-sky-400" />
+          <h2 className="text-sm font-medium">Try a System Architect example</h2>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          These requests exercise the System Architect skill: module changes, new tables, and relationship edits.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {ARCHITECT_EXAMPLES.map((ex) => (
+            <Button key={ex} variant="secondary" size="sm" onClick={() => setRequest(ex)} className="text-xs">
+              {ex.length > 48 ? `${ex.slice(0, 48)}…` : ex}
+            </Button>
+          ))}
+        </div>
       </HtcCard>
 
       <section className="space-y-3">
