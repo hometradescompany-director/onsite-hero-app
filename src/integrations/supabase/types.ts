@@ -3296,6 +3296,50 @@ export type Database = {
           },
         ]
       }
+      proposition_outcomes: {
+        Row: {
+          created_at: string
+          gateway_client_id: string | null
+          id: string
+          kind: string
+          metadata: Json
+          notes: string | null
+          occurred_at: string
+          proposition_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          gateway_client_id?: string | null
+          id?: string
+          kind: string
+          metadata?: Json
+          notes?: string | null
+          occurred_at?: string
+          proposition_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          gateway_client_id?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          notes?: string | null
+          occurred_at?: string
+          proposition_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposition_outcomes_gateway_client_id_fkey"
+            columns: ["gateway_client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposition_scores: {
         Row: {
           claim: string
