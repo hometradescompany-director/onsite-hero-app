@@ -142,11 +142,14 @@ describe("read-only guard — confusables around an intact keyword", () => {
     expect(verdict(decoy)).toBe("deny");
   });
 
-  it("denies every write with a confusable glyph adjoining the verb", () => {
+  it("denies every write with a script confusable adjoining the verb", () => {
     for (const [verb, sql] of WRITES) {
-      for (const [, glyph] of ALL_CONFUSABLES) {
-        // Non-ASCII glyphs are non-word characters for the guard's boundary,
-        // so the keyword itself is still matched.
+      for (const [label, glyph] of ALL_CONFUSABLES) {
+        // Fullwidth letters fold to ASCII word characters under the guard's
+        // NFKC pass, which would glue them to the verb — those are covered by
+        // the compatibility pins below. Script confusables stay non-word, so
+        // the keyword's word boundary holds and the write is refused.
+        if (label.includes("fullwidth")) continue;
         expect(verdict(sql.replace(verb, `${glyph}${verb}${glyph}`))).toBe("deny");
       }
     }
