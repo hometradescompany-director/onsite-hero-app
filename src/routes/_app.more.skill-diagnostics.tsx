@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { BrainCircuit, CheckCircle2, CircleSlash, ShieldAlert, HelpCircle } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 
 export const Route = createFileRoute("/_app/more/skill-diagnostics")({
@@ -40,7 +40,7 @@ function SkillDiagnosticsConsole() {
     <div className="space-y-6 pb-24">
       <PageHeader
         title="Skill Diagnostics"
-        description="Paste a request. See which skills fire, why they fired, and what they flag."
+        subtitle="Paste a request. See which skills fire, why they fired, and what they flag."
       />
 
       <HtcCard className="p-4 space-y-3">
@@ -68,7 +68,7 @@ function SkillDiagnosticsConsole() {
       </HtcCard>
 
       <section className="space-y-3">
-        <SectionHeader title="Fired" subtitle="Skills whose triggers matched this request" icon={BrainCircuit} />
+        <SectionHeader eyebrow="Skills whose triggers matched this request" title="Fired" />
         {fired.length === 0 && (
           <HtcCard className="p-4 text-sm text-muted-foreground">
             No skill fires for this request — it will be handled with general reasoning only.
@@ -144,7 +144,7 @@ function SkillDiagnosticsConsole() {
 
       {silent.length > 0 && (
         <section className="space-y-3">
-          <SectionHeader title="Silent" subtitle="Loaded but not triggered by this request" icon={CircleSlash} />
+          <SectionHeader eyebrow="Loaded but not triggered by this request" title="Silent" />
           <HtcCard className="p-4 space-y-2">
             {silent.map((r) => (
               <div key={r.skill.name} className="text-sm">
