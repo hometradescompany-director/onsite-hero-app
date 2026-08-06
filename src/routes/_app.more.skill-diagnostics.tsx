@@ -87,7 +87,7 @@ function JsonTree({
           <div className={indent}>
             {value.map((item, i) => (
               <div key={i} className="py-0.5">
-                <JsonTree value={item} depth={depth + 1} />
+                <JsonTree value={item} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
                 {i < value.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
