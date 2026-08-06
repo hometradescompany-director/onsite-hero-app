@@ -96,6 +96,7 @@ import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/pub
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
 import { Route as ApiPublicV1EpistemicOutcomesRouteImport } from './routes/api/public/v1/epistemic-outcomes'
+import { Route as ApiPublicV1EpistemicReplayRouteImport } from './routes/api/public/v1/epistemic-replay'
 import { Route as ApiPublicV1EpistemicScoreRouteImport } from './routes/api/public/v1/epistemic-score'
 import { Route as ApiPublicV1EpistemicScoreHistoryRouteImport } from './routes/api/public/v1/epistemic-score-history'
 import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
@@ -555,6 +556,12 @@ const ApiPublicV1EpistemicOutcomesRoute =
     path: '/api/public/v1/epistemic-outcomes',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicV1EpistemicReplayRoute =
+  ApiPublicV1EpistemicReplayRouteImport.update({
+    id: '/api/public/v1/epistemic-replay',
+    path: '/api/public/v1/epistemic-replay',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1EpistemicScoreRoute =
   ApiPublicV1EpistemicScoreRouteImport.update({
     id: '/api/public/v1/epistemic-score',
@@ -717,6 +724,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/epistemic-outcomes': typeof ApiPublicV1EpistemicOutcomesRoute
+  '/api/public/v1/epistemic-replay': typeof ApiPublicV1EpistemicReplayRoute
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -819,6 +827,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/epistemic-outcomes': typeof ApiPublicV1EpistemicOutcomesRoute
+  '/api/public/v1/epistemic-replay': typeof ApiPublicV1EpistemicReplayRoute
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -924,6 +933,7 @@ export interface FileRoutesById {
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/epistemic-outcomes': typeof ApiPublicV1EpistemicOutcomesRoute
+  '/api/public/v1/epistemic-replay': typeof ApiPublicV1EpistemicReplayRoute
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
@@ -1029,6 +1039,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/epistemic-outcomes'
+    | '/api/public/v1/epistemic-replay'
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
@@ -1131,6 +1142,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/epistemic-outcomes'
+    | '/api/public/v1/epistemic-replay'
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
@@ -1235,6 +1247,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/epistemic-outcomes'
+    | '/api/public/v1/epistemic-replay'
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
@@ -1280,6 +1293,7 @@ export interface RootRouteChildren {
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
   ApiPublicV1EpistemicOutcomesRoute: typeof ApiPublicV1EpistemicOutcomesRoute
+  ApiPublicV1EpistemicReplayRoute: typeof ApiPublicV1EpistemicReplayRoute
   ApiPublicV1EpistemicScoreRoute: typeof ApiPublicV1EpistemicScoreRoute
   ApiPublicV1EpistemicScoreHistoryRoute: typeof ApiPublicV1EpistemicScoreHistoryRoute
   ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
@@ -1898,6 +1912,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1EpistemicOutcomesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/epistemic-replay': {
+      id: '/api/public/v1/epistemic-replay'
+      path: '/api/public/v1/epistemic-replay'
+      fullPath: '/api/public/v1/epistemic-replay'
+      preLoaderRoute: typeof ApiPublicV1EpistemicReplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/epistemic-score': {
       id: '/api/public/v1/epistemic-score'
       path: '/api/public/v1/epistemic-score'
@@ -2214,6 +2235,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
   ApiPublicV1EpistemicOutcomesRoute: ApiPublicV1EpistemicOutcomesRoute,
+  ApiPublicV1EpistemicReplayRoute: ApiPublicV1EpistemicReplayRoute,
   ApiPublicV1EpistemicScoreRoute: ApiPublicV1EpistemicScoreRoute,
   ApiPublicV1EpistemicScoreHistoryRoute: ApiPublicV1EpistemicScoreHistoryRoute,
   ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
