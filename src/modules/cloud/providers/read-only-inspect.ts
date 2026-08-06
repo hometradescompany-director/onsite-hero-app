@@ -107,6 +107,44 @@ function excerptAround(text: string, index: number, length: number): string {
   return `${head}»${text.slice(index, index + length)}«${tail}`;
 }
 
+/**
+ * Where an offset sits lexically: ordinary code, inside a quoted string, inside
+ * a backtick-quoted identifier, or inside a comment. The guard does not make
+ * this distinction — it is deliberately lexical — but the inspector reports it
+ * so a conservative refusal is recognisable at a glance.
+ */
+export type LexicalContext = "code" | "string" | "identifier" | "comment";
+
+export function lexicalContextAt(text: string, index: number): LexicalContext {
+  let quote: '"' | "'" | "`" | null = null;
+  let comment: "line" | "block" | null = null;
+  for (let i = 0; i < index; i++) {
+    const c = text[i]!;
+    const next = text[i + 1];
+    if (comment === "line") {
+      if (c === "\n") comment = null;
+      continue;
+    }
+    if (comment === "block") {
+      if (c === "*" && next === "/") { comment = null; i++; }
+      continue;
+    }
+    if (quote) {
+      if (c === "\\") { i++; continue; }
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "-" && next === "-") { comment = "line"; i++; continue; }
+    if (c === "#") { comment = "line"; continue; }
+    if (c === "/" && next === "*") { comment = "block"; i++; continue; }
+    if (c === '"' || c === "'" || c === "`") quote = c;
+  }
+  if (comment) return "comment";
+  if (quote === "`") return "identifier";
+  if (quote) return "string";
+  return "code";
+}
+
 function matchesIn(text: string, view: GuardView): GuardMatch[] {
   const scanner = new RegExp(FORBIDDEN.source, "gi");
   const found: GuardMatch[] = [];
@@ -117,11 +155,13 @@ function matchesIn(text: string, view: GuardView): GuardMatch[] {
       index,
       ...positionOf(text, index),
       view,
+      context: lexicalContextAt(text, index),
       excerpt: excerptAround(text, index, m[0].length),
     });
   }
   return found;
 }
+
 
 function countMatches(text: string, re: RegExp): number {
   return (text.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`)) ?? []).length;
