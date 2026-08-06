@@ -4,9 +4,9 @@
 import { describe, it, expect } from "vitest";
 import { inspectReadOnly } from "../read-only-inspect";
 import { assertReadOnly } from "../google/bigquery.server";
-import { setReadOnlyAuditLogging } from "../read-only-audit";
+import { setReadOnlyRefusalLogging } from "../read-only-audit";
 
-setReadOnlyAuditLogging(false);
+setReadOnlyRefusalLogging(false);
 
 function guardVerdict(sql: string): "allowed" | "refused" {
   try {
