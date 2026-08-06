@@ -27,6 +27,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
 **Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
 **Incubation is enforced, not remembered.** Any active trigger forces incubation posture; expansion work (new feature/module/table/route/registry) is blocked without an explicit human override. Evaluator: `src/modules/incubation`.
+**Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
+
 **Heartbeat is one ladder for every level** — live · idle · stale · silent · never_seen, derived from the newest event of a body. A level with no declared interval reports unobserved, never healthy.
 **Auditability recurs at every level (candidate C17):** every body answers the same shape — events, relationships, origin, consequence, provenance. Unobserved is declared, never faked.
 **Every returned fact declares its observability state** — observed · inferred · expected · unobserved — alongside provenance and confidence. Visuals may style the four differently but must never collapse them.
@@ -35,6 +37,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
 - [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
+- [Developmental Provenance](mem://protocols/developmental-provenance) — during incubation, capture major transitions (what changed, what it replaced, why) in the doctrine article or module DOCTRINE.md; no parallel changelog, no exhaustive logging, never blocks development.
 - [Incubation Protocol v1.0](mem://protocols/incubation) — governance for when to build vs when to wait. Implemented as a pure evaluator at `src/modules/incubation` (posture, six triggers, permitted/forbidden verbs, five exit criteria with evidence). Declared state lives in `state.ts`; nothing mutates it at runtime. The hub candidate ladder is now `src/atlas/candidate-ladder.ts` so "incubation" means only the protocol.
 - [Four Architectural Layers](mem://doctrine/four-layers) — Reality / Policy / Projection / Implementation
 - [Open Doctrinal Contradictions](mem://doctrine/open-contradictions) — Domain vs Console, Engagement lifecycle, AI Memory, Attention, Intent, Subscription/Interest, Epistemic Stewardship
