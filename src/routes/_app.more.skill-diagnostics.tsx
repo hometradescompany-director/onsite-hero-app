@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2 } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
 
@@ -85,6 +85,41 @@ function SkillDiagnosticsConsole() {
   const reopenRun = (run: DiagnosticsRun) => {
     setRequest(run.text);
     focusResults();
+  };
+
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  // Copy the request plus its expected diagnostics as JSON for use in external tests.
+  const copyPayload = async (index: number, text: string) => {
+    const preview = diagnoseAll(skills, text);
+    const payload = {
+      request: text,
+      expected: {
+        firedSkills: preview
+          .filter((r) => r.fired)
+          .map((r) => ({
+            name: r.skill.name,
+            score: r.score,
+            matchedTriggers: r.hits.map((h) => ({ kind: h.kind, value: h.value, index: h.index })),
+            flaggedInvariants: r.flaggedInvariants,
+            flaggedOwnershipQuestions: r.flaggedOwnershipQuestions,
+          })),
+      },
+    };
+    const json = JSON.stringify(payload, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+    } catch {
+      // Clipboard blocked (insecure context / permissions) — fall back to a temporary textarea.
+      const el = document.createElement("textarea");
+      el.value = json;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      el.remove();
+    }
+    setCopiedIndex(index);
+    window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
   };
 
   return (
@@ -187,10 +222,22 @@ function SkillDiagnosticsConsole() {
                   ))}
                 </div>
               )}
-              <Button size="sm" onClick={() => runExample(text)} className="text-xs h-7 gap-1.5">
-                <Play className="h-3 w-3" />
-                Run this example
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => runExample(text)} className="text-xs h-7 gap-1.5">
+                  <Play className="h-3 w-3" />
+                  Run this example
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-xs h-7 gap-1.5"
+                  onClick={() => copyPayload(index, text)}
+                >
+                  {copiedIndex === index ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedIndex === index ? "Copied" : "Copy payload"}
+                </Button>
+              </div>
+
             </li>
           ))}
         </ul>
