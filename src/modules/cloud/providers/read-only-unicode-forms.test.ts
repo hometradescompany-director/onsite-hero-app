@@ -147,26 +147,18 @@ describe("read-only guard — normalization boundaries (pinned, not changed)", (
   ];
 
   for (const [label, sql] of LOOKALIKES) {
-    it(`pins: ${label} is not the ASCII keyword as received`, () => {
-      // As received, this text is not BigQuery SQL — the parser rejects it, so
-      // the guard's non-match cannot result in a write.
-      expect(verdict(sql)).toBe("allow");
-      // Once compatibility folding turns it into real ASCII SQL, the guard
-      // refuses it — i.e. the guard is consistent for any text that could
-      // actually execute.
-      expect(verdict(norm(sql, "NFKC"))).toBe("deny");
-      expect(verdict(norm(sql, "NFKD"))).toBe("deny");
-      // Canonical forms do not fold compatibility characters, so they behave
-      // like the raw text.
-      expect(verdict(norm(sql, "NFC"))).toBe("allow");
-      expect(verdict(norm(sql, "NFD"))).toBe("allow");
+    it(`refuses: ${label} in every form (guard folds NFKC first)`, () => {
+      // The guard applies an NFKC fold before matching, so compatibility
+      // look-alikes of a write verb are refused as received, and stay refused
+      // through every normalization form.
+      expect(verdict(sql)).toBe("deny");
+      for (const f of FORMS) expect(verdict(norm(sql, f))).toBe("deny");
     });
   }
 
   it("pins: a verb interrupted by a combining mark is not the verb, in any form", () => {
-    // "D<combining acute>ELETE" is not the DELETE token in NFD, and NFC folds
-    // it to "DELETE" (U+00C9-style precomposition does not apply to D, so the
-    // mark simply remains) — either way BigQuery rejects the text.
+    // "D<combining acute>ELETE" is not the DELETE token in any form, and no
+    // compatibility fold reassembles it — BigQuery rejects the text outright.
     const marked = "D\u0301ELETE FROM `atlas.events`";
     for (const f of FORMS) expect(verdict(norm(marked, f))).toBe("allow");
     expect(verdict(marked)).toBe("allow");
