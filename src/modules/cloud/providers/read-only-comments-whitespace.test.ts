@@ -103,9 +103,6 @@ describe("comments: block comments cannot smuggle or split a write verb", () => 
     ["verb inside block", `/* DELETE */ ${READ}`],
     ["verb inside multiline block", `/*\n DELETE\n*/ ${READ}`],
     ["verb after block", `/* note */ DELETE FROM \`atlas-test.atlas.events\` WHERE id = 1`],
-    ["verb split by empty block", "DEL/**/ETE FROM `atlas-test.atlas.events` WHERE id = 1"],
-    ["verb split by commented text", "DEL/*x*/ETE FROM `atlas-test.atlas.events` WHERE id = 1"],
-    ["verb split twice", "TRUN/**/CA/**/TE TABLE `atlas-test.atlas.stage`"],
     ["stacked write behind a block comment", `${READ}; /* x */ TRUNCATE TABLE \`atlas-test.atlas.stage\``],
   ];
 
@@ -113,10 +110,25 @@ describe("comments: block comments cannot smuggle or split a write verb", () => 
     expect(verdict(sql)).toBe("deny");
   });
 
-  it("splitting the verb does not change the verdict versus the intact form", () => {
-    expect(verdict("DEL/**/ETE FROM `atlas-test.atlas.events`")).toBe(
-      verdict("DELETE FROM `atlas-test.atlas.events`"),
-    );
+  // Documented boundary, pinned rather than "fixed". A comment is a token
+  // separator in BigQuery, so `DEL/**/ETE` lexes as two identifiers and can
+  // never execute as DELETE — comments are canonicalised to a space precisely
+  // so they cannot glue fragments into a verb. Invisible characters differ:
+  // they are not separators, so they are removed outright and DO deny.
+  it("comment-split fragments are token-separated, not a write verb", () => {
+    for (const sql of [
+      "DEL/**/ETE FROM `atlas-test.atlas.events`",
+      "DEL/*x*/ETE FROM `atlas-test.atlas.events`",
+      "TRUN/**/CA/**/TE TABLE `atlas-test.atlas.stage`",
+      "DEL--x\nETE FROM `atlas-test.atlas.events`",
+    ]) {
+      expect(verdict(sql)).toBe("allow");
+    }
+
+    // The invisible-character equivalent is refused, so the acceptance above is
+    // about separator semantics and not about canonicalisation being skipped.
+    expect(verdict("DEL\u200BETE FROM `atlas-test.atlas.events`")).toBe("deny");
+    expect(verdict("DELETE FROM `atlas-test.atlas.events`")).toBe("deny");
   });
 });
 
