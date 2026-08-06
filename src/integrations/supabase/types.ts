@@ -3350,6 +3350,7 @@ export type Database = {
           id: string
           maturity_band: string
           may_enter_doctrine: boolean
+          proposition: Json | null
           proposition_id: string
           reached_stage: string
           score: Json
@@ -3365,6 +3366,7 @@ export type Database = {
           id?: string
           maturity_band: string
           may_enter_doctrine?: boolean
+          proposition?: Json | null
           proposition_id: string
           reached_stage: string
           score: Json
@@ -3380,6 +3382,7 @@ export type Database = {
           id?: string
           maturity_band?: string
           may_enter_doctrine?: boolean
+          proposition?: Json | null
           proposition_id?: string
           reached_stage?: string
           score?: Json
