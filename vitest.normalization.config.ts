@@ -18,6 +18,7 @@ export default defineConfig({
       "src/modules/cloud/providers/read-only-normalization.test.ts",
       "src/modules/cloud/providers/read-only-bigquery-syntax.test.ts",
       "src/modules/cloud/providers/read-only-fuzz.test.ts",
+      "src/modules/cloud/providers/read-only-unicode.test.ts",
     ],
     reporters: process.env["CI"] ? ["default", "junit"] : ["default", "junit"],
     outputFile: { junit: "./test-results/normalization-junit.xml" },
