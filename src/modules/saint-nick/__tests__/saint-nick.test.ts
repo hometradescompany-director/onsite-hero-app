@@ -12,6 +12,7 @@ const development: Development = {
   title: "Provenance required on every observation",
   origin: "Ratified after C17 auditability review",
   acceptedAt: "2026-08-06T00:00:00.000Z",
+  stage: "accepted",
   consequences: [
     {
       facet: "provenance-column",
