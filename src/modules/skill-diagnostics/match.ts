@@ -46,7 +46,14 @@ export function diagnose(skill: ParsedSkill, request: string): SkillDiagnosis {
   const fired = score > 0;
 
   const hitValues = new Set(hits.flatMap((h) => h.value.split(/\s+/)));
-  const relevant = (text: string) => clauseTerms(text).some((t) => hitValues.has(t) || q.includes(t));
+  const requestWords = q.split(/[^a-z]+/).filter(Boolean);
+  const relevant = (text: string) =>
+    clauseTerms(text).some(
+      (t) =>
+        hitValues.has(t) ||
+        new RegExp(`\\b${t}`).test(q) ||
+        requestWords.some((w) => sharesStem(w, t)),
+    );
 
   // A fired skill always flags its ownership questions — they are the gate,
   // not a suggestion. Invariants are flagged when the request touches them,
