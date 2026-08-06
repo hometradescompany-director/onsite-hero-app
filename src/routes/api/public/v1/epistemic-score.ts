@@ -6,6 +6,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { readJson, serveGateway } from "@/modules/gateway/lib/pipeline.server";
 import { scoreDoctrineCandidate } from "@/modules/epistemic-middleware";
 import { propositionSchema } from "@/lib/epistemic-middleware.server";
+import { PROPOSITION_SCORES_TABLE, scoreToRow } from "@/lib/proposition-scores.server";
+
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
