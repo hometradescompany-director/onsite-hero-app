@@ -87,6 +87,41 @@ function SkillDiagnosticsConsole() {
     focusResults();
   };
 
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  // Copy the request plus its expected diagnostics as JSON for use in external tests.
+  const copyPayload = async (index: number, text: string) => {
+    const preview = diagnoseAll(skills, text);
+    const payload = {
+      request: text,
+      expected: {
+        firedSkills: preview
+          .filter((r) => r.fired)
+          .map((r) => ({
+            name: r.skill.name,
+            score: r.score,
+            matchedTriggers: r.hits.map((h) => ({ kind: h.kind, value: h.value, index: h.index })),
+            flaggedInvariants: r.flaggedInvariants,
+            flaggedOwnershipQuestions: r.flaggedOwnershipQuestions,
+          })),
+      },
+    };
+    const json = JSON.stringify(payload, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+    } catch {
+      // Clipboard blocked (insecure context / permissions) — fall back to a temporary textarea.
+      const el = document.createElement("textarea");
+      el.value = json;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      el.remove();
+    }
+    setCopiedIndex(index);
+    window.setTimeout(() => setCopiedIndex((c) => (c === index ? null : c)), 1800);
+  };
+
   return (
     <div className="space-y-6 pb-24">
       <PageHeader
