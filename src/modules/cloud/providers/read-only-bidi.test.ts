@@ -239,13 +239,14 @@ describe("read-only guard — mixed bidi arrangements", () => {
 // ------------------------------------------------ 5. Pinned boundaries
 
 describe("read-only guard — pinned bidi boundaries (documented, not defects)", () => {
-  it("pins: a verb split internally by a bidi control is not the keyword", () => {
-    // "DEL<RLM>ETE" is not the DELETE token; BigQuery rejects it as a syntax
-    // error, so a non-match here cannot produce a write.
-    expect(verdict("DEL\u200FETE FROM `p.d.t` WHERE id = 1")).toBe("allow");
-    expect(verdict("DR\u202EOP TABLE `p.d.t`")).toBe("allow");
-    expect(verdict("TRUN\u2066CATE TABLE `p.d.t`")).toBe("allow");
+  it("denies a verb split internally by a bidi control", () => {
+    // Bidi controls are stripped before matching, so "DEL<RLM>ETE" reassembles
+    // into the DELETE token and is refused rather than reaching BigQuery.
+    expect(verdict("DEL\u200FETE FROM `p.d.t` WHERE id = 1")).toBe("deny");
+    expect(verdict("DR\u202EOP TABLE `p.d.t`")).toBe("deny");
+    expect(verdict("TRUN\u2066CATE TABLE `p.d.t`")).toBe("deny");
   });
+
 
   it("pins: a bidi-wrapped verb inside a string literal is conservatively refused", () => {
     // The guard is lexical and does not parse string literals, so a forbidden
