@@ -61,6 +61,8 @@ export interface GuardMatch {
   column: number;
   /** Which view caught it: the NFKC-folded original, or the canonical view. */
   view: GuardView;
+  /** Lexical surroundings of the match — code, string, identifier or comment. */
+  context: "code" | "string" | "identifier" | "comment";
   /** Short surrounding excerpt, with the match delimited by »« markers. */
   excerpt: string;
 }
