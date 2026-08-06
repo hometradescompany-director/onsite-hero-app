@@ -13,7 +13,7 @@ export const outcomeSubmissionSchema = z.object({
   kind: z.enum(OUTCOME_KINDS as unknown as [string, ...string[]]),
   notes: z.string().min(1).max(2000).optional(),
   occurredAt: z.string().datetime().optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
+  metadata: z.record(z.string(), z.string().max(500)).optional(),
 });
 
 export type OutcomeSubmission = z.infer<typeof outcomeSubmissionSchema>;
@@ -30,13 +30,13 @@ export interface PropositionOutcomeRow {
   kind: string;
   notes: string | null;
   occurred_at: string;
-  metadata: Record<string, unknown>;
+  metadata: Record<string, string>;
   created_at: string;
 }
 
 export interface PropositionOutcomeEntry extends PropositionOutcome {
   id: string;
-  metadata: Record<string, unknown>;
+  metadata: Record<string, string>;
   recordedAt: string;
 }
 
