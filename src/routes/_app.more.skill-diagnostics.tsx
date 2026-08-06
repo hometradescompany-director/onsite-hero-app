@@ -335,6 +335,23 @@ function SkillDiagnosticsConsole() {
         </ul>
       </HtcCard>
 
+      {previewPayload && (
+        <HtcCard className="p-0 overflow-hidden border-sky-500/30" variant="glass">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-sky-500/10 border-b border-sky-500/20">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-sky-400" />
+              <h2 className="text-sm font-medium">Payload preview</h2>
+            </div>
+            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setPreviewPayload(null)} aria-label="Close preview">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
+            <JsonTree value={previewPayload} />
+          </div>
+        </HtcCard>
+      )}
+
       <HtcCard className="p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
