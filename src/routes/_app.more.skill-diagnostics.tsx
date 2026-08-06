@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X } from "lucide-react";
+import { CheckCircle2, ShieldAlert, HelpCircle, ExternalLink, Lightbulb, Play, History, RotateCcw, Trash2, Copy, Check, ChevronDown, ChevronRight, Eye, X, Download } from "lucide-react";
 import { loadSkills, diagnoseAll } from "@/modules/skill-diagnostics";
 import { loadRuns, recordRun, clearRuns, MAX_RUNS, type DiagnosticsRun } from "@/modules/skill-diagnostics/run-history";
 
@@ -212,6 +212,29 @@ function SkillDiagnosticsConsole() {
     setPreviewPayload(buildPayload(text));
   };
 
+  // Download the request + expected diagnostics as a JSON file.
+  const downloadPayload = (text: string) => {
+    const payload = buildPayload(text);
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const safeName = text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "skill-diagnostics-payload";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeName}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Payload downloaded", {
+      description: `${safeName}.json saved with the request and expected diagnostics.`,
+    });
+  };
+
   return (
     <div className="space-y-6 pb-24">
       <PageHeader
@@ -334,6 +357,15 @@ function SkillDiagnosticsConsole() {
                 >
                   <Eye className="h-3 w-3" />
                   Preview payload
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-xs h-7 gap-1.5"
+                  onClick={() => downloadPayload(text)}
+                >
+                  <Download className="h-3 w-3" />
+                  Download payload
                 </Button>
               </div>
 
