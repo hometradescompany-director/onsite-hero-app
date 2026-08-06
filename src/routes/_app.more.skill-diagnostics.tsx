@@ -39,6 +39,44 @@ const EXAMPLES = [
   "Build a scheduling feature that stores customer addresses again",
 ];
 
+// Does this key/value subtree contain the query anywhere?
+function subtreeMatches(value: unknown, key: string | undefined, q: string): boolean {
+  if (!q) return true;
+  if (key && key.toLowerCase().includes(q)) return true;
+  if (value === null) return "null".includes(q);
+  if (typeof value === "string") return value.toLowerCase().includes(q);
+  if (typeof value === "number" || typeof value === "boolean") return String(value).toLowerCase().includes(q);
+  if (Array.isArray(value)) return value.some((item) => subtreeMatches(item, undefined, q));
+  if (typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>).some(([k, v]) => subtreeMatches(v, k, q));
+  }
+  return false;
+}
+
+// Highlights every occurrence of the query inside a rendered token.
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query) return <>{text}</>;
+  const lower = text.toLowerCase();
+  const parts: React.ReactNode[] = [];
+  let i = 0;
+  let n = 0;
+  while (i < text.length) {
+    const idx = lower.indexOf(query, i);
+    if (idx === -1) {
+      parts.push(text.slice(i));
+      break;
+    }
+    if (idx > i) parts.push(text.slice(i, idx));
+    parts.push(
+      <mark key={`m${n++}`} className="rounded-sm bg-amber-400/30 text-amber-200 px-0.5">
+        {text.slice(idx, idx + query.length)}
+      </mark>,
+    );
+    i = idx + query.length;
+  }
+  return <>{parts}</>;
+}
+
 // Lightweight collapsible JSON tree for on-page payload inspection.
 function JsonTree({
   value,
@@ -46,49 +84,55 @@ function JsonTree({
   depth = 0,
   resetKey = 0,
   resetOpen,
+  query = "",
 }: {
   value: unknown;
   label?: string;
   depth?: number;
   resetKey?: number;
   resetOpen?: boolean;
+  query?: string;
 }) {
   const [open, setOpen] = useState(depth < 2);
   useEffect(() => {
     if (resetOpen !== undefined) setOpen(resetOpen);
   }, [resetKey, resetOpen]);
   const indent = "pl-4 border-l border-border/40";
+  const expanded = query ? true : open;
 
   if (value === null) {
-    return <span className="text-muted-foreground">null</span>;
+    return <span className="text-muted-foreground"><Highlight text="null" query={query} /></span>;
   }
   if (typeof value === "boolean") {
-    return <span className="text-amber-400">{String(value)}</span>;
+    return <span className="text-amber-400"><Highlight text={String(value)} query={query} /></span>;
   }
   if (typeof value === "number") {
-    return <span className="text-emerald-400">{value}</span>;
+    return <span className="text-emerald-400"><Highlight text={String(value)} query={query} /></span>;
   }
   if (typeof value === "string") {
-    return <span className="text-sky-300">{JSON.stringify(value)}</span>;
+    return <span className="text-sky-300"><Highlight text={JSON.stringify(value)} query={query} /></span>;
   }
   if (Array.isArray(value)) {
     if (value.length === 0) return <span className="text-muted-foreground">[]</span>;
+    const items = value
+      .map((item, i) => ({ item, i }))
+      .filter(({ item }) => subtreeMatches(item, undefined, query));
     return (
       <div className="font-mono text-xs">
         <button
           onClick={() => setOpen((o) => !o)}
           className="inline-flex items-center gap-1 text-foreground/80 hover:text-foreground transition-colors"
-          aria-expanded={open}
+          aria-expanded={expanded}
         >
-          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           <span className="text-muted-foreground">{label ? `${label}: ` : ""}[{value.length}]</span>
         </button>
-        {open && (
+        {expanded && (
           <div className={indent}>
-            {value.map((item, i) => (
+            {items.map(({ item, i }, n) => (
               <div key={i} className="py-0.5">
-                <JsonTree value={item} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
-                {i < value.length - 1 && <span className="text-muted-foreground">,</span>}
+                <JsonTree value={item} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} query={query} />
+                {n < items.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
           </div>
@@ -97,25 +141,26 @@ function JsonTree({
     );
   }
   if (typeof value === "object") {
-    const entries = Object.entries(value);
-    if (entries.length === 0) return <span className="text-muted-foreground">{"{}"}</span>;
+    const allEntries = Object.entries(value);
+    if (allEntries.length === 0) return <span className="text-muted-foreground">{"{}"}</span>;
+    const entries = allEntries.filter(([k, v]) => subtreeMatches(v, k, query));
     return (
       <div className="font-mono text-xs">
         <button
           onClick={() => setOpen((o) => !o)}
           className="inline-flex items-center gap-1 text-foreground/80 hover:text-foreground transition-colors"
-          aria-expanded={open}
+          aria-expanded={expanded}
         >
-          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-          <span className="text-muted-foreground">{label ? `${label}: ` : ""}{"{"}{entries.length}{"}"}</span>
+          {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          <span className="text-muted-foreground">{label ? `${label}: ` : ""}{"{"}{allEntries.length}{"}"}</span>
         </button>
-        {open && (
+        {expanded && (
           <div className={indent}>
             {entries.map(([key, val], i) => (
               <div key={key} className="py-0.5">
-                <span className="text-foreground/70">{JSON.stringify(key)}</span>
+                <span className="text-foreground/70"><Highlight text={JSON.stringify(key)} query={query} /></span>
                 <span className="text-muted-foreground">: </span>
-                <JsonTree value={val} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} />
+                <JsonTree value={val} depth={depth + 1} resetKey={resetKey} resetOpen={resetOpen} query={query} />
                 {i < entries.length - 1 && <span className="text-muted-foreground">,</span>}
               </div>
             ))}
@@ -124,8 +169,9 @@ function JsonTree({
       </div>
     );
   }
-  return <span>{String(value)}</span>;
+  return <span><Highlight text={String(value)} query={query} /></span>;
 }
+
 
 function SkillDiagnosticsConsole() {
   const skills = useMemo(() => loadSkills(), []);
@@ -180,6 +226,10 @@ function SkillDiagnosticsConsole() {
   const [previewPayload, setPreviewPayload] = useState<unknown | null>(null);
   const [previewCopied, setPreviewCopied] = useState(false);
   const [treeReset, setTreeReset] = useState<{ key: number; open: boolean }>({ key: 0, open: true });
+  const [previewQuery, setPreviewQuery] = useState("");
+  const normalizedQuery = previewQuery.trim().toLowerCase();
+  const previewHasMatches = normalizedQuery === "" || subtreeMatches(previewPayload, undefined, normalizedQuery);
+
 
   // Build the request + expected diagnostics payload used by copy and preview.
   const buildPayload = (text: string) => {
@@ -457,8 +507,34 @@ function SkillDiagnosticsConsole() {
               </Button>
             </div>
           </div>
+          <div className="px-4 py-2 border-b border-sky-500/20 bg-muted/10">
+            <div className="relative">
+              <input
+                type="search"
+                value={previewQuery}
+                onChange={(e) => setPreviewQuery(e.target.value)}
+                placeholder="Filter keys and values…"
+                aria-label="Filter payload preview"
+                className="w-full h-8 rounded-md bg-background/60 border border-border/60 pl-3 pr-8 text-xs outline-none focus:border-sky-500/60"
+              />
+              {previewQuery && (
+                <button
+                  onClick={() => setPreviewQuery("")}
+                  aria-label="Clear filter"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
           <div className="p-4 max-h-[60vh] overflow-auto bg-muted/20">
-            <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} />
+            {previewHasMatches ? (
+              <JsonTree value={previewPayload} resetKey={treeReset.key} resetOpen={treeReset.open} query={normalizedQuery} />
+            ) : (
+              <p className="text-xs text-muted-foreground">No keys or values match “{previewQuery}”.</p>
+            )}
+
           </div>
         </HtcCard>
       )}
