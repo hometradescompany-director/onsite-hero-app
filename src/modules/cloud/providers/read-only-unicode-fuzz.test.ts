@@ -178,10 +178,15 @@ const READ_CORPUS = [
 
 type Transform = { label: string; apply: (sql: string, rng: () => number) => string };
 
-/** Insert a character at a random index that is not inside a backtick span. */
+/**
+ * Insert a character at a random code-point boundary. Splitting a surrogate
+ * pair would corrupt astral characters (e.g. mathematical bold verbs), so the
+ * index is chosen over code points rather than UTF-16 units.
+ */
 function insertAt(sql: string, rng: () => number, ch: string): string {
-  const i = intBetween(rng, 0, sql.length);
-  return sql.slice(0, i) + ch + sql.slice(i);
+  const points = [...sql];
+  const i = intBetween(rng, 0, points.length);
+  return points.slice(0, i).join("") + ch + points.slice(i).join("");
 }
 
 const TRANSFORMS: readonly Transform[] = [
