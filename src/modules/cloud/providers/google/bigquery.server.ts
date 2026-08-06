@@ -21,45 +21,9 @@ export function estimateBigQueryCostAud(bytes: number): number {
   return (bytes / 1_099_511_627_776) * AUD_PER_TIB;
 }
 
-const FORBIDDEN = /\b(DROP|DELETE|TRUNCATE|ALTER|CREATE|INSERT|UPDATE|MERGE|GRANT|REVOKE)\b/i;
+// Lexical rules live in ../read-only-inspect so the debug inspector and the
+// production guard can never drift apart.
 
-/** Zero-width, invisible and bidi control characters — never semantic in SQL. */
-const INVISIBLE = /[\u00AD\u061C\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
-
-/** Unicode separators that BigQuery's lexer treats as ordinary whitespace. */
-const UNICODE_SPACE = /[\u0009-\u000D\u0085\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]+/g;
-
-/** `-- line`, `# line` and `/* block *\/` comments. */
-const COMMENTS = /--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//g;
-
-/**
- * Compatibility fold applied before the lexical match. Fullwidth, mathematical
- * and other compatibility look-alikes of a write verb fold to plain ASCII under
- * NFKC, so they cannot slip past the guard on their appearance alone. Folding is
- * defensive only — it never widens what is allowed, since NFKC cannot turn an
- * ASCII write verb into something else.
- */
-function foldForGuard(sql: string): string {
-  try {
-    return sql.normalize("NFKC");
-  } catch {
-    return sql;
-  }
-}
-
-/**
- * Formatting-insensitive view of the statement: invisible characters removed,
- * comments stripped, Unicode separators collapsed to single spaces. This closes
- * bypasses such as a verb split by zero-width joiners or interrupted by an
- * inline block comment (`DEL/**\/ETE`).
- */
-function canonicalForGuard(sql: string): string {
-  return foldForGuard(sql)
-    .replace(INVISIBLE, "")
-    .replace(COMMENTS, " ")
-    .replace(UNICODE_SPACE, " ")
-    .trim();
-}
 
 /** Atlas only reads from BigQuery through this adapter. Writes go via export jobs. */
 export function assertReadOnly(sql: string, context: ReadOnlyGuardContext = {}): void {
