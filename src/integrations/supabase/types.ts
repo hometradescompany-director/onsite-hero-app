@@ -1358,6 +1358,323 @@ export type Database = {
         }
         Relationships: []
       }
+      fengshui_claim_contradictions: {
+        Row: {
+          claim_id: string
+          contradicts_claim_id: string
+          created_at: string
+          id: string
+          nature: string
+          note: string | null
+        }
+        Insert: {
+          claim_id: string
+          contradicts_claim_id: string
+          created_at?: string
+          id?: string
+          nature: string
+          note?: string | null
+        }
+        Update: {
+          claim_id?: string
+          contradicts_claim_id?: string
+          created_at?: string
+          id?: string
+          nature?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fengshui_claim_contradictions_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claim_contradictions_contradicts_claim_id_fkey"
+            columns: ["contradicts_claim_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fengshui_claim_observations: {
+        Row: {
+          claim_id: string
+          client_slug: string | null
+          confidence: number
+          id: string
+          observed_at: string
+          outcome: string
+          promoted: boolean
+          subject_ref: string
+          summary: string | null
+        }
+        Insert: {
+          claim_id: string
+          client_slug?: string | null
+          confidence?: number
+          id?: string
+          observed_at?: string
+          outcome: string
+          promoted?: boolean
+          subject_ref: string
+          summary?: string | null
+        }
+        Update: {
+          claim_id?: string
+          client_slug?: string | null
+          confidence?: number
+          id?: string
+          observed_at?: string
+          outcome?: string
+          promoted?: boolean
+          subject_ref?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fengshui_claim_observations_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fengshui_claim_sources: {
+        Row: {
+          citation: string | null
+          claim_id: string
+          created_at: string
+          id: string
+          quoted_passage: string | null
+          source_id: string | null
+          translation_note: string | null
+        }
+        Insert: {
+          citation?: string | null
+          claim_id: string
+          created_at?: string
+          id?: string
+          quoted_passage?: string | null
+          source_id?: string | null
+          translation_note?: string | null
+        }
+        Update: {
+          citation?: string | null
+          claim_id?: string
+          created_at?: string
+          id?: string
+          quoted_passage?: string | null
+          source_id?: string | null
+          translation_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fengshui_claim_sources_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claim_sources_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "research_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fengshui_claims: {
+        Row: {
+          claim_normalised: string
+          claim_original: string | null
+          claim_original_language: string | null
+          confidence: number
+          corroboration: number
+          created_at: string
+          created_by: string | null
+          cultural_context: string | null
+          directness: number
+          disabled_at: string | null
+          domain_id: string
+          enabled: boolean
+          environment_context: string | null
+          evidence_type: Database["public"]["Enums"]["knowledge_evidence_type"]
+          id: string
+          intended_outcome: string | null
+          mission_id: string | null
+          orientation: string | null
+          orientation_dependent: boolean
+          recency: number
+          research_claim_id: string | null
+          review_state: Database["public"]["Enums"]["knowledge_review_state"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          source_quality: number
+          spatial_entity: string
+          supersedes_id: string | null
+          testability: string
+          tradition_id: string | null
+          translation_note: string | null
+          uncertainty_note: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          claim_normalised: string
+          claim_original?: string | null
+          claim_original_language?: string | null
+          confidence?: number
+          corroboration?: number
+          created_at?: string
+          created_by?: string | null
+          cultural_context?: string | null
+          directness?: number
+          disabled_at?: string | null
+          domain_id: string
+          enabled?: boolean
+          environment_context?: string | null
+          evidence_type?: Database["public"]["Enums"]["knowledge_evidence_type"]
+          id?: string
+          intended_outcome?: string | null
+          mission_id?: string | null
+          orientation?: string | null
+          orientation_dependent?: boolean
+          recency?: number
+          research_claim_id?: string | null
+          review_state?: Database["public"]["Enums"]["knowledge_review_state"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          source_quality?: number
+          spatial_entity: string
+          supersedes_id?: string | null
+          testability?: string
+          tradition_id?: string | null
+          translation_note?: string | null
+          uncertainty_note?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          claim_normalised?: string
+          claim_original?: string | null
+          claim_original_language?: string | null
+          confidence?: number
+          corroboration?: number
+          created_at?: string
+          created_by?: string | null
+          cultural_context?: string | null
+          directness?: number
+          disabled_at?: string | null
+          domain_id?: string
+          enabled?: boolean
+          environment_context?: string | null
+          evidence_type?: Database["public"]["Enums"]["knowledge_evidence_type"]
+          id?: string
+          intended_outcome?: string | null
+          mission_id?: string | null
+          orientation?: string | null
+          orientation_dependent?: boolean
+          recency?: number
+          research_claim_id?: string | null
+          review_state?: Database["public"]["Enums"]["knowledge_review_state"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          source_quality?: number
+          spatial_entity?: string
+          supersedes_id?: string | null
+          testability?: string
+          tradition_id?: string | null
+          translation_note?: string | null
+          uncertainty_note?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fengshui_claims_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_domains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claims_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "research_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claims_research_claim_id_fkey"
+            columns: ["research_claim_id"]
+            isOneToOne: false
+            referencedRelation: "research_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claims_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fengshui_claims_tradition_id_fkey"
+            columns: ["tradition_id"]
+            isOneToOne: false
+            referencedRelation: "fengshui_traditions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fengshui_traditions: {
+        Row: {
+          created_at: string
+          description: string | null
+          enabled: boolean
+          id: string
+          name: string
+          period: string | null
+          region: string | null
+          school: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          name: string
+          period?: string | null
+          region?: string | null
+          school: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          name?: string
+          period?: string | null
+          region?: string | null
+          school?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gateway_capabilities: {
         Row: {
           client_id: string
@@ -2166,6 +2483,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      knowledge_domains: {
+        Row: {
+          contract_version: string
+          created_at: string
+          description: string | null
+          disabled_at: string | null
+          enabled: boolean
+          id: string
+          knowledge_version: number
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          contract_version?: string
+          created_at?: string
+          description?: string | null
+          disabled_at?: string | null
+          enabled?: boolean
+          id?: string
+          knowledge_version?: number
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          contract_version?: string
+          created_at?: string
+          description?: string | null
+          disabled_at?: string | null
+          enabled?: boolean
+          id?: string
+          knowledge_version?: number
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       labour_tasks: {
         Row: {
@@ -5713,6 +6069,20 @@ export type Database = {
         | "on_hold"
         | "completed"
         | "cancelled"
+      knowledge_evidence_type:
+        | "traditional_claim"
+        | "modern_design_interpretation"
+        | "empirical_finding"
+        | "calculation"
+        | "hypothesis"
+        | "unknown"
+      knowledge_review_state:
+        | "draft"
+        | "under_review"
+        | "labelled"
+        | "approved"
+        | "rejected"
+        | "retired"
       lead_stage: "new" | "contacted" | "quoted" | "won" | "lost"
       message_template_key:
         | "deposit_request"
@@ -5951,6 +6321,22 @@ export const Constants = {
         "on_hold",
         "completed",
         "cancelled",
+      ],
+      knowledge_evidence_type: [
+        "traditional_claim",
+        "modern_design_interpretation",
+        "empirical_finding",
+        "calculation",
+        "hypothesis",
+        "unknown",
+      ],
+      knowledge_review_state: [
+        "draft",
+        "under_review",
+        "labelled",
+        "approved",
+        "rejected",
+        "retired",
       ],
       lead_stage: ["new", "contacted", "quoted", "won", "lost"],
       message_template_key: [

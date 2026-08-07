@@ -100,6 +100,8 @@ import { Route as ApiPublicV1EpistemicReplayRouteImport } from './routes/api/pub
 import { Route as ApiPublicV1EpistemicScoreRouteImport } from './routes/api/public/v1/epistemic-score'
 import { Route as ApiPublicV1EpistemicScoreHistoryRouteImport } from './routes/api/public/v1/epistemic-score-history'
 import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
+import { Route as ApiPublicV1KnowledgeRouteImport } from './routes/api/public/v1/knowledge'
+import { Route as ApiPublicV1KnowledgeOutcomesRouteImport } from './routes/api/public/v1/knowledge-outcomes'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
 import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
@@ -579,6 +581,17 @@ const ApiPublicV1EventsRoute = ApiPublicV1EventsRouteImport.update({
   path: '/api/public/v1/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1KnowledgeRoute = ApiPublicV1KnowledgeRouteImport.update({
+  id: '/api/public/v1/knowledge',
+  path: '/api/public/v1/knowledge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1KnowledgeOutcomesRoute =
+  ApiPublicV1KnowledgeOutcomesRouteImport.update({
+    id: '/api/public/v1/knowledge-outcomes',
+    path: '/api/public/v1/knowledge-outcomes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1ObservationsRoute = ApiPublicV1ObservationsRouteImport.update({
   id: '/api/public/v1/observations',
   path: '/api/public/v1/observations',
@@ -728,6 +741,8 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
+  '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -831,6 +846,8 @@ export interface FileRoutesByTo {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
+  '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -937,6 +954,8 @@ export interface FileRoutesById {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
+  '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
@@ -1043,6 +1062,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/knowledge'
+    | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
@@ -1146,6 +1167,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/knowledge'
+    | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
@@ -1251,6 +1274,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/knowledge'
+    | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/portal/c/$token/documents'
@@ -1297,6 +1322,8 @@ export interface RootRouteChildren {
   ApiPublicV1EpistemicScoreRoute: typeof ApiPublicV1EpistemicScoreRoute
   ApiPublicV1EpistemicScoreHistoryRoute: typeof ApiPublicV1EpistemicScoreHistoryRoute
   ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
+  ApiPublicV1KnowledgeRoute: typeof ApiPublicV1KnowledgeRoute
+  ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
 }
@@ -1940,6 +1967,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/knowledge': {
+      id: '/api/public/v1/knowledge'
+      path: '/api/public/v1/knowledge'
+      fullPath: '/api/public/v1/knowledge'
+      preLoaderRoute: typeof ApiPublicV1KnowledgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/knowledge-outcomes': {
+      id: '/api/public/v1/knowledge-outcomes'
+      path: '/api/public/v1/knowledge-outcomes'
+      fullPath: '/api/public/v1/knowledge-outcomes'
+      preLoaderRoute: typeof ApiPublicV1KnowledgeOutcomesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/observations': {
       id: '/api/public/v1/observations'
       path: '/api/public/v1/observations'
@@ -2239,6 +2280,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1EpistemicScoreRoute: ApiPublicV1EpistemicScoreRoute,
   ApiPublicV1EpistemicScoreHistoryRoute: ApiPublicV1EpistemicScoreHistoryRoute,
   ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
+  ApiPublicV1KnowledgeRoute: ApiPublicV1KnowledgeRoute,
+  ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
 }
