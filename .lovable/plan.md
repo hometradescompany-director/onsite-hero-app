@@ -1,5 +1,7 @@
 # Hub Expansion — Priority-Ranked Build Order
 
+**Status: DEFERRED (2026-08-07).** This plan is recorded for future work but is out of scope for the current milestone. Atlas is currently limited to the lightweight orchestration layer — identity, navigation, permissions, events, evidence, and interoperability as services for Home Flow. The Atlas and Home Flow repositories remain separate and unmerged.
+
 Atlas already carries four declared hubs (HTC, Ecology, Healthcare, Property Stewardship) on one substrate, plus Genesis (hub discovery) and the incubation ladder. This plan does not invent a parallel hub system — it extends the existing `IndustryHub` manifest and adds the missing piece: a **derived priority ranking** so hub order is reasoned, not asserted.
 
 ## The prioritisation rule
