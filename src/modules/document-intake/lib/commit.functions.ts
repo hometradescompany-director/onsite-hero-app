@@ -117,7 +117,10 @@ export const commitDocument = createServerFn({ method: "POST" })
     let propertyId: string | null = null;
     const propAddr = payload.job_address ?? payload.customer_address;
     if (propAddr && propAddr.trim()) {
-      const { data: resolved } = await supabase.rpc("resolve_or_create_property_ex", {
+      // Property resolution is a privileged (service-role only) RPC; the
+      // caller is already an authenticated staff session at this point.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: resolved } = await supabaseAdmin.rpc("resolve_or_create_property_ex", {
         _address_line1: propAddr,
       });
       const row = Array.isArray(resolved) ? resolved[0] : resolved;
