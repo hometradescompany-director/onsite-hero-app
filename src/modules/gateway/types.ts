@@ -149,6 +149,7 @@ export type RefusalStage =
   | "client"
   | "capability"
   | "input"
+  | "privacy"
   | "subject"
   | "sealed"
   | "internal";
