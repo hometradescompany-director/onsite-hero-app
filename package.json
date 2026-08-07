@@ -23,7 +23,7 @@
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.20",
+    "@ai-sdk/openai-compatible": "^3.0.25",
     "@ai-sdk/react": "^4.0.51",
     "@cloudflare/vite-plugin": "^1.50.0",
     "@hookform/resolvers": "^5.7.1",
@@ -111,7 +111,7 @@
   "overrides": {
     "postcss": "^8.5.12",
     "js-yaml": "^4.3.0",
-    "undici": "^7.28.0",
+    "undici": "^7.29.0",
     "ws": "^8.20.1",
     "sharp": "^0.35.0"
   }
