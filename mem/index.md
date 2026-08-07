@@ -39,6 +39,9 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Use is not stewardship.** Ask what role an object already holds in continuity before asking what action is appropriate.
 **Fruit Maturity Principle:** structural completion is not experiential maturity. Architecture is the vessel, evidence is the juice. Maturity (green/forming/ripening/seasoned) is read alongside the pipeline, never merged into it, and the middleware carries its own scoreboard entry.
 **Saint Nick Protocol (candidate):** an accepted development with wide consequences is packaged into recipient-appropriate gifts — schema, decision rule, or migration marker — never an identical object. Local authority is never replaced: each recipient receives only what it is permitted and capable of accepting; deferred opening for sleeping systems, exclusion lists for unsafe ones, proof of delivery from the recipient, and a stated reason for every withholding.
+**Current milestone scope (2026-08-07):** Atlas is the lightweight orchestration layer only — identity, navigation, permissions, events, evidence, and interoperability as services that Home Flow calls into through documented interfaces. Atlas is not the CRM and does not consume Home Flow; the two repositories stay separate and are not merged. Saint Nick Protocol, proposition scoring expansion, oncology/marine/societal hubs, and broad doctrine expansion are deferred and recorded for future work.
+
+
 
 
 ## Memories
@@ -65,3 +68,4 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Recursive Auditability (C17 candidate)](mem://doctrine/recursive-auditability) — same two timelines at every scale; spiral reads inward to origin, outward to consequence; contract at `src/modules/auditability`, projection at `SpiralCore`. Universal heartbeat lives at `auditability/lib/heartbeat.ts`; the device registry consumes it rather than owning its own ladder. No new storage. Held, not ratified.
 - [Epistemic Middleware (C18 candidate)](mem://doctrine/epistemic-middleware) — the process between curiosity and belief: twelve-stage pipeline, universal research posture, comparative continuity, symbolic registers preserved, scoreboard including Atlas itself, museum principle, research economics, the Atlas Rule. Pure evaluator at `src/modules/epistemic-middleware`. No schema, no events. Held, not ratified.
 - [Saint Nick Protocol](mem://doctrine/saint-nick-protocol) — packaged distribution of an accepted development: recipient-appropriate gifts scoped by capability and permission, deferred opening, exclusion lists, proof of delivery, complete withholding manifest. Pure module at `src/modules/saint-nick`. Candidate, not ratified.
+- [Deferred Atlas Scope](mem://features/deferred-atlas-scope) — current milestone limits Atlas to identity, navigation, permissions, events, evidence, and interoperability services for Home Flow; Saint Nick, hub expansion, and broad doctrine expansion held.
