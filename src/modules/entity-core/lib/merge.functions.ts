@@ -34,7 +34,8 @@ export const mergeCustomers = createServerFn({ method: "POST" })
     if (roleErr) throw roleErr;
     if (!isAdmin) throw new Error("Forbidden — admin role required to merge customers");
 
-    const { data: res, error } = await context.supabase.rpc("merge_customers" as never, {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: res, error } = await supabaseAdmin.rpc("merge_customers" as never, {
       _source: data.source_id, _target: data.target_id,
     } as never);
     if (error) throw error;

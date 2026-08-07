@@ -97,12 +97,20 @@ export const getPendingPortalOtp = createServerFn({ method: "POST" })
     quoteId: z.string().uuid().parse(raw.quoteId),
   }))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("portal_pending_otp" as never, {
+    const { data: staff, error: roleErr } = await context.supabase.rpc("is_staff", {
+      _user_id: context.userId,
+    });
+    if (roleErr) throw roleErr;
+    if (!staff) throw new Error("Forbidden — staff role required");
+
+    const sb = await portalClient();
+    const { data: res, error } = await sb.rpc("portal_pending_otp" as never, {
       _quote_id: data.quoteId,
     } as never);
     if (error) throw new Error(error.message);
     return (res ?? { pending: false }) as unknown as PendingPortalOtp;
   });
+
 
 
 
