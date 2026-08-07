@@ -1,27 +1,34 @@
 // Scheduled release of companion waves.
 //
 // Called on a schedule; applies every wave whose time has come. Authenticated
-// with the project's publishable key in the `apikey` header — the endpoint
-// performs no read of user data and returns only counts.
+// with a server-only CRON_SECRET (never the publishable key, which ships in the
+// client bundle). The endpoint reads no user data and returns only counts.
 
 import { createFileRoute } from "@tanstack/react-router";
+
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 export const Route = createFileRoute("/api/public/hooks/release-waves")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected =
-          process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"] ?? "";
+        const expected = process.env["CRON_SECRET"] ?? "";
         const provided =
-          request.headers.get("apikey") ??
+          request.headers.get("x-cron-secret") ??
           request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
           "";
-        if (!expected || provided !== expected) {
+        if (!expected || !provided || !safeEqual(provided, expected)) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },
           });
         }
+
 
         try {
           const { releaseDueWaves } = await import(

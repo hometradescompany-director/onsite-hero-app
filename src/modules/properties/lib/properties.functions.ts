@@ -18,10 +18,12 @@ interface ResolveInput {
 export const resolveOrCreateProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: ResolveInput) => d)
-  .handler(async ({ data, context }) => {
-    const { supabase } = context;
+  .handler(async ({ data }) => {
     if (!data.address_line1?.trim()) throw new Error("Address required");
-    const { data: id, error } = await supabase.rpc("resolve_or_create_property", {
+    // Privileged RPC (service-role only); reached through this authenticated
+    // server function rather than directly from the Data API.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: id, error } = await supabaseAdmin.rpc("resolve_or_create_property", {
       _address_line1: data.address_line1,
       _suburb: data.suburb ?? undefined,
       _state: data.state ?? undefined,
@@ -118,7 +120,8 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
     let priorOwnerId: string | null = null;
 
     if (wantsPrimary && role === "owner") {
-      const { data: rpc, error: rpcErr } = await supabase.rpc("transfer_property_primary", {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary", {
         _property_id: data.property_id,
         _customer_id: data.customer_id,
         _role: role,

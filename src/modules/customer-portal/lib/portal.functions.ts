@@ -76,17 +76,26 @@ export const getCustomerPortalDocuments = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => (await callRpc("portal_customer_documents", data.token)) as PortalDoc[] | null);
 
-// Staff-only token rotation
+// Staff-only token rotation. The RPC is service-role only, so the caller's
+// staff role is verified here before the privileged client is used.
 export const rotateCustomerPortalToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: { customerId: string }) => ({ customerId: z.string().uuid().parse(raw.customerId) }))
   .handler(async ({ data, context }) => {
-    const { data: token, error } = await context.supabase.rpc("portal_customer_rotate_token" as never, {
+    const { data: staff, error: roleErr } = await context.supabase.rpc("is_staff", {
+      _user_id: context.userId,
+    });
+    if (roleErr) throw roleErr;
+    if (!staff) throw new Error("Forbidden — staff role required");
+
+    const sb = await portalClient();
+    const { data: token, error } = await sb.rpc("portal_customer_rotate_token" as never, {
       _customer_id: data.customerId,
     } as never);
     if (error) throw new Error(error.message);
     return { token: token as unknown as string };
   });
+
 
 // ----- Types ---------------------------------------------------------------
 
