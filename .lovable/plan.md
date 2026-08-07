@@ -1,60 +1,101 @@
-# Hub Expansion — Priority-Ranked Build Order
+# Atlas–HomeFlow Architecture Restoration — Phase 1 Inspection
 
-**Status: DEFERRED (2026-08-07).** This plan is recorded for future work but is out of scope for the current milestone. Atlas is currently limited to the lightweight orchestration layer — identity, navigation, permissions, events, evidence, and interoperability as services for Home Flow. The Atlas and Home Flow repositories remain separate and unmerged.
+No files were moved, renamed, merged or deleted. This is inspection and proposal only.
 
-Atlas already carries four declared hubs (HTC, Ecology, Healthcare, Property Stewardship) on one substrate, plus Genesis (hub discovery) and the incubation ladder. This plan does not invent a parallel hub system — it extends the existing `IndustryHub` manifest and adds the missing piece: a **derived priority ranking** so hub order is reasoned, not asserted.
+## A. Repository reality
 
-## The prioritisation rule
+Two **separate Lovable projects**, each with its own TanStack Start app, its own Cloud backend and its own migrations.
 
-Every candidate hub is scored on five axes (0–5 each), and the score decides build order:
+- **Atlas** (this project) — large: 45 modules under `src/modules`, ~70 routes under `src/routes`, an Atlas substrate at `src/atlas/`, a public gateway at `src/routes/api/public/v1/*`, doctrine in `mem/`.
+- **Home Flow AI** (`Home Flow AI`, separate repo) — small and focused: `src/routes/{index,about,how-it-works,start,login,admin}.tsx`, `_authenticated/{route,home.index,home.$propertyId}.tsx`, `src/components/twin/*`, `src/lib/{homeflow,heartbeat4,heartbeat4-bridge,maps,twin-model,twin-render,photo-anchor,privacy-mask,hero-views,material-tint}`, one `api/render.ts`.
 
-1. **Proof velocity** — how quickly a real adopter (trade, warehouse, lab, faculty) can be put in front of it.
-2. **Evidence availability** — does operational data already exist and is it reachable without a procurement cycle.
-3. **Substrate pressure** — what assumption in the Atlas core it fractures. A hub that proves nothing new is a skin, not a hub.
-4. **Distinctness** — distance from hubs already declared. Overlap means extend, not create.
-5. **Entry cost** — regulatory, safety and confidentiality drag (inverted: lower drag scores higher).
+Contradiction to report up front: **they cannot be reorganised into one tree.** Cross-project tooling is read-only one-way (Atlas can read Home Flow, not write it). Any "target structure" is therefore a *contract-level* reorganisation plus per-repo internal moves, not a filesystem merge. That matches the standing scope memory (Atlas = orchestration services; repos stay separate).
 
-Two structural corrections this ranking forces:
+## B. Where each capability actually lives
 
-- **Oncology is not ten hubs.** It is a care-pathway projection inside the existing Healthcare hub — same spine (Patient → Encounter → Observation → Decision → Intervention → Outcome), different protocol set and lexicon. Splitting it would duplicate spine responsibility.
-- **Marine biology is a branch of Ecology, not a sibling of it.** It gets its own registries where the pressure genuinely differs (survey transects, vessel-bound observation, tidal/seasonal windows, permit regimes), but hangs off the Ecology spine.
+| Capability | Atlas | Home Flow |
+|---|---|---|
+| Identity | `src/features/auth`, `src/integrations/supabase/*`, `src/modules/permissions` | own Supabase auth, `_authenticated/route.tsx`, `user_roles` |
+| Permissions | `src/modules/permissions` (+ gateway capabilities `src/modules/gateway/lib/capability.ts`) | `user_roles` + RLS only |
+| Events | `system_events` spine, `src/modules/steward/lib/admin-emit`, `src/modules/intelligence` | `property_events` (append-only) via `heartbeat4-bridge.server.ts` |
+| Evidence / provenance | `src/modules/registry/lib/provenance.functions.ts`, research sources | `provenance`/`confidence`/`stewardship_boundary` envelope on every row (`heartbeat4.ts`), `property_evidence` + storage bucket |
+| Research intake | `src/modules/steward-research/lib/{sources,claims,missions}.functions.ts` | none |
+| Incubation | `src/modules/incubation`, `src/atlas/candidate-ladder.ts` | none |
+| Heartbeat | `src/modules/auditability/lib/heartbeat.ts` (five-rung ladder) | `heartbeat4.ts` — **same word, different meaning**: it is a provenance/envelope convention, not a liveness ladder |
+| Confidence | `ConfidenceDimensions` (4 dims) + `src/modules/epistemic-middleware` | flat `CONFIDENCE` scale 0.35/0.6/0.85/1 |
+| Repeatability / challenge | `steward-research/lib/{counter-model,verification}.ts`, `epistemic-middleware/lib/replay.ts` | none |
+| Knowledge promotion | `steward-research/lib/promotion.functions.ts` (human review, doctrine promotion prohibited) | none |
+| Spatial model | none | `twin-model.ts`, `twin_elements`, `iso-canvas.tsx`, `photo-anchor.ts` |
+| Rooms / photos / observations / recommendations | observations only as gateway events | photos = `property_evidence`; **rooms and recommendations do not exist yet** |
+| UI modules | Atlas consoles (`/more/*`, `/atlas/*`) | marketing pages + `home.$propertyId` twin console |
+| APIs / schemas / shared types | `api/public/v1/{capabilities,context,events,observations,proposals,epistemic-*}` | `api/render.ts`; types duplicated locally in `heartbeat4.ts` |
 
-## Ranked build order
+## C. Duplication, conflict, gaps, wrong ownership
 
-**Tier A — build now (highest proof velocity, adjacent to existing competence)**
+1. **Naming collision — "heartbeat".** Atlas heartbeat = liveness ladder; Home Flow heartbeat4 = envelope convention. Rename one before either grows.
+2. **Duplicated confidence vocabulary.** Two incompatible scales. Home Flow's flat scale cannot express Atlas's four dimensions.
+3. **Wrong ownership (mild, acceptable for now).** Home Flow holds its own event log and provenance. Correct while offline; it must be declared *local backlog*, not a second Atlas.
+4. **Missing.** No versioned Atlas→HomeFlow **knowledge** contract (the gateway exposes events/observations/proposals only, nothing to *read governed knowledge*). No feng shui research domain anywhere. No rooms/observations/recommendation entities in Home Flow.
+5. **Orphaned/deferred.** `src/modules/saint-nick`, proposition scoring, extra hubs — present, deferred, untouched.
+6. **Hidden coupling risk.** `heartbeat4-bridge` already anticipates a real transport; without a signed capability it would become an unauthenticated coupling.
 
-| Hub | Pressure axis it applies |
-|---|---|
-| Trades & Mechanical Maintenance (electrical, mechanical, plant, fleet) | Asset-centred rather than property-centred work; recurring service intervals; competency-gated tasks and licensing |
-| Warehouse & Logistics Operations | High-frequency machine-generated events; quantity as a live state rather than a document line; location as a moving primitive |
-| Manufacturing & Production | Process as first-class identity (batch, run, yield); traceability from input lot to output unit; irreversible transformation |
+## D. Files that a reorganisation would touch
 
-**Tier B — next (proves breadth: scholastic and conservation credibility)**
+Atlas: `src/modules/steward-research/*` (extended, not moved), new `src/modules/knowledge/*`, new `src/routes/api/public/v1/knowledge.ts`, `src/modules/gateway/lib/capability.ts` (new verb), `src/modules/registry/manifest.ts` (new registries), new migrations. Home Flow: `src/lib/heartbeat4*.ts` (rename + confidence mapping), new `src/lib/atlas-knowledge.*`, `src/routes/_authenticated/home.$propertyId.tsx` (evidence badges), new tables for rooms/observations. **The newly completed Home Flow screen, twin canvas, material system and render pipeline are not moved or rewritten.**
 
-| Hub | Pressure axis |
-|---|---|
-| Marine & Coastal Conservation (branch of Ecology) | Observation under permit and weather; sampling as evidence with provenance; multi-organisation stewardship of one commons |
-| Research & Laboratory R&D | Hypothesis, protocol, experiment, replication — reasoning as a stored, attributable first-class object |
-| Education & Competency (apprenticeship, faculty) | Competency over time served; knowledge transmission across generations; assessment as event, not attendance |
+## E. Proposed target structure (per repo, boundaries explicit)
 
-**Tier C — declared, not built (backlog with stated evidence)**
+```text
+Atlas
+  src/atlas/            kernel: identity, spine, manifests      (unchanged)
+  src/modules/steward-research/   research + incubation intake  (extended)
+  src/modules/research-domains/fengshui/   NEW bounded domain
+  src/modules/knowledge/          NEW governed read model + contract builder
+  src/contracts/atlas-knowledge/v1/   NEW shared, versioned types (copy-published)
+  src/routes/api/public/v1/knowledge.ts   NEW read endpoint
+Home Flow
+  src/lib/atlas/contract/v1/      copied contract types (never hand-edited)
+  src/lib/atlas/client.server.ts  fetch + cache + graceful degradation
+  src/lib/continuity.ts           heartbeat4 renamed (envelope convention)
+  src/lib/homeflow.server.ts      domain ops                    (unchanged)
+  src/components/twin/*           product UI                    (unchanged)
+  src/modules/spatial-insight/    NEW: rooms, observations, recommendations
+```
 
-Energy & Utilities Networks · Agriculture & Land Management · Civil & Municipal Infrastructure · Emergency Response & Incident Command.
+Home Flow stays independently buildable: with Atlas unreachable it renders everything except knowledge-derived observations, which degrade to "guidance unavailable".
 
-These get manifest stubs only, so Genesis can reason about them without any of them consuming build effort.
+## F. Proposed contract — `atlas-knowledge/v1`
 
-## What gets built
+- **Request** `POST /api/public/v1/knowledge` — `{ contract: "atlas-knowledge/v1", domain: "feng_shui", query: { spatial_entity, orientation?, environment?, intended_outcome? }, traditions?: string[], min_review_state: "approved"|"labelled", locale? }`. Capability required: `read:knowledge.feng_shui`; deny-by-default via existing gateway.
+- **Response** `{ contract, knowledge_version, generated_at, items: [{ id, claim_normalised, claim_original?, tradition, school, evidence_type, confidence: {aggregate, source_quality, corroboration, recency, directness}, uncertainty_note, contradicts: [ids], provenance: [{source_id, publisher, retrieved_at, snapshot_ref}], review_state, testability, cultural_context }], unavailable?: [...], notes }`.
+- **Never flattened**: `tradition`/`school` are required and no cross-school merge is performed. `evidence_type` separates traditional claim / modern design interpretation / empirical finding / calculation / hypothesis / unknown. Nothing scientifically asserted without `evidence_type: "empirical"`.
+- **Versioning**: contract version in path and body; additive-only within v1; Atlas serves N and N-1.
+- **Failure**: 200 with `unavailable` reasons where partial; 503 → Home Flow uses last cached snapshot with `stale_since` shown in UI; never a silent empty result.
+- **Privacy**: requests carry *shape* (orientation, room type), never addresses, photos, owner identity or property ids.
+- **Feedback** `POST /api/public/v1/observations` (existing) with `subject_kind: "feng_shui_claim"` — lands as an observation event only; it can never alter confidence or review state without human review.
+- **Offline**: signed snapshot bundle cached in Home Flow, TTL + `knowledge_version` check.
 
-1. `src/atlas/hub-priority.ts` — the scoring model above, pure and derived at call time. Candidates, axes, weights, and a `rankedHubs()` function. No hardcoded rank order.
-2. Three new Tier A hub declarations under `src/atlas/industries/` following the exact `IndustryHub` contract already used by Healthcare (spine, registries with `pressure` statements, consoles answering the three Mission Control questions, lexicon, governance stressors). Declarative only — no tables, no permissions, no events.
-3. Tier B hubs declared with reduced depth (spine + registries, consoles deferred), Tier C as candidate stubs.
-4. Marine & Coastal added as a projection inside `ecology.ts`, not a new file.
-5. Oncology added as a care-pathway projection inside `healthcare.ts`.
-6. `manifest.ts` updated; `sharedRegistryKinds()` will now surface genuinely universal kinds (place, asset, observation, competency, evidence) — these become the extraction candidates for the next architecture pass.
-7. New console at `/more/hubs/priority` rendering the ranking with each hub's axis scores and the reasoning, in the existing Mission Control visual language.
+## G. Migration manifest (summary)
 
-## Notes
+| # | From | To | Reason | Import changes | DB | Risk | Validation | Rollback |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `homeflow src/lib/heartbeat4*.ts` | `src/lib/continuity*.ts` | remove collision with Atlas heartbeat | 6 files re-import | none | low | build + existing tests | revert rename |
+| 2 | — | Atlas `src/contracts/atlas-knowledge/v1` | shared typed boundary | new | none | low | type tests both sides | delete dir |
+| 3 | — | Atlas `src/modules/research-domains/fengshui` | bounded research domain | new | new tables (additive) | med | schema + RLS tests | drop new tables |
+| 4 | — | Atlas `src/modules/knowledge` + `/v1/knowledge` route | governed read model | new | none | med | contract tests, capability denial test | remove route |
+| 5 | — | HomeFlow `src/lib/atlas/*` | consume contract | new | none | low | offline-degradation test | feature flag off |
+| 6 | — | HomeFlow `src/modules/spatial-insight` | rooms/observations/recommendations | new | new tables (additive) | med | render check on `home.$propertyId` | drop new tables |
+| 7 | Confidence scales | mapping fn in contract layer | reconcile vocabularies | 2 files | none | low | unit tests | revert |
 
-- Nothing here creates database tables. Hubs stay at `declared` status until an adopter supplies real events; that is what the incubation ladder is for.
-- No new pillar is introduced. Every hub projects the same five-pillar spine.
-- If a Tier A hub's registries turn out to be Trades-with-different-nouns, that is a finding to report, not a hub to ship.
+All DB work is additive migrations. No table is replaced or rewritten.
+
+## H. Approval points
+
+1. Confirm the repos stay separate and the "target structure" is contract-level (Section E) — or state that a true merge is intended.
+2. Approve the `heartbeat4 → continuity` rename in Home Flow (touches completed work; rename only).
+3. Approve the knowledge contract shape and its privacy rule (no addresses/photos/ids leave Home Flow).
+4. Approve creating feng shui research **tables and schema only** — no claim content populated.
+5. Approve adding rooms/observations/recommendations to Home Flow, or defer them to a later slice.
+6. Confirm feedback stays observation-only, with no automatic promotion path.
+
+Feng shui domain schema is proposed (sources, claims, traditions, contradictions, testability, review state, version history, observed outcomes) but **not populated** — that is a Phase 2 step, and only after point 4 is approved.
