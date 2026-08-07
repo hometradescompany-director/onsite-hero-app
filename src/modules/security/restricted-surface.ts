@@ -124,6 +124,7 @@ export const AUTHENTICATED_FORBIDDEN_FUNCTIONS: ReadonlyArray<{
   { name: "emit_migration_map_event", args: {} },
   { name: "emit_relationship_event", args: {} },
   { name: "enforce_quote_lock", args: {} },
+  { name: "enforce_customer_quote_column_scope", args: {} },
   { name: "handle_new_user", args: {} },
   { name: "snapshot_cost_change", args: {} },
   // Portal RPCs are service-role only: neither anon nor a signed-in session
@@ -136,31 +137,18 @@ export const AUTHENTICATED_FORBIDDEN_FUNCTIONS: ReadonlyArray<{
   { name: "portal_customer_get", args: { _token: "00000000-0000-0000-0000-000000000000" } },
   { name: "portal_customer_photos", args: { _token: "00000000-0000-0000-0000-000000000000" } },
   { name: "portal_customer_documents", args: { _token: "00000000-0000-0000-0000-000000000000" } },
-];
-
-/**
- * Functions a signed-in user may *call* but which must refuse the work unless
- * the caller is staff. They raise inside the function body, so the assertion is
- * "errored, and the error names the role gate" — never a silent success.
- */
-export const STAFF_GATED_FUNCTIONS: ReadonlyArray<{
-  name: string;
-  args: Record<string, unknown>;
-  /** Lowercased fragment expected in the refusal message. */
-  denialFragment: string;
-}> = [
+  // Privileged SECURITY DEFINER work: EXECUTE revoked from `authenticated`,
+  // reachable only through the trusted server-function layer (service role).
   {
     name: "merge_customers",
     args: {
       _source: "00000000-0000-0000-0000-000000000000",
       _target: "00000000-0000-0000-0000-000000000001",
     },
-    denialFragment: "forbidden",
   },
   {
     name: "portal_customer_rotate_token",
     args: { _customer_id: "00000000-0000-0000-0000-000000000000" },
-    denialFragment: "forbidden",
   },
   {
     name: "portal_publish_quote",
@@ -168,9 +156,34 @@ export const STAFF_GATED_FUNCTIONS: ReadonlyArray<{
       _quote_id: "00000000-0000-0000-0000-000000000000",
       _actor: "00000000-0000-0000-0000-000000000001",
     },
-    denialFragment: "forbidden",
+  },
+  { name: "portal_pending_otp", args: { _quote_id: "00000000-0000-0000-0000-000000000000" } },
+  { name: "resolve_or_create_property", args: { _address_line1: "1 Test St" } },
+  { name: "resolve_or_create_property_ex", args: { _address_line1: "1 Test St" } },
+  {
+    name: "transfer_property_primary",
+    args: {
+      _property_id: "00000000-0000-0000-0000-000000000000",
+      _customer_id: "00000000-0000-0000-0000-000000000001",
+    },
   },
 ];
+
+/**
+ * Functions a signed-in user may *call* but which must refuse the work unless
+ * the caller is staff. They raise inside the function body, so the assertion is
+ * "errored, and the error names the role gate" — never a silent success.
+ *
+ * Empty by design: every staff-gated privileged RPC now has EXECUTE revoked
+ * from `authenticated` and is refused on privileges instead.
+ */
+export const STAFF_GATED_FUNCTIONS: ReadonlyArray<{
+  name: string;
+  args: Record<string, unknown>;
+  /** Lowercased fragment expected in the refusal message. */
+  denialFragment: string;
+}> = [];
+
 
 /**
  * Tables whose every SELECT policy is staff/admin-only (or `false`). A
