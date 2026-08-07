@@ -439,6 +439,30 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
               "gateway.proposal.submitted","gateway.proposal.reviewed"],
       subscribes: [],
       audit: "append-only gateway_requests + system_events" }),
+
+  // ---------- Governed knowledge (live) ----------
+  live("knowledge_domain", "Knowledge Domains", "intelligence",
+    "Bounded research domains and the contract version each publishes under. Disabling a domain withdraws its knowledge without deleting it.",
+    "knowledge", "knowledge.", ["knowledge_domains"],
+    { identity: "uuid pk + slug unique on public.knowledge_domains",
+      history: "system_events (knowledge.*) + gateway_requests",
+      provenance: "domain rows are structure; claim provenance lives on the domain's own claim tables",
+      relationships: ["publishes:fengshui_claim","served_through:gateway"],
+      emits: ["knowledge.served","knowledge.refused"],
+      subscribes: [],
+      audit: "gateway_requests + system_events" }),
+
+  live("fengshui_claim", "Feng Shui Claims", "intelligence",
+    "First bounded research domain. Traditional claims, modern design interpretations, empirical findings, calculations and hypotheses kept distinguishable; schools are never flattened. Only reviewed claims leave Atlas.",
+    "knowledge", "knowledge.feng_shui.",
+    ["fengshui_traditions","fengshui_claims","fengshui_claim_sources","fengshui_claim_contradictions","fengshui_claim_observations"],
+    { identity: "uuid pk on public.fengshui_claims, versioned via supersedes_id",
+      history: "version + supersedes_id chain + system_events",
+      provenance: "fengshui_claim_sources → research_sources (snapshot, publisher, retrieved_at)",
+      relationships: ["belongs_to:knowledge_domain","asserted_by:fengshui_tradition","cited_by:research_source","contradicts:fengshui_claim","observed_by:consumer"],
+      emits: ["knowledge.feng_shui.served","knowledge.feng_shui.observation_recorded"],
+      subscribes: ["gateway.observation.recorded"],
+      audit: "review_state + reviewed_by/reviewed_at; observations are never auto-promoted" }),
 ];
 
 

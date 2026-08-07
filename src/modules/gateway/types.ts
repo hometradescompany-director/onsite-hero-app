@@ -28,6 +28,7 @@ export const GATEWAY_SUBJECT_KINDS = [
   "claim",
   "proposal",
   "trajectory",
+  "knowledge.feng_shui",
 ] as const;
 export type GatewaySubjectKind = (typeof GATEWAY_SUBJECT_KINDS)[number] | string;
 
