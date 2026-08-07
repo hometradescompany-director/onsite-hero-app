@@ -120,7 +120,8 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
     let priorOwnerId: string | null = null;
 
     if (wantsPrimary && role === "owner") {
-      const { data: rpc, error: rpcErr } = await supabase.rpc("transfer_property_primary", {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary", {
         _property_id: data.property_id,
         _customer_id: data.customer_id,
         _role: role,
