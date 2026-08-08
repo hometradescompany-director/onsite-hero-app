@@ -52,8 +52,12 @@ export interface EventIngestRequest {
 
 export const SUBJECT_REF_PATTERN = /^[a-z0-9_:-]{8,128}$/;
 
+/** `name` is a reserved envelope key (the event name), so it is only PII inside a payload. */
+const ENVELOPE_RESERVED = new Set(["name"]);
+
 function scanForbidden(scope: Record<string, unknown>, where: string): void {
   for (const forbidden of FORBIDDEN_EVENT_FIELDS) {
+    if (!where && ENVELOPE_RESERVED.has(forbidden)) continue;
     if (scope[forbidden] !== undefined) {
       throw new EventContractError(
         `"${forbidden}" must not cross the Atlas boundary${where ? ` (in ${where})` : ""}.`,
