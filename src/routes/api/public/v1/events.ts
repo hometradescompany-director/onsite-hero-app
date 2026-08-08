@@ -1,6 +1,12 @@
-// GET /api/public/v1/events — read the Steward spine tail through the gate.
+// GET  /api/public/v1/events — read the Steward spine tail through the gate.
+// POST /api/public/v1/events — a consumer writes one of its own events in.
+//
+// Ingestion is idempotent on the consumer's own stable event UUID: replaying a
+// delivery returns the first landing rather than duplicating the spine.
 import { createFileRoute } from "@tanstack/react-router";
-import { clampLimit, serveGateway } from "@/modules/gateway/lib/pipeline.server";
+import { EventContractError, eventDedupKey, parseEventIngest } from "@/modules/gateway/lib/event-ingest";
+import { GatewayRefusal, clampLimit, readJson, serveGateway } from "@/modules/gateway/lib/pipeline.server";
+
 
 export const Route = createFileRoute("/api/public/v1/events")({
   server: {
