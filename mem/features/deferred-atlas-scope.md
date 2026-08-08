@@ -28,6 +28,7 @@ The following are recorded for future work but are not to be built during the cu
 - Oncology hub(s) — treated as a care-pathway projection, not a new hub
 - Marine biology / conservation hub — treated as a branch of Ecology
 - Other societal / industry hubs (warehouse, manufacturing, education, etc.)
+- Diamond — governed security-validation / penetration-testing environment (seed only, separate security product)
 - Broad doctrine expansion or new constitutional candidates
 
 ## Repository boundary
