@@ -6,6 +6,7 @@ import {
   observed,
   standing,
   unobserved,
+  type AbsenceKind,
   type AuditConsequence,
   type AuditEdgeEntry,
   type AuditEventEntry,
@@ -177,26 +178,31 @@ export function composeAuditableBody(input: ComposeInput): AuditableBody {
       events,
       "No event stream reachable for this body yet.",
       "Timeline contains facts that were not read directly from the spine.",
+      "not_locatable",
     ),
     edgeTimeline: fieldOf(
       edges,
       "No relationship stream reachable for this body yet.",
       "Bindings contain facts that were not read directly from the relationship registry.",
+      "not_locatable",
     ),
     origin: fieldOf(
       origin,
       "Origin not declared at this level.",
       "Origin derived from inbound relationships rather than declared.",
+      "never_existed",
     ),
     consequence: fieldOf(
       consequence,
       "Downstream obligations not declared at this level.",
       "Consequence derived from outbound relationships rather than declared.",
+      "never_existed",
     ),
     provenance: fieldOf(
       provenance,
       "No provenance recorded for this body.",
       "Provenance partially derived rather than recorded.",
+      "provenance_lost",
     ),
     heartbeat: policy
       ? inferred(
@@ -207,7 +213,10 @@ export function composeAuditableBody(input: ComposeInput): AuditableBody {
           }),
           "Liveness derived from the recency of the newest observed event.",
         )
-      : unobserved(`No expected pulse interval declared for the ${level} level.`),
+      : unobserved(
+          `No expected pulse interval declared for the ${level} level.`,
+          "never_existed",
+        ),
     observedAt: input.observedAt ?? new Date().toISOString(),
   };
 }
