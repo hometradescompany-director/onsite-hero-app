@@ -176,7 +176,9 @@ suite("authenticated non-staff access is refused (live)", () => {
   it.each(NON_STAFF_UNLISTABLE_BUCKETS.map((b) => [b] as const))(
     "keeps bucket %s closed to a non-owner session",
     async (bucket) => {
+      if (staff) return; // a staff session is permitted to list these buckets
       const listed = await fetch(`${URL_}/storage/v1/object/list/${bucket}`, {
+
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ prefix: "", limit: 1 }),
