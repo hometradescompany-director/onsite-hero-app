@@ -1,0 +1,115 @@
+{
+  "fixture": "atlas-homeflow-roundtrip/v1",
+  "status": "PREPARED — NOT EXECUTED. Atlas synchronisation remains off; nothing here has been sent.",
+  "purpose": "One minimal controlled round trip: register one disposable opaque subject, then land one harmless event against it.",
+  "disposable_subject": {
+    "subject_ref": "hf_test_subject_2c9f41a7",
+    "note": "Opaque, pseudonymous, disposable. Matches ^[a-z0-9_:-]{8,128}$. Carries no address, coordinate, photo, owner or contact detail."
+  },
+  "auth": {
+    "scheme": "Authorization: Bearer <atlas_gw_… token>",
+    "client_slug": "homeflow",
+    "capabilities_exercised": ["observe:entity_map", "observe:event"],
+    "token_status": "NOT YET MINTED — see blockers."
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "entity registration",
+      "request": {
+        "method": "POST",
+        "path": "/api/public/v1/entities",
+        "body": {
+          "contract": "atlas-entity/v1",
+          "external_type": "homeflow_dwelling",
+          "external_id": "hf_test_subject_2c9f41a7",
+          "atlas_entity_kind": "dwelling",
+          "metadata": { "source": "roundtrip_fixture", "disposable": true }
+        }
+      },
+      "expected_response": {
+        "http_status": 200,
+        "body": {
+          "ok": true,
+          "request_id": "<uuid>",
+          "data": {
+            "contract": "atlas-entity/v1",
+            "atlas_entity_kind": "dwelling",
+            "atlas_entity_id": "<uuid minted by Atlas>",
+            "external_type": "homeflow_dwelling",
+            "external_id": "hf_test_subject_2c9f41a7",
+            "created": true,
+            "enabled": true,
+            "registered_at": "<iso8601>",
+            "note": "New Atlas entity identity minted for this external identity."
+          }
+        },
+        "headers": { "x-atlas-request-id": "<uuid>", "cache-control": "no-store" }
+      },
+      "expected_on_exact_replay": {
+        "http_status": 200,
+        "data_delta": {
+          "created": false,
+          "atlas_entity_id": "identical to first response",
+          "registered_at": "identical to first response",
+          "note": "Existing mapping returned unchanged. Registration is idempotent."
+        }
+      }
+    },
+    {
+      "step": 2,
+      "name": "harmless event",
+      "request": {
+        "method": "POST",
+        "path": "/api/public/v1/events",
+        "body": {
+          "contract": "atlas-event/v1",
+          "event_id": "6f3f2b7a-0a1e-4b7e-9f2d-8f2a1c4d5e6b",
+          "name": "homeflow.roundtrip.verified",
+          "occurred_at": "2026-08-08T00:00:00.000Z",
+          "subject_ref": "hf_test_subject_2c9f41a7",
+          "atlas_entity_id": "<atlas_entity_id from step 1>",
+          "source_sequence": 1,
+          "payload": { "check": "receiver_roundtrip", "harmless": true }
+        }
+      },
+      "expected_response": {
+        "http_status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "contract": "atlas-event/v1",
+            "event_id": "6f3f2b7a-0a1e-4b7e-9f2d-8f2a1c4d5e6b",
+            "atlas_event_id": "<uuid>",
+            "accepted": true,
+            "duplicate": false,
+            "note": "Recorded on the Atlas spine. Ingestion never mutates a registry."
+          }
+        }
+      },
+      "expected_on_exact_replay": {
+        "http_status": 200,
+        "data_delta": {
+          "accepted": false,
+          "duplicate": true,
+          "atlas_event_id": "identical to first response",
+          "note": "Already ingested. Replays are idempotent on the consumer event id."
+        },
+        "spine_effect": "No second system_events row. Dedup key: gateway.event:homeflow:6f3f2b7a-0a1e-4b7e-9f2d-8f2a1c4d5e6b"
+      }
+    }
+  ],
+  "expected_if_atlas_unavailable": {
+    "homeflow_behaviour": "Local event storage stays authoritative. The outbox retains the packet and retries; no HomeFlow screen, flow or record changes.",
+    "network_error_or_5xx": "Retry the identical request with the identical event_id / external_id. Both endpoints are idempotent, so a retry after an unseen success returns duplicate: true or created: false rather than a second landing.",
+    "401": "Token missing, unknown, revoked or expired — do not retry until re-provisioned.",
+    "403": "Capability refusal — do not retry; the grant is missing by design.",
+    "4xx other than 429": "Permanent contract or privacy refusal. Park the packet for human inspection; retrying cannot succeed.",
+    "partial_step_1_success": "Safe. Re-running step 1 resolves the same atlas_entity_id."
+  },
+  "must_not_do": [
+    "Do not send this fixture to HomeFlow.",
+    "Do not enable HomeFlow → Atlas synchronisation.",
+    "Do not add capabilities beyond the four granted."
+  ]
+}
