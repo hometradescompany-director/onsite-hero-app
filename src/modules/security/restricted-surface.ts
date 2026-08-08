@@ -221,6 +221,10 @@ export function isPrivilegeDenial(body: string): boolean {
     b.includes("permission denied") ||
     b.includes("not allowed") ||
     b.includes("forbidden") ||
-    b.includes("does not exist") // EXECUTE revoked → function not exposed
+    b.includes("does not exist") || // EXECUTE revoked → function not exposed
+    // PGRST202: the function is not reachable through the Data API at all,
+    // a stronger refusal than a permission denial.
+    b.includes("pgrst202") ||
+    b.includes("schema cache")
   );
 }
