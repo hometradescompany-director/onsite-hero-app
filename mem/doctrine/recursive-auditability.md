@@ -44,8 +44,11 @@ expected to go. As above, so below.
 1. Any body Atlas can name must be able to answer the same audit shape:
    identity, event timeline, edge timeline, origin, consequence, provenance.
 2. A body that cannot answer a field must return an explicit **unobserved**
-   standing with a reason. Fabricating an empty set is a representation
-   violation.
+   standing with a reason *and an absence kind* (never_existed, not_locatable,
+   deleted, superseded, corrupted, rejected, provenance_lost, unknown).
+   Fabricating an empty set is a representation violation; so is collapsing
+   distinct kinds of absence into one empty meaning. See
+   mem://doctrine/preserve-the-path.
 3. Audit must be reachable **independently** — without traversing the parent.
 4. No new storage. The contract composes `system_events`,
    `entity_relationships` and `registry_provenance` only. No duplicate truth.
