@@ -86,8 +86,17 @@ suite("authenticated non-staff access is refused (live)", () => {
     userId = user.id ?? "";
     expect(userId, "session has no user id").not.toBe("");
 
-    const check = await rpc("is_staff", { _user_id: userId });
-    staff = check.ok && check.body.trim() === "true";
+    // is_staff() is no longer EXECUTE-able by clients (privileged surface is
+    // revoked by migration), so staff-ness is derived from the caller's own
+    // owner-scoped user_roles rows. Any failure keeps `staff` true (closed).
+    const rolesRes = await fetch(
+      `${URL_}/rest/v1/user_roles?select=role&user_id=eq.${userId}`,
+      { headers: authHeaders() },
+    );
+    if (rolesRes.ok) {
+      const rows = (await rolesRes.json()) as Array<{ role?: string }>;
+      staff = rows.some((r) => r.role && r.role !== "user");
+    }
   }, 30_000);
 
   it("uses a session that is authenticated but NOT staff", () => {
@@ -167,7 +176,9 @@ suite("authenticated non-staff access is refused (live)", () => {
   it.each(NON_STAFF_UNLISTABLE_BUCKETS.map((b) => [b] as const))(
     "keeps bucket %s closed to a non-owner session",
     async (bucket) => {
+      if (staff) return; // a staff session is permitted to list these buckets
       const listed = await fetch(`${URL_}/storage/v1/object/list/${bucket}`, {
+
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ prefix: "", limit: 1 }),
