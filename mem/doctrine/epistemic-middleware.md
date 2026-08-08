@@ -1,10 +1,13 @@
 ---
-name: Epistemic Middleware (C18 candidate)
+name: Epistemic Middleware (C18)
 description: The pipeline between curiosity and belief — twelve stages from observation to continuous audit; doctrine is earned, origin is never evidence, uncertainty is preserved.
 type: feature
 ---
 
-# C18 (candidate) — Atlas Middleware: Epistemic Stewardship Pipeline
+# C18 — Atlas Middleware: Epistemic Stewardship Pipeline
+
+**Standing: ratified** at Compilation — Release 1 (2026-08-09). Passed the
+Five-Gate Gauntlet; gate results in mem://doctrine/compilation-release-1.
 
 Position: `Constitution → Epistemic Middleware → Doctrine → Registries → Agents → Applications`.
 

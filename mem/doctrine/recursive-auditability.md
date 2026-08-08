@@ -1,14 +1,15 @@
 ---
 name: Recursive Auditability
-description: Candidate doctrine — every level of Atlas carries the same two timelines (events and relationships); the spiral reads inward to origin and outward to consequence
+description: Ratified doctrine (Compilation — Release 1) — every level of Atlas carries the same two timelines (events and relationships); the spiral reads inward to origin and outward to consequence
 type: feature
 ---
 
-# C17 (candidate) — Recursive Auditability
+# C17 — Recursive Auditability
 
-**Standing: held, not ratified.** Written as an incubating candidate under the
-Incubation Protocol. It must pass the Five-Gate Gauntlet before it is treated
-as settled doctrine.
+**Standing: ratified** at Compilation — Release 1 (2026-08-09). Passed the
+Five-Gate Gauntlet; the gate results are recorded in
+mem://doctrine/compilation-release-1. Carries the Preserve the Path
+clarification (absence declares a kind) as part of the article.
 
 ## Compressed claim
 
