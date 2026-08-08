@@ -28,8 +28,10 @@ export const GATEWAY_SUBJECT_KINDS = [
   "claim",
   "proposal",
   "trajectory",
+  "entity_map",
   "knowledge.feng_shui",
 ] as const;
+
 export type GatewaySubjectKind = (typeof GATEWAY_SUBJECT_KINDS)[number] | string;
 
 export type GatewayClientStatus = "active" | "suspended" | "revoked";
