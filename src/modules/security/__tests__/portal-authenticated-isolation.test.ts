@@ -3,15 +3,21 @@
  *
  * Companion to `portal-server-function-isolation.test.ts`. That file proves the
  * auth middleware refuses anonymous / malformed / omitted credentials before a
- * handler runs. This file assumes the middleware has already admitted a staff
- * session and proves what happens next:
+ * handler runs. This file assumes the middleware has already admitted a
+ * session and proves what happens next, under the CURRENT boundary.
  *
- *   - the handler queries through the RLS-scoped request client
- *     (`context.supabase`), never the service-role client;
- *   - the actor recorded is the verified session's user id, never a
- *     caller-supplied value;
- *   - a target the caller may not touch is rejected, and the rejection is
- *     surfaced rather than swallowed.
+ * Migration 20260807160800 revoked EXECUTE on `portal_customer_rotate_token`
+ * and `portal_publish_quote` from PUBLIC/anon/authenticated and granted it to
+ * `service_role` only. So the intended invariant is no longer "the privileged
+ * RPC runs on the request-scoped client" — it is:
+ *
+ *   1. authentication and ROLE VERIFICATION happen first, on the
+ *      request-scoped client (`context.supabase`, RLS as the caller);
+ *   2. the privileged RPC is reached ONLY through the trusted server layer
+ *      (service role), and ONLY after that verification passes;
+ *   3. `_actor` always derives from the verified session, never from input;
+ *   4. a caller-supplied actor / customer / userId override is impossible;
+ *   5. a failed role check or invalid input reaches no privileged RPC at all.
  *
  * The middleware is replaced with a pass-through that injects a known session,
  * which is the only way to reach the handler body in-process.
@@ -21,22 +27,24 @@ import { runWithStartContext } from "@tanstack/start-storage-context";
 
 const CUSTOMER_OWNED = "aaaaaaaa-0000-4000-8000-000000000001";
 const CUSTOMER_FOREIGN = "bbbbbbbb-0000-4000-8000-000000000002";
+const QUOTE_ID = "cccccccc-0000-4000-8000-000000000003";
 const SESSION_USER = "11111111-0000-4000-8000-000000000009";
 const SPOOFED_USER = "99999999-0000-4000-8000-000000000099";
 
-/** Service-role client: must stay untouched on the authenticated path. */
-const adminRpc = vi.fn(async () => ({ data: null, error: null }));
-vi.mock("@/integrations/supabase/client.server", () => ({
-  supabaseAdmin: { rpc: adminRpc, storage: { from: () => ({ createSignedUrls: vi.fn() }) } },
-}));
-
-/** RLS-scoped client handed to the handler by the (mocked) middleware. */
-const scopedRpc = vi.fn(async (_name: string, args: Record<string, unknown>) => {
+/** Service-role client: the only path allowed to reach the portal RPCs. */
+const adminRpc = vi.fn(async (_name: string, args: Record<string, unknown>) => {
   if (args["_customer_id"] === CUSTOMER_FOREIGN) {
     return { data: null, error: { message: "permission denied for table customers" } };
   }
   return { data: "rotated-token", error: null };
 });
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { rpc: adminRpc, storage: { from: () => ({ createSignedUrls: vi.fn() }) } },
+}));
+
+/** RLS-scoped client handed to the handler by the (mocked) middleware. */
+let staffAnswer: { data: unknown; error: unknown } = { data: true, error: null };
+const scopedRpc = vi.fn(async (_name: string, _args: Record<string, unknown>) => staffAnswer);
 
 vi.mock("@/integrations/supabase/auth-middleware", () => ({
   requireSupabaseAuth: {
@@ -63,47 +71,60 @@ const run = <T,>(fn: () => Promise<T>) =>
 beforeEach(() => {
   adminRpc.mockClear();
   scopedRpc.mockClear();
+  staffAnswer = { data: true, error: null };
 });
 
-describe("authenticated server functions run under RLS, not service role", () => {
-  it("rotateCustomerPortalToken uses the request-scoped client only", async () => {
+describe("authenticated server functions verify role under RLS before privileged work", () => {
+  it("rotateCustomerPortalToken verifies staff on the request-scoped client, then uses the trusted layer", async () => {
     await run(() => rotateCustomerPortalToken({ data: { customerId: CUSTOMER_OWNED } }));
-    expect(scopedRpc).toHaveBeenCalledWith("portal_customer_rotate_token", {
+
+    // Role verification runs first, on the caller's own client, with the
+    // session's user id — never a value taken from input.
+    expect(scopedRpc).toHaveBeenCalledWith("is_staff", { _user_id: SESSION_USER });
+    expect(adminRpc).toHaveBeenCalledWith("portal_customer_rotate_token", {
       _customer_id: CUSTOMER_OWNED,
     });
-    expect(adminRpc, "staff rotation reached the service-role client").not.toHaveBeenCalled();
+    expect(scopedRpc.mock.invocationCallOrder[0]!).toBeLessThan(adminRpc.mock.invocationCallOrder[0]!);
   });
 
-  it("publishQuoteToPortal uses the request-scoped client and the session's actor id", async () => {
-    const quoteId = "cccccccc-0000-4000-8000-000000000003";
-    await run(() => publishQuoteToPortal({ data: { quoteId } }));
-    expect(scopedRpc).toHaveBeenCalledWith("portal_publish_quote", {
-      _quote_id: quoteId,
+  it("publishQuoteToPortal records the session's actor, never a caller value", async () => {
+    await run(() => publishQuoteToPortal({ data: { quoteId: QUOTE_ID } }));
+    expect(scopedRpc).toHaveBeenCalledWith("is_staff", { _user_id: SESSION_USER });
+    expect(adminRpc).toHaveBeenCalledWith("portal_publish_quote", {
+      _quote_id: QUOTE_ID,
       _actor: SESSION_USER,
     });
-    expect(adminRpc).not.toHaveBeenCalled();
   });
 
-  it("ignores a caller-supplied actor / customer override", async () => {
+  it("ignores a caller-supplied actor / userId override", async () => {
     await run(() =>
       publishQuoteToPortal({
-        data: {
-          quoteId: "cccccccc-0000-4000-8000-000000000003",
-          actor: SPOOFED_USER,
-          userId: SPOOFED_USER,
-        },
+        data: { quoteId: QUOTE_ID, actor: SPOOFED_USER, userId: SPOOFED_USER },
       } as never),
     );
-    const [, args] = scopedRpc.mock.calls[0]!;
-    expect(args["_actor"]).toBe(SESSION_USER);
-    expect(JSON.stringify(args)).not.toContain(SPOOFED_USER);
+    const [, roleArgs] = scopedRpc.mock.calls[0]!;
+    expect(roleArgs["_user_id"]).toBe(SESSION_USER);
+    const [, rpcArgs] = adminRpc.mock.calls[0]!;
+    expect(rpcArgs["_actor"]).toBe(SESSION_USER);
+    expect(JSON.stringify(rpcArgs)).not.toContain(SPOOFED_USER);
   });
 
-  it("rejects a target the signed-in caller may not touch", async () => {
+  it.each([
+    ["a non-staff caller", { data: false, error: null }],
+    ["an unverifiable role", { data: null, error: { message: "role lookup failed" } }],
+  ])("refuses %s before reaching the privileged RPC", async (_label, answer) => {
+    staffAnswer = answer as { data: unknown; error: unknown };
+    await expect(
+      run(() => rotateCustomerPortalToken({ data: { customerId: CUSTOMER_OWNED } })),
+    ).rejects.toBeTruthy();
+    expect(scopedRpc).toHaveBeenCalledWith("is_staff", { _user_id: SESSION_USER });
+    expect(adminRpc, "a failed role check still reached the service-role client").not.toHaveBeenCalled();
+  });
+
+  it("surfaces a database refusal instead of swallowing it", async () => {
     await expect(
       run(() => rotateCustomerPortalToken({ data: { customerId: CUSTOMER_FOREIGN } })),
     ).rejects.toThrow(/permission denied/i);
-    expect(adminRpc, "a refused authorisation fell back to service role").not.toHaveBeenCalled();
   });
 
   it.each([
