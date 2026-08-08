@@ -84,13 +84,54 @@ export function standing(
 }
 
 /**
+ * Why a fact is absent — the "Preserve the Path" taxonomy.
+ *
+ * Absence alone must never collapse these into one meaning. A value that was
+ * deliberately deleted, one that was rejected by governance and one that never
+ * existed are three different facts about reality, not one empty field.
+ */
+export type AbsenceKind =
+  | "never_existed"
+  | "not_locatable"
+  | "deleted"
+  | "superseded"
+  | "corrupted"
+  | "rejected"
+  | "provenance_lost"
+  | "unknown";
+
+export const ABSENCE_KINDS: ReadonlyArray<AbsenceKind> = [
+  "never_existed",
+  "not_locatable",
+  "deleted",
+  "superseded",
+  "corrupted",
+  "rejected",
+  "provenance_lost",
+  "unknown",
+];
+
+export const ABSENCE_LABEL: Record<AbsenceKind, string> = {
+  never_existed: "Never existed",
+  not_locatable: "Existed, not locatable",
+  deleted: "Deliberately deleted",
+  superseded: "Superseded by a later state",
+  corrupted: "Corrupted or incompletely transmitted",
+  rejected: "Rejected by validation or governance",
+  provenance_lost: "Provenance lost",
+  unknown: "Status genuinely unknown",
+};
+
+/**
  * A field that has not been observed yet. Never fabricate a value —
- * representation must declare its own boundaries.
+ * representation must declare its own boundaries, including *which kind* of
+ * absence this is.
  */
 export interface Unobserved {
   observed: false;
   state: "unobserved";
   reason: string;
+  absence: AbsenceKind;
 }
 
 export type Observed<T> =
@@ -116,8 +157,12 @@ export function expected<T>(value: T, reason: string): Observed<T> {
   return { observed: true, state: "expected", value, reason };
 }
 
-export function unobserved(reason: string): Unobserved {
-  return { observed: false, state: "unobserved", reason };
+/**
+ * Declare an absence. The kind defaults to `unknown` — an honest default that
+ * never claims more than was actually established.
+ */
+export function unobserved(reason: string, absence: AbsenceKind = "unknown"): Unobserved {
+  return { observed: false, state: "unobserved", reason, absence };
 }
 
 export function valueOf<T>(o: Observed<T>, fallback: T): T {
