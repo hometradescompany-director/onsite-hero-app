@@ -1358,6 +1358,62 @@ export type Database = {
         }
         Relationships: []
       }
+      external_entity_map: {
+        Row: {
+          atlas_entity_id: string
+          atlas_entity_kind: string
+          client_id: string
+          created_at: string
+          enabled: boolean
+          external_id: string
+          external_type: string
+          id: string
+          label: string | null
+          metadata: Json
+          reconciled_at: string | null
+          reconciled_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          atlas_entity_id?: string
+          atlas_entity_kind: string
+          client_id: string
+          created_at?: string
+          enabled?: boolean
+          external_id: string
+          external_type: string
+          id?: string
+          label?: string | null
+          metadata?: Json
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          atlas_entity_id?: string
+          atlas_entity_kind?: string
+          client_id?: string
+          created_at?: string
+          enabled?: boolean
+          external_id?: string
+          external_type?: string
+          id?: string
+          label?: string | null
+          metadata?: Json
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_entity_map_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gateway_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fengshui_claim_contradictions: {
         Row: {
           claim_id: string
