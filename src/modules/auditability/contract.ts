@@ -96,11 +96,12 @@ function fieldOf<T extends AuditFact>(
   entries: T[] | null,
   missingReason: string,
   inferredReason: string,
+  absence: AbsenceKind = "unknown",
 ): Observed<T[]> {
-  if (!entries) return unobserved(missingReason);
+  if (!entries) return unobserved(missingReason, absence);
   const worst = weakestStanding(entries);
   if (worst === "observed") return observed(entries);
-  if (worst === "unobserved") return unobserved(missingReason);
+  if (worst === "unobserved") return unobserved(missingReason, absence);
   return worst === "inferred"
     ? inferred(entries, inferredReason)
     : { observed: true, state: "expected", value: entries, reason: inferredReason };
