@@ -1,36 +1,148 @@
-# Home Trades Co CRM
+# Atlas
 
-Mobile-first CRM for residential maintenance and renovation companies — jobs, quotes, invoices, deposit tracking, before/after photos, and a customer portal with job tracking, messaging, documents, history, and inspiration uploads.
+Atlas is a **lightweight orchestration layer**, not a CRM and not HomeFlow. Its
+responsibilities are identity, navigation, permissions, events, evidence and
+interoperability, exposed as services that a product layer (HomeFlow) can call
+through documented, versioned interfaces.
 
-Built on **React 19 + TanStack Start + Vite 7 + Tailwind v4 + Supabase** (via Lovable Cloud).
+Atlas and HomeFlow are **separate repositories and are not merged**. Atlas does
+not consume HomeFlow; HomeFlow calls into Atlas across a governed boundary.
 
-## Stack
+Built on **React 19 + TanStack Start + Vite 7 + Tailwind v4 + Supabase** (via
+Lovable Cloud).
 
-- **Frontend**: React 19, TanStack Router (file-based), TanStack Query, Tailwind v4, shadcn/ui, lucide-react
-- **Backend**: Supabase (Postgres + Auth + Storage + Realtime) — provisioned via Lovable Cloud
-- **Auth**: Email/password with role-based access (`admin`, `tradie`, `customer`)
-- **Storage buckets**: `job-photos`, `job-documents`, `inspiration-uploads`, `avatars` (RLS scoped per customer/job)
-- **Server**: TanStack Start server functions (`createServerFn`) for typed RPC
+> **Release boundary.** Atlas has not said "Hello, World" yet. Atlas↔HomeFlow
+> synchronisation is **disabled**: the receiver contracts, gateway client and
+> tests exist, but there is no active gateway token for `homeflow` and no
+> approved knowledge claims to serve. The immediate milestone is repository
+> truthfulness and a verified receiver — not enabling sync, not new
+> architecture.
+
+## What is actually implemented
+
+| Area | State |
+| --- | --- |
+| Gateway (`/api/public/v1/*`) with capability-scoped clients | implemented, no active consumer token |
+| `atlas-entity/v1` — resolve-or-create external entity map | implemented, disabled by absence of a token |
+| `atlas-event/v1` — idempotent event ingestion | implemented, same |
+| `atlas-knowledge/v1` — read + evidence feedback (`feng_shui`) | implemented; **zero approved claims** |
+| Auditability (event + relationship timelines, absence kinds) | implemented (projection-time) |
+| Cosmos / Atlas map lenses, consoles, registry manifest | implemented UI over live data |
+| Read-only warehouse guard (BigQuery) | implemented + CI-gated |
+| Staff CRM screens (`_app.*`), customer portal | implemented (product-layer legacy, still in this repo) |
+
+Not implemented here, and not to be described as if they were: Saint Nick
+distribution, proposition-scoring expansion, specialist societal hubs, the
+Mythic Senate, and Diamond. These are recorded seeds only — see
+`mem/features/deferred-atlas-scope.md`.
+
+## The event / knowledge layer
+
+Atlas models reality as **identity → event → transformation → evidence →
+outcome**, not as rows that only hold their latest state.
+
+- **Events** are append-only and idempotent. The consumer owns the event
+  identity: a stable UUID becomes `system_events.dedup_key`, scoped per client.
+  `occurred_at` is the consumer's clock; arrival order is never occurrence
+  order, and `source_sequence` is recorded when offered but never used for
+  ordering.
+- **Entity mapping** is resolve-or-create keyed by
+  `(client_id, external_type, external_id)`. The same external identity always
+  returns the same `atlas_entity_id`; re-pointing an identity to a different
+  Atlas kind is refused (409) for human reconciliation.
+- **Knowledge** is served with evidence grading; outcomes flow back as
+  feedback, never as authority. Atlas records what it does *not* know with an
+  explicit absence kind (`never_existed`, `not_locatable`, `deleted`,
+  `superseded`, `corrupted`, `rejected`, `provenance_lost`, `unknown`) instead
+  of an empty field.
+- **Rollback is disabling, never dropping.** `external_entity_map` rows carry
+  `enabled`; a knowledge domain is withdrawn with
+  `knowledge_domains.enabled = false`.
+
+## HomeFlow boundary (`heartbeat4`)
+
+HomeFlow is untouched by Atlas work, and its `heartbeat4` naming stands —
+Atlas does not rename, wrap or reinterpret it. HomeFlow is the local-first
+side of the boundary: it owns its own device-local writes and an **outbox**
+that replays them to Atlas when connectivity allows. That outbox lives in
+HomeFlow, **not in this repository**; Atlas's obligation is to make replay
+safe, which is why ingestion is idempotent and arrival order is not trusted.
+
+Only an **opaque pseudonymous subject reference** may cross the boundary.
+`external_id` and `subject_ref` must match `^[a-z0-9_:-]{8,128}$`. Address,
+coordinates, photos, property id, owner, email, phone and name are **refused**
+with a `privacy` refusal stage (422) — including when hidden inside `metadata`
+or `payload`. They are never silently stripped.
+
+## Security posture
+
+- **Least privilege at the gate.** Verbs are `read` / `observe` / `propose`.
+  The `homeflow` client holds exactly four capabilities and no `propose`
+  capability. No gateway endpoint mutates a registry.
+- **Privileged RPCs are service-role only.** Migration `20260807160800`
+  revoked `EXECUTE` on the portal RPCs from `PUBLIC`, `anon` and
+  `authenticated`. The invariant is: authentication and role verification run
+  first on the **request-scoped** client (`context.supabase`, RLS as the
+  caller); the privileged RPC is then reached only through the trusted server
+  layer; and the recorded actor always derives from the verified session,
+  never from caller input. Pinned by
+  `src/modules/security/__tests__/portal-authenticated-isolation.test.ts`.
+- **Portal tokens are credentials.** Anon callers never touch tables directly;
+  a `SECURITY DEFINER` RPC behind the trusted server layer is the boundary.
+- **Every public table is RLS-protected and explicitly granted.**
+- **Regression is gated in CI** — see `.github/workflows/security-regression.yml`.
+  Offline manifest invariants always run; the live suite exercises the deployed
+  Data API and fails on silent skips via `scripts/assert-security-suite.mjs`.
+
+## Cloud & warehouse safety
+
+Atlas reads analytics warehouses through a defensive SQL guard.
+
+- **Full guide:** [`src/modules/cloud/providers/READ-ONLY-GUARD.md`](src/modules/cloud/providers/READ-ONLY-GUARD.md)
+- **Guard:** `assertReadOnly()` in `src/modules/cloud/providers/google/bigquery.server.ts`
+
+Call `assertReadOnly(sql)` as the **first** step in any path that sends SQL to a
+read-only adapter — before governance, budget checks, credential resolution or
+any network call. It refuses `DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `CREATE`,
+`INSERT`, `UPDATE`, `MERGE`, `GRANT` and `REVOKE`, including variants hidden by
+Unicode, comments or unusual whitespace, and audits every refusal with the
+matched pattern, request id and actor.
 
 ## Folder structure
 
 ```
 src/
-  features/                # feature-scoped modules
-    auth/                  # AuthProvider, useAuth hook
-    integrations/          # stripe, twilio, ai stubs (ready to wire)
-  components/              # shared UI (AppShell, PageHeader, StatusBadge, ui/*)
-  routes/                  # file-based routes
-    __root.tsx             # root: providers, head, error/notFound
-    index.tsx              # role-based redirect
-    login.tsx, signup.tsx, forgot-password.tsx, reset-password.tsx
-    _app.tsx               # staff guard + bottom-nav shell
-    _app.dashboard.tsx, _app.jobs.*, _app.customers.*, _app.quotes.*, _app.more.*
-    portal.index.tsx       # customer portal redirect (auth -> /portal/:customerId)
-    portal.$customerId.*   # customer-facing pages (light theme)
-  integrations/supabase/   # generated client + types (do not edit)
-  lib/                     # store, templates, utils
-supabase/migrations/       # versioned SQL schema (managed by Lovable Cloud)
+  atlas/                 # Atlas core: manifest, projections, trace graph, shell
+  contracts/             # versioned external interfaces (atlas-knowledge/v1, ...)
+  modules/               # domain modules (gateway, knowledge, auditability,
+                         #   cosmos, security, cloud, customer-portal, ...)
+  routes/                # file-based routes, incl. api/public/v1/* server routes
+  integrations/supabase/ # generated client + types (do not edit)
+  components/, lib/      # shared UI and utilities
+mem/                     # doctrine, protocols and feature memory (governance)
+supabase/migrations/     # versioned SQL schema (managed by Lovable Cloud)
+```
+
+Governance lives in `mem/`. Read `mem/index.md` before changing architecture —
+it carries the ratified constitution, open contradictions and deferred scope.
+
+## Local setup
+
+```bash
+bun install
+cp .env.example .env   # fill from your Supabase project
+bun run dev
+```
+
+## Tests
+
+```bash
+bun run test                    # full suite
+bun run test:security           # security module (live suites self-skip w/o creds)
+bun run test:security:manifest  # offline manifest invariants (no secrets needed)
+bun run test:normalization      # SQL guard normalization gate
+bun run test:cloud              # cloud adapters
+bun run test:e2e                # Playwright
 ```
 
 ## Roles
@@ -41,129 +153,54 @@ supabase/migrations/       # versioned SQL schema (managed by Lovable Cloud)
 | tradie   | Customers, leads, quotes, invoices, jobs, photos, messages             |
 | customer | Their own portal: jobs, quotes (accept), invoices, photos, docs, chat  |
 
-New signups default to `customer`. Promote to `admin` / `tradie` from the backend dashboard or by inserting into `user_roles`.
+New signups default to `customer`. Roles live in `public.user_roles` (never on a
+profile row) and are checked through the `has_role` / `is_staff` security-definer
+functions.
 
-## Database
-
-Tables (all RLS-protected): `profiles`, `user_roles`, `customers`, `leads`, `pricing_templates`, `quotes`, `quote_line_items`, `invoices`, `jobs`, `job_photos`, `job_documents`, `messages`, `message_templates`, `maintenance_records`, `inspiration_requests`, `recurring_schedules`.
-
-Seed data: 12 pricing templates across all 6 service categories (roofing, guttering, plumbing, feature walls, carpentry, maintenance) and 6 message templates (deposit request, reschedule, supplier delay, quote thanks, weather delay, appointment confirm).
-
-## Local setup
-
-```bash
-bun install
-cp .env.example .env   # fill from your Supabase project
-bun run dev            # http://localhost:5173
-```
-
-## Bootstrapping the first admin
-
-After signing up, promote your account to admin:
+Bootstrap the first admin after signing up:
 
 ```sql
 insert into public.user_roles (user_id, role)
 values ('<your-auth-uid>', 'admin');
 ```
 
-Find your UID in the backend dashboard under Users.
-
-## Linking customers to portal accounts
-
-When a customer signs up, link their `auth.users.id` to a `customers.user_id`:
+Link a customer to a portal account:
 
 ```sql
 update public.customers set user_id = '<auth-uid>' where id = '<customer-id>';
 ```
 
-Future enhancement: an "Invite customer" button on the customer detail page that sends a signup link and auto-links on first login.
-
-## Future integrations (stubs in `src/features/integrations/`)
-
-- **Stripe** — `createDepositCheckout(invoiceId)` → enable via Lovable payments, then implement server fn + `/api/public/stripe-webhook`
-- **Twilio** — `sendSms(to, body)` → add `TWILIO_*` secrets
-- **AI** (Lovable AI Gateway, no key needed when running on Lovable) — `analyzeRoomPhoto`, `draftQuoteFromBrief`
-- **Recurring maintenance** — `recurring_schedules` table + cron via `pg_cron` calling `/api/public/cron/maintenance-due`
-
-## Cloud & warehouse safety
-
-Atlas connects to read-only analytics warehouses through a defensive SQL guard.
-
-- **Full guide:** [`src/modules/cloud/providers/READ-ONLY-GUARD.md`](src/modules/cloud/providers/READ-ONLY-GUARD.md)
-- **Guard:** `assertReadOnly()` in `src/modules/cloud/providers/google/bigquery.server.ts`
-
-### When to use `assertReadOnly`
-
-Call `assertReadOnly(sql)` as the **first** step in any code path that sends a query to a read-only warehouse adapter, before governance, budget checks, credential resolution, or any network call. It is the lexical gate that guarantees Atlas only reads from BigQuery — writes must go through export jobs or native APIs, never through the warehouse query path.
-
-Use it whenever:
-
-- A server function forwards SQL to BigQuery or any other read-only warehouse.
-- The SQL is built from user input, external payloads, AI-generated fragments, or any non-hard-coded source.
-- You are adding a new provider that is intended to be read-only.
-
-The guard is intentionally conservative: it refuses statements containing `DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `CREATE`, `INSERT`, `UPDATE`, `MERGE`, `GRANT`, or `REVOKE`, including variants hidden by Unicode, comments, or unusual whitespace. It also audits every refusal with the matched pattern, request id, and actor attribution. See the guide for the canonicalisation rules, examples, test coverage, and the safe procedure for changing the forbidden patterns.
-
 ## The System Architect skill
 
-`system-architect` is an active skill that acts as the architecture gatekeeper for the Hub. It enforces the five-pillar spine (Operations, Intelligence, Communication, Strategy, Steward), forbids duplicate storage and parallel systems, and requires four ownership questions to be answered before code is written: what does it **own**, what does it **know**, what **events** does it emit, what **relationships** does it maintain.
+`system-architect` is an active skill that acts as the architecture gatekeeper.
+It forbids duplicate storage and parallel systems, and requires four ownership
+questions to be answered before code is written: what does it **own**, what does
+it **know**, what **events** does it emit, what **relationships** does it
+maintain.
 
-### When it applies automatically
+It loads automatically when a request touches architecture (adding or renaming a
+module/registry/domain, creating or altering tables, new features or
+integrations, refactoring how modules relate) and stays silent for pure UI,
+copy, bug-fix or test-only work. Invoke it manually by typing `/` in the chat
+composer, or by asking for the architecture gate in plain language; manage
+activation under **Settings → Skills**.
 
-Skills are retrieved by relevance, so this one loads on its own when a request touches architecture. Typical triggers:
-
-- Adding or renaming a module, console, registry, or domain.
-- Creating, altering, or splitting database tables and relationships.
-- Building a new feature, workflow, or integration.
-- Redesigning or refactoring how existing modules relate to each other.
-
-It does **not** load for pure UI/styling changes, copy edits, bug fixes, or test-only work — that is intentional, not a failure.
-
-### How to invoke it manually
-
-- Type `/` in the chat composer and pick **system-architect** to attach it to the next message.
-- Or say so in plain language: "apply the System Architect skill to this", "run the architecture gate on this change".
-- Manage activation under **Settings → Skills**.
-
-### Checking whether it fired
-
-The **Skill Diagnostics** console at `/more/skill-diagnostics` (linked from More → Steward) takes a pasted request and shows which skills fire, the exact trigger phrases and terms that matched, the invariants flagged, and the ownership questions to answer. Use it when a request should have triggered the gate and did not — the matcher lives in `src/modules/skill-diagnostics/`, and the skill body itself is pinned by tests in `src/skills/__tests__/system-architect-skill.test.ts`.
-
-### Worked examples
-
-Paste any of these into the diagnostics console to see the gate behave. "Score" is the matcher's weight — quoted trigger phrases from the skill description count 3, bare trigger terms count 1.
-
-| Request | Fires? | Score | Matched | Reported |
-|---|---|---|---|---|
-| `Add a module for warranty claims` | yes | 1 | term `module` | Invariants: *normalize relationships before adding a module*, *names are descriptive and consistent across modules*. All 6 ownership questions. |
-| `Create a new table for supplier rebates` | yes | 3 | phrase `new table` | Invariants: *NEVER duplicate storage*, *NEVER create a parallel system*. All 6 ownership questions. |
-| `Build a scheduling feature that stores the customer address again` | yes | 1 | term `feature` | Invariants: *NEVER duplicate storage*, *Property is a first-class memory object* — the address already lives on the property timeline. |
-| `Redesign how the quotes and invoices modules relate` | yes | 1 | term `module` | Four invariants: duplicate storage, relationship normalization, property-as-memory, naming consistency. |
-| `Make the invoice list button green` | no | 0 | — | Listed under **Silent** — pure styling, no architecture gate. |
-| `Fix the typo on the login page` | no | 0 | — | Listed under **Silent** — copy edit, no architecture gate. |
-
-Rule of thumb: if the request names a module, table, feature, workflow, or architecture change, expect it to fire and expect to answer the ownership questions before code is written. If it only changes pixels or copy, expect silence — that is the gate working, not failing.
-
-
+The **Skill Diagnostics** console at `/more/skill-diagnostics` shows which skills
+fire for a pasted request, the trigger phrases matched, the invariants flagged
+and the ownership questions to answer. The matcher lives in
+`src/modules/skill-diagnostics/`; the skill body is pinned by
+`src/skills/__tests__/system-architect-skill.test.ts`.
 
 ## Deployment
 
-- **Lovable hosting** (recommended): click Publish — frontend + backend both live.
-- **Vercel** (frontend only): connect the GitHub repo, set the env vars from `.env.example` in Project Settings, framework preset = Vite. Backend stays on Supabase.
+- **Lovable hosting** (recommended): click Publish — frontend and backend both live.
+- **Vercel** (frontend only): connect the repo, set the env vars from
+  `.env.example`, framework preset = Vite. Backend stays on Supabase.
 
-## GitHub
-
-In Lovable: top-right `+` → GitHub → Connect → Create repository. Bidirectional sync — push from local or edit in Lovable, both stay in sync.
-
-## Roadmap
-
-- [ ] Migrate staff CRM screens (`src/routes/_app.*`) from in-memory `lib/store.ts` cache to live Supabase reads via `useQuery`. Auth + portal + schema are production-ready; staff screens currently render seeded demo data for instant UI while the migration is staged.
-- [ ] Stripe deposit checkout
-- [ ] Twilio SMS reminders
-- [ ] AI inspiration & quote drafting
-- [ ] Recurring maintenance scheduler
-- [ ] Native mobile shell (Capacitor)
+Stable URLs for external callers and cron: `project--{project-id}.lovable.app`
+(production) and `project--{project-id}-dev.lovable.app` (preview). These are
+immutable across renames.
 
 ## License
 
-Proprietary — Home Trades Co.
+Proprietary.
