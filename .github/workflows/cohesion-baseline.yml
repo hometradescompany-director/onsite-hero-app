@@ -1,4 +1,4 @@
-name: Cohesion baseline RED-GREEN
+name: Cohesion provenance baseline
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'scripts/cohesion/**'
+      - 'src/modules/cohesion/**'
       - 'mem/migrations/**'
       - 'mem/changes/**'
       - 'mem/doctrine/contradiction-ledger.json'
@@ -27,4 +28,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bunx vitest run src/modules/cohesion/__tests__/validate.test.ts
+      - run: bun run test:cohesion
+      - run: bun run cohesion:validate
+      - run: bun run cohesion:dashboard
+      - run: git diff --exit-code -- docs/cohesion-baseline-dashboard.md
