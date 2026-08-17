@@ -86,3 +86,13 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Diamond — Security Validation Seed](mem://features/diamond-security-seed) — deferred governed pentest environment: mutual human-machine constraint, stage-gated escalation (discovery ≠ authorisation), separation of observation/validation/exploitation, finding shape with uncertainty preserved. Seed only — no implementation, no schema, no agents. Separate security product; Atlas may serve it bounded services later.
 - [Atlas Skill Garden — Deferred Seed](mem://features/skill-garden) — future capability to crystallise recurring, proven human/machine procedures into versioned, testable, reversible Skills. Candidate ladder: observed → repeated success → provenance → bounded I/O → failure cases → review → reusable Skill. Discovery ≠ installation/execution. Derivation attribution (human/machine/collaborative). Seed only — no implementation, no schema, no runtime.
 - [Compilation — Release 1](mem://doctrine/compilation-release-1) — the freeze record: C17/C18 gauntlet results, seven contradictions carried as unknowns, deferred seeds unchanged, release boundary and reversal instructions.
+
+
+## Cohesion and provenance baseline
+
+- [Migration provenance inventory](mem://migrations/inventory) — exact live SQL corpus, Git blob identities, conservative purpose extraction, and visible provenance debt.
+- [Standing inquiry ledger](mem://doctrine/contradiction-ledger) — machine-readable projection of the seven load-bearing inquiries; governance without closure pressure.
+- [Baseline cohesion record](mem://changes/ACR-2026-0001-baseline) — release boundary, distinct ladders, Five-Gate Gauntlet, and known evidentiary limitations.
+- [Critical finding dispositions](mem://changes/critical-findings) — original severity, evidence, disposition, and residual risk.
+
+These are navigation links. They do not rewrite or outrank the doctrine articles they reference.
