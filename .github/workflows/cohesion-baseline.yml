@@ -21,7 +21,7 @@ permissions:
 jobs:
   cohesion-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -32,3 +32,6 @@ jobs:
       - run: bun run cohesion:validate
       - run: bun run cohesion:dashboard
       - run: git diff --exit-code -- docs/cohesion-baseline-dashboard.md
+      - run: bun run test
+      - run: bun run lint
+      - run: bun run build
