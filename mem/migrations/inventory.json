@@ -1,0 +1,2702 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "codex/implement-cohesion-provenance-baseline",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 63,
+    "generated_at": "2026-08-17T16:35:00Z"
+  },
+  "interpretation": {
+    "evidence_standings": [
+      "confirmed",
+      "corroborated_inference",
+      "tentative_inference",
+      "unresolved"
+    ],
+    "rule": "Observed SQL and blob identity are factual. Purpose-to-doctrine causality is not promoted without independent evidence.",
+    "open_debt": "Tentative or unresolved provenance remains visible open debt; governed doctrinal uncertainty is tracked separately."
+  },
+  "entries": [
+    {
+      "id": "MIG-0001",
+      "path": "supabase/migrations/20260508221406_abc06924-d0d7-400f-a7ce-10b0febd3264.sql",
+      "git_blob_sha": "fe4e8801bfac2a77425dcb0846b1f779451ee469",
+      "timestamp": "2026-05-08T22:14:06Z",
+      "purpose": "create tables: customers, inspiration_requests, invoices, job_documents, job_photos, jobs, leads, maintenance_records, message_templates, messages, pricing_templates, profiles, quote_line_items, quotes, recurring_schedules, user_roles; alter tables: customers, inspiration_requests, invoices, job_documents, job_photos, jobs, leads, maintenance_records, message_templates, messages, pricing_templates, profiles, quote_line_items, quotes, recurring_schedules, user_roles; functions: handle_new_user, has_role, is_staff, set_updated_at; policies: av_read, av_self_update, av_self_write, customers_self_read, customers_staff_all, docs_customer_read, docs_staff_all, invoices_customer_read, invoices_staff_all, ir_customer_insert, ir_customer_read, ir_staff_all, iu_customer_rw, iu_staff_all, jd_customer_read, jd_staff_all, jobs_customer_read, jobs_staff_all, jp_read_public, jp_staff_delete, jp_staff_update, jp_staff_write, leads_staff_all, mr_customer_read, mr_staff_all, msg_customer_insert, msg_customer_read, msg_staff_all, mt_read, mt_staff_write, photos_customer_read, photos_staff_all, pricing_read, pricing_staff_write, profiles_self_read, profiles_self_update, profiles_staff_all, qli_customer_read, qli_staff_all, quotes_customer_accept, quotes_customer_read, quotes_staff_all, roles_admin_all, roles_self_read, rs_customer_read, rs_staff_all; triggers: on_auth_user_created, t_customers_updated, t_invoices_updated, t_jobs_updated, t_leads_updated, t_profiles_updated, t_quotes_updated; types: app_role, invoice_status, job_status, lead_stage, message_template_key, photo_kind, portal_stage, quote_status, service_category; indexes: on",
+      "objects": {
+        "create_tables": [
+          "customers",
+          "inspiration_requests",
+          "invoices",
+          "job_documents",
+          "job_photos",
+          "jobs",
+          "leads",
+          "maintenance_records",
+          "message_templates",
+          "messages",
+          "pricing_templates",
+          "profiles",
+          "quote_line_items",
+          "quotes",
+          "recurring_schedules",
+          "user_roles"
+        ],
+        "alter_tables": [
+          "customers",
+          "inspiration_requests",
+          "invoices",
+          "job_documents",
+          "job_photos",
+          "jobs",
+          "leads",
+          "maintenance_records",
+          "message_templates",
+          "messages",
+          "pricing_templates",
+          "profiles",
+          "quote_line_items",
+          "quotes",
+          "recurring_schedules",
+          "user_roles"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "handle_new_user",
+          "has_role",
+          "is_staff",
+          "set_updated_at"
+        ],
+        "policies": [
+          "av_read",
+          "av_self_update",
+          "av_self_write",
+          "customers_self_read",
+          "customers_staff_all",
+          "docs_customer_read",
+          "docs_staff_all",
+          "invoices_customer_read",
+          "invoices_staff_all",
+          "ir_customer_insert",
+          "ir_customer_read",
+          "ir_staff_all",
+          "iu_customer_rw",
+          "iu_staff_all",
+          "jd_customer_read",
+          "jd_staff_all",
+          "jobs_customer_read",
+          "jobs_staff_all",
+          "jp_read_public",
+          "jp_staff_delete",
+          "jp_staff_update",
+          "jp_staff_write",
+          "leads_staff_all",
+          "mr_customer_read",
+          "mr_staff_all",
+          "msg_customer_insert",
+          "msg_customer_read",
+          "msg_staff_all",
+          "mt_read",
+          "mt_staff_write",
+          "photos_customer_read",
+          "photos_staff_all",
+          "pricing_read",
+          "pricing_staff_write",
+          "profiles_self_read",
+          "profiles_self_update",
+          "profiles_staff_all",
+          "qli_customer_read",
+          "qli_staff_all",
+          "quotes_customer_accept",
+          "quotes_customer_read",
+          "quotes_staff_all",
+          "roles_admin_all",
+          "roles_self_read",
+          "rs_customer_read",
+          "rs_staff_all"
+        ],
+        "triggers": [
+          "on_auth_user_created",
+          "t_customers_updated",
+          "t_invoices_updated",
+          "t_jobs_updated",
+          "t_leads_updated",
+          "t_profiles_updated",
+          "t_quotes_updated"
+        ],
+        "types": [
+          "app_role",
+          "invoice_status",
+          "job_status",
+          "lead_stage",
+          "message_template_key",
+          "photo_kind",
+          "portal_stage",
+          "quote_status",
+          "service_category"
+        ],
+        "indexes": [
+          "on"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260508221406_abc06924-d0d7-400f-a7ce-10b0febd3264.sql",
+        "Git blob: fe4e8801bfac2a77425dcb0846b1f779451ee469"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0002",
+      "path": "supabase/migrations/20260508221450_957cd2d9-f9a7-4121-885f-1d5674158e43.sql",
+      "git_blob_sha": "b2e5310457c91ceab5b81ccdb7fa4d0a3bfcf089",
+      "timestamp": "2026-05-08T22:14:50Z",
+      "purpose": "functions: set_updated_at; policies: av_read, jp_read_public",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "set_updated_at"
+        ],
+        "policies": [
+          "av_read",
+          "jp_read_public"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260508221450_957cd2d9-f9a7-4121-885f-1d5674158e43.sql",
+        "Git blob: b2e5310457c91ceab5b81ccdb7fa4d0a3bfcf089"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0003",
+      "path": "supabase/migrations/20260509191308_df4c23a3-597b-4ff5-a6e4-7ba6b21eaab8.sql",
+      "git_blob_sha": "201fc088a91201c9f685eacc473f8a7950659909",
+      "timestamp": "2026-05-09T19:13:08Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260509191308_df4c23a3-597b-4ff5-a6e4-7ba6b21eaab8.sql",
+        "Git blob: 201fc088a91201c9f685eacc473f8a7950659909"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0004",
+      "path": "supabase/migrations/20260509203316_26012ee0-5003-43f6-8f31-2804d5882669.sql",
+      "git_blob_sha": "f6bdcf498b66166b7112ac14a64c5a2b941e4377",
+      "timestamp": "2026-05-09T20:33:16Z",
+      "purpose": "create tables: line_item_comments, quote_actions, quote_versions; alter tables: line_item_comments, quote_actions, quote_line_items, quote_versions; policies: lic_customer_insert, lic_customer_read, lic_staff_all, qa_customer_insert, qa_customer_read, qa_staff_all, qv_customer_read, qv_staff_all; types: quote_action_type; indexes: lic_line_item_idx, lic_quote_idx, quote_actions_quote_id_idx, quote_versions_quote_id_idx",
+      "objects": {
+        "create_tables": [
+          "line_item_comments",
+          "quote_actions",
+          "quote_versions"
+        ],
+        "alter_tables": [
+          "line_item_comments",
+          "quote_actions",
+          "quote_line_items",
+          "quote_versions"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "lic_customer_insert",
+          "lic_customer_read",
+          "lic_staff_all",
+          "qa_customer_insert",
+          "qa_customer_read",
+          "qa_staff_all",
+          "qv_customer_read",
+          "qv_staff_all"
+        ],
+        "triggers": [],
+        "types": [
+          "quote_action_type"
+        ],
+        "indexes": [
+          "lic_line_item_idx",
+          "lic_quote_idx",
+          "quote_actions_quote_id_idx",
+          "quote_versions_quote_id_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260509203316_26012ee0-5003-43f6-8f31-2804d5882669.sql",
+        "Git blob: f6bdcf498b66166b7112ac14a64c5a2b941e4377"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0005",
+      "path": "supabase/migrations/20260606115623_a5269679-5e33-4c38-aa9c-aa2ae792c1e2.sql",
+      "git_blob_sha": "b537bca0b62d68f466cdfb416988d10164ebe0b0",
+      "timestamp": "2026-06-06T11:56:23Z",
+      "purpose": "create tables: document_uploads, job_costs, material_catalog, receipt_items; alter tables: document_uploads, job_costs, material_catalog, receipt_items; policies: du_staff_all, jc_staff_all, mc_staff_all, ri_staff_all; triggers: trg_du_updated, trg_jc_updated, trg_mc_updated; types: intake_doc_kind, intake_status; indexes: idx_du_customer, idx_du_job, idx_du_status, idx_ri_catalog, idx_ri_doc, idx_ri_job",
+      "objects": {
+        "create_tables": [
+          "document_uploads",
+          "job_costs",
+          "material_catalog",
+          "receipt_items"
+        ],
+        "alter_tables": [
+          "document_uploads",
+          "job_costs",
+          "material_catalog",
+          "receipt_items"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "du_staff_all",
+          "jc_staff_all",
+          "mc_staff_all",
+          "ri_staff_all"
+        ],
+        "triggers": [
+          "trg_du_updated",
+          "trg_jc_updated",
+          "trg_mc_updated"
+        ],
+        "types": [
+          "intake_doc_kind",
+          "intake_status"
+        ],
+        "indexes": [
+          "idx_du_customer",
+          "idx_du_job",
+          "idx_du_status",
+          "idx_ri_catalog",
+          "idx_ri_doc",
+          "idx_ri_job"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260606115623_a5269679-5e33-4c38-aa9c-aa2ae792c1e2.sql",
+        "Git blob: b537bca0b62d68f466cdfb416988d10164ebe0b0"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0006",
+      "path": "supabase/migrations/20260606115652_878885fe-7bff-4cb5-ba18-0ad51ec6fe89.sql",
+      "git_blob_sha": "d7a46d5db84919ecad75ec2e99fdca16f0911b7d",
+      "timestamp": "2026-06-06T11:56:52Z",
+      "purpose": "policies: intake_staff_delete, intake_staff_insert, intake_staff_read, intake_staff_update",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "intake_staff_delete",
+          "intake_staff_insert",
+          "intake_staff_read",
+          "intake_staff_update"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260606115652_878885fe-7bff-4cb5-ba18-0ad51ec6fe89.sql",
+        "Git blob: d7a46d5db84919ecad75ec2e99fdca16f0911b7d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0007",
+      "path": "supabase/migrations/20260609203519_0d1d762d-a629-4e7a-8e4f-24f2f6ba9d47.sql",
+      "git_blob_sha": "1f63e00aba51e881857c42116c02372af9199171",
+      "timestamp": "2026-06-09T20:35:19Z",
+      "purpose": "create tables: suppliers; alter tables: document_uploads, material_catalog, receipt_items, suppliers; policies: staff can manage suppliers; triggers: trg_suppliers_updated_at; indexes: idx_document_uploads_supplier_id, idx_material_catalog_last_supplier_id, idx_receipt_items_supplier_id",
+      "objects": {
+        "create_tables": [
+          "suppliers"
+        ],
+        "alter_tables": [
+          "document_uploads",
+          "material_catalog",
+          "receipt_items",
+          "suppliers"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff can manage suppliers"
+        ],
+        "triggers": [
+          "trg_suppliers_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "idx_document_uploads_supplier_id",
+          "idx_material_catalog_last_supplier_id",
+          "idx_receipt_items_supplier_id"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260609203519_0d1d762d-a629-4e7a-8e4f-24f2f6ba9d47.sql",
+        "Git blob: 1f63e00aba51e881857c42116c02372af9199171"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0008",
+      "path": "supabase/migrations/20260609204010_4fbe3e80-7eee-48e6-87cb-5aaa55836021.sql",
+      "git_blob_sha": "1d218d3d733892725374d4f59e7f93b9d1bbde01",
+      "timestamp": "2026-06-09T20:40:10Z",
+      "purpose": "create tables: system_events; alter tables: system_events; policies: staff can read system events; indexes: idx_system_events_cell, idx_system_events_name, idx_system_events_occurred_at, idx_system_events_pillar",
+      "objects": {
+        "create_tables": [
+          "system_events"
+        ],
+        "alter_tables": [
+          "system_events"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff can read system events"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "idx_system_events_cell",
+          "idx_system_events_name",
+          "idx_system_events_occurred_at",
+          "idx_system_events_pillar"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260609204010_4fbe3e80-7eee-48e6-87cb-5aaa55836021.sql",
+        "Git blob: 1d218d3d733892725374d4f59e7f93b9d1bbde01"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0009",
+      "path": "supabase/migrations/20260622113318_aecf993f-dc7f-4e9e-b380-c2224982c7f5.sql",
+      "git_blob_sha": "471a71b1caf4f92183476c546c2f4b40e4a500a1",
+      "timestamp": "2026-06-22T11:33:18Z",
+      "purpose": "create tables: customer_properties, properties, property_components; alter tables: customer_properties, document_uploads, invoices, jobs, leads, properties, property_components, quotes; functions: normalize_address, resolve_or_create_property; policies: authenticated can delete customer_properties, authenticated can delete properties, authenticated can delete property_components, authenticated can insert customer_properties, authenticated can insert properties, authenticated can insert property_components, authenticated can update customer_properties, authenticated can update properties, authenticated can update property_components, authenticated can view customer_properties, authenticated can view properties, authenticated can view property_components; triggers: customer_properties_set_updated_at, properties_set_updated_at, property_components_set_updated_at; indexes: customer_properties_customer_idx, customer_properties_property_idx, customer_properties_unique_active, document_uploads_property_idx, invoices_property_idx, jobs_property_idx, leads_property_idx, properties_address_hash_uniq, properties_postcode_idx, properties_suburb_idx, property_components_property_idx, quotes_property_idx",
+      "objects": {
+        "create_tables": [
+          "customer_properties",
+          "properties",
+          "property_components"
+        ],
+        "alter_tables": [
+          "customer_properties",
+          "document_uploads",
+          "invoices",
+          "jobs",
+          "leads",
+          "properties",
+          "property_components",
+          "quotes"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "normalize_address",
+          "resolve_or_create_property"
+        ],
+        "policies": [
+          "authenticated can delete customer_properties",
+          "authenticated can delete properties",
+          "authenticated can delete property_components",
+          "authenticated can insert customer_properties",
+          "authenticated can insert properties",
+          "authenticated can insert property_components",
+          "authenticated can update customer_properties",
+          "authenticated can update properties",
+          "authenticated can update property_components",
+          "authenticated can view customer_properties",
+          "authenticated can view properties",
+          "authenticated can view property_components"
+        ],
+        "triggers": [
+          "customer_properties_set_updated_at",
+          "properties_set_updated_at",
+          "property_components_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "customer_properties_customer_idx",
+          "customer_properties_property_idx",
+          "customer_properties_unique_active",
+          "document_uploads_property_idx",
+          "invoices_property_idx",
+          "jobs_property_idx",
+          "leads_property_idx",
+          "properties_address_hash_uniq",
+          "properties_postcode_idx",
+          "properties_suburb_idx",
+          "property_components_property_idx",
+          "quotes_property_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260622113318_aecf993f-dc7f-4e9e-b380-c2224982c7f5.sql",
+        "Git blob: 471a71b1caf4f92183476c546c2f4b40e4a500a1"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0010",
+      "path": "supabase/migrations/20260623104226_eb24a40a-1d9d-46ff-b90c-2c0b5a0c1bdb.sql",
+      "git_blob_sha": "f03d6fbcd23aa853a990011c2a639d43e39dfc53",
+      "timestamp": "2026-06-23T10:42:26Z",
+      "purpose": "create tables: property_assets; alter tables: property_assets; functions: resolve_or_create_property, resolve_or_create_property_ex; policies: authenticated can delete property_assets, authenticated can insert property_assets, authenticated can update property_assets, authenticated can view property_assets; triggers: property_assets_set_updated_at; indexes: property_assets_category_idx, property_assets_property_idx",
+      "objects": {
+        "create_tables": [
+          "property_assets"
+        ],
+        "alter_tables": [
+          "property_assets"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "resolve_or_create_property",
+          "resolve_or_create_property_ex"
+        ],
+        "policies": [
+          "authenticated can delete property_assets",
+          "authenticated can insert property_assets",
+          "authenticated can update property_assets",
+          "authenticated can view property_assets"
+        ],
+        "triggers": [
+          "property_assets_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "property_assets_category_idx",
+          "property_assets_property_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260623104226_eb24a40a-1d9d-46ff-b90c-2c0b5a0c1bdb.sql",
+        "Git blob: f03d6fbcd23aa853a990011c2a639d43e39dfc53"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0011",
+      "path": "supabase/migrations/20260624214449_d350ee4a-3cf0-486c-911c-b76bb7d9b638.sql",
+      "git_blob_sha": "337c731594ac3fbb8856177d9d5f30b8b59f0f51",
+      "timestamp": "2026-06-24T21:44:49Z",
+      "purpose": "create tables: communication_links, communication_sync_state, communications; alter tables: communication_links, communication_sync_state, communications; functions: normalize_phone, touch_comm_sync_updated_at; policies: comm_customer_read, comm_links_staff_all, comm_staff_all, comm_sync_staff_all; triggers: trg_comm_sync_touch; types: comm_channel, comm_direction; indexes: comm_links_target_idx, communications_channel_idx, communications_customer_idx, communications_handle_idx, communications_property_idx",
+      "objects": {
+        "create_tables": [
+          "communication_links",
+          "communication_sync_state",
+          "communications"
+        ],
+        "alter_tables": [
+          "communication_links",
+          "communication_sync_state",
+          "communications"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "normalize_phone",
+          "touch_comm_sync_updated_at"
+        ],
+        "policies": [
+          "comm_customer_read",
+          "comm_links_staff_all",
+          "comm_staff_all",
+          "comm_sync_staff_all"
+        ],
+        "triggers": [
+          "trg_comm_sync_touch"
+        ],
+        "types": [
+          "comm_channel",
+          "comm_direction"
+        ],
+        "indexes": [
+          "comm_links_target_idx",
+          "communications_channel_idx",
+          "communications_customer_idx",
+          "communications_handle_idx",
+          "communications_property_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260624214449_d350ee4a-3cf0-486c-911c-b76bb7d9b638.sql",
+        "Git blob: 337c731594ac3fbb8856177d9d5f30b8b59f0f51"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0012",
+      "path": "supabase/migrations/20260624214834_a08ed9a5-7396-4e7b-b109-be5b2564e1c2.sql",
+      "git_blob_sha": "c3afbe992a2ef438480293ff31762fe2af0cf424",
+      "timestamp": "2026-06-24T21:48:34Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260624214834_a08ed9a5-7396-4e7b-b109-be5b2564e1c2.sql",
+        "Git blob: c3afbe992a2ef438480293ff31762fe2af0cf424"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0013",
+      "path": "supabase/migrations/20260625201701_58000268-d8bc-405a-be6e-eca82e786a6d.sql",
+      "git_blob_sha": "b0d6e6fca99d09be4a24e15109c8e7b5901076cc",
+      "timestamp": "2026-06-25T20:17:01Z",
+      "purpose": "alter tables: system_events; functions: transfer_property_primary; indexes: system_events_dedup_key_uniq, system_events_name_occurred_idx, system_events_pillar_occurred_idx",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "system_events"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "transfer_property_primary"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "system_events_dedup_key_uniq",
+          "system_events_name_occurred_idx",
+          "system_events_pillar_occurred_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260625201701_58000268-d8bc-405a-be6e-eca82e786a6d.sql",
+        "Git blob: b0d6e6fca99d09be4a24e15109c8e7b5901076cc"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0014",
+      "path": "supabase/migrations/20260703083304_aba8ef6b-a4d8-4c4c-b868-126be8512df0.sql",
+      "git_blob_sha": "a7009fc38b864d35fb4ce22dcf573f071cf8f725",
+      "timestamp": "2026-07-03T08:33:04Z",
+      "purpose": "create tables: assemblies, assembly_items, entity_tags, equipment, labour_tasks, migration_batches, migration_entity_map, quote_module_items, quote_modules, safety_notes, sops, tags, warranty_tiers; alter tables: assemblies, assembly_items, entity_tags, equipment, labour_tasks, material_catalog, message_templates, migration_batches, migration_entity_map, pricing_templates, quote_line_items, quote_module_items, quote_modules, safety_notes, sops, suppliers, tags, warranty_tiers; functions: emit_library_event, emit_migration_map_event; policies: staff manage assemblies, staff manage assembly_items, staff manage entity_tags, staff manage equipment, staff manage labour_tasks, staff manage migration_batches, staff manage migration_entity_map, staff manage quote_module_items, staff manage quote_modules, staff manage safety_notes, staff manage sops, staff manage tags, staff manage warranty_tiers; triggers: trg_assemblies_event, trg_assemblies_updated_at, trg_equipment_event, trg_equipment_updated_at, trg_labour_tasks_event, trg_labour_tasks_updated_at, trg_material_catalog_event, trg_migration_batches_updated_at, trg_migration_entity_map_event, trg_quote_modules_event, trg_quote_modules_updated_at, trg_safety_notes_event, trg_safety_notes_updated_at, trg_sops_event, trg_sops_updated_at, trg_suppliers_event, trg_warranty_tiers_event, trg_warranty_tiers_updated_at; indexes: assembly_items_assembly_idx, entity_tags_entity_idx, migration_entity_map_batch_idx, quote_module_items_mod_idx",
+      "objects": {
+        "create_tables": [
+          "assemblies",
+          "assembly_items",
+          "entity_tags",
+          "equipment",
+          "labour_tasks",
+          "migration_batches",
+          "migration_entity_map",
+          "quote_module_items",
+          "quote_modules",
+          "safety_notes",
+          "sops",
+          "tags",
+          "warranty_tiers"
+        ],
+        "alter_tables": [
+          "assemblies",
+          "assembly_items",
+          "entity_tags",
+          "equipment",
+          "labour_tasks",
+          "material_catalog",
+          "message_templates",
+          "migration_batches",
+          "migration_entity_map",
+          "pricing_templates",
+          "quote_line_items",
+          "quote_module_items",
+          "quote_modules",
+          "safety_notes",
+          "sops",
+          "suppliers",
+          "tags",
+          "warranty_tiers"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "emit_library_event",
+          "emit_migration_map_event"
+        ],
+        "policies": [
+          "staff manage assemblies",
+          "staff manage assembly_items",
+          "staff manage entity_tags",
+          "staff manage equipment",
+          "staff manage labour_tasks",
+          "staff manage migration_batches",
+          "staff manage migration_entity_map",
+          "staff manage quote_module_items",
+          "staff manage quote_modules",
+          "staff manage safety_notes",
+          "staff manage sops",
+          "staff manage tags",
+          "staff manage warranty_tiers"
+        ],
+        "triggers": [
+          "trg_assemblies_event",
+          "trg_assemblies_updated_at",
+          "trg_equipment_event",
+          "trg_equipment_updated_at",
+          "trg_labour_tasks_event",
+          "trg_labour_tasks_updated_at",
+          "trg_material_catalog_event",
+          "trg_migration_batches_updated_at",
+          "trg_migration_entity_map_event",
+          "trg_quote_modules_event",
+          "trg_quote_modules_updated_at",
+          "trg_safety_notes_event",
+          "trg_safety_notes_updated_at",
+          "trg_sops_event",
+          "trg_sops_updated_at",
+          "trg_suppliers_event",
+          "trg_warranty_tiers_event",
+          "trg_warranty_tiers_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "assembly_items_assembly_idx",
+          "entity_tags_entity_idx",
+          "migration_entity_map_batch_idx",
+          "quote_module_items_mod_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703083304_aba8ef6b-a4d8-4c4c-b868-126be8512df0.sql",
+        "Git blob: a7009fc38b864d35fb4ce22dcf573f071cf8f725"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0015",
+      "path": "supabase/migrations/20260703083330_fd3615a9-92d6-426d-ba95-862c5b4f95a5.sql",
+      "git_blob_sha": "2e947dce44f60c8211a3561f9c0daee763d48934",
+      "timestamp": "2026-07-03T08:33:30Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703083330_fd3615a9-92d6-426d-ba95-862c5b4f95a5.sql",
+        "Git blob: 2e947dce44f60c8211a3561f9c0daee763d48934"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0016",
+      "path": "supabase/migrations/20260703164806_7f211676-66dc-4942-83c5-7bdc5d39bba6.sql",
+      "git_blob_sha": "0bf7dda7f7d1816303cdd5218fdd151a46a3076f",
+      "timestamp": "2026-07-03T16:48:06Z",
+      "purpose": "create tables: cost_history, entity_attributes, entity_relationships; alter tables: cost_history, entity_attributes, entity_relationships; functions: emit_attribute_event, emit_cost_event, emit_relationship_event; policies: staff close costs, staff delete attrs, staff delete edges, staff read attrs, staff read costs, staff read edges, staff update attrs, staff update edges, staff write attrs, staff write costs, staff write edges; triggers: cost_history_event, entity_attributes_event, entity_attributes_touch, entity_relationships_event, entity_relationships_touch; indexes: cost_history_current_idx, cost_history_entity_idx, cost_history_supplier_idx, entity_attributes_current_uniq, entity_attributes_entity_idx, entity_attributes_key_idx, entity_attributes_value_gin, entity_relationships_from_idx, entity_relationships_metadata_gin, entity_relationships_relation_idx, entity_relationships_to_idx, entity_relationships_uniq",
+      "objects": {
+        "create_tables": [
+          "cost_history",
+          "entity_attributes",
+          "entity_relationships"
+        ],
+        "alter_tables": [
+          "cost_history",
+          "entity_attributes",
+          "entity_relationships"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "emit_attribute_event",
+          "emit_cost_event",
+          "emit_relationship_event"
+        ],
+        "policies": [
+          "staff close costs",
+          "staff delete attrs",
+          "staff delete edges",
+          "staff read attrs",
+          "staff read costs",
+          "staff read edges",
+          "staff update attrs",
+          "staff update edges",
+          "staff write attrs",
+          "staff write costs",
+          "staff write edges"
+        ],
+        "triggers": [
+          "cost_history_event",
+          "entity_attributes_event",
+          "entity_attributes_touch",
+          "entity_relationships_event",
+          "entity_relationships_touch"
+        ],
+        "types": [],
+        "indexes": [
+          "cost_history_current_idx",
+          "cost_history_entity_idx",
+          "cost_history_supplier_idx",
+          "entity_attributes_current_uniq",
+          "entity_attributes_entity_idx",
+          "entity_attributes_key_idx",
+          "entity_attributes_value_gin",
+          "entity_relationships_from_idx",
+          "entity_relationships_metadata_gin",
+          "entity_relationships_relation_idx",
+          "entity_relationships_to_idx",
+          "entity_relationships_uniq"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703164806_7f211676-66dc-4942-83c5-7bdc5d39bba6.sql",
+        "Git blob: 0bf7dda7f7d1816303cdd5218fdd151a46a3076f"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0017",
+      "path": "supabase/migrations/20260703164837_2e27ee5d-c221-4558-ae68-fee40fa0b69d.sql",
+      "git_blob_sha": "22d4f6880279ecf46372ebcc0631231f0bb0e219",
+      "timestamp": "2026-07-03T16:48:37Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703164837_2e27ee5d-c221-4558-ae68-fee40fa0b69d.sql",
+        "Git blob: 22d4f6880279ecf46372ebcc0631231f0bb0e219"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0018",
+      "path": "supabase/migrations/20260703165547_0b1f5fd5-6d80-4f36-9117-c604073671a2.sql",
+      "git_blob_sha": "f41877f26bd5948d7fcef3dbb3b4a17524b3daa3",
+      "timestamp": "2026-07-03T16:55:47Z",
+      "purpose": "functions: snapshot_cost_change; triggers: assemblies_cost_snapshot, equipment_cost_snapshot, labour_tasks_cost_snapshot, material_catalog_cost_snapshot",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "snapshot_cost_change"
+        ],
+        "policies": [],
+        "triggers": [
+          "assemblies_cost_snapshot",
+          "equipment_cost_snapshot",
+          "labour_tasks_cost_snapshot",
+          "material_catalog_cost_snapshot"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703165547_0b1f5fd5-6d80-4f36-9117-c604073671a2.sql",
+        "Git blob: f41877f26bd5948d7fcef3dbb3b4a17524b3daa3"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0019",
+      "path": "supabase/migrations/20260703165646_28ad736d-c420-446d-bdf4-0b37e2a9de16.sql",
+      "git_blob_sha": "285186aadd50d6d0f0c78b438b22b0068cb74112",
+      "timestamp": "2026-07-03T16:56:46Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703165646_28ad736d-c420-446d-bdf4-0b37e2a9de16.sql",
+        "Git blob: 285186aadd50d6d0f0c78b438b22b0068cb74112"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0020",
+      "path": "supabase/migrations/20260703184033_5932af9b-98cc-4211-b273-402c56d436a3.sql",
+      "git_blob_sha": "eb537a947c464add31baa039bd9c74b9d3453dda",
+      "timestamp": "2026-07-03T18:40:33Z",
+      "purpose": "create tables: entity_attachments, entity_notes; alter tables: entity_attachments, entity_notes; functions: emit_entity_attachment_event, emit_entity_note_event; policies: staff manage entity_attachments, staff manage entity_notes; triggers: entity_attachments_emit, entity_attachments_updated_at, entity_notes_emit, entity_notes_updated_at; indexes: entity_attachments_entity_idx, entity_notes_entity_idx",
+      "objects": {
+        "create_tables": [
+          "entity_attachments",
+          "entity_notes"
+        ],
+        "alter_tables": [
+          "entity_attachments",
+          "entity_notes"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "emit_entity_attachment_event",
+          "emit_entity_note_event"
+        ],
+        "policies": [
+          "staff manage entity_attachments",
+          "staff manage entity_notes"
+        ],
+        "triggers": [
+          "entity_attachments_emit",
+          "entity_attachments_updated_at",
+          "entity_notes_emit",
+          "entity_notes_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "entity_attachments_entity_idx",
+          "entity_notes_entity_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703184033_5932af9b-98cc-4211-b273-402c56d436a3.sql",
+        "Git blob: eb537a947c464add31baa039bd9c74b9d3453dda"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0021",
+      "path": "supabase/migrations/20260703184114_e64d0a9d-c420-4b4c-9653-0437acb4fee5.sql",
+      "git_blob_sha": "ba8a568019e15eba35ad19436b62bc2af28837bf",
+      "timestamp": "2026-07-03T18:41:14Z",
+      "purpose": "policies: staff delete entity-attachments, staff read entity-attachments, staff update entity-attachments, staff write entity-attachments",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff delete entity-attachments",
+          "staff read entity-attachments",
+          "staff update entity-attachments",
+          "staff write entity-attachments"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703184114_e64d0a9d-c420-4b4c-9653-0437acb4fee5.sql",
+        "Git blob: ba8a568019e15eba35ad19436b62bc2af28837bf"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0022",
+      "path": "supabase/migrations/20260703195507_607887e6-2584-4172-afd2-16d0f0054912.sql",
+      "git_blob_sha": "e77d356659f5a3e38135c5f8fd57cc10ba4b4f42",
+      "timestamp": "2026-07-03T19:55:07Z",
+      "purpose": "alter tables: customers; functions: merge_customers; indexes: customers_archived_at_idx, customers_merged_into_idx",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "customers"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "merge_customers"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "customers_archived_at_idx",
+          "customers_merged_into_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260703195507_607887e6-2584-4172-afd2-16d0f0054912.sql",
+        "Git blob: e77d356659f5a3e38135c5f8fd57cc10ba4b4f42"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0023",
+      "path": "supabase/migrations/20260704085622_9c94c09f-19f4-4c2a-9651-5aba5d217256.sql",
+      "git_blob_sha": "f13c42970c892e4da01e596b079b03511a8cd1dd",
+      "timestamp": "2026-07-04T08:56:22Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704085622_9c94c09f-19f4-4c2a-9651-5aba5d217256.sql",
+        "Git blob: f13c42970c892e4da01e596b079b03511a8cd1dd"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0024",
+      "path": "supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql",
+      "git_blob_sha": "40ce4c57041462d4fbd7fa213db771f0dae3c855",
+      "timestamp": "2026-07-04T08:57:29Z",
+      "purpose": "create tables: approval_requests, permission_checks, permissions, role_permissions, roles; alter tables: approval_requests, permission_checks, permissions, role_permissions, roles, user_roles; functions: has_permission; policies: approvals insert by staff, approvals update owner_admin, approvals visible requester or admin, permission_checks insert by staff, permission_checks readable owner_admin, permissions managed by owner_admin, permissions readable by staff, role_permissions managed by owner_admin, role_permissions readable by staff, roles managed by owner_admin, roles readable by staff; triggers: trg_permissions_updated_at, trg_role_permissions_updated_at, trg_roles_updated_at, trg_user_roles_updated_at",
+      "objects": {
+        "create_tables": [
+          "approval_requests",
+          "permission_checks",
+          "permissions",
+          "role_permissions",
+          "roles"
+        ],
+        "alter_tables": [
+          "approval_requests",
+          "permission_checks",
+          "permissions",
+          "role_permissions",
+          "roles",
+          "user_roles"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "has_permission"
+        ],
+        "policies": [
+          "approvals insert by staff",
+          "approvals update owner_admin",
+          "approvals visible requester or admin",
+          "permission_checks insert by staff",
+          "permission_checks readable owner_admin",
+          "permissions managed by owner_admin",
+          "permissions readable by staff",
+          "role_permissions managed by owner_admin",
+          "role_permissions readable by staff",
+          "roles managed by owner_admin",
+          "roles readable by staff"
+        ],
+        "triggers": [
+          "trg_permissions_updated_at",
+          "trg_role_permissions_updated_at",
+          "trg_roles_updated_at",
+          "trg_user_roles_updated_at"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql",
+        "Git blob: 40ce4c57041462d4fbd7fa213db771f0dae3c855"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0025",
+      "path": "supabase/migrations/20260704115549_dbd5734f-ab21-4c08-b029-a2ab542f2c2f.sql",
+      "git_blob_sha": "fcaba70b230379074d6096e70394640aea0d6d40",
+      "timestamp": "2026-07-04T11:55:49Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704115549_dbd5734f-ab21-4c08-b029-a2ab542f2c2f.sql",
+        "Git blob: fcaba70b230379074d6096e70394640aea0d6d40"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0026",
+      "path": "supabase/migrations/20260704184818_b1d53e1c-8e32-4f42-a4e7-6adbf823871b.sql",
+      "git_blob_sha": "6b898e2896339da0ff4b7a5ba4d6aa255e934742",
+      "timestamp": "2026-07-04T18:48:18Z",
+      "purpose": "create tables: module_option_groups, module_options, quote_module_instances, quote_module_option_selections; alter tables: module_option_groups, module_options, quote_module_instances, quote_module_option_selections; policies: customers change selections, customers read groups for their quote modules, customers read instances, customers read options for their quote modules, customers read selections, staff manage module_option_groups, staff manage module_options, staff manage quote_module_instances, staff manage quote_module_option_selections; triggers: trg_mo_event, trg_mo_updated_at, trg_mog_event, trg_mog_updated_at, trg_qmi_event, trg_qmi_updated_at, trg_qmos_event, trg_qmos_updated_at; indexes: module_option_groups_module_idx, module_option_groups_parent_idx, module_options_assembly_idx, module_options_group_idx, qmi_module_idx, qmi_quote_idx, qmos_group_idx, qmos_instance_idx, qmos_option_idx",
+      "objects": {
+        "create_tables": [
+          "module_option_groups",
+          "module_options",
+          "quote_module_instances",
+          "quote_module_option_selections"
+        ],
+        "alter_tables": [
+          "module_option_groups",
+          "module_options",
+          "quote_module_instances",
+          "quote_module_option_selections"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "customers change selections",
+          "customers read groups for their quote modules",
+          "customers read instances",
+          "customers read options for their quote modules",
+          "customers read selections",
+          "staff manage module_option_groups",
+          "staff manage module_options",
+          "staff manage quote_module_instances",
+          "staff manage quote_module_option_selections"
+        ],
+        "triggers": [
+          "trg_mo_event",
+          "trg_mo_updated_at",
+          "trg_mog_event",
+          "trg_mog_updated_at",
+          "trg_qmi_event",
+          "trg_qmi_updated_at",
+          "trg_qmos_event",
+          "trg_qmos_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "module_option_groups_module_idx",
+          "module_option_groups_parent_idx",
+          "module_options_assembly_idx",
+          "module_options_group_idx",
+          "qmi_module_idx",
+          "qmi_quote_idx",
+          "qmos_group_idx",
+          "qmos_instance_idx",
+          "qmos_option_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704184818_b1d53e1c-8e32-4f42-a4e7-6adbf823871b.sql",
+        "Git blob: 6b898e2896339da0ff4b7a5ba4d6aa255e934742"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0027",
+      "path": "supabase/migrations/20260704201253_41bcacb5-dab6-4ae3-85b2-b2c837ea2466.sql",
+      "git_blob_sha": "4d8877ff05509b0555d28b8e64002dd345776125",
+      "timestamp": "2026-07-04T20:12:53Z",
+      "purpose": "create tables: portal_otp_challenges, quote_snapshots; alter tables: module_options, portal_otp_challenges, quote_line_items, quote_snapshots, quotes; functions: enforce_quote_lock, portal_accept_quote, portal_decline_quote, portal_get_quote, portal_issue_otp, portal_publish_quote, portal_request_changes, portal_update_selection; policies: staff read snapshots; triggers: trg_lock_qmi, trg_lock_qmos; indexes: idx_portal_otp_quote_email, idx_quote_line_items_source_instance, idx_quote_snapshots_quote, idx_quotes_public_token, idx_quotes_revision_of",
+      "objects": {
+        "create_tables": [
+          "portal_otp_challenges",
+          "quote_snapshots"
+        ],
+        "alter_tables": [
+          "module_options",
+          "portal_otp_challenges",
+          "quote_line_items",
+          "quote_snapshots",
+          "quotes"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "enforce_quote_lock",
+          "portal_accept_quote",
+          "portal_decline_quote",
+          "portal_get_quote",
+          "portal_issue_otp",
+          "portal_publish_quote",
+          "portal_request_changes",
+          "portal_update_selection"
+        ],
+        "policies": [
+          "staff read snapshots"
+        ],
+        "triggers": [
+          "trg_lock_qmi",
+          "trg_lock_qmos"
+        ],
+        "types": [],
+        "indexes": [
+          "idx_portal_otp_quote_email",
+          "idx_quote_line_items_source_instance",
+          "idx_quote_snapshots_quote",
+          "idx_quotes_public_token",
+          "idx_quotes_revision_of"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704201253_41bcacb5-dab6-4ae3-85b2-b2c837ea2466.sql",
+        "Git blob: 4d8877ff05509b0555d28b8e64002dd345776125"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0028",
+      "path": "supabase/migrations/20260704203453_106753a3-c584-4ef7-850c-6e5d0c967a4d.sql",
+      "git_blob_sha": "f1ac4f8380ee142303caee3c398751923cf948f2",
+      "timestamp": "2026-07-04T20:34:53Z",
+      "purpose": "alter tables: customers; functions: portal_customer_documents, portal_customer_get, portal_customer_invoices, portal_customer_jobs, portal_customer_photos, portal_customer_quotes, portal_customer_rotate_token; indexes: customers_public_token_key",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "customers"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "portal_customer_documents",
+          "portal_customer_get",
+          "portal_customer_invoices",
+          "portal_customer_jobs",
+          "portal_customer_photos",
+          "portal_customer_quotes",
+          "portal_customer_rotate_token"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "customers_public_token_key"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704203453_106753a3-c584-4ef7-850c-6e5d0c967a4d.sql",
+        "Git blob: f1ac4f8380ee142303caee3c398751923cf948f2"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0029",
+      "path": "supabase/migrations/20260704220109_84a7fe14-ee20-4739-bae3-8761ff01f9fa.sql",
+      "git_blob_sha": "04ee235bfb3b2c5aa93ca44a4dee44fb1f174325",
+      "timestamp": "2026-07-04T22:01:09Z",
+      "purpose": "functions: portal_customer_get, portal_customer_record_view",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "portal_customer_get",
+          "portal_customer_record_view"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704220109_84a7fe14-ee20-4739-bae3-8761ff01f9fa.sql",
+        "Git blob: 04ee235bfb3b2c5aa93ca44a4dee44fb1f174325"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0030",
+      "path": "supabase/migrations/20260704230149_9188102d-2c06-411c-a663-10a367555581.sql",
+      "git_blob_sha": "a6b8a5608f88e72ad8dfbb68bae1e1608c04231a",
+      "timestamp": "2026-07-04T23:01:49Z",
+      "purpose": "policies: deny all direct access — use portal rpcs, staff can delete customer_properties, staff can delete properties, staff can delete property_assets, staff can delete property_components, staff can insert customer_properties, staff can insert properties, staff can insert property_assets, staff can insert property_components, staff can update customer_properties, staff can update properties, staff can update property_assets, staff can update property_components",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "deny all direct access — use portal rpcs",
+          "staff can delete customer_properties",
+          "staff can delete properties",
+          "staff can delete property_assets",
+          "staff can delete property_components",
+          "staff can insert customer_properties",
+          "staff can insert properties",
+          "staff can insert property_assets",
+          "staff can insert property_components",
+          "staff can update customer_properties",
+          "staff can update properties",
+          "staff can update property_assets",
+          "staff can update property_components"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260704230149_9188102d-2c06-411c-a663-10a367555581.sql",
+        "Git blob: a6b8a5608f88e72ad8dfbb68bae1e1608c04231a"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0031",
+      "path": "supabase/migrations/20260706153331_78ec4474-558e-47e7-b899-a74c08f0fc24.sql",
+      "git_blob_sha": "a878a3dc32327e3f97b8bf51ad629b467fa50bdd",
+      "timestamp": "2026-07-06T15:33:31Z",
+      "purpose": "create tables: registry_definitions, registry_provenance, registry_subscriptions; alter tables: registry_definitions, registry_provenance, registry_subscriptions; policies: admin write registry_definitions, admin write registry_subscriptions, staff insert registry_provenance, staff read registry_definitions, staff read registry_provenance, staff read registry_subscriptions; triggers: trg_registry_definitions_updated, trg_registry_subscriptions_updated; indexes: idx_registry_provenance_entity",
+      "objects": {
+        "create_tables": [
+          "registry_definitions",
+          "registry_provenance",
+          "registry_subscriptions"
+        ],
+        "alter_tables": [
+          "registry_definitions",
+          "registry_provenance",
+          "registry_subscriptions"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admin write registry_definitions",
+          "admin write registry_subscriptions",
+          "staff insert registry_provenance",
+          "staff read registry_definitions",
+          "staff read registry_provenance",
+          "staff read registry_subscriptions"
+        ],
+        "triggers": [
+          "trg_registry_definitions_updated",
+          "trg_registry_subscriptions_updated"
+        ],
+        "types": [],
+        "indexes": [
+          "idx_registry_provenance_entity"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260706153331_78ec4474-558e-47e7-b899-a74c08f0fc24.sql",
+        "Git blob: a878a3dc32327e3f97b8bf51ad629b467fa50bdd"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0032",
+      "path": "supabase/migrations/20260706153406_8de90eff-7a69-43bb-afea-8e01c52e66a9.sql",
+      "git_blob_sha": "e05fd5b2edfcd9d4e179e780c33c637ee887726b",
+      "timestamp": "2026-07-06T15:34:06Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260706153406_8de90eff-7a69-43bb-afea-8e01c52e66a9.sql",
+        "Git blob: e05fd5b2edfcd9d4e179e780c33c637ee887726b"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0033",
+      "path": "supabase/migrations/20260706154606_2cd79e65-9d25-4ba5-b9e8-41aae2e2ab01.sql",
+      "git_blob_sha": "f9e62b364c260f3cf5c05c375af247af98c82eb6",
+      "timestamp": "2026-07-06T15:46:06Z",
+      "purpose": "policies: jp_read_scoped, staff or linked customer can view properties, staff or owning customer can view customer_properties",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "jp_read_scoped",
+          "staff or linked customer can view properties",
+          "staff or owning customer can view customer_properties"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260706154606_2cd79e65-9d25-4ba5-b9e8-41aae2e2ab01.sql",
+        "Git blob: f9e62b364c260f3cf5c05c375af247af98c82eb6"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0034",
+      "path": "supabase/migrations/20260707124121_ff8e5e6f-78b3-46a6-8e1f-f93a4fae51e1.sql",
+      "git_blob_sha": "2916df0512d937b9ab14fa86a57c0401783aef46",
+      "timestamp": "2026-07-07T12:41:21Z",
+      "purpose": "policies: staff or owning customer can view property_assets, staff or owning customer can view property_components",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff or owning customer can view property_assets",
+          "staff or owning customer can view property_components"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260707124121_ff8e5e6f-78b3-46a6-8e1f-f93a4fae51e1.sql",
+        "Git blob: 2916df0512d937b9ab14fa86a57c0401783aef46"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0035",
+      "path": "supabase/migrations/20260708071213_devices_registry_live.sql",
+      "git_blob_sha": "13b7201f22188c27dd4a70f96e451bb2271e2bec",
+      "timestamp": "2026-07-08T07:12:13Z",
+      "purpose": "create tables: devices; alter tables: devices; policies: admin or owner can manage devices, device owner can heartbeat, staff or owner can view devices; triggers: trg_devices_updated; indexes: idx_devices_kind_status, idx_devices_linked_entity, idx_devices_owner",
+      "objects": {
+        "create_tables": [
+          "devices"
+        ],
+        "alter_tables": [
+          "devices"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admin or owner can manage devices",
+          "device owner can heartbeat",
+          "staff or owner can view devices"
+        ],
+        "triggers": [
+          "trg_devices_updated"
+        ],
+        "types": [],
+        "indexes": [
+          "idx_devices_kind_status",
+          "idx_devices_linked_entity",
+          "idx_devices_owner"
+        ]
+      },
+      "doctrine_refs": [
+        "mem://architecture/registry-framework"
+      ],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "corroborated_inference",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260708071213_devices_registry_live.sql",
+        "Git blob: 13b7201f22188c27dd4a70f96e451bb2271e2bec",
+        "Semantic filename plus device-registry SQL corroborate registry intent; original causal decision record remains unlocated."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0036",
+      "path": "supabase/migrations/20260730200644_5f13011a-20bf-4c4c-9c1b-de35087b463d.sql",
+      "git_blob_sha": "55eb9d2ea50842c06ce0cf8494e4a24df2099de3",
+      "timestamp": "2026-07-30T20:06:44Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260730200644_5f13011a-20bf-4c4c-9c1b-de35087b463d.sql",
+        "Git blob: 55eb9d2ea50842c06ce0cf8494e4a24df2099de3"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0037",
+      "path": "supabase/migrations/20260803131300_ba7d1697-d27b-4f7f-8702-a2043579119b.sql",
+      "git_blob_sha": "cd60a4d1ae330649d76c1d16bbb8563bb63c9282",
+      "timestamp": "2026-08-03T13:13:00Z",
+      "purpose": "create tables: research_boundaries, research_capabilities, research_claim_versions, research_claims, research_evidence_links, research_missions, research_model_runs, research_promotion_candidates, research_runs, research_sources, research_unknowns; alter tables: research_boundaries, research_capabilities, research_claim_versions, research_claims, research_evidence_links, research_missions, research_model_runs, research_promotion_candidates, research_runs, research_sources, research_unknowns; functions: research_touch_updated_at; policies: research_boundaries_staff, research_capabilities_staff_read, research_claim_versions_staff, research_claims_staff, research_evidence_links_staff, research_missions_staff, research_model_runs_staff, research_promotion_candidates_staff, research_runs_staff, research_sources_staff, research_unknowns_staff; types: research_epistemic_class, research_provenance_mode, research_review_status, research_run_stage; indexes: idx_research_claims_mission, idx_research_evidence_target, idx_research_sources_mission",
+      "objects": {
+        "create_tables": [
+          "research_boundaries",
+          "research_capabilities",
+          "research_claim_versions",
+          "research_claims",
+          "research_evidence_links",
+          "research_missions",
+          "research_model_runs",
+          "research_promotion_candidates",
+          "research_runs",
+          "research_sources",
+          "research_unknowns"
+        ],
+        "alter_tables": [
+          "research_boundaries",
+          "research_capabilities",
+          "research_claim_versions",
+          "research_claims",
+          "research_evidence_links",
+          "research_missions",
+          "research_model_runs",
+          "research_promotion_candidates",
+          "research_runs",
+          "research_sources",
+          "research_unknowns"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "research_touch_updated_at"
+        ],
+        "policies": [
+          "research_boundaries_staff",
+          "research_capabilities_staff_read",
+          "research_claim_versions_staff",
+          "research_claims_staff",
+          "research_evidence_links_staff",
+          "research_missions_staff",
+          "research_model_runs_staff",
+          "research_promotion_candidates_staff",
+          "research_runs_staff",
+          "research_sources_staff",
+          "research_unknowns_staff"
+        ],
+        "triggers": [],
+        "types": [
+          "research_epistemic_class",
+          "research_provenance_mode",
+          "research_review_status",
+          "research_run_stage"
+        ],
+        "indexes": [
+          "idx_research_claims_mission",
+          "idx_research_evidence_target",
+          "idx_research_sources_mission"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260803131300_ba7d1697-d27b-4f7f-8702-a2043579119b.sql",
+        "Git blob: cd60a4d1ae330649d76c1d16bbb8563bb63c9282"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0038",
+      "path": "supabase/migrations/20260803131423_1d1e3371-3bdf-42a8-ad31-3d660996da98.sql",
+      "git_blob_sha": "0641340674bf2e199b1c08f3a1ec7bdf098567be",
+      "timestamp": "2026-08-03T13:14:23Z",
+      "purpose": "policies: iu_customer_rw, jd_customer_read, research_snapshots_staff",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "iu_customer_rw",
+          "jd_customer_read",
+          "research_snapshots_staff"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260803131423_1d1e3371-3bdf-42a8-ad31-3d660996da98.sql",
+        "Git blob: 0641340674bf2e199b1c08f3a1ec7bdf098567be"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0039",
+      "path": "supabase/migrations/20260803133520_1b5ef509-ce8f-4c99-9997-d4430566e1a3.sql",
+      "git_blob_sha": "7c78eededcaa2bca69b67de04dab05238433af3c",
+      "timestamp": "2026-08-03T13:35:20Z",
+      "purpose": "policies: av_owner_read, customers read own quote snapshots",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "av_owner_read",
+          "customers read own quote snapshots"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260803133520_1b5ef509-ce8f-4c99-9997-d4430566e1a3.sql",
+        "Git blob: 7c78eededcaa2bca69b67de04dab05238433af3c"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0040",
+      "path": "supabase/migrations/20260803134712_c6c7f5dc-a3fc-4651-93e9-62da18675220.sql",
+      "git_blob_sha": "9765528f04cec941de8c967f9aef3dd8ddab29dd",
+      "timestamp": "2026-08-03T13:47:12Z",
+      "purpose": "alter tables: research_sources",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "research_sources"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260803134712_c6c7f5dc-a3fc-4651-93e9-62da18675220.sql",
+        "Git blob: 9765528f04cec941de8c967f9aef3dd8ddab29dd"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0041",
+      "path": "supabase/migrations/20260804174440_ea64f88f-af1a-42dd-a224-6aebfd3b3b62.sql",
+      "git_blob_sha": "c31f3af3f0e290f8fbb08a85fa26e7296962e4fa",
+      "timestamp": "2026-08-04T17:44:40Z",
+      "purpose": "create tables: device_liveness_policies; alter tables: device_liveness_policies; policies: admins manage liveness policies, staff can read liveness policies; triggers: device_liveness_policies_touch",
+      "objects": {
+        "create_tables": [
+          "device_liveness_policies"
+        ],
+        "alter_tables": [
+          "device_liveness_policies"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admins manage liveness policies",
+          "staff can read liveness policies"
+        ],
+        "triggers": [
+          "device_liveness_policies_touch"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260804174440_ea64f88f-af1a-42dd-a224-6aebfd3b3b62.sql",
+        "Git blob: c31f3af3f0e290f8fbb08a85fa26e7296962e4fa"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0042",
+      "path": "supabase/migrations/20260804175541_b42859d8-76d2-4648-9590-82c1cec17331.sql",
+      "git_blob_sha": "981eb6a290b6abe25d0fab0d9dfc75a014b97b92",
+      "timestamp": "2026-08-04T17:55:41Z",
+      "purpose": "create tables: device_alert_rules; alter tables: device_alert_rules; policies: admins manage device alert rules, staff can view device alert rules; triggers: device_alert_rules_set_updated_at; indexes: device_alert_rules_enabled_idx",
+      "objects": {
+        "create_tables": [
+          "device_alert_rules"
+        ],
+        "alter_tables": [
+          "device_alert_rules"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admins manage device alert rules",
+          "staff can view device alert rules"
+        ],
+        "triggers": [
+          "device_alert_rules_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "device_alert_rules_enabled_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260804175541_b42859d8-76d2-4648-9590-82c1cec17331.sql",
+        "Git blob: 981eb6a290b6abe25d0fab0d9dfc75a014b97b92"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0043",
+      "path": "supabase/migrations/20260804180204_db4eb101-6cb0-4f80-b838-2344f16fb18b.sql",
+      "git_blob_sha": "ed89d2815f0a3d4eadcc292b6b59f8ff3886ad4d",
+      "timestamp": "2026-08-04T18:02:04Z",
+      "purpose": "alter tables: system_events",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "system_events"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260804180204_db4eb101-6cb0-4f80-b838-2344f16fb18b.sql",
+        "Git blob: ed89d2815f0a3d4eadcc292b6b59f8ff3886ad4d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0044",
+      "path": "supabase/migrations/20260804222113_8c07b3c9-4e08-4f5d-86ba-c04da83b9368.sql",
+      "git_blob_sha": "39cb3ba69c53fed5f499d7ea302a4e904cda0c8d",
+      "timestamp": "2026-08-04T22:21:13Z",
+      "purpose": "create tables: steward_oath_versions, steward_observation_kinds, steward_observations, steward_standing, steward_thresholds; alter tables: steward_oath_versions, steward_observation_kinds, steward_observations, steward_standing, steward_thresholds; functions: set_updated_at; policies: oath versions managed by admin or owner, oath versions readable by authenticated, observation kinds managed by admin or owner, observation kinds readable by authenticated, observations managed by admin or owner, observations readable by owner or admin, standing managed by admin or owner, standing readable by owner or admin, thresholds managed by admin or owner, thresholds readable by authenticated; triggers: steward_oath_versions_updated_at, steward_observation_kinds_updated_at, steward_standing_updated_at, steward_thresholds_updated_at",
+      "objects": {
+        "create_tables": [
+          "steward_oath_versions",
+          "steward_observation_kinds",
+          "steward_observations",
+          "steward_standing",
+          "steward_thresholds"
+        ],
+        "alter_tables": [
+          "steward_oath_versions",
+          "steward_observation_kinds",
+          "steward_observations",
+          "steward_standing",
+          "steward_thresholds"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "set_updated_at"
+        ],
+        "policies": [
+          "oath versions managed by admin or owner",
+          "oath versions readable by authenticated",
+          "observation kinds managed by admin or owner",
+          "observation kinds readable by authenticated",
+          "observations managed by admin or owner",
+          "observations readable by owner or admin",
+          "standing managed by admin or owner",
+          "standing readable by owner or admin",
+          "thresholds managed by admin or owner",
+          "thresholds readable by authenticated"
+        ],
+        "triggers": [
+          "steward_oath_versions_updated_at",
+          "steward_observation_kinds_updated_at",
+          "steward_standing_updated_at",
+          "steward_thresholds_updated_at"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260804222113_8c07b3c9-4e08-4f5d-86ba-c04da83b9368.sql",
+        "Git blob: 39cb3ba69c53fed5f499d7ea302a4e904cda0c8d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0045",
+      "path": "supabase/migrations/20260804234522_b890c43d-6700-481e-8d27-f7a7419e8f76.sql",
+      "git_blob_sha": "f995c888de43c16bca5bc48b05b187b77543b4a1",
+      "timestamp": "2026-08-04T23:45:22Z",
+      "purpose": "create tables: gateway_capabilities, gateway_capsules, gateway_clients, gateway_proposals, gateway_requests, gateway_tokens; alter tables: gateway_capabilities, gateway_capsules, gateway_clients, gateway_proposals, gateway_requests, gateway_tokens; policies: admins decide gateway proposals, admins manage gateway capabilities, admins manage gateway clients, admins manage gateway tokens, admins read gateway tokens, staff can read gateway capabilities, staff can read gateway capsules, staff can read gateway clients, staff can read gateway proposals, staff can read gateway requests; triggers: gateway_clients_updated_at, gateway_proposals_updated_at; indexes: gateway_capabilities_client_idx, gateway_capsules_created_idx, gateway_proposals_status_idx, gateway_requests_client_idx, gateway_requests_created_idx, gateway_tokens_client_idx",
+      "objects": {
+        "create_tables": [
+          "gateway_capabilities",
+          "gateway_capsules",
+          "gateway_clients",
+          "gateway_proposals",
+          "gateway_requests",
+          "gateway_tokens"
+        ],
+        "alter_tables": [
+          "gateway_capabilities",
+          "gateway_capsules",
+          "gateway_clients",
+          "gateway_proposals",
+          "gateway_requests",
+          "gateway_tokens"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admins decide gateway proposals",
+          "admins manage gateway capabilities",
+          "admins manage gateway clients",
+          "admins manage gateway tokens",
+          "admins read gateway tokens",
+          "staff can read gateway capabilities",
+          "staff can read gateway capsules",
+          "staff can read gateway clients",
+          "staff can read gateway proposals",
+          "staff can read gateway requests"
+        ],
+        "triggers": [
+          "gateway_clients_updated_at",
+          "gateway_proposals_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "gateway_capabilities_client_idx",
+          "gateway_capsules_created_idx",
+          "gateway_proposals_status_idx",
+          "gateway_requests_client_idx",
+          "gateway_requests_created_idx",
+          "gateway_tokens_client_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260804234522_b890c43d-6700-481e-8d27-f7a7419e8f76.sql",
+        "Git blob: f995c888de43c16bca5bc48b05b187b77543b4a1"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0046",
+      "path": "supabase/migrations/20260805013132_27189593-c151-431b-a50d-3069cd2374ee.sql",
+      "git_blob_sha": "7237962caec6c1da7dd085c636cc91c134b43735",
+      "timestamp": "2026-08-05T01:31:32Z",
+      "purpose": "create tables: denial_alert_subscriptions; alter tables: denial_alert_subscriptions; policies: admins manage denial alert subscriptions, staff can view denial alert subscriptions; triggers: denial_alert_subscriptions_set_updated_at; indexes: denial_alert_subscriptions_enabled_idx",
+      "objects": {
+        "create_tables": [
+          "denial_alert_subscriptions"
+        ],
+        "alter_tables": [
+          "denial_alert_subscriptions"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "admins manage denial alert subscriptions",
+          "staff can view denial alert subscriptions"
+        ],
+        "triggers": [
+          "denial_alert_subscriptions_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "denial_alert_subscriptions_enabled_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805013132_27189593-c151-431b-a50d-3069cd2374ee.sql",
+        "Git blob: 7237962caec6c1da7dd085c636cc91c134b43735"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0047",
+      "path": "supabase/migrations/20260805020552_29f4df16-c0e0-4afd-8e8a-aa65a01bc341.sql",
+      "git_blob_sha": "b87417b214bf2119e8d830eaea906b215a5655f0",
+      "timestamp": "2026-08-05T02:05:52Z",
+      "purpose": "Historical SQL change; semantic purpose is not recoverable from the filename and parsed DDL alone.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805020552_29f4df16-c0e0-4afd-8e8a-aa65a01bc341.sql",
+        "Git blob: b87417b214bf2119e8d830eaea906b215a5655f0"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0048",
+      "path": "supabase/migrations/20260805025115_6f0b352e-74c8-4469-ae39-99ca2a767715.sql",
+      "git_blob_sha": "3ef6fdc3c6b706bdb490e1f11a1fed21574ec47b",
+      "timestamp": "2026-08-05T02:51:15Z",
+      "purpose": "policies: gd_staff_delete, gd_staff_read, gd_staff_update, gd_staff_write",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "gd_staff_delete",
+          "gd_staff_read",
+          "gd_staff_update",
+          "gd_staff_write"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805025115_6f0b352e-74c8-4469-ae39-99ca2a767715.sql",
+        "Git blob: 3ef6fdc3c6b706bdb490e1f11a1fed21574ec47b"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0049",
+      "path": "supabase/migrations/20260805025842_246769f0-0cf4-4321-a777-a2f32f477a9f.sql",
+      "git_blob_sha": "11f71ff2aed5c50737edb89a0fafaca3d88e9070",
+      "timestamp": "2026-08-05T02:58:42Z",
+      "purpose": "create tables: invoice_payments; alter tables: invoice_payments; functions: emit_invoice_payment_event; policies: invoice_payments_customer_read, invoice_payments_staff_all; triggers: invoice_payments_emit_event, invoice_payments_set_updated_at; indexes: invoice_payments_invoice_idx",
+      "objects": {
+        "create_tables": [
+          "invoice_payments"
+        ],
+        "alter_tables": [
+          "invoice_payments"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "emit_invoice_payment_event"
+        ],
+        "policies": [
+          "invoice_payments_customer_read",
+          "invoice_payments_staff_all"
+        ],
+        "triggers": [
+          "invoice_payments_emit_event",
+          "invoice_payments_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "invoice_payments_invoice_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805025842_246769f0-0cf4-4321-a777-a2f32f477a9f.sql",
+        "Git blob: 11f71ff2aed5c50737edb89a0fafaca3d88e9070"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0050",
+      "path": "supabase/migrations/20260805030148_dbb67b1d-66e9-4ca9-bd3e-856f93b44f45.sql",
+      "git_blob_sha": "81f8ef72ecac6e31021fd680122faa445c4244c6",
+      "timestamp": "2026-08-05T03:01:48Z",
+      "purpose": "create tables: invoice_reminder_log, invoice_reminder_policies; alter tables: invoice_reminder_log, invoice_reminder_policies; functions: emit_invoice_reminder_event; policies: invoice_reminder_log_staff_all, invoice_reminder_policies_staff_all; triggers: invoice_reminder_log_emit_event, invoice_reminder_log_set_updated_at, invoice_reminder_policies_set_updated_at; indexes: invoice_reminder_log_invoice_idx",
+      "objects": {
+        "create_tables": [
+          "invoice_reminder_log",
+          "invoice_reminder_policies"
+        ],
+        "alter_tables": [
+          "invoice_reminder_log",
+          "invoice_reminder_policies"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "emit_invoice_reminder_event"
+        ],
+        "policies": [
+          "invoice_reminder_log_staff_all",
+          "invoice_reminder_policies_staff_all"
+        ],
+        "triggers": [
+          "invoice_reminder_log_emit_event",
+          "invoice_reminder_log_set_updated_at",
+          "invoice_reminder_policies_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "invoice_reminder_log_invoice_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805030148_dbb67b1d-66e9-4ca9-bd3e-856f93b44f45.sql",
+        "Git blob: 81f8ef72ecac6e31021fd680122faa445c4244c6"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0051",
+      "path": "supabase/migrations/20260805034020_37f6e574-07c4-4362-beba-806f1da01655.sql",
+      "git_blob_sha": "dd87eb630ecea2e7096ed40530e500c727ce3879",
+      "timestamp": "2026-08-05T03:40:20Z",
+      "purpose": "create tables: cloud_budget_settings, cloud_health_checks, cloud_integrations, cloud_usage_events; alter tables: cloud_budget_settings, cloud_health_checks, cloud_integrations, cloud_usage_events; policies: cloud_budget_settings_admin_all, cloud_health_checks_admin_all, cloud_integrations_admin_all, cloud_usage_events_admin_all; triggers: cloud_budget_settings_touch, cloud_integrations_touch; indexes: cloud_health_checks_service_idx, cloud_usage_events_occurred_idx, cloud_usage_events_service_idx",
+      "objects": {
+        "create_tables": [
+          "cloud_budget_settings",
+          "cloud_health_checks",
+          "cloud_integrations",
+          "cloud_usage_events"
+        ],
+        "alter_tables": [
+          "cloud_budget_settings",
+          "cloud_health_checks",
+          "cloud_integrations",
+          "cloud_usage_events"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "cloud_budget_settings_admin_all",
+          "cloud_health_checks_admin_all",
+          "cloud_integrations_admin_all",
+          "cloud_usage_events_admin_all"
+        ],
+        "triggers": [
+          "cloud_budget_settings_touch",
+          "cloud_integrations_touch"
+        ],
+        "types": [],
+        "indexes": [
+          "cloud_health_checks_service_idx",
+          "cloud_usage_events_occurred_idx",
+          "cloud_usage_events_service_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805034020_37f6e574-07c4-4362-beba-806f1da01655.sql",
+        "Git blob: dd87eb630ecea2e7096ed40530e500c727ce3879"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0052",
+      "path": "supabase/migrations/20260805071637_f5831d83-3e3b-46f4-ab8d-77faf9157160.sql",
+      "git_blob_sha": "fb7a844b13862e1e386b2cda912627c39e92f7d8",
+      "timestamp": "2026-08-05T07:16:37Z",
+      "purpose": "policies: du_staff_all",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "du_staff_all"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805071637_f5831d83-3e3b-46f4-ab8d-77faf9157160.sql",
+        "Git blob: fb7a844b13862e1e386b2cda912627c39e92f7d8"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0053",
+      "path": "supabase/migrations/20260805073151_1a2482c0-8061-4be4-9252-1d2ff4f7ff3b.sql",
+      "git_blob_sha": "26aed42bbab62fd96417576408716353e21f7805",
+      "timestamp": "2026-08-05T07:31:51Z",
+      "purpose": "functions: portal_issue_otp",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "portal_issue_otp"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805073151_1a2482c0-8061-4be4-9252-1d2ff4f7ff3b.sql",
+        "Git blob: 26aed42bbab62fd96417576408716353e21f7805"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0054",
+      "path": "supabase/migrations/20260805124159_724ca83b-ed2b-4e3f-9298-246abf463e01.sql",
+      "git_blob_sha": "3f7ecd5299580763c95744b50a9718c0e6cc9b9d",
+      "timestamp": "2026-08-05T12:41:59Z",
+      "purpose": "functions: has_permission, has_role, is_staff, resolve_or_create_property_ex, transfer_property_primary",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "has_permission",
+          "has_role",
+          "is_staff",
+          "resolve_or_create_property_ex",
+          "transfer_property_primary"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805124159_724ca83b-ed2b-4e3f-9298-246abf463e01.sql",
+        "Git blob: 3f7ecd5299580763c95744b50a9718c0e6cc9b9d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0055",
+      "path": "supabase/migrations/20260805184057_462aa414-46f2-417b-9fb1-3073ba65c02f.sql",
+      "git_blob_sha": "3c24626432414a9fda45af9ae939fba772c52bec",
+      "timestamp": "2026-08-05T18:40:57Z",
+      "purpose": "create tables: entity_register, persona_messages, persona_threads, user_facts; alter tables: entity_register, persona_messages, persona_threads, user_facts; functions: set_entity_register_updated_at; policies: active entities are publicly readable, own facts, own messages, own threads; triggers: update_entity_register_updated_at; indexes: entity_register_culture_tier_idx, entity_register_status_idx, persona_messages_thread_created_idx, persona_threads_context_idx, persona_threads_entity_id_idx, user_facts_user_idx",
+      "objects": {
+        "create_tables": [
+          "entity_register",
+          "persona_messages",
+          "persona_threads",
+          "user_facts"
+        ],
+        "alter_tables": [
+          "entity_register",
+          "persona_messages",
+          "persona_threads",
+          "user_facts"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "set_entity_register_updated_at"
+        ],
+        "policies": [
+          "active entities are publicly readable",
+          "own facts",
+          "own messages",
+          "own threads"
+        ],
+        "triggers": [
+          "update_entity_register_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "entity_register_culture_tier_idx",
+          "entity_register_status_idx",
+          "persona_messages_thread_created_idx",
+          "persona_threads_context_idx",
+          "persona_threads_entity_id_idx",
+          "user_facts_user_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805184057_462aa414-46f2-417b-9fb1-3073ba65c02f.sql",
+        "Git blob: 3c24626432414a9fda45af9ae939fba772c52bec"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0056",
+      "path": "supabase/migrations/20260805212051_d213aa87-d323-4978-839f-f52a094b0ee3.sql",
+      "git_blob_sha": "9710786f22e45082828d03f667e636181dfac60e",
+      "timestamp": "2026-08-05T21:20:51Z",
+      "purpose": "alter tables: portal_otp_challenges; functions: portal_accept_quote, portal_issue_otp, portal_pending_otp",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "portal_otp_challenges"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "portal_accept_quote",
+          "portal_issue_otp",
+          "portal_pending_otp"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805212051_d213aa87-d323-4978-839f-f52a094b0ee3.sql",
+        "Git blob: 9710786f22e45082828d03f667e636181dfac60e"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0057",
+      "path": "supabase/migrations/20260805220659_a5c8852f-d7a5-4a45-94db-06e6bc002798.sql",
+      "git_blob_sha": "413840b33b0930dd697fabd6f4dc9cfe003fd784",
+      "timestamp": "2026-08-05T22:06:59Z",
+      "purpose": "create tables: entity_culture_blocks, entity_release_waves; alter tables: entity_culture_blocks, entity_register, entity_release_waves; functions: allocate_entity_number; policies: culture blocks are publicly readable, staff manage culture blocks, staff manage release waves, staff read every entity, staff update entities, staff write entities; triggers: entity_culture_blocks_updated_at, entity_release_waves_updated_at; indexes: entity_register_culture_status_order_idx, entity_release_waves_pending_idx",
+      "objects": {
+        "create_tables": [
+          "entity_culture_blocks",
+          "entity_release_waves"
+        ],
+        "alter_tables": [
+          "entity_culture_blocks",
+          "entity_register",
+          "entity_release_waves"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "allocate_entity_number"
+        ],
+        "policies": [
+          "culture blocks are publicly readable",
+          "staff manage culture blocks",
+          "staff manage release waves",
+          "staff read every entity",
+          "staff update entities",
+          "staff write entities"
+        ],
+        "triggers": [
+          "entity_culture_blocks_updated_at",
+          "entity_release_waves_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "entity_register_culture_status_order_idx",
+          "entity_release_waves_pending_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260805220659_a5c8852f-d7a5-4a45-94db-06e6bc002798.sql",
+        "Git blob: 413840b33b0930dd697fabd6f4dc9cfe003fd784"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0058",
+      "path": "supabase/migrations/20260806113330_d4dde4ad-843c-46ae-87ba-5cc071d3e300.sql",
+      "git_blob_sha": "c26936d642735b896ebc8600560590f81326733e",
+      "timestamp": "2026-08-06T11:33:30Z",
+      "purpose": "create tables: proposition_scores; alter tables: proposition_scores; policies: users can record their own proposition scores, users can view their own proposition scores; indexes: proposition_scores_client_created_idx, proposition_scores_user_created_idx",
+      "objects": {
+        "create_tables": [
+          "proposition_scores"
+        ],
+        "alter_tables": [
+          "proposition_scores"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "users can record their own proposition scores",
+          "users can view their own proposition scores"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "proposition_scores_client_created_idx",
+          "proposition_scores_user_created_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260806113330_d4dde4ad-843c-46ae-87ba-5cc071d3e300.sql",
+        "Git blob: c26936d642735b896ebc8600560590f81326733e"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0059",
+      "path": "supabase/migrations/20260806114123_b11f95c7-989a-43e0-8651-fe74dda1e03a.sql",
+      "git_blob_sha": "00cb4d44bb221733a124018833286fae159a3823",
+      "timestamp": "2026-08-06T11:41:23Z",
+      "purpose": "create tables: proposition_outcomes; alter tables: proposition_outcomes; policies: stewards read their own outcomes, stewards submit their own outcomes; indexes: idx_proposition_outcomes_client, idx_proposition_outcomes_prop, idx_proposition_outcomes_user",
+      "objects": {
+        "create_tables": [
+          "proposition_outcomes"
+        ],
+        "alter_tables": [
+          "proposition_outcomes"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "stewards read their own outcomes",
+          "stewards submit their own outcomes"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "idx_proposition_outcomes_client",
+          "idx_proposition_outcomes_prop",
+          "idx_proposition_outcomes_user"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260806114123_b11f95c7-989a-43e0-8651-fe74dda1e03a.sql",
+        "Git blob: 00cb4d44bb221733a124018833286fae159a3823"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0060",
+      "path": "supabase/migrations/20260806114609_7dd2dab7-55fd-4fc6-aaa2-1cde33084807.sql",
+      "git_blob_sha": "94da5b5134ffafbe5a5f2ade7e0d6ef04477352d",
+      "timestamp": "2026-08-06T11:46:09Z",
+      "purpose": "alter tables: proposition_scores",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "proposition_scores"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260806114609_7dd2dab7-55fd-4fc6-aaa2-1cde33084807.sql",
+        "Git blob: 94da5b5134ffafbe5a5f2ade7e0d6ef04477352d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0061",
+      "path": "supabase/migrations/20260807150010_da3642e8-d7b1-4537-9b90-2f2f3d006798.sql",
+      "git_blob_sha": "46250edec30389fe840b250b085022550ac8457a",
+      "timestamp": "2026-08-07T15:00:10Z",
+      "purpose": "create tables: fengshui_claim_contradictions, fengshui_claim_observations, fengshui_claim_sources, fengshui_claims, fengshui_traditions, knowledge_domains; alter tables: fengshui_claim_contradictions, fengshui_claim_observations, fengshui_claim_sources, fengshui_claims, fengshui_traditions, knowledge_domains; policies: fengshui_claim_sources managed by admins, fengshui_claim_sources readable by staff, fengshui_claims managed by admins, fengshui_claims readable by staff, fengshui_contradictions managed by admins, fengshui_contradictions readable by staff, fengshui_observations readable by admins, fengshui_traditions managed by admins, fengshui_traditions readable by staff, knowledge_domains managed by admins, knowledge_domains readable by staff; triggers: fengshui_claims_touch, fengshui_traditions_touch, knowledge_domains_touch; types: knowledge_evidence_type, knowledge_review_state; indexes: fengshui_claim_observations_claim_idx, fengshui_claims_lookup_idx",
+      "objects": {
+        "create_tables": [
+          "fengshui_claim_contradictions",
+          "fengshui_claim_observations",
+          "fengshui_claim_sources",
+          "fengshui_claims",
+          "fengshui_traditions",
+          "knowledge_domains"
+        ],
+        "alter_tables": [
+          "fengshui_claim_contradictions",
+          "fengshui_claim_observations",
+          "fengshui_claim_sources",
+          "fengshui_claims",
+          "fengshui_traditions",
+          "knowledge_domains"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "fengshui_claim_sources managed by admins",
+          "fengshui_claim_sources readable by staff",
+          "fengshui_claims managed by admins",
+          "fengshui_claims readable by staff",
+          "fengshui_contradictions managed by admins",
+          "fengshui_contradictions readable by staff",
+          "fengshui_observations readable by admins",
+          "fengshui_traditions managed by admins",
+          "fengshui_traditions readable by staff",
+          "knowledge_domains managed by admins",
+          "knowledge_domains readable by staff"
+        ],
+        "triggers": [
+          "fengshui_claims_touch",
+          "fengshui_traditions_touch",
+          "knowledge_domains_touch"
+        ],
+        "types": [
+          "knowledge_evidence_type",
+          "knowledge_review_state"
+        ],
+        "indexes": [
+          "fengshui_claim_observations_claim_idx",
+          "fengshui_claims_lookup_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260807150010_da3642e8-d7b1-4537-9b90-2f2f3d006798.sql",
+        "Git blob: 46250edec30389fe840b250b085022550ac8457a"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0062",
+      "path": "supabase/migrations/20260807160800_29932b87-79d5-408f-a4e5-deb244806d6c.sql",
+      "git_blob_sha": "6371a07d31871526ed6bb45c7d210559f8c59f6d",
+      "timestamp": "2026-08-07T16:08:00Z",
+      "purpose": "functions: enforce_customer_quote_column_scope; policies: mt_read, pricing_read, quotes_customer_accept; triggers: quotes_customer_column_scope",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "enforce_customer_quote_column_scope"
+        ],
+        "policies": [
+          "mt_read",
+          "pricing_read",
+          "quotes_customer_accept"
+        ],
+        "triggers": [
+          "quotes_customer_column_scope"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "unresolved",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260807160800_29932b87-79d5-408f-a4e5-deb244806d6c.sql",
+        "Git blob: 6371a07d31871526ed6bb45c7d210559f8c59f6d"
+      ],
+      "absence_kind": "provenance_lost",
+      "open_debt": true
+    },
+    {
+      "id": "MIG-0063",
+      "path": "supabase/migrations/20260808023852_830531c7-134b-4eca-b843-282448e282d0.sql",
+      "git_blob_sha": "abe56df7c851bd999f18400ee6962a38de739d82",
+      "timestamp": "2026-08-08T02:38:52Z",
+      "purpose": "create tables: external_entity_map; alter tables: external_entity_map; policies: staff can view external entity mappings; triggers: external_entity_map_set_updated_at; indexes: external_entity_map_atlas_idx, external_entity_map_identity_uniq",
+      "objects": {
+        "create_tables": [
+          "external_entity_map"
+        ],
+        "alter_tables": [
+          "external_entity_map"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff can view external entity mappings"
+        ],
+        "triggers": [
+          "external_entity_map_set_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "external_entity_map_atlas_idx",
+          "external_entity_map_identity_uniq"
+        ]
+      },
+      "doctrine_refs": [
+        "mem://features/atlas-homeflow-integration"
+      ],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "corroborated_inference",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260808023852_830531c7-134b-4eca-b843-282448e282d0.sql",
+        "Git blob: abe56df7c851bd999f18400ee6962a38de739d82",
+        "external_entity_map SQL corroborates the documented Atlas/HomeFlow integration boundary; activation remains prohibited."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}
