@@ -33,5 +33,5 @@ jobs:
       - run: bun run cohesion:dashboard
       - run: git diff --exit-code -- docs/cohesion-baseline-dashboard.md
       - run: bun run test
-      - run: bun run lint
       - run: bun run build
+      - run: bun run lint
