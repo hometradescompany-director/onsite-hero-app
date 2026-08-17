@@ -17,7 +17,7 @@ The baseline does not claim that undiscovered contradictions cannot exist. It es
 
 - every detected contradiction is classified;
 - every detected contradiction is either resolved or governed;
-- no detected contradiction lacks a stable identity, status, evidence standing, affected-surface map, boundary, and closure test;
+- no detected contradiction lacks a stable identity, status, evidence standing, affected-surface map, boundary, and next evidentiary or regeneration test;
 - every historical migration is inventoried;
 - every asserted link between a migration, doctrine entry, pull request, or commit declares its evidence standing;
 - tentative provenance links remain open provenance debt and do not count as mapped truth;
@@ -85,7 +85,7 @@ Any proposed repair that would violate an invariant above must stop and enter th
 | Historical migration files | Executed/intended schema evidence | Preserve filename and content; annotate externally |
 | Doctrine in `mem/` | Governing decision record | Amend only through its existing provenance rules |
 | Cohesion records | Atlas interpretation of relationships among facts | Append-only; supersede, never delete |
-| Contradiction ledger | Governance state of detected contradictions | Every entry must state evidence, boundary, and closure test |
+| Contradiction ledger | Governance state of detected contradictions | Every entry must state evidence, boundary, and next evidentiary or regeneration test |
 | Generated index/dashboard | Derived projection | Rebuildable, labelled derived, never authoritative |
 
 A statement such as “commit X implements doctrine Y” is an Atlas interpretation. The existence, author, timestamp, and diff of commit X are Git facts. The record format must not collapse those categories.
