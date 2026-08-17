@@ -59,7 +59,23 @@ It separately reports resolved, governed-unresolved, tentative, unresolved, and 
 - filling missing provenance with AI-generated narrative;
 - broad schema refactors unrelated to critical findings.
 
-## 4. Authority Model
+## 4. Release Boundary and Non-Promotion Invariants
+
+This audit may verify what exists; it may not change the release posture merely to produce a cleaner result.
+
+1. **Separate repositories remain separate.** Atlas and HomeFlow are not merged. Atlas does not consume HomeFlow. HomeFlow may call Atlas only across the existing governed boundary. References to HomeFlow remain external references.
+2. **Verification must not activate synchronisation.** Receiver, gateway, contract, and integration tests may run with controlled test fixtures, but this sprint does not enable live Atlas↔HomeFlow synchronisation.
+3. **No operational credential is created or installed.** The sprint must not create, recover, rotate, or install an active HomeFlow gateway token. Any test credential must be ephemeral, non-production, and incapable of enabling the live consumer.
+4. **Knowledge absence remains evidence.** `atlas-knowledge/v1` having zero approved claims is a valid observed state. No claim may be approved, promoted, or fabricated merely to make a test pass or make the system appear operational.
+5. **Implementation states remain distinct.** Every capability assessment distinguishes at least `implemented`, `enabled`, `exercised`, and `production_verified`. One state must never imply another.
+6. **Legacy surfaces gain no doctrinal authority through inventory.** Staff CRM screens (`_app.*`), the customer portal, and other product-layer legacy may be inventoried and traced, but inclusion does not promote them into Atlas doctrine or the current orchestration boundary.
+7. **Seed-only systems remain seed-only.** Saint Nick distribution, proposition-scoring expansion, specialist or societal hubs, the Mythic Senate, and Diamond must not be described, indexed, tested, or counted as implemented capabilities. Their preserved records remain candidate, deferred, or seed material according to their existing standing.
+8. **The baseline is not the release event.** Completing this audit does not itself constitute Atlas saying “Hello, World.” Crossing that boundary requires a separate, explicitly authorised, evidenced release event after a verified receiver exists.
+9. **No new architecture is introduced to satisfy the audit.** Only the minimum record schema, validators, indexes, and repairs necessary for truthfulness and traceability are permitted.
+
+Any proposed repair that would violate an invariant above must stop and enter the contradiction ledger rather than proceed.
+
+## 6. Authority Model
 
 | Layer | Authority | Rule |
 |---|---|---|
@@ -72,7 +88,7 @@ It separately reports resolved, governed-unresolved, tentative, unresolved, and 
 
 A statement such as “commit X implements doctrine Y” is an Atlas interpretation. The existence, author, timestamp, and diff of commit X are Git facts. The record format must not collapse those categories.
 
-## 5. Evidence Standings
+## 6. Evidence Standings
 
 Every reconstructed relationship uses exactly one standing:
 
@@ -83,7 +99,7 @@ Every reconstructed relationship uses exactly one standing:
 
 Only `confirmed` and `corroborated_inference` count as mapped for coverage purposes. `tentative_inference` remains open provenance debt. `unresolved` remains an explicit gap. No standing is automatically promoted.
 
-## 6. Cohesion Records
+## 7. Cohesion Records
 
 Authoritative sidecar records live under `mem/changes/`. One record represents one meaningful capability addition, migration family, doctrine-adjacent change, or critical repair—not necessarily one commit.
 
@@ -111,7 +127,7 @@ Commit and pull-request metadata use minimal cross-reference fields:
 
 Trailers are navigation aids, not the authoritative cohesion record.
 
-## 7. Migration Reconstruction
+## 8. Migration Reconstruction
 
 All 57 migrations receive inventory entries keyed by their exact historical path and blob/hash evidence. Historical files are not renamed.
 
@@ -129,7 +145,7 @@ The inventory is complete when every migration has an entry. A migration is “m
 
 Migration annotations may be placed in the inventory/sidecar records; no comment-only edits are made to already-applied historical SQL merely to improve provenance.
 
-## 8. Contradiction Ledger
+## 9. Contradiction Ledger
 
 The contradiction ledger assigns stable IDs to the seven existing doctrinal contradictions:
 
@@ -158,7 +174,7 @@ Each entry contains:
 
 “Closed” at sprint level means the contradiction is accounted for and governed. It does not mean every question has been answered.
 
-## 9. Critical-Finding Disposition
+## 10. Critical-Finding Disposition
 
 Every audit finding receives:
 
@@ -173,7 +189,7 @@ Critical runtime/security/data-integrity defects are repaired before baseline. T
 
 No issue is closed solely because a commit message claims it was fixed.
 
-## 10. Validation and Dashboard
+## 11. Validation and Dashboard
 
 A deterministic validation command reads the authoritative inventory, cohesion records, doctrine index, contradiction ledger, and repository metadata available in the checkout.
 
@@ -188,6 +204,10 @@ It fails on:
 - a resolved contradiction without resolution evidence;
 - a governed unresolved contradiction without a boundary and closure test;
 - a critical finding marked fixed without linked verification evidence.
+- live synchronisation, an operational gateway token, or approved knowledge claims introduced by the audit;
+- a capability whose implemented, enabled, exercised, and production-verified states are collapsed;
+- a seed-only or legacy surface counted as current Atlas implementation;
+- a baseline represented as the “Hello, World” release event.
 
 The derived dashboard reports at minimum:
 
@@ -201,7 +221,7 @@ The derived dashboard reports at minimum:
 
 Generated output is labelled derived and can be deleted and regenerated without loss of authority.
 
-## 11. Repair Flow
+## 12. Repair Flow
 
 1. Snapshot branch identity, migration list, doctrine index, pull requests, and relevant commit evidence.
 2. Reproduce or verify each critical audit finding.
@@ -215,7 +235,7 @@ Generated output is labelled derived and can be deleted and regenerated without 
 10. Commit the baseline with semantic message and Atlas cross-references.
 11. Record the baseline commit SHA in an append-only baseline attestation.
 
-## 12. Testing Strategy
+## 13. Testing Strategy
 
 - schema tests for valid and invalid cohesion records;
 - fixture tests for confirmed, corroborated, tentative, and unresolved mappings;
@@ -229,7 +249,7 @@ Generated output is labelled derived and can be deleted and regenerated without 
 
 Where a production behavior changes, test-driven development applies: the regression test must fail for the observed defect before the repair is written.
 
-## 13. Failure Handling
+## 14. Failure Handling
 
 - Missing Git evidence produces `unresolved` or an explicit absence kind, never a guessed link.
 - Conflicting evidence creates or updates a contradiction entry; neither side is silently selected.
@@ -237,7 +257,7 @@ Where a production behavior changes, test-driven development applies: the regres
 - Tool or API access gaps are recorded as evidence limitations and retried from a full checkout before final classification.
 - A generated index mismatch invalidates the projection, not the authoritative records.
 
-## 14. Baseline Acceptance Criteria
+## 15. Baseline Acceptance Criteria
 
 The sprint baseline is defensible only when:
 
@@ -251,5 +271,10 @@ The sprint baseline is defensible only when:
 - available tests, lint, type-check, and build pass;
 - the exact baseline commit SHA is attested;
 - Git history was not rewritten.
+- Atlas and HomeFlow remain separate and live synchronisation remains disabled;
+- no operational gateway token or artificial approved claim was introduced;
+- capability-state distinctions are preserved;
+- legacy and seed-only surfaces were not promoted;
+- the baseline is not represented as Atlas saying “Hello, World.”
 
 The baseline may contain governed unresolved questions and provenance debt. It may not conceal them.
