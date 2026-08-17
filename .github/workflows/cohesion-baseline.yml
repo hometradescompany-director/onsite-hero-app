@@ -1,0 +1,31 @@
+name: Cohesion baseline RED-GREEN
+
+on:
+  push:
+    branches:
+      - codex/implement-cohesion-provenance-baseline
+  pull_request:
+    paths:
+      - 'scripts/cohesion/**'
+      - 'mem/migrations/**'
+      - 'mem/changes/**'
+      - 'mem/doctrine/contradiction-ledger.json'
+      - 'docs/cohesion-baseline-dashboard.md'
+      - 'package.json'
+      - '.github/workflows/cohesion-baseline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cohesion-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run scripts/cohesion/validate.test.ts
