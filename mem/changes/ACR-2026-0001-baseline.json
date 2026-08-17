@@ -48,6 +48,21 @@
         "Original early-July exchange for the seven-layer wording is not locatable in this repository.",
         "Git commit facts and Atlas interpretations remain separate.",
         "No claim is made that undiscovered contradictions are zero."
+      ],
+      "attestations": [
+        {
+          "ref": "mem://changes/BASELINE-2026-08-17",
+          "evidence_commit": "b64a72805bcb0ca21c29cd6d54bac332bc4b41d0",
+          "attestation_commit": "5c7cd7f887e426dcb76cdb74cf41ed365108b81f",
+          "status": "observed_with_inherited_lint_debt",
+          "results": {
+            "cohesion": "pass",
+            "validator_errors": 0,
+            "tests": "2039 passed; 40 skipped",
+            "build": "pass",
+            "lint": "fail: 13358 inherited findings"
+          }
+        }
       ]
     }
   ],
