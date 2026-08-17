@@ -239,10 +239,13 @@ implements:
 depends_on:
   - entity: system_events
     reason: event spine for contact_protocol.created etc.
+    classification: confirmed Git/code fact — adminEmitEvents called in createContactProtocol handler (9c0c87e0)
   - entity: entity_relationships
     reason: has:contact_protocol edge upserted on create
+    classification: confirmed Git/code fact — explicit upsert in createContactProtocol handler (9c0c87e0)
   - entity: registry_provenance
     reason: provenance recording for subject entity
+    classification: intended future state — NOT a current fact. The createContactProtocol handler (9c0c87e0) does not call recordProvenance or insert into registry_provenance. This dependency is consistent with the seven-duty framework's provenance requirement but has not been wired in the current implementation.
 affects:
   - entity: EntityKind union (src/modules/relationships/types.ts)
     note: adds "contact_protocol" to untyped string union
@@ -267,9 +270,9 @@ governing_decision: >
   registry framework (src/modules/registry/DOCTRINE.md) as a live registry
   with full event spine wiring.
 preserved_invariants:
-  - "Hard deletes prohibited (cancelled is terminal); RLS enforces this."
-  - "State transitions are guarded; optimistic lock on .eq('status', currentStatus)."
-  - "Subject constrained to customer | lead; not an open EntityKind."
+  - "Delete is not available to authenticated users: the migration grants only SELECT, INSERT, UPDATE to the authenticated role; no DELETE grant or RLS DELETE policy exists. service_role retains GRANT ALL, so deletion remains possible at the infrastructure level. This is a policy choice expressed through grant scope, not an immutable database-level prohibition. (confirmed Git/code fact — migration 20260809060058_contact_protocols.sql, final GRANT block)"
+  - "State transitions are guarded; optimistic lock on .eq('status', currentStatus). (confirmed Git/code fact — transitionProtocol internals, commit 9c0c87e0)"
+  - "Subject constrained to customer | lead; not an open EntityKind. (confirmed Git/code fact — CHECK constraint in migration and inputValidator in createContactProtocol)"
 intended_consequences:
   - "contact_protocol events surface in getAuditableBody automatically."
   - "Customer timelines gain outreach history without new read-side plumbing."
@@ -277,8 +280,23 @@ intended_consequences:
 ### Current State
 lifecycle_state: live
 verification_status: code_reviewed
-confidence: 0.82
-evidence_basis: "Four review threads raised; all addressed in commit 8ba4111f."
+# confidence: not assigned. No defined measurement process exists for a numeric score.
+# Epistemic standing using the Atlas vocabulary (src/modules/auditability/types.ts):
+#   - State machine, grant scope, and optimistic-lock invariants: observed
+#     (read directly from migration and server function source)
+#   - registry_provenance dependency: expected
+#     (asserted by seven-duty framework; not yet witnessed in the implementation)
+#   - Governing doctrine authorisation: inferred
+#     (derived from the seven-duty framework; no explicit ratification record exists)
+#   - Adjacent contradiction adjacency: inferred
+#     (derived from inspection of open-contradictions register; author assessment)
+epistemic_standing_note: >
+  The implementation facts (migration, server functions, review outcomes) are
+  observed. The registry_provenance dependency is expected, not observed.
+  Confidence in completeness is inferred, not measured. No numeric score is
+  assigned because no defined measurement process exists; assigning 0.82
+  would invent precision this record does not have.
+evidence_basis: "Four review threads raised by automated review (2026-08-17T10:40:19Z); all addressed in commit 8ba4111f (2026-08-17T11:25:15Z). One GitHub thread (PRRT_kwDOSlRoVM6ZxEyS) remains open-but-outdated."
 unresolved:
   - "PRRT_kwDOSlRoVM6ZxEyS not formally resolved in GitHub (open thread)."
   - "Adjacent to open contradiction #2 (engagement lifecycle); not addressed."
@@ -324,7 +342,7 @@ unresolved:
 
 **Compression envelope connecting seed → accretion → review → present state**
 
-### What Git preserves (confirmed facts)
+### What Git preserves (confirmed Git/code facts)
 
 | Commit | SHA prefix | Date | Actor | Message |
 |---|---|---|---|---|
@@ -332,29 +350,39 @@ unresolved:
 | 2 | `9c0c87e0` | 2026-08-09 | `copilot-swe-agent` | feat: Alice Creator Contact Protocol |
 | 3 | `8ba4111f` | 2026-08-17 | `copilot-swe-agent` | fix: address review feedback… |
 
-Git preserves: the diff, the authorship, the timestamps, the review thread content, the co-author attribution. Git does not preserve: why the feature was requested, which doctrine authorised it, what it supersedes, which open contradiction it is adjacent to, or whether any invariant was explicitly verified.
+*Classification: confirmed Git/code fact — commit SHAs and messages verified from `git log` on `copilot/research-alice-creator-contact-protocol`.*
 
-### What the cohesion record adds (Atlas interpretation)
+Git preserves: the diff, the authorship, the timestamps, the review thread content, the co-author attribution. *(confirmed Git/code fact)*
+
+Git does not preserve: why the feature was requested, which doctrine authorised it, what it supersedes, which open contradiction it is adjacent to, or whether any invariant was explicitly verified. *(confirmed Git/code fact — none of these appear in any commit message, trailer, or PR description field)*
+
+### What the cohesion record adds
 
 The record `chg-0004` shown in §6.1 adds:
 
-**Origin chain:**
-`Alice Creator scenario` (informal request, not in Git) → authorised under the seven-duty framework → implemented as a live registry with state machine → reviewed → partially resolved.
+**Origin chain:** *(Atlas interpretation)*
+`Alice Creator scenario` (informal request, not in Git) → authorised under the seven-duty framework → implemented as a live registry with state machine → reviewed → partially resolved. The "Alice Creator scenario" origin is *not assessed* — it does not appear in any Git commit, PR description, or `mem/` entry recovered during this audit.
 
-**Supersession chain:**
-`prior_state: no contact tracking capability existed` declares that this is additive, not a replacement. The absence kind is `never_existed` (using the Preserve the Path taxonomy). This means future readers know the prior state was not deleted or lost — it never existed.
+**Supersession chain:** *(Atlas interpretation, supported by confirmed Git/code fact)*
+`prior_state: no contact tracking capability existed` declares that this is additive, not a replacement. *(confirmed Git/code fact: no prior `contact_protocols` table or equivalent server function exists in the repository history)* The absence kind is `never_existed` (using the Preserve the Path taxonomy). This means future readers know the prior state was not deleted or lost — it never existed.
 
-**Contradiction adjacency:**
-The record declares `adjacent_contradictions: open-contradictions#engagement-lifecycle`. This is an Atlas interpretation, not a Git fact. It says: this change sits beside an unresolved contradiction; the author considered it; it was not resolved by this change. A future reader who resolves that contradiction will know they should review `chg-0004`.
+**Contradiction adjacency:** *(Atlas interpretation)*
+The record declares `adjacent_contradictions: open-contradictions#engagement-lifecycle`. This is an Atlas interpretation, not a Git fact. It says: this change sits beside an unresolved contradiction; the author considered it; it was not resolved by this change. A future reader who resolves that contradiction will know they should review `chg-0004`. *The adjacency assessment itself is not assessed in the PR or any `mem/` article — it is a post-hoc inference from the audit.*
 
-**Invariant declaration:**
-`preserved_invariants` records the two safety properties (hard-delete prohibition, optimistic lock) that the review thread identified as important. Git records that the review thread existed; the cohesion record records which invariants were the subject of that review.
+**Invariant declaration:** *(mixed — see individual items)*
+`preserved_invariants` records the safety properties that the review thread and migration source confirm:
+- Optimistic lock on `.eq('status', currentStatus)`: *(confirmed Git/code fact — present in `transitionProtocol` internals, commit 9c0c87e0)*
+- Delete not available to `authenticated`: *(confirmed Git/code fact — grant scope in migration 20260809060058_contact_protocols.sql; not a database-level hard prohibition — see §6.1 preserved_invariants note)*
+- Subject constrained to `customer | lead`: *(confirmed Git/code fact — CHECK constraint in migration and inputValidator)*
+- `registry_provenance` wired: *(intended future state — not present in current implementation; see §6.1 depends_on)*
 
-**Accretion narrative:**
-The original PR description describes `contact_protocol` as sitting "entirely on top of existing primitives." The review identified four issues, the third commit addressed all of them. The cohesion record's `verification_status: code_reviewed` and `unresolved` fields capture this: code review happened, one GitHub thread remains open, the adjacent contradiction was not addressed.
+Git records that the review thread existed; the cohesion record records which invariants were the subject of that review. *(confirmed Git/code fact — four review threads at PRRT_kwDOSlRoVM6ZxEyS, PRRT_kwDOSlRoVM6ZxEym, PRRT_kwDOSlRoVM6ZxEy4, PRRT_kwDOSlRoVM6ZxEzJ, retrieved from GitHub API)*
+
+**Accretion narrative:** *(mixed)*
+The original PR description describes `contact_protocol` as sitting "entirely on top of existing primitives." *(confirmed Git/code fact — quoted verbatim from PR #4 description)* The review identified four issues; the third commit addressed all of them. *(confirmed Git/code fact — three commits on PR branch, fourth commit is the fix commit 8ba4111f)* The cohesion record's `verification_status: code_reviewed` and `unresolved` fields capture this: code review happened *(confirmed Git/code fact)*; one GitHub thread remains open *(confirmed Git/code fact — PRRT_kwDOSlRoVM6ZxEyS is is_resolved: false as of 2026-08-17)*; the adjacent contradiction was not addressed *(Atlas interpretation — the PR description contains no reference to open-contradictions)*
 
 **What the cohesion record does NOT do:**
-It does not rewrite the Git history. It does not claim the feature is "correct." It does not resolve the open review thread. It does not declare the engagement-lifecycle contradiction resolved. It explicitly preserves uncertainty.
+It does not rewrite the Git history. *(confirmed Git/code fact — sidecar file is additive)* It does not claim the feature is "correct." It does not resolve the open review thread. It does not declare the engagement-lifecycle contradiction resolved. It explicitly preserves uncertainty.
 
 ---
 
