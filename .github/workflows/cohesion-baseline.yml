@@ -3,7 +3,7 @@ name: Cohesion baseline RED-GREEN
 on:
   push:
     branches:
-      - codex/implement-cohesion-provenance-baseline
+      - 'codex/**'
   pull_request:
     paths:
       - 'scripts/cohesion/**'
@@ -23,9 +23,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx vitest run scripts/cohesion/validate.test.ts
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bunx vitest run src/modules/cohesion/__tests__/validate.test.ts
