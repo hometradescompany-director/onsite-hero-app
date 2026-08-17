@@ -1,0 +1,261 @@
+{
+  "schema": "atlas-contradiction-ledger/v1",
+  "authority": "mem://doctrine/open-contradictions",
+  "rule": "These inquiries are load-bearing governance, not backlog debt. No closure quota or resolution score applies.",
+  "entries": [
+    {
+      "id": "CON-001",
+      "title": "Domain vs Console",
+      "question": "Can a Domain exist without a human observing it?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "enforce a runtime Domain/Console collapse or split"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Domain vs Console using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "title": "Job / Quote / Invoice / Project identity",
+      "question": "One lifecycle is agreed; one identity is not.",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "merge Job, Quote, Invoice and Project identities"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Job / Quote / Invoice / Project identity using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "title": "AI Memory",
+      "question": "Is AI memory authoritative Reality or reconstructed Projection?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "create an authoritative AI-memory store"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to AI Memory using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-004",
+      "title": "Attention",
+      "question": "Is attention an irreducible Reality-layer primitive or derivable observation state?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "promote Attention into doctrine"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Attention using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-005",
+      "title": "Intent",
+      "question": "Is intent irreducible across events, or already carried by Purpose plus relationships?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "promote Intent or collapse it into Purpose"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Intent using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-006",
+      "title": "Subscription / Interest",
+      "question": "Can Capability + Purpose + Relationship fully explain who listens to what and why?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/conversation-as-graph-incubation"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "add conversation/subscription schema or refactor communications"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Subscription / Interest using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    },
+    {
+      "id": "CON-007",
+      "title": "Epistemic Stewardship / Regeneration Agent",
+      "question": "Is epistemic stewardship primitive, projection, or implementation archetype?",
+      "status": "standing_inquiry",
+      "evidence_standing": "confirmed",
+      "affected_refs": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/epistemic-stewardship-incubation"
+      ],
+      "boundary": {
+        "permitted": [
+          "observe implementation evidence",
+          "record counter-evidence",
+          "run the Five-Gate Gauntlet",
+          "supersede by explicit evidence"
+        ],
+        "prohibited": [
+          "create an epistemic-steward table, registry, or agent"
+        ]
+      },
+      "owner": "Atlas constitutional stewardship",
+      "open_debt": false,
+      "absence_kind": "unresolved",
+      "prior_reviews": [
+        "mem://doctrine/open-contradictions",
+        "mem://doctrine/compilation-release-1"
+      ],
+      "next_regeneration_test": "Apply all five gates—Removability, Regeneration, Independent Rediscovery, Universality, and Irreducible Responsibility—to Epistemic Stewardship / Regeneration Agent using new cross-domain evidence; preserve the inquiry if evidence is insufficient.",
+      "history": [
+        {
+          "date": "2026-08-09",
+          "event": "carried_forward",
+          "ref": "mem://doctrine/compilation-release-1"
+        }
+      ]
+    }
+  ]
+}
