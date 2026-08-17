@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -185,5 +185,24 @@ describe('validateBaseline constitutional boundaries', () => {
     expect(result.errors.map((error) => error.code)).toContain(
       'incubation.conversation_as_graph_promoted',
     )
+  })
+})
+
+
+describe('repository migration inventory', () => {
+  it('inventories every live migration exactly once', () => {
+    const rootDir = process.cwd()
+    const inventory = JSON.parse(
+      readFileSync(join(rootDir, 'mem', 'migrations', 'inventory.json'), 'utf8'),
+    ) as { entries: Array<{ path: string }> }
+    const migrationDir = join(rootDir, 'supabase', 'migrations')
+    const livePaths = readdirSync(migrationDir)
+      .filter((name) => name.endsWith('.sql'))
+      .map((name) => `supabase/migrations/${name}`)
+      .sort()
+    const inventoryPaths = inventory.entries.map((entry) => entry.path).sort()
+
+    expect(inventoryPaths).toEqual(livePaths)
+    expect(new Set(inventoryPaths).size).toBe(inventoryPaths.length)
   })
 })
