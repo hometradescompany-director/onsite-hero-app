@@ -20,7 +20,8 @@ The baseline does not claim that undiscovered contradictions cannot exist. It es
 - no detected contradiction lacks a stable identity, status, evidence standing, affected-surface map, boundary, and closure test;
 - every historical migration is inventoried;
 - every asserted link between a migration, doctrine entry, pull request, or commit declares its evidence standing;
-- tentative links remain open provenance debt and do not count as mapped truth;
+- tentative provenance links remain open provenance debt and do not count as mapped truth;
+- governed doctrinal uncertainty is a healthy constitutional state, not provenance debt, implementation debt, or a failed baseline;
 - Git facts and Atlas interpretations remain distinct;
 - historical Git and migration evidence is preserved rather than rewritten.
 
@@ -31,7 +32,7 @@ The compiled dashboard target is:
 - `ungoverned_contradictions = 0`
 - `uninventoried_migrations = 0`
 
-It separately reports resolved, governed-unresolved, tentative, unresolved, and unknown counts. It never presents “undiscovered contradictions = 0” as a fact.
+It separately reports standing inquiries, governed-unresolved contradictions, resolved-by-evidence contradictions, tentative provenance links, unresolved provenance links, and unknown counts. It never presents “undiscovered contradictions = 0” as a fact, and it never treats a higher resolved count as a better constitutional outcome.
 
 ## 3. Scope
 
@@ -41,7 +42,7 @@ It separately reports resolved, governed-unresolved, tentative, unresolved, and 
 2. Inventory all 57 historical migrations without renaming or rewriting them.
 3. Reconstruct links among migrations, doctrine, Git commits, and pull requests using repository evidence.
 4. Establish a versioned cohesion-record schema and stable IDs.
-5. Create a contradiction ledger covering all seven doctrinal contradictions and any additional contradictions detected during reconstruction.
+5. Create a contradiction ledger covering all seven standing doctrinal inquiries and any additional contradictions detected during reconstruction, without converting continuing inquiry into debt or a closure target.
 6. Resolve critical implementation findings that remain present.
 7. Record already-resolved critical findings, including the fixes associated with commit `8ba4111`, without duplicating them.
 8. Add validation that detects missing records, broken references, invalid standings, uncovered contradictions, and uninventoried migrations.
@@ -52,6 +53,7 @@ It separately reports resolved, governed-unresolved, tentative, unresolved, and 
 
 - new product features;
 - forced doctrinal answers unsupported by evidence;
+- resolution quotas, deadlines, success scores, or incentives based on how many standing inquiries are closed;
 - renaming historical migrations;
 - rewriting, squashing, or force-pushing evidentiary history;
 - treating generated indexes as authoritative;
@@ -147,7 +149,9 @@ Migration annotations may be placed in the inventory/sidecar records; no comment
 
 ## 9. Contradiction Ledger
 
-The contradiction ledger assigns stable IDs to the seven existing doctrinal contradictions:
+### 9.1 Standing constitutional inquiries
+
+The ledger assigns stable IDs to the seven existing load-bearing inquiries:
 
 - domain versus console;
 - job/quote/invoice/project identity;
@@ -157,22 +161,51 @@ The contradiction ledger assigns stable IDs to the seven existing doctrinal cont
 - subscription/interest;
 - epistemic stewardship/regeneration agent.
 
-Any additional contradiction found during reconstruction receives its own stable ID.
+These are standing constitutional inquiries, not defects, ordinary backlog, or automatically repayable debt. `governed_unresolved` is a valid continuing state. Compilation creates no resolution quota, deadline, pressure, or success metric. A review may deepen, split, reframe, preserve, or—only with sufficient evidence—resolve an inquiry.
+
+The dashboard may require `uncovered = 0`, `unclassified = 0`, and `ungoverned = 0`. It must not require `governed_unresolved = 0`, rank a higher resolved count as better, or imply that continuing openness is failure.
+
+Any additional contradiction detected during reconstruction receives its own stable ID and the same protections until classified.
+
+### 9.2 Entry contract
 
 Each entry contains:
 
 - question and scope;
-- current status: `resolved` or `governed_unresolved`;
+- current status: `standing_inquiry`, `governed_unresolved`, or `resolved_by_evidence`;
 - evidence standing;
 - affected doctrine, code, migrations, commits, and records;
 - assumptions already embedded in implementation;
 - permitted and prohibited work boundary;
 - owner/steward;
-- resolution evidence if resolved;
-- falsifier or closure test if unresolved;
+- resolution evidence when and only when resolved;
+- next evidentiary or regeneration test when unresolved;
+- history of prior tests and reframings;
 - last-reviewed baseline reference.
 
-“Closed” at sprint level means the contradiction is accounted for and governed. It does not mean every question has been answered.
+“Closed” at sprint level means the detected contradiction is accounted for and governed. It does not mean the underlying question has been answered.
+
+### 9.3 Continuing regeneration
+
+The Five-Gate Gauntlet remains the standing bar for doctrinal change: removability, regeneration, independent rediscovery, universality, and irreducible responsibility. A failed, uncertain, or partial gate determines standing; it does not create an obligation to force the candidate through.
+
+The next review of a standing inquiry tests regeneration and new evidence rather than re-litigating an administrative preference. Relationships are evaluated across the event timeline so Atlas can preserve how reality evolves; they are not flattened into an alternating `event → relationship → event → relationship` chain.
+
+### 9.4 Preserved layered progression
+
+The recovered screenshot evidence preserves this seven-stage layered progression:
+
+`Identity → Registry → Events → Relationships → Communication → Stewardship → Emergence`
+
+The progression describes increasing systemic capability, not seven database tables or alternating record types. Its current evidentiary standing is `corroborated_inference`: the screenshots preserve an assistant-generated summary, while the originating exchange remains not locatable. The exact wording is retained without promoting it to verbatim-confirmed doctrine until the source is recovered.
+
+This progression is distinct from the earlier learning/emergence sequence `Event → Relationship → Pattern → Knowledge → Intelligence → Wisdom`. Neither sequence may be silently substituted for the other.
+
+### 9.5 Incubating communication boundary
+
+Conversation-as-Graph remains a Stage Two incubation candidate, not doctrine or an implemented primitive. Subscription/Interest remains an open Policy-layer question. This audit must not promote either, create associated schema, or treat independent rediscovery alone as ratification.
+
+The audit also creates no separate `atlas-architecture` repository. Earlier proposals for one are historical evidence only; the current repository remains the governed locus unless a future, separately authorised decision changes that boundary.
 
 ## 10. Critical-Finding Disposition
 
@@ -202,7 +235,11 @@ It fails on:
 - a detected contradiction without governance fields;
 - a tentative inference counted as mapped;
 - a resolved contradiction without resolution evidence;
-- a governed unresolved contradiction without a boundary and closure test;
+- a governed unresolved contradiction without a boundary and next evidentiary or regeneration test;
+- a standing inquiry classified as debt or scored negatively merely because it remains open;
+- a dashboard or validator that rewards a higher contradiction-resolution count;
+- Conversation-as-Graph or Subscription/Interest promoted beyond incubation without separate ratification;
+- the seven-stage layered progression represented as verbatim-confirmed doctrine while its originating exchange remains not locatable;
 - a critical finding marked fixed without linked verification evidence.
 - live synchronisation, an operational gateway token, or approved knowledge claims introduced by the audit;
 - a capability whose implemented, enabled, exercised, and production-verified states are collapsed;
@@ -240,7 +277,9 @@ Generated output is labelled derived and can be deleted and regenerated without 
 - schema tests for valid and invalid cohesion records;
 - fixture tests for confirmed, corroborated, tentative, and unresolved mappings;
 - coverage test proving every migration path is inventoried exactly once;
-- contradiction tests proving uncovered and ungoverned counts are zero;
+- contradiction tests proving uncovered, unclassified, and ungoverned counts are zero while governed-unresolved may remain nonzero;
+- negative tests proving resolution counts do not affect baseline success;
+- negative tests proving standing inquiries are not classified as debt;
 - negative test proving tentative mappings do not reduce open debt;
 - broken-reference and duplicate-ID tests;
 - regression tests for every newly repaired implementation defect;
@@ -252,6 +291,8 @@ Where a production behavior changes, test-driven development applies: the regres
 ## 14. Failure Handling
 
 - Missing Git evidence produces `unresolved` or an explicit absence kind, never a guessed link.
+- A not-locatable originating exchange preserves corroborated screenshot wording without promotion to verbatim fact.
+- Continuing doctrinal uncertainty remains governed inquiry and is never converted into debt merely to simplify reporting.
 - Conflicting evidence creates or updates a contradiction entry; neither side is silently selected.
 - Validator uncertainty fails closed for baseline eligibility but does not block preservation of records.
 - Tool or API access gaps are recorded as evidence limitations and retried from a full checkout before final classification.
@@ -262,9 +303,9 @@ Where a production behavior changes, test-driven development applies: the regres
 The sprint baseline is defensible only when:
 
 - all historical migrations are inventoried;
-- all detected contradictions are resolved or governed;
+- all detected contradictions are resolved by evidence or governed as continuing inquiries;
 - uncovered, unclassified, and ungoverned contradiction counts equal zero;
-- tentative mappings remain open debt;
+- tentative provenance mappings remain open debt, while governed doctrinal inquiries do not;
 - every critical finding has a verified disposition;
 - authoritative records contain no broken references;
 - the dashboard is reproducible from authoritative sources;
@@ -275,6 +316,9 @@ The sprint baseline is defensible only when:
 - no operational gateway token or artificial approved claim was introduced;
 - capability-state distinctions are preserved;
 - legacy and seed-only surfaces were not promoted;
-- the baseline is not represented as Atlas saying “Hello, World.”
+- the baseline is not represented as Atlas saying “Hello, World”;
+- no success criterion, score, or dashboard pressures standing inquiries toward resolution;
+- Conversation-as-Graph and Subscription/Interest remain incubating;
+- the layered progression is preserved with corroborated—not verbatim-confirmed—standing pending source recovery.
 
 The baseline may contain governed unresolved questions and provenance debt. It may not conceal them.
