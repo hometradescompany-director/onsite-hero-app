@@ -75,7 +75,7 @@ This audit may verify what exists; it may not change the release posture merely 
 
 Any proposed repair that would violate an invariant above must stop and enter the contradiction ledger rather than proceed.
 
-## 6. Authority Model
+## 5. Authority Model
 
 | Layer | Authority | Rule |
 |---|---|---|
