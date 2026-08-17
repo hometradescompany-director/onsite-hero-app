@@ -1,0 +1,245 @@
+{
+  "schema": "atlas-critical-findings/v1",
+  "rule": "Original severity is preserved. Critical findings may not be silently downgraded; fixed claims require exact verification evidence.",
+  "entries": [
+    {
+      "id": "FIND-3.1",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "Commit messages carry no semantic content",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "fixed",
+      "reason": "The baseline adds append-only, semantically named cohesion records linked to exact Git commits; historical vague messages remain immutable.",
+      "verification_evidence": [
+        "Git commit/reference: 49d22afa48c81f948dc5174f070c5d7b1af7fd93",
+        "Authoritative ledger or audit evidence for FIND-3.1"
+      ],
+      "exact_commit_or_reference": "49d22afa48c81f948dc5174f070c5d7b1af7fd93",
+      "residual_risk": "Future changes can still omit a cohesion record unless CI scope is expanded beyond governed files.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.2",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "Migrations are structurally anonymous",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "fixed",
+      "reason": "Every live migration is now indexed by exact path and Git blob SHA with conservative SQL-derived objects and explicit provenance standing.",
+      "verification_evidence": [
+        "Git commit/reference: 3c768bcc93850d3db9cfc1c5ecc8be0cbbce150f",
+        "Authoritative ledger or audit evidence for FIND-3.2"
+      ],
+      "exact_commit_or_reference": "3c768bcc93850d3db9cfc1c5ecc8be0cbbce150f",
+      "residual_risk": "61 historical causal links remain unresolved open provenance debt; filenames were not rewritten.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.3",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "High",
+      "title": "PR descriptions carry what but not why",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "governed_debt",
+      "reason": "PR #5 carries the design and baseline linkage; a universal PR-template gate is outside this no-expansion sprint.",
+      "verification_evidence": [],
+      "exact_commit_or_reference": null,
+      "residual_risk": "Older and future PR descriptions may remain semantically incomplete.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.4",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "High",
+      "title": "mem is disconnected from implementation",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "fixed",
+      "reason": "The migration inventory, cohesion record, contradiction ledger, and index establish explicit Git/migration/doctrine cross-references.",
+      "verification_evidence": [
+        "Git commit/reference: 77acda89994fe8e90f5884c0f1cce0aa38e1c012",
+        "Authoritative ledger or audit evidence for FIND-3.4"
+      ],
+      "exact_commit_or_reference": "77acda89994fe8e90f5884c0f1cce0aa38e1c012",
+      "residual_risk": "Only evidenced links are present; unlocated links remain debt.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.5",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "High",
+      "title": "Open contradictions have no active enforcement boundary",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "fixed",
+      "reason": "Seven machine-readable standing inquiries now have boundaries and next regeneration tests; validator fails ungoverned entries.",
+      "verification_evidence": [
+        "Git commit/reference: b9d9775a56523a21bf9fde5d0a1eb6f83d8a814f",
+        "Authoritative ledger or audit evidence for FIND-3.5"
+      ],
+      "exact_commit_or_reference": "b9d9775a56523a21bf9fde5d0a1eb6f83d8a814f",
+      "residual_risk": "The gate governs declared inquiries; it cannot prove that no undiscovered contradiction exists.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline",
+        "mem://doctrine/contradiction-ledger"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.6",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Medium",
+      "title": "Runtime provenance does not cover change-set causation",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "fixed",
+      "reason": "ACR-2026-0001 separates immutable Git facts from Atlas interpretations and links the migration corpus.",
+      "verification_evidence": [
+        "Git commit/reference: 3d21128770ee1e6bde2d000498e8fc2984253eea",
+        "Authoritative ledger or audit evidence for FIND-3.6"
+      ],
+      "exact_commit_or_reference": "3d21128770ee1e6bde2d000498e8fc2984253eea",
+      "residual_risk": "Retrospective causal evidence remains incomplete and visible.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.7",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Medium",
+      "title": "Event spine is a flat string list with no per-entry provenance",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "governed_debt",
+      "reason": "No runtime refactor is authorised in this baseline sprint; future event changes must use cohesion records.",
+      "verification_evidence": [],
+      "exact_commit_or_reference": null,
+      "residual_risk": "Existing event entries remain flat and historically under-attributed.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-3.8",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Low",
+      "title": "Coherence self-assessments are authorless",
+      "reproduction_state": "confirmed_by_audit",
+      "disposition": "governed_debt",
+      "reason": "Dashboard metrics are derived counts with stated limits; legacy subjective scores are not promoted as evidence.",
+      "verification_evidence": [],
+      "exact_commit_or_reference": null,
+      "residual_risk": "Legacy scores still lack author/time/evidence and should not be treated as measurements.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-PR4-TRIGGER",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "PR #4 trigger allowed invalid subject kind",
+      "reproduction_state": "reproduced_in_pr_review",
+      "disposition": "already_fixed",
+      "reason": "Repository audit records the PR #4 repair commit and trigger validation change.",
+      "verification_evidence": [
+        "Git commit/reference: 8ba4111",
+        "Authoritative ledger or audit evidence for FIND-PR4-TRIGGER"
+      ],
+      "exact_commit_or_reference": "8ba4111",
+      "residual_risk": "Verification is limited to the PR #4 commit evidence available to this audit branch.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-PR4-RLS",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "PR #4 RLS policy boundary was insufficient",
+      "reproduction_state": "reproduced_in_pr_review",
+      "disposition": "already_fixed",
+      "reason": "Repository audit records the PR #4 repair commit and corrected RLS policy.",
+      "verification_evidence": [
+        "Git commit/reference: 8ba4111",
+        "Authoritative ledger or audit evidence for FIND-PR4-RLS"
+      ],
+      "exact_commit_or_reference": "8ba4111",
+      "residual_risk": "No local Supabase integration test was executed in this branch.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-PR4-GRANTS",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "PR #4 grants exceeded intended boundary",
+      "reproduction_state": "reproduced_in_pr_review",
+      "disposition": "already_fixed",
+      "reason": "Repository audit records the PR #4 repair commit and grant restrictions.",
+      "verification_evidence": [
+        "Git commit/reference: 8ba4111",
+        "Authoritative ledger or audit evidence for FIND-PR4-GRANTS"
+      ],
+      "exact_commit_or_reference": "8ba4111",
+      "residual_risk": "Database deployment state was not independently queried.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-PR4-RELATIONSHIP",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "PR #4 relationship upsert could duplicate or drift",
+      "reproduction_state": "reproduced_in_pr_review",
+      "disposition": "already_fixed",
+      "reason": "Repository audit records the PR #4 repair commit and relationship-upsert correction.",
+      "verification_evidence": [
+        "Git commit/reference: 8ba4111",
+        "Authoritative ledger or audit evidence for FIND-PR4-RELATIONSHIP"
+      ],
+      "exact_commit_or_reference": "8ba4111",
+      "residual_risk": "Verification is repository-evidence only.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    },
+    {
+      "id": "FIND-PR4-UUID-ENUM",
+      "source": "docs/atlas-git-cohesion-audit.md",
+      "original_severity": "Critical",
+      "title": "PR #4 UUID and enum inputs lacked complete validation",
+      "reproduction_state": "reproduced_in_pr_review",
+      "disposition": "already_fixed",
+      "reason": "Repository audit records the PR #4 repair commit and UUID/enum validation.",
+      "verification_evidence": [
+        "Git commit/reference: 8ba4111",
+        "Authoritative ledger or audit evidence for FIND-PR4-UUID-ENUM"
+      ],
+      "exact_commit_or_reference": "8ba4111",
+      "residual_risk": "Runtime production traffic was not exercised.",
+      "governance_refs": [
+        "mem://changes/ACR-2026-0001-baseline"
+      ],
+      "critical_unresolved": false
+    }
+  ]
+}
