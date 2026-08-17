@@ -39,7 +39,7 @@ It separately reports standing inquiries, governed-unresolved contradictions, re
 ### Included
 
 1. Complete the architectural audit and convert each actionable finding into a disposition.
-2. Inventory all 57 historical migrations without renaming or rewriting them.
+2. Inventory every historical migration discovered at baseline time without renaming or rewriting it. The governing audit observed 57 migrations; the implementation branch currently contains 63. The validator derives the live corpus rather than trusting either hard-coded count.
 3. Reconstruct links among migrations, doctrine, Git commits, and pull requests using repository evidence.
 4. Establish a versioned cohesion-record schema and stable IDs.
 5. Create a contradiction ledger covering all seven standing doctrinal inquiries and any additional contradictions detected during reconstruction, without converting continuing inquiry into debt or a closure target.
@@ -131,7 +131,7 @@ Trailers are navigation aids, not the authoritative cohesion record.
 
 ## 8. Migration Reconstruction
 
-All 57 migrations receive inventory entries keyed by their exact historical path and blob/hash evidence. Historical files are not renamed.
+All migrations discovered at baseline time receive inventory entries keyed by their exact historical path and blob/hash evidence. Historical files are not renamed.
 
 For each migration, reconstruction attempts to identify:
 
@@ -143,7 +143,7 @@ For each migration, reconstruction attempts to identify:
 - evidence standing;
 - open debt and absence kind.
 
-The inventory is complete when every migration has an entry. A migration is “mapped” only when its asserted causal links are confirmed or corroborated. Tentative and unresolved entries remain visible debt even though the migration is inventoried.
+The inventory is complete only when every migration in the live `supabase/migrations/` corpus has exactly one entry. At implementation start that corpus contains 63 files; the count is derived dynamically so later additions cannot be omitted. A migration is “mapped” only when its asserted causal links are confirmed or corroborated. Tentative and unresolved entries remain visible debt even though the migration is inventoried.
 
 Migration annotations may be placed in the inventory/sidecar records; no comment-only edits are made to already-applied historical SQL merely to improve provenance.
 
