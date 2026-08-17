@@ -1,0 +1,255 @@
+# Cohesion and Provenance Baseline Design
+
+**Date:** 2026-08-17  
+**Status:** approved design  
+**Branch:** `copilot/audit-atlas-git-cohesion-layer`  
+**Governing audit:** `docs/atlas-git-cohesion-audit.md`
+
+## 1. Mission
+
+Finish the cohesion/provenance audit, resolve genuinely critical findings, close every detected contradiction into either an evidenced resolution or an explicitly governed unresolved state, make migrations, doctrine, pull requests, and Git history traceable to one another, and establish a clean, defensible baseline.
+
+This sprint is an audit-and-repair sprint, not a feature build.
+
+## 2. Baseline Meaning
+
+The baseline does not claim that undiscovered contradictions cannot exist. It establishes these measurable invariants:
+
+- every detected contradiction is classified;
+- every detected contradiction is either resolved or governed;
+- no detected contradiction lacks a stable identity, status, evidence standing, affected-surface map, boundary, and closure test;
+- every historical migration is inventoried;
+- every asserted link between a migration, doctrine entry, pull request, or commit declares its evidence standing;
+- tentative links remain open provenance debt and do not count as mapped truth;
+- Git facts and Atlas interpretations remain distinct;
+- historical Git and migration evidence is preserved rather than rewritten.
+
+The compiled dashboard target is:
+
+- `unclassified_contradictions = 0`
+- `uncovered_contradictions = 0`
+- `ungoverned_contradictions = 0`
+- `uninventoried_migrations = 0`
+
+It separately reports resolved, governed-unresolved, tentative, unresolved, and unknown counts. It never presents “undiscovered contradictions = 0” as a fact.
+
+## 3. Scope
+
+### Included
+
+1. Complete the architectural audit and convert each actionable finding into a disposition.
+2. Inventory all 57 historical migrations without renaming or rewriting them.
+3. Reconstruct links among migrations, doctrine, Git commits, and pull requests using repository evidence.
+4. Establish a versioned cohesion-record schema and stable IDs.
+5. Create a contradiction ledger covering all seven doctrinal contradictions and any additional contradictions detected during reconstruction.
+6. Resolve critical implementation findings that remain present.
+7. Record already-resolved critical findings, including the fixes associated with commit `8ba4111`, without duplicating them.
+8. Add validation that detects missing records, broken references, invalid standings, uncovered contradictions, and uninventoried migrations.
+9. Produce a derived dashboard/index from authoritative records.
+10. Mark the exact baseline commit and record how it was verified.
+
+### Excluded
+
+- new product features;
+- forced doctrinal answers unsupported by evidence;
+- renaming historical migrations;
+- rewriting, squashing, or force-pushing evidentiary history;
+- treating generated indexes as authoritative;
+- treating tentative inferences as mapped truth;
+- filling missing provenance with AI-generated narrative;
+- broad schema refactors unrelated to critical findings.
+
+## 4. Authority Model
+
+| Layer | Authority | Rule |
+|---|---|---|
+| Git commit metadata and diffs | Repository fact | Immutable; never rewritten for this sprint |
+| Historical migration files | Executed/intended schema evidence | Preserve filename and content; annotate externally |
+| Doctrine in `mem/` | Governing decision record | Amend only through its existing provenance rules |
+| Cohesion records | Atlas interpretation of relationships among facts | Append-only; supersede, never delete |
+| Contradiction ledger | Governance state of detected contradictions | Every entry must state evidence, boundary, and closure test |
+| Generated index/dashboard | Derived projection | Rebuildable, labelled derived, never authoritative |
+
+A statement such as “commit X implements doctrine Y” is an Atlas interpretation. The existence, author, timestamp, and diff of commit X are Git facts. The record format must not collapse those categories.
+
+## 5. Evidence Standings
+
+Every reconstructed relationship uses exactly one standing:
+
+1. **confirmed** — directly supported by a commit, pull request, doctrine entry, migration annotation, or contemporaneous repository record;
+2. **corroborated_inference** — supported by at least two independent repository signals whose relationship is explicitly stated;
+3. **tentative_inference** — plausible but indirectly supported;
+4. **unresolved** — insufficient evidence to assert the relationship.
+
+Only `confirmed` and `corroborated_inference` count as mapped for coverage purposes. `tentative_inference` remains open provenance debt. `unresolved` remains an explicit gap. No standing is automatically promoted.
+
+## 6. Cohesion Records
+
+Authoritative sidecar records live under `mem/changes/`. One record represents one meaningful capability addition, migration family, doctrine-adjacent change, or critical repair—not necessarily one commit.
+
+Each record contains:
+
+- stable record ID;
+- title and status;
+- factual Git references: commit SHA, pull request, migration paths;
+- governing doctrine references;
+- contradiction adjacency;
+- preserved invariants;
+- supersedes/superseded-by links;
+- relationship evidence standing and evidence statement;
+- known absences using the existing absence-kind vocabulary;
+- verification commands or evidence;
+- authoring and review metadata.
+
+Records are append-only. Corrections supersede prior interpretations rather than erasing them.
+
+Commit and pull-request metadata use minimal cross-reference fields:
+
+- `Atlas-Decision: <mem:// URI>`
+- `Atlas-Record: <stable record ID>`
+- `Atlas-Contradiction: <stable contradiction ID>` when adjacent.
+
+Trailers are navigation aids, not the authoritative cohesion record.
+
+## 7. Migration Reconstruction
+
+All 57 migrations receive inventory entries keyed by their exact historical path and blob/hash evidence. Historical files are not renamed.
+
+For each migration, reconstruction attempts to identify:
+
+- schema purpose based on SQL content;
+- introducing commit and pull request when locatable;
+- governing doctrine when evidenced;
+- affected registries, events, permissions, functions, and invariants;
+- contradiction adjacency;
+- evidence standing;
+- open debt and absence kind.
+
+The inventory is complete when every migration has an entry. A migration is “mapped” only when its asserted causal links are confirmed or corroborated. Tentative and unresolved entries remain visible debt even though the migration is inventoried.
+
+Migration annotations may be placed in the inventory/sidecar records; no comment-only edits are made to already-applied historical SQL merely to improve provenance.
+
+## 8. Contradiction Ledger
+
+The contradiction ledger assigns stable IDs to the seven existing doctrinal contradictions:
+
+- domain versus console;
+- job/quote/invoice/project identity;
+- AI memory;
+- attention;
+- intent;
+- subscription/interest;
+- epistemic stewardship/regeneration agent.
+
+Any additional contradiction found during reconstruction receives its own stable ID.
+
+Each entry contains:
+
+- question and scope;
+- current status: `resolved` or `governed_unresolved`;
+- evidence standing;
+- affected doctrine, code, migrations, commits, and records;
+- assumptions already embedded in implementation;
+- permitted and prohibited work boundary;
+- owner/steward;
+- resolution evidence if resolved;
+- falsifier or closure test if unresolved;
+- last-reviewed baseline reference.
+
+“Closed” at sprint level means the contradiction is accounted for and governed. It does not mean every question has been answered.
+
+## 9. Critical-Finding Disposition
+
+Every audit finding receives:
+
+- stable finding ID;
+- original severity and evidence;
+- current reproduction status;
+- disposition: `fixed`, `already_fixed`, `governed_debt`, `downgraded_with_reason`, or `not_reproducible`;
+- linked repair commit/test or governing record;
+- residual risk.
+
+Critical runtime/security/data-integrity defects are repaired before baseline. The known PR #4 findings—invalid update trigger dependency, incomplete UPDATE RLS, missing grants, ignored relationship-upsert errors, and UUID/enum validation defects—must be checked against commit `8ba4111` and recorded as already fixed only when the branch diff and tests support that conclusion.
+
+No issue is closed solely because a commit message claims it was fixed.
+
+## 10. Validation and Dashboard
+
+A deterministic validation command reads the authoritative inventory, cohesion records, doctrine index, contradiction ledger, and repository metadata available in the checkout.
+
+It fails on:
+
+- an uninventoried migration;
+- duplicate stable IDs;
+- broken local references;
+- invalid evidence standings or statuses;
+- a detected contradiction without governance fields;
+- a tentative inference counted as mapped;
+- a resolved contradiction without resolution evidence;
+- a governed unresolved contradiction without a boundary and closure test;
+- a critical finding marked fixed without linked verification evidence.
+
+The derived dashboard reports at minimum:
+
+- total and inventoried migrations;
+- mapped migrations by standing;
+- tentative and unresolved provenance debt;
+- detected, resolved, governed-unresolved, unclassified, uncovered, and ungoverned contradictions;
+- critical findings by disposition;
+- broken references;
+- baseline commit and validation timestamp.
+
+Generated output is labelled derived and can be deleted and regenerated without loss of authority.
+
+## 11. Repair Flow
+
+1. Snapshot branch identity, migration list, doctrine index, pull requests, and relevant commit evidence.
+2. Reproduce or verify each critical audit finding.
+3. Define and validate record schemas before authoring the retrospective corpus.
+4. Inventory all migrations.
+5. Reconstruct evidence links using the four standings.
+6. Populate the contradiction ledger and inspect implementation assumptions.
+7. Apply only evidenced critical repairs and contradiction-boundary corrections.
+8. Generate the index/dashboard.
+9. Run schema, reference, migration, unit, integration, lint, and build verification available to the repository.
+10. Commit the baseline with semantic message and Atlas cross-references.
+11. Record the baseline commit SHA in an append-only baseline attestation.
+
+## 12. Testing Strategy
+
+- schema tests for valid and invalid cohesion records;
+- fixture tests for confirmed, corroborated, tentative, and unresolved mappings;
+- coverage test proving every migration path is inventoried exactly once;
+- contradiction tests proving uncovered and ungoverned counts are zero;
+- negative test proving tentative mappings do not reduce open debt;
+- broken-reference and duplicate-ID tests;
+- regression tests for every newly repaired implementation defect;
+- existing repository test suite, lint, type-check, and production build;
+- deterministic regeneration test for the dashboard/index.
+
+Where a production behavior changes, test-driven development applies: the regression test must fail for the observed defect before the repair is written.
+
+## 13. Failure Handling
+
+- Missing Git evidence produces `unresolved` or an explicit absence kind, never a guessed link.
+- Conflicting evidence creates or updates a contradiction entry; neither side is silently selected.
+- Validator uncertainty fails closed for baseline eligibility but does not block preservation of records.
+- Tool or API access gaps are recorded as evidence limitations and retried from a full checkout before final classification.
+- A generated index mismatch invalidates the projection, not the authoritative records.
+
+## 14. Baseline Acceptance Criteria
+
+The sprint baseline is defensible only when:
+
+- all historical migrations are inventoried;
+- all detected contradictions are resolved or governed;
+- uncovered, unclassified, and ungoverned contradiction counts equal zero;
+- tentative mappings remain open debt;
+- every critical finding has a verified disposition;
+- authoritative records contain no broken references;
+- the dashboard is reproducible from authoritative sources;
+- available tests, lint, type-check, and build pass;
+- the exact baseline commit SHA is attested;
+- Git history was not rewritten.
+
+The baseline may contain governed unresolved questions and provenance debt. It may not conceal them.
