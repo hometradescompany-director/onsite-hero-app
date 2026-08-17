@@ -206,3 +206,21 @@ describe('repository migration inventory', () => {
     expect(new Set(inventoryPaths).size).toBe(inventoryPaths.length)
   })
 })
+
+
+describe('repository constitutional record', () => {
+  it('preserves the seven standing inquiries and both distinct ladders', () => {
+    const rootDir = process.cwd()
+    const ledger = JSON.parse(readFileSync(join(rootDir, 'mem', 'doctrine', 'contradiction-ledger.json'), 'utf8'))
+    const records = JSON.parse(readFileSync(join(rootDir, 'mem', 'changes', 'ACR-2026-0001-baseline.json'), 'utf8'))
+    expect(ledger.entries.map((entry: { id: string }) => entry.id)).toEqual([
+      'CON-001', 'CON-002', 'CON-003', 'CON-004', 'CON-005', 'CON-006', 'CON-007',
+    ])
+    expect(ledger.entries.every((entry: { open_debt?: boolean }) => entry.open_debt !== true)).toBe(true)
+    expect(records.ladders.layered_progression.value).toBe('Identity → Registry → Events → Relationships → Communication → Stewardship → Emergence')
+    expect(records.ladders.learning_ladder.value).toBe('Event → Relationship → Pattern → Knowledge → Intelligence → Wisdom')
+    expect(records.ladders.layered_progression.value).not.toBe(records.ladders.learning_ladder.value)
+    expect(records.conversation_as_graph.status).toBe('incubating')
+    expect(records.subscription_interest.status).toBe('standing_inquiry')
+  })
+})
