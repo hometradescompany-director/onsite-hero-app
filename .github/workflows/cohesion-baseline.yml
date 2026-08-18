@@ -1,0 +1,39 @@
+name: Cohesion provenance baseline
+
+on:
+  push:
+    branches:
+      - 'codex/**'
+  pull_request:
+    paths:
+      - 'scripts/cohesion/**'
+      - 'src/modules/cohesion/**'
+      - 'mem/migrations/**'
+      - 'mem/changes/**'
+      - 'mem/doctrine/contradiction-ledger.json'
+      - 'docs/cohesion-baseline-dashboard.md'
+      - 'package.json'
+      - '.github/workflows/cohesion-baseline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cohesion-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run test:cohesion
+      - run: bun run cohesion:validate
+      - run: bun run cohesion:dashboard
+      - run: git diff --exit-code -- docs/cohesion-baseline-dashboard.md
+      - run: bun run test
+      - run: bun run build
+      - name: Record inherited repository lint debt
+        continue-on-error: true
+        run: bun run lint

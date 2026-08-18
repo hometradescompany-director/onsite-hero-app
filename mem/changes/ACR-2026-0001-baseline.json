@@ -1,0 +1,114 @@
+{
+  "schema": "atlas-cohesion-record/v1",
+  "records": [
+    {
+      "id": "ACR-2026-0001",
+      "type": "baseline_established",
+      "actor": "Codex proposal; authority begins only on human merge",
+      "timestamp": "2026-08-17T16:40:00Z",
+      "evidence_standing": "confirmed",
+      "git_facts": [
+        {
+          "ref": "49d22afa48c81f948dc5174f070c5d7b1af7fd93",
+          "fact": "Repository-corpus test introduced and failed while inventory was absent."
+        },
+        {
+          "ref": "3c768bcc93850d3db9cfc1c5ecc8be0cbbce150f",
+          "fact": "Complete 63-entry migration inventory added; focused CI passed."
+        }
+      ],
+      "interpretations": [
+        {
+          "claim": "The seven-layer progression is a constitutional learning progression.",
+          "standing": "corroborated_inference",
+          "absence_kind": "not_locatable",
+          "open_debt": true
+        },
+        {
+          "claim": "Relationships preserve continuity across events; they are not disposable alternation nodes.",
+          "standing": "confirmed",
+          "evidence": [
+            "mem://doctrine/conversation-as-graph-incubation",
+            "mem://doctrine/open-contradictions"
+          ]
+        }
+      ],
+      "implements": [
+        "mem://doctrine/open-contradictions",
+        "mem://protocols/developmental-provenance"
+      ],
+      "preserves": [
+        "seven standing inquiries",
+        "Five-Gate Gauntlet",
+        "append-only developmental chain",
+        "Atlas/HomeFlow release boundary"
+      ],
+      "supersedes": [],
+      "limitations": [
+        "Original early-July exchange for the seven-layer wording is not locatable in this repository.",
+        "Git commit facts and Atlas interpretations remain separate.",
+        "No claim is made that undiscovered contradictions are zero."
+      ],
+      "attestations": [
+        {
+          "ref": "mem://changes/BASELINE-2026-08-17",
+          "evidence_commit": "b64a72805bcb0ca21c29cd6d54bac332bc4b41d0",
+          "attestation_commit": "5c7cd7f887e426dcb76cdb74cf41ed365108b81f",
+          "status": "observed_with_inherited_lint_debt",
+          "results": {
+            "cohesion": "pass",
+            "validator_errors": 0,
+            "tests": "2039 passed; 40 skipped",
+            "build": "pass",
+            "lint": "fail: 13358 inherited findings"
+          }
+        }
+      ]
+    }
+  ],
+  "release_boundary": {
+    "atlas_homeflow_separate": true,
+    "sync_enabled": false,
+    "operational_gateway_token_present": false,
+    "approved_knowledge_claims": 0,
+    "hello_world_declared": false,
+    "rollback": "disable or supersede; never drop developmental provenance"
+  },
+  "ladders": {
+    "layered_progression": {
+      "value": "Identity → Registry → Events → Relationships → Communication → Stewardship → Emergence",
+      "standing": "corroborated_inference",
+      "originating_exchange": "not_locatable",
+      "open_debt": true,
+      "rule": "Preserve as a continual ladder; do not force closure, scoring, or implementation."
+    },
+    "learning_ladder": {
+      "value": "Event → Relationship → Pattern → Knowledge → Intelligence → Wisdom",
+      "standing": "confirmed",
+      "rule": "Distinct epistemic learning ladder; never merge with the layered progression."
+    },
+    "continuity": {
+      "rule": "Track relationship continuity from event to event. An event may transform, deepen, supersede, or evidence a relationship; do not flatten history into Event → Relationship → Event alternation."
+    }
+  },
+  "five_gate_gauntlet": [
+    "Removability",
+    "Regeneration",
+    "Independent Rediscovery",
+    "Universality",
+    "Irreducible Responsibility"
+  ],
+  "conversation_as_graph": {
+    "status": "incubating",
+    "implemented_primitive": false,
+    "ref": "mem://doctrine/conversation-as-graph-incubation"
+  },
+  "subscription_interest": {
+    "status": "standing_inquiry",
+    "ref": "CON-006"
+  },
+  "provenance_policy": {
+    "tentative_is_open_debt": true,
+    "governed_uncertainty_is_debt": false
+  }
+}

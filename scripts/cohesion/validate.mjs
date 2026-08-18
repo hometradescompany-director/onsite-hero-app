@@ -1,0 +1,391 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const EVIDENCE_STANDINGS = new Set([
+  'confirmed',
+  'corroborated_inference',
+  'tentative_inference',
+  'unresolved',
+])
+const CONTRADICTION_STATUSES = new Set([
+  'standing_inquiry',
+  'governed_unresolved',
+  'resolved_by_evidence',
+])
+const FIXED_DISPOSITIONS = new Set(['fixed', 'already_fixed'])
+
+function issue(code, message, ref) {
+  return ref ? { code, message, ref } : { code, message }
+}
+
+function entriesOf(value, key = 'entries') {
+  return Array.isArray(value?.[key]) ? value[key] : []
+}
+
+function liveMigrationPaths(rootDir) {
+  const directory = join(rootDir, 'supabase', 'migrations')
+  if (!existsSync(directory)) return []
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .map((name) => `supabase/migrations/${name}`)
+}
+
+function duplicateIds(collections) {
+  const seen = new Set()
+  const duplicates = new Set()
+  for (const entries of collections) {
+    for (const entry of entries) {
+      if (!entry || typeof entry.id !== 'string') continue
+      if (seen.has(entry.id)) duplicates.add(entry.id)
+      seen.add(entry.id)
+    }
+  }
+  return [...duplicates].sort()
+}
+
+function validBoundary(boundary) {
+  return (
+    boundary &&
+    Array.isArray(boundary.permitted) &&
+    Array.isArray(boundary.prohibited) &&
+    boundary.permitted.length > 0 &&
+    boundary.prohibited.length > 0
+  )
+}
+
+export function validateBaseline({
+  rootDir,
+  inventory,
+  contradictions,
+  findings,
+  records,
+}) {
+  const errors = []
+  const livePaths = liveMigrationPaths(rootDir)
+  const inventoryEntries = entriesOf(inventory)
+  const contradictionEntries = entriesOf(contradictions)
+  const findingEntries = entriesOf(findings)
+  const cohesionRecords = entriesOf(records, 'records')
+
+  if (inventory?.schema !== 'atlas-migration-inventory/v1') {
+    errors.push(issue('schema.inventory', 'Invalid migration inventory schema.'))
+  }
+  if (contradictions?.schema !== 'atlas-contradiction-ledger/v1') {
+    errors.push(
+      issue('schema.contradictions', 'Invalid contradiction ledger schema.'),
+    )
+  }
+  if (findings?.schema !== 'atlas-critical-findings/v1') {
+    errors.push(issue('schema.findings', 'Invalid critical findings schema.'))
+  }
+  if (records?.schema !== 'atlas-cohesion-record/v1') {
+    errors.push(issue('schema.records', 'Invalid cohesion record schema.'))
+  }
+
+  const inventoryPaths = inventoryEntries
+    .map((entry) => entry?.path)
+    .filter((path) => typeof path === 'string')
+  const inventoryPathSet = new Set(inventoryPaths)
+  const livePathSet = new Set(livePaths)
+  const uninventoried = livePaths.filter((path) => !inventoryPathSet.has(path))
+  const orphaned = inventoryPaths.filter((path) => !livePathSet.has(path))
+
+  for (const path of uninventoried) {
+    errors.push(
+      issue(
+        'migration.uninventoried',
+        'Live migration has no inventory entry.',
+        path,
+      ),
+    )
+  }
+  for (const path of orphaned) {
+    errors.push(
+      issue(
+        'migration.orphaned_inventory_entry',
+        'Inventory entry does not exist in the live corpus.',
+        path,
+      ),
+    )
+  }
+
+  const duplicatePaths = inventoryPaths.filter(
+    (path, index) => inventoryPaths.indexOf(path) !== index,
+  )
+  for (const path of [...new Set(duplicatePaths)].sort()) {
+    errors.push(
+      issue(
+        'migration.duplicate_path',
+        'Migration path appears more than once.',
+        path,
+      ),
+    )
+  }
+
+  for (const entry of inventoryEntries) {
+    if (!entry || typeof entry.id !== 'string') {
+      errors.push(issue('migration.missing_id', 'Migration entry requires an ID.'))
+      continue
+    }
+    if (!/^[0-9a-f]{40}$/.test(entry.git_blob_sha ?? '')) {
+      errors.push(
+        issue(
+          'migration.invalid_git_blob_sha',
+          'Migration entry requires a 40-character Git blob SHA.',
+          entry.id,
+        ),
+      )
+    }
+    if (!EVIDENCE_STANDINGS.has(entry.evidence_standing)) {
+      errors.push(
+        issue(
+          'evidence.invalid_standing',
+          'Migration evidence standing is invalid.',
+          entry.id,
+        ),
+      )
+    }
+    if (
+      (entry.evidence_standing === 'tentative_inference' ||
+        entry.evidence_standing === 'unresolved') &&
+      entry.open_debt !== true
+    ) {
+      errors.push(
+        issue(
+          'provenance.debt_not_declared',
+          'Tentative or unresolved provenance must remain open debt.',
+          entry.id,
+        ),
+      )
+    }
+  }
+
+  for (const id of duplicateIds([
+    inventoryEntries,
+    contradictionEntries,
+    findingEntries,
+    cohesionRecords,
+  ])) {
+    errors.push(issue('id.duplicate', 'Stable ID is duplicated.', id))
+  }
+
+  let governedUnresolved = 0
+  let unclassifiedContradictions = 0
+  let uncoveredContradictions = 0
+  let ungovernedContradictions = 0
+
+  for (const entry of contradictionEntries) {
+    if (!entry || typeof entry.id !== 'string') {
+      unclassifiedContradictions += 1
+      errors.push(
+        issue(
+          'contradiction.unclassified',
+          'Contradiction requires a stable ID.',
+        ),
+      )
+      continue
+    }
+    if (!CONTRADICTION_STATUSES.has(entry.status)) {
+      unclassifiedContradictions += 1
+      errors.push(
+        issue(
+          'contradiction.invalid_status',
+          'Contradiction status is invalid.',
+          entry.id,
+        ),
+      )
+      continue
+    }
+    if (!EVIDENCE_STANDINGS.has(entry.evidence_standing)) {
+      uncoveredContradictions += 1
+      errors.push(
+        issue(
+          'contradiction.missing_evidence_standing',
+          'Contradiction requires a valid evidence standing.',
+          entry.id,
+        ),
+      )
+    }
+    if (
+      entry.status === 'standing_inquiry' ||
+      entry.status === 'governed_unresolved'
+    ) {
+      governedUnresolved += 1
+      if (entry.open_debt === true) {
+        errors.push(
+          issue(
+            'contradiction.standing_inquiry_as_debt',
+            'Governed doctrinal uncertainty is not provenance debt.',
+            entry.id,
+          ),
+        )
+      }
+      if (
+        !validBoundary(entry.boundary) ||
+        typeof entry.next_regeneration_test !== 'string' ||
+        entry.next_regeneration_test.trim() === ''
+      ) {
+        ungovernedContradictions += 1
+        errors.push(
+          issue(
+            'contradiction.ungoverned',
+            'Standing inquiry requires a boundary and next regeneration test.',
+            entry.id,
+          ),
+        )
+      }
+    }
+    if (
+      entry.status === 'resolved_by_evidence' &&
+      (!Array.isArray(entry.resolution_evidence) ||
+        entry.resolution_evidence.length === 0)
+    ) {
+      uncoveredContradictions += 1
+      errors.push(
+        issue(
+          'contradiction.resolution_without_evidence',
+          'Resolved contradiction requires resolution evidence.',
+          entry.id,
+        ),
+      )
+    }
+  }
+
+  for (const entry of findingEntries) {
+    if (!entry || typeof entry.id !== 'string') continue
+    if (
+      FIXED_DISPOSITIONS.has(entry.disposition) &&
+      (!Array.isArray(entry.verification_evidence) ||
+        entry.verification_evidence.length === 0)
+    ) {
+      errors.push(
+        issue(
+          'finding.fixed_without_verification',
+          'Fixed findings require verification evidence.',
+          entry.id,
+        ),
+      )
+    }
+  }
+
+  const boundary = records?.release_boundary ?? {}
+  if (boundary.atlas_homeflow_separate !== true) {
+    errors.push(
+      issue(
+        'release.repositories_merged',
+        'Atlas and HomeFlow must remain separate.',
+      ),
+    )
+  }
+  if (boundary.sync_enabled === true) {
+    errors.push(
+      issue('release.sync_enabled', 'Live synchronisation must remain disabled.'),
+    )
+  }
+  if (boundary.operational_gateway_token_present === true) {
+    errors.push(
+      issue(
+        'release.operational_token',
+        'No operational gateway token may be present.',
+      ),
+    )
+  }
+  if ((boundary.approved_knowledge_claims ?? 0) > 0) {
+    errors.push(
+      issue(
+        'release.approved_claims',
+        'The audit may not promote knowledge claims.',
+      ),
+    )
+  }
+  if (boundary.hello_world_declared === true) {
+    errors.push(
+      issue(
+        'release.hello_world',
+        'The baseline is not the Hello World release event.',
+      ),
+    )
+  }
+
+  const conversation = records?.conversation_as_graph
+  if (
+    conversation &&
+    (conversation.status === 'ratified' ||
+      conversation.status === 'implemented' ||
+      conversation.implemented_primitive === true)
+  ) {
+    errors.push(
+      issue(
+        'incubation.conversation_as_graph_promoted',
+        'Conversation-as-Graph must remain incubating.',
+      ),
+    )
+  }
+
+  const provenanceDebt = inventoryEntries.filter(
+    (entry) =>
+      entry?.evidence_standing === 'tentative_inference' ||
+      entry?.evidence_standing === 'unresolved',
+  ).length
+
+  const metrics = {
+    live_migrations: livePaths.length,
+    inventoried_migrations: inventoryPathSet.size,
+    uninventoried_migrations: uninventoried.length,
+    orphaned_inventory_entries: orphaned.length,
+    unclassified_contradictions: unclassifiedContradictions,
+    uncovered_contradictions: uncoveredContradictions,
+    ungoverned_contradictions: ungovernedContradictions,
+    governed_unresolved: governedUnresolved,
+    provenance_debt: provenanceDebt,
+    critical_findings: findingEntries.length,
+    cohesion_records: cohesionRecords.length,
+  }
+
+  return { ok: errors.length === 0, errors, metrics }
+}
+
+function readJson(path) {
+  if (!existsSync(path)) return undefined
+  return JSON.parse(readFileSync(path, 'utf8'))
+}
+
+function loadRepositoryBaseline(rootDir) {
+  return {
+    rootDir,
+    inventory: readJson(join(rootDir, 'mem', 'migrations', 'inventory.json')),
+    contradictions: readJson(
+      join(rootDir, 'mem', 'doctrine', 'contradiction-ledger.json'),
+    ),
+    findings: readJson(
+      join(rootDir, 'mem', 'changes', 'critical-findings.json'),
+    ),
+    records: readJson(
+      join(rootDir, 'mem', 'changes', 'ACR-2026-0001-baseline.json'),
+    ),
+  }
+}
+
+const modulePath = fileURLToPath(import.meta.url)
+const invokedPath = process.argv[1] ? resolve(process.argv[1]) : ''
+if (invokedPath === modulePath) {
+  const scriptDir = dirname(modulePath)
+  const rootDir = resolve(scriptDir, '..', '..')
+  const result = validateBaseline(loadRepositoryBaseline(rootDir))
+  const json = process.argv.includes('--json')
+  if (json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
+  } else {
+    process.stdout.write(
+      `${result.ok ? 'PASS' : 'FAIL'} cohesion baseline: ${result.errors.length} error(s)\n`,
+    )
+    for (const error of result.errors) {
+      process.stdout.write(
+        `- [${error.code}] ${error.message}${error.ref ? ` (${error.ref})` : ''}\n`,
+      )
+    }
+  }
+  process.exitCode = result.ok ? 0 : 1
+}

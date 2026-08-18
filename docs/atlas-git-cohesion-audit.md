@@ -553,3 +553,23 @@ The smallest implementation slice — a single file extending `mem/protocols/` a
 Phase 2 (CI validation) should be deferred until Phase 1 has produced at least three records and the schema has stabilised under real use. Phase 3 (backfill) should not be mandated; it should be permitted only when the forward-looking layer is working and a specific record would be high-value to create.
 
 The principal risk is not under-adoption but over-specification: if the schema becomes a bureaucratic overhead that produces false cohesion (records that look authoritative but were filled in speculatively), it will be worse than the current state. The design constraint that "absence is never one fact" and that "not_assessed is a valid answer" is the protection against this. The schema must make honest uncertainty easier to record than a confident-sounding guess.
+
+
+---
+
+## 13. 2026-08-17 Baseline Disposition (append-only)
+
+The Cohesion and Provenance Baseline implements the approved full retrospective inventory while preserving the audit above as historical evidence. It does not rewrite the original findings.
+
+Authoritative records:
+
+- `mem/migrations/inventory.json` — all 63 live migrations, exact Git blob identities, SQL-derived objects, conservative purpose, and evidence standing.
+- `mem/doctrine/contradiction-ledger.json` — the seven load-bearing constitutional inquiries with stable boundaries and regeneration tests.
+- `mem/changes/critical-findings.json` — dispositions for §3.1–§3.8 and the five PR #4 critical repair findings, including residual risk.
+- `mem/changes/ACR-2026-0001-baseline.json` — Git facts, Atlas interpretations, release boundary, and the two distinct ladders.
+- `mem/changes/BASELINE-2026-08-17.md` — actual verification outcomes and limitations.
+- `docs/cohesion-baseline-dashboard.md` — generated derived projection, never authoritative.
+
+Compile state: zero uninventoried migrations and zero unclassified, uncovered, or ungoverned **detected** contradictions. Seven governed unresolved inquiries remain intentionally open. Sixty-one unresolved historical provenance links remain visible debt. This is a defensible baseline, not a claim of omniscience.
+
+No historical migration was rewritten. No database, service, dependency, runtime capability, synchronisation, token, knowledge claim, or Hello-World declaration was added. Atlas and HomeFlow remain separate. Conversation-as-Graph remains incubating. The developmental chain is preserved through append/supersede rather than deletion.

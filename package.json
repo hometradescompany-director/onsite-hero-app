@@ -20,7 +20,10 @@
     "test:security": "vitest run src/modules/security",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts"
+    "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts",
+    "test:cohesion": "vitest run src/modules/cohesion",
+    "cohesion:validate": "node scripts/cohesion/validate.mjs",
+    "cohesion:dashboard": "node scripts/cohesion/dashboard.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
