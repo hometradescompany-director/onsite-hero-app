@@ -7,6 +7,30 @@ import { validateBaseline } from './validate.mjs'
 export function renderDashboard(result, baseline) {
   const m = result.metrics
   const boundary = baseline.records.release_boundary
+  const separateState = boundary.atlas_homeflow_separate === true
+    ? 'preserved'
+    : 'missing or false — VIOLATION'
+  const syncState = boundary.sync_enabled === false
+    ? 'disabled'
+    : boundary.sync_enabled === true
+      ? 'enabled — VIOLATION'
+      : 'missing or invalid — VIOLATION'
+  const tokenState = boundary.operational_gateway_token_present === false
+    ? 'absent'
+    : boundary.operational_gateway_token_present === true
+      ? 'present — VIOLATION'
+      : 'missing or invalid — VIOLATION'
+  const claimsState = boundary.approved_knowledge_claims === 0
+    ? '0'
+    : typeof boundary.approved_knowledge_claims === 'number'
+      ? `${boundary.approved_knowledge_claims} — VIOLATION`
+      : 'missing or invalid — VIOLATION'
+  const helloWorldState = boundary.hello_world_declared === false
+    ? 'no'
+    : boundary.hello_world_declared === true
+      ? 'yes — VIOLATION'
+      : 'missing or invalid — VIOLATION'
+  const purposeCount = m.corroborated_migration_purposes
   const standing = baseline.contradictions.entries
     .filter((entry) => entry.status === 'standing_inquiry' || entry.status === 'governed_unresolved')
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -31,6 +55,7 @@ export function renderDashboard(result, baseline) {
 | Ungoverned detected contradictions | ${m.ungoverned_contradictions} |
 | Governed unresolved inquiries | ${m.governed_unresolved} |
 | Open provenance debt | ${m.provenance_debt} |
+| Corroborated migration purposes | ${purposeCount} |
 | Critical finding records | ${m.critical_findings} |
 
 “Zero” applies only to contradictions detected by the declared corpus and validator. It does **not** claim that hidden, undiscovered, or future contradictions do not exist.
@@ -47,11 +72,11 @@ ${standing.map((x) => `| ${x.id} | ${x.title} | ${x.status} | ${x.next_regenerat
 
 | Boundary | State |
 | --- | --- |
-| Atlas and HomeFlow separate | ${boundary.atlas_homeflow_separate ? 'preserved' : 'VIOLATED'} |
-| Live synchronisation | ${boundary.sync_enabled ? 'enabled — VIOLATION' : 'disabled'} |
-| Operational gateway token | ${boundary.operational_gateway_token_present ? 'present — VIOLATION' : 'absent'} |
-| Approved knowledge claims | ${boundary.approved_knowledge_claims} |
-| Hello, World declared by this baseline | ${boundary.hello_world_declared ? 'yes — VIOLATION' : 'no'} |
+| Atlas and HomeFlow separate | ${separateState} |
+| Live synchronisation | ${syncState} |
+| Operational gateway token | ${tokenState} |
+| Approved knowledge claims | ${claimsState} |
+| Hello, World declared by this baseline | ${helloWorldState} |
 | Rollback posture | ${boundary.rollback} |
 
 ## Preserved ladders
@@ -62,8 +87,8 @@ ${standing.map((x) => `| ${x.id} | ${x.title} | ${x.status} | ${x.next_regenerat
 
 ## Evidence limitations
 
-- 61 historical migration-to-doctrine causal links remain unresolved provenance debt; their SQL facts and Git blob identities are still inventoried.
-- Two migration purposes have corroborated semantic evidence; no inference is promoted to confirmed causality.
+- ${m.provenance_debt} historical migration-to-doctrine causal ${m.provenance_debt === 1 ? 'link remains' : 'links remain'} unresolved provenance debt; their SQL facts and Git blob identities are still inventoried.
+- ${purposeCount} migration ${purposeCount === 1 ? 'purpose has' : 'purposes have'} corroborated semantic evidence; no inference is promoted to confirmed causality.
 - PR #4 repair statements rely on repository audit evidence and commit \`8ba4111\`; no local Supabase integration run is claimed.
 - Conversation-as-Graph remains incubating. Subscription/Interest remains a standing inquiry.
 - This dashboard is a projection, never a source of doctrine.

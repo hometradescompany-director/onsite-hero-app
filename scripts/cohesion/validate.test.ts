@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,6 +14,14 @@ function fixtureRoot(migrations: string[]) {
     writeFileSync(join(migrationDir, name), '-- fixture\n')
   }
   return rootDir
+}
+
+function gitBlobSha(content: string) {
+  const bytes = Buffer.from(content)
+  return createHash('sha1')
+    .update(`blob ${bytes.length}\0`)
+    .update(bytes)
+    .digest('hex')
 }
 
 function baseline(overrides: Record<string, unknown> = {}) {
@@ -83,6 +92,51 @@ describe('validateBaseline migration coverage', () => {
     expect(result.errors.map((error) => error.code)).toContain(
       'migration.orphaned_inventory_entry',
     )
+  })
+
+  it('fails when a recorded blob identity does not match live content', () => {
+    const name = '20260817000000_changed.sql'
+    const path = `supabase/migrations/${name}`
+    const rootDir = fixtureRoot([name])
+    const inventory = {
+      schema: 'atlas-migration-inventory/v1',
+      entries: [{
+        id: 'MIG-0001',
+        path,
+        git_blob_sha: 'a'.repeat(40),
+        evidence_standing: 'confirmed',
+        open_debt: false,
+      }],
+    }
+
+    const result = validateBaseline({ rootDir, ...baseline({ inventory }) })
+
+    expect(result.errors.map((error) => error.code)).toContain(
+      'migration.git_blob_sha_mismatch',
+    )
+  })
+
+  it('accepts the exact Git blob identity of live migration content', () => {
+    const name = '20260817000000_exact.sql'
+    const path = `supabase/migrations/${name}`
+    const rootDir = fixtureRoot([name])
+    const inventory = {
+      schema: 'atlas-migration-inventory/v1',
+      entries: [{
+        id: 'MIG-0001',
+        path,
+        git_blob_sha: gitBlobSha('-- fixture\n'),
+        evidence_standing: 'confirmed',
+        open_debt: false,
+      }],
+    }
+
+    const result = validateBaseline({ rootDir, ...baseline({ inventory }) })
+
+    expect(result.errors.map((error) => error.code)).not.toContain(
+      'migration.git_blob_sha_mismatch',
+    )
+    expect(result.ok).toBe(true)
   })
 
   it('fails duplicate stable IDs', () => {
@@ -165,6 +219,36 @@ describe('validateBaseline constitutional boundaries', () => {
           ...records,
           release_boundary: { ...records.release_boundary, ...boundary },
         },
+      }),
+    })
+
+    expect(result.errors.map((error) => error.code)).toContain(code)
+  })
+
+  it.each([
+    ['sync_enabled', undefined, 'release.sync_enabled'],
+    ['sync_enabled', null, 'release.sync_enabled'],
+    ['operational_gateway_token_present', undefined, 'release.operational_token'],
+    ['operational_gateway_token_present', null, 'release.operational_token'],
+    ['approved_knowledge_claims', undefined, 'release.approved_claims'],
+    ['approved_knowledge_claims', null, 'release.approved_claims'],
+    ['hello_world_declared', undefined, 'release.hello_world'],
+    ['hello_world_declared', null, 'release.hello_world'],
+  ] as const)('fails when %s is %s', (field, value, code) => {
+    const rootDir = fixtureRoot([])
+    const records = baseline().records as {
+      schema: string
+      records: unknown[]
+      release_boundary: Record<string, unknown>
+    }
+    const releaseBoundary = { ...records.release_boundary }
+    if (value === undefined) delete releaseBoundary[field]
+    else releaseBoundary[field] = value
+
+    const result = validateBaseline({
+      rootDir,
+      ...baseline({
+        records: { ...records, release_boundary: releaseBoundary },
       }),
     })
 
