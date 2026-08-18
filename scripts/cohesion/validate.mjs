@@ -94,26 +94,15 @@ export function validateRightsBoundary({ rootDir, packageJson, rights }) {
   }
   if (packageJson?.private !== true) {
     errors.push(
-      issue(
-        "rights.package_not_private",
-        "Atlas package metadata must remain explicitly private.",
-      ),
+      issue("rights.package_not_private", "Atlas package metadata must remain explicitly private."),
     );
   }
   if (packageJson?.license !== "UNLICENSED") {
-    errors.push(
-      issue(
-        "rights.package_license",
-        "Atlas package metadata must declare UNLICENSED.",
-      ),
-    );
+    errors.push(issue("rights.package_license", "Atlas package metadata must declare UNLICENSED."));
   }
   if (record.public_rights_granted !== false) {
     errors.push(
-      issue(
-        "rights.public_grant",
-        "The approved rights boundary grants no public rights.",
-      ),
+      issue("rights.public_grant", "The approved rights boundary grants no public rights."),
     );
   }
   if (record.existing_platform_contracts_superseded !== false) {
@@ -132,10 +121,7 @@ export function validateRightsBoundary({ rootDir, packageJson, rights }) {
       ),
     );
   }
-  if (
-    record.status !== "approved_policy" ||
-    record.authority_begins_on !== "human_merge"
-  ) {
+  if (record.status !== "approved_policy" || record.authority_begins_on !== "human_merge") {
     errors.push(
       issue(
         "rights.authority_boundary",
@@ -158,13 +144,7 @@ export function validateRightsBoundary({ rootDir, packageJson, rights }) {
     if (existsSync(join(rootDir, path))) {
       rightsArtifactsPresent += 1;
     } else {
-      errors.push(
-        issue(
-          "rights.artifact_missing",
-          "Required rights artifact is missing.",
-          path,
-        ),
-      );
+      errors.push(issue("rights.artifact_missing", "Required rights artifact is missing.", path));
     }
   }
 
