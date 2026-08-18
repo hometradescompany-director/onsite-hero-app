@@ -6,11 +6,16 @@ on:
       - 'codex/**'
   pull_request:
     paths:
+      - 'LICENSE.md'
+      - 'README.md'
       - 'scripts/cohesion/**'
       - 'src/modules/cohesion/**'
+      - 'docs/legal/**'
       - 'mem/migrations/**'
       - 'mem/changes/**'
+      - 'mem/index.md'
       - 'mem/doctrine/contradiction-ledger.json'
+      - 'mem/doctrine/stewarded-contribution.md'
       - 'docs/cohesion-baseline-dashboard.md'
       - 'package.json'
       - '.github/workflows/cohesion-baseline.yml'

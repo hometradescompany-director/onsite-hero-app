@@ -201,6 +201,20 @@ Stable URLs for external callers and cron: `project--{project-id}.lovable.app`
 (production) and `project--{project-id}-dev.lovable.app` (preview). These are
 immutable across renames.
 
-## License
+## Ownership and licence
 
-Proprietary.
+Copyright © 2026 Home Trades Company Pty Ltd. Atlas is proprietary and is not
+open source. Access, payment, hosting, feedback and contribution do not create
+an implied right to copy, modify, integrate, redistribute, commercialise or use
+Atlas Materials for AI training or evaluation.
+
+See the [Atlas Proprietary Source and Knowledge Notice](LICENSE.md) and
+[C19 — Stewarded Contribution and Retained
+Livelihood](mem/doctrine/stewarded-contribution.md): **Contribute the learning.
+Retain the livelihood.**
+
+The [AI Collaboration and Stewarded Contribution
+Rider](docs/legal/AI-COLLABORATION-RIDER.md) is a negotiation template only and
+has no effect until signed by authorised representatives. Repository text does
+not retroactively replace an enforceable platform agreement already accepted
+by Home Trades Company Pty Ltd.
