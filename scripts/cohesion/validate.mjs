@@ -15,6 +15,21 @@ const CONTRADICTION_STATUSES = new Set([
   'resolved_by_evidence',
 ])
 const FIXED_DISPOSITIONS = new Set(['fixed', 'already_fixed'])
+const RIGHTS_SCHEMA = 'atlas-rights-boundary-record/v1'
+const RIGHTS_LICENSOR = 'Home Trades Company Pty Ltd'
+const REQUIRED_RIGHTS_ARTIFACTS = {
+  license_notice: 'LICENSE.md',
+  readme: 'README.md',
+  doctrine: 'mem/doctrine/stewarded-contribution.md',
+  collaboration_rider: 'docs/legal/AI-COLLABORATION-RIDER.md',
+  provenance_record:
+    'mem/changes/ACR-2026-0002-stewarded-contribution.json',
+}
+const REQUIRED_RIGHTS_REFS = {
+  doctrine_ref: 'mem://doctrine/stewarded-contribution',
+  provenance_ref:
+    'mem://changes/ACR-2026-0002-stewarded-contribution',
+}
 
 function issue(code, message, ref) {
   return ref ? { code, message, ref } : { code, message }
@@ -62,6 +77,121 @@ function validBoundary(boundary) {
     boundary.permitted.length > 0 &&
     boundary.prohibited.length > 0
   )
+}
+
+export function validateRightsBoundary({ rootDir, packageJson, rights }) {
+  const errors = []
+  const record = rights?.record ?? {}
+
+  if (rights?.schema !== RIGHTS_SCHEMA) {
+    errors.push(issue('schema.rights', 'Invalid rights-boundary schema.'))
+  }
+  if (record.licensor !== RIGHTS_LICENSOR) {
+    errors.push(
+      issue(
+        'rights.licensor',
+        'Rights boundary must name Home Trades Company Pty Ltd as licensor.',
+      ),
+    )
+  }
+  if (packageJson?.private !== true) {
+    errors.push(
+      issue(
+        'rights.package_not_private',
+        'Atlas package metadata must remain explicitly private.',
+      ),
+    )
+  }
+  if (packageJson?.license !== 'UNLICENSED') {
+    errors.push(
+      issue(
+        'rights.package_license',
+        'Atlas package metadata must declare UNLICENSED.',
+      ),
+    )
+  }
+  if (record.public_rights_granted !== false) {
+    errors.push(
+      issue(
+        'rights.public_grant',
+        'The approved rights boundary grants no public rights.',
+      ),
+    )
+  }
+  if (record.existing_platform_contracts_superseded !== false) {
+    errors.push(
+      issue(
+        'rights.platform_contract_supersession',
+        'Repository terms must not claim to supersede existing platform contracts.',
+      ),
+    )
+  }
+  if (record.rider_status !== 'draft_unsigned_no_effect') {
+    errors.push(
+      issue(
+        'rights.rider_status',
+        'The collaboration rider must remain non-operative until signed.',
+      ),
+    )
+  }
+  if (
+    record.status !== 'approved_policy' ||
+    record.authority_begins_on !== 'human_merge'
+  ) {
+    errors.push(
+      issue(
+        'rights.authority_boundary',
+        'Approved policy authority must begin only on human merge.',
+      ),
+    )
+  }
+
+  let rightsArtifactsPresent = 0
+  for (const [key, path] of Object.entries(REQUIRED_RIGHTS_ARTIFACTS)) {
+    if (record.artifacts?.[key] !== path) {
+      errors.push(
+        issue(
+          'rights.artifact_path',
+          'Rights artifact must remain at its governed repository path.',
+          path,
+        ),
+      )
+    }
+    if (existsSync(join(rootDir, path))) {
+      rightsArtifactsPresent += 1
+    } else {
+      errors.push(
+        issue(
+          'rights.artifact_missing',
+          'Required rights artifact is missing.',
+          path,
+        ),
+      )
+    }
+  }
+
+  const indexPath = join(rootDir, 'mem', 'index.md')
+  const index = existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : ''
+  for (const [field, ref] of Object.entries(REQUIRED_RIGHTS_REFS)) {
+    if (record[field] !== ref || !index.includes(ref)) {
+      errors.push(
+        issue(
+          'rights.unindexed_ref',
+          'Rights doctrine and provenance records must remain indexed.',
+          ref,
+        ),
+      )
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    metrics: {
+      rights_boundary_valid: errors.length === 0 ? 1 : 0,
+      rights_artifacts_present: rightsArtifactsPresent,
+    },
+  }
 }
 
 export function validateBaseline({
@@ -397,12 +527,33 @@ function loadRepositoryBaseline(rootDir) {
   }
 }
 
+function loadRepositoryRights(rootDir) {
+  return {
+    rootDir,
+    packageJson: readJson(join(rootDir, 'package.json')),
+    rights: readJson(
+      join(
+        rootDir,
+        'mem',
+        'changes',
+        'ACR-2026-0002-stewarded-contribution.json',
+      ),
+    ),
+  }
+}
+
 const modulePath = fileURLToPath(import.meta.url)
 const invokedPath = process.argv[1] ? resolve(process.argv[1]) : ''
 if (invokedPath === modulePath) {
   const scriptDir = dirname(modulePath)
   const rootDir = resolve(scriptDir, '..', '..')
-  const result = validateBaseline(loadRepositoryBaseline(rootDir))
+  const baselineResult = validateBaseline(loadRepositoryBaseline(rootDir))
+  const rightsResult = validateRightsBoundary(loadRepositoryRights(rootDir))
+  const result = {
+    ok: baselineResult.ok && rightsResult.ok,
+    errors: [...baselineResult.errors, ...rightsResult.errors],
+    metrics: { ...baselineResult.metrics, ...rightsResult.metrics },
+  }
   const json = process.argv.includes('--json')
   if (json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
