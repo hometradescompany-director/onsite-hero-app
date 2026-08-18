@@ -1,0 +1,167 @@
+{
+  "schema": "atlas-rights-boundary-record/v1",
+  "record": {
+    "id": "ACR-2026-0002",
+    "type": "stewarded_contribution_rights_boundary",
+    "timestamp": "2026-08-18T18:47:47Z",
+    "actor": "Jarrod Cobb, founder and steward; implementation by Codex; authority begins only on human merge",
+    "licensor": "Home Trades Company Pty Ltd",
+    "copyright_year": 2026,
+    "status": "approved_policy",
+    "authority_begins_on": "human_merge",
+    "layer": "Policy",
+    "public_rights_granted": false,
+    "existing_platform_contracts_superseded": false,
+    "rider_status": "draft_unsigned_no_effect",
+    "doctrine_ref": "mem://doctrine/stewarded-contribution",
+    "provenance_ref": "mem://changes/ACR-2026-0002-stewarded-contribution",
+    "design_ref": "docs/superpowers/specs/2026-08-18-stewarded-contribution-rights-boundary-design.md",
+    "plan_ref": "docs/superpowers/plans/2026-08-18-stewarded-contribution-rights-boundary.md",
+    "artifacts": {
+      "license_notice": "LICENSE.md",
+      "readme": "README.md",
+      "doctrine": "mem/doctrine/stewarded-contribution.md",
+      "collaboration_rider": "docs/legal/AI-COLLABORATION-RIDER.md",
+      "provenance_record": "mem/changes/ACR-2026-0002-stewarded-contribution.json"
+    },
+    "principles": [
+      "Contribute the learning. Retain the livelihood.",
+      "Price is not permission.",
+      "Access is not ownership.",
+      "Contribution is not assignment.",
+      "Royalty-free describes price, not freedom.",
+      "Permission on one rights axis never silently grants another."
+    ],
+    "rights_axes": [
+      "ownership",
+      "access_and_inspection",
+      "internal_use",
+      "copying",
+      "modification_and_derivatives",
+      "integration",
+      "redistribution_and_sublicensing",
+      "commercialisation",
+      "ai_training_evaluation_benchmarking_embedding_distillation_and_dataset_use",
+      "attribution_and_provenance",
+      "confidentiality_and_privacy",
+      "duration_withdrawal_deletion_and_survival"
+    ],
+    "ai_use_boundary": {
+      "default_new_grant": "not_granted",
+      "requires_express_written_permission": true,
+      "permission_receipt_required": true,
+      "covered_activities": [
+        "training",
+        "fine_tuning",
+        "post_training",
+        "evaluation",
+        "benchmarking",
+        "red_teaming",
+        "preference_collection",
+        "embedding",
+        "retrieval_corpus_use",
+        "distillation",
+        "model_extraction",
+        "synthetic_data_generation",
+        "dataset_inclusion",
+        "model_or_product_improvement"
+      ],
+      "no_silent_opt_in": true,
+      "no_silent_opt_out": true,
+      "human_authority_required": true
+    },
+    "economic_boundary": {
+      "consideration_separately_negotiated": true,
+      "service_credits_automatically_sufficient": false,
+      "service_credits_may_be_accepted_expressly": true,
+      "payment_for_platform_service_is_not_ownership": true,
+      "contribution_is_not_automatic_fee_offset": true,
+      "valuation_fixed_by_this_record": false
+    },
+    "platform_contract_boundary": {
+      "repository_notice_retroactively_amends_existing_contracts": false,
+      "actual_account_plan_jurisdiction_and_acceptance_date_must_be_checked": true,
+      "account_setting_changed_by_this_record": false,
+      "external_notice_sent_by_this_record": false,
+      "provider_acceptance_claimed": false
+    },
+    "founder_originated_observation": {
+      "originator": "Jarrod Cobb",
+      "credit": "The founder identified the decisive counterexample separating price from permission.",
+      "observation": "A third-party software product was presented as royalty-free while its separate licence displayed restrictions concerning copying, modification, integration, transfer, and reverse engineering.",
+      "standing": "testimony_with_screenshot_corroboration",
+      "purpose": "illustrative_trigger_only",
+      "third_party_license_text_committed": false,
+      "third_party_screenshots_committed": false,
+      "infringement_or_theft_finding": false,
+      "similarity_claim_promoted": false,
+      "rule_regenerated": "Royalty-free describes price, not freedom."
+    },
+    "five_gate_gauntlet": [
+      {
+        "gate": "Removability",
+        "result": "pass",
+        "reason": "Without the principle, ownership, access, payment, contribution, AI learning, and commercialisation collapse into an ambiguous permission."
+      },
+      {
+        "gate": "Regeneration",
+        "result": "pass",
+        "reason": "The principle regenerates from separable licence rights and the founder's price-versus-permission counterexample."
+      },
+      {
+        "gate": "Independent Rediscovery",
+        "result": "pass",
+        "reason": "Repository licences, publication controls, provider processing terms, training controls, DPAs, and commercial licences independently separate these rights."
+      },
+      {
+        "gate": "Universality",
+        "result": "pass",
+        "reason": "The boundary applies to people, contractors, customers, platforms, model providers, hosts, investors, charities, governments, and future licensees."
+      },
+      {
+        "gate": "Irreducible Responsibility",
+        "result": "pass",
+        "reason": "The owner must choose the material, recipient, purpose, safeguards, duration, and exchange; an agent may advise and record but cannot absorb that responsibility."
+      }
+    ],
+    "subject_matter_limits": [
+      "No exclusive claim is made over abstract ideas, facts, general methods, functionality as such, public-domain material, or independently created work beyond applicable law.",
+      "Protection depends on the right actually available, which may include original expression, compilation, confidentiality, trade secret, contract, trademark, patent, database right, passing off, or another applicable requirement.",
+      "This record does not establish that any external similarity is copying, infringement, theft, or verified wrongdoing."
+    ],
+    "runtime_effects": {
+      "database_change": false,
+      "migration_added": false,
+      "route_or_api_change": false,
+      "cloud_resource_created": false,
+      "homeflow_changed": false,
+      "training_setting_changed": false,
+      "external_agreement_executed": false
+    },
+    "preserves": [
+      "Home Trades Company Pty Ltd ownership boundary",
+      "human authority over grants and economic terms",
+      "Atlas epistemic standings for similarity and wrongdoing claims",
+      "append-only developmental provenance",
+      "Atlas and HomeFlow separation",
+      "existing platform contracts within their valid scope"
+    ],
+    "supersedes": [],
+    "limitations": [
+      "This interim repository boundary is not a substitute for advice from a qualified Australian intellectual-property lawyer.",
+      "A repository notice does not by itself retroactively amend an accepted platform contract or create a countersigned agreement.",
+      "The unsigned collaboration rider has no operative effect.",
+      "No claim is made that copyright protects abstract doctrines, ideas, facts, methods, or independently created work as such.",
+      "No provider has accepted compensation, attribution, restriction, audit, deletion, or other rider terms merely because this record exists."
+    ],
+    "authoritative_context": [
+      "https://docs.github.com/articles/licensing-a-repository",
+      "https://docs.github.com/site-policy/github-terms/github-terms-of-service",
+      "https://docs.npmjs.com/cli/v11/configuring-npm/package-json/",
+      "https://openai.com/policies/row-terms-of-use/",
+      "https://openai.com/enterprise-privacy/",
+      "https://docs.lovable.dev/features/business/data-opt-out",
+      "https://lovable.dev/product-terms"
+    ]
+  }
+}
