@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,6 +31,14 @@ function liveMigrationPaths(rootDir) {
     .filter((name) => name.endsWith('.sql'))
     .sort()
     .map((name) => `supabase/migrations/${name}`)
+}
+
+function gitBlobSha(rootDir, repositoryPath) {
+  const content = readFileSync(join(rootDir, repositoryPath))
+  return createHash('sha1')
+    .update(`blob ${content.length}\0`)
+    .update(content)
+    .digest('hex')
 }
 
 function duplicateIds(collections) {
@@ -129,12 +138,25 @@ export function validateBaseline({
       errors.push(issue('migration.missing_id', 'Migration entry requires an ID.'))
       continue
     }
-    if (!/^[0-9a-f]{40}$/.test(entry.git_blob_sha ?? '')) {
+    const hasValidBlobSha = /^[0-9a-f]{40}$/.test(entry.git_blob_sha ?? '')
+    if (!hasValidBlobSha) {
       errors.push(
         issue(
           'migration.invalid_git_blob_sha',
           'Migration entry requires a 40-character Git blob SHA.',
           entry.id,
+        ),
+      )
+    } else if (
+      typeof entry.path === 'string' &&
+      livePathSet.has(entry.path) &&
+      gitBlobSha(rootDir, entry.path) !== entry.git_blob_sha
+    ) {
+      errors.push(
+        issue(
+          'migration.git_blob_sha_mismatch',
+          'Recorded Git blob SHA does not match the live migration content.',
+          entry.path,
         ),
       )
     }
@@ -279,32 +301,35 @@ export function validateBaseline({
       ),
     )
   }
-  if (boundary.sync_enabled === true) {
+  if (boundary.sync_enabled !== false) {
     errors.push(
-      issue('release.sync_enabled', 'Live synchronisation must remain disabled.'),
+      issue(
+        'release.sync_enabled',
+        'Live synchronisation must be explicitly disabled.',
+      ),
     )
   }
-  if (boundary.operational_gateway_token_present === true) {
+  if (boundary.operational_gateway_token_present !== false) {
     errors.push(
       issue(
         'release.operational_token',
-        'No operational gateway token may be present.',
+        'Operational gateway token presence must be explicitly false.',
       ),
     )
   }
-  if ((boundary.approved_knowledge_claims ?? 0) > 0) {
+  if (boundary.approved_knowledge_claims !== 0) {
     errors.push(
       issue(
         'release.approved_claims',
-        'The audit may not promote knowledge claims.',
+        'Approved knowledge claims must be explicitly zero.',
       ),
     )
   }
-  if (boundary.hello_world_declared === true) {
+  if (boundary.hello_world_declared !== false) {
     errors.push(
       issue(
         'release.hello_world',
-        'The baseline is not the Hello World release event.',
+        'Hello, World declaration must be explicitly false for this baseline.',
       ),
     )
   }
@@ -329,6 +354,9 @@ export function validateBaseline({
       entry?.evidence_standing === 'tentative_inference' ||
       entry?.evidence_standing === 'unresolved',
   ).length
+  const corroboratedMigrationPurposes = inventoryEntries.filter(
+    (entry) => entry?.evidence_standing === 'corroborated_inference',
+  ).length
 
   const metrics = {
     live_migrations: livePaths.length,
@@ -340,6 +368,7 @@ export function validateBaseline({
     ungoverned_contradictions: ungovernedContradictions,
     governed_unresolved: governedUnresolved,
     provenance_debt: provenanceDebt,
+    corroborated_migration_purposes: corroboratedMigrationPurposes,
     critical_findings: findingEntries.length,
     cohesion_records: cohesionRecords.length,
   }

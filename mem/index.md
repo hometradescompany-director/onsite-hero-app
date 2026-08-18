@@ -95,4 +95,10 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Baseline cohesion record](mem://changes/ACR-2026-0001-baseline) — release boundary, distinct ladders, Five-Gate Gauntlet, and known evidentiary limitations.
 - [Critical finding dispositions](mem://changes/critical-findings) — original severity, evidence, disposition, and residual risk.
 
+
+## Post-baseline changes and directives
+
+- [PR6 post-baseline hardening record](mem://changes/PR6-post-baseline-hardening-2026-08-18) — closes the four late PR5 P2 findings without promoting doctrine or changing the release boundary.
+- [Post-PR5 Google Cloud seed incubation directive](mem://changes/post-pr5-google-cloud-seed-incubation-2026-08-18) — accepted direction for a bounded, falsification-oriented research sprint; execution and spend remain gated.
+
 These are navigation links. They do not rewrite or outrank the doctrine articles they reference.

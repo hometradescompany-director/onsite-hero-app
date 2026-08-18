@@ -1572,7 +1572,7 @@
         ]
       },
       "doctrine_refs": [
-        "mem://architecture/registry-framework"
+        "mem://doctrine/recursive-auditability"
       ],
       "record_refs": [],
       "contradiction_refs": [],
@@ -1580,7 +1580,7 @@
       "evidence": [
         "Observed SQL: supabase/migrations/20260708071213_devices_registry_live.sql",
         "Git blob: 13b7201f22188c27dd4a70f96e451bb2271e2bec",
-        "Semantic filename plus device-registry SQL corroborate registry intent; original causal decision record remains unlocated."
+        "Semantic filename and device-registry SQL corroborate registry intent; mem://doctrine/recursive-auditability later governs the device-registry heartbeat relationship; the original causal decision record remains unlocated."
       ],
       "absence_kind": "none",
       "open_debt": false

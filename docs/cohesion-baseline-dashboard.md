@@ -16,6 +16,7 @@
 | Ungoverned detected contradictions | 0 |
 | Governed unresolved inquiries | 7 |
 | Open provenance debt | 61 |
+| Corroborated migration purposes | 2 |
 | Critical finding records | 13 |
 
 “Zero” applies only to contradictions detected by the declared corpus and validator. It does **not** claim that hidden, undiscovered, or future contradictions do not exist.
@@ -54,7 +55,7 @@ These are load-bearing governance, not backlog debt. No resolution quota or clos
 ## Evidence limitations
 
 - 61 historical migration-to-doctrine causal links remain unresolved provenance debt; their SQL facts and Git blob identities are still inventoried.
-- Two migration purposes have corroborated semantic evidence; no inference is promoted to confirmed causality.
+- 2 migration purposes have corroborated semantic evidence; no inference is promoted to confirmed causality.
 - PR #4 repair statements rely on repository audit evidence and commit `8ba4111`; no local Supabase integration run is claimed.
 - Conversation-as-Graph remains incubating. Subscription/Interest remains a standing inquiry.
 - This dashboard is a projection, never a source of doctrine.
