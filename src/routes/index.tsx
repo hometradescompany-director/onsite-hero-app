@@ -32,17 +32,17 @@ const LENSES = [
   {
     icon: Compass,
     title: "Map",
-    body: "Every domain, console, module and registry as a real body in space. Descend until you reach the thing itself.",
+    body: "Every domain, registry, module and relation as a real body in space. Descend through the wholes until you reach the thing itself.",
   },
   {
     icon: LayoutGrid,
     title: "Hub",
-    body: "Live operations: today's work, the schedule, what needs attention and what money is moving.",
+    body: "The present tense of a whole: what is live, what is changing, what needs attention and what happens next.",
   },
   {
     icon: Sparkles,
     title: "Companions",
-    body: "The interpretive layer — how Atlas advises, challenges and keeps knowledge from dying with the individual.",
+    body: "The interpretive layer — how Atlas reasons, challenges and keeps knowledge from dying with the individual who earned it.",
   },
 ];
 
