@@ -146,8 +146,9 @@ function IndexPage() {
         <section className="mt-16 rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-xl md:mt-24">
           <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">The principle</p>
           <p className="mt-3 max-w-2xl text-lg leading-snug md:text-xl">
-            Relationships before objects. Events before state. Knowledge preserved rather than lost.
-            One job, one apprentice, one property, one generation at a time.
+            Relationships before objects. Events before state. Enough of the path preserved to
+            explain the present. A whole is never only its latest snapshot — it is every phase it
+            passed through to get here.
           </p>
         </section>
       </main>
