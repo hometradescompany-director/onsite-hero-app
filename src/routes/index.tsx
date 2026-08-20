@@ -82,16 +82,16 @@ function IndexPage() {
         <section className="grid items-center gap-10 pt-10 md:grid-cols-[1.15fr_0.85fr] md:pt-20">
           <div>
             <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              Procedural operating system
+              The living form of the holonarchy
             </p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
               An atlas is a navigable collection of maps.
-              <span className="block text-muted-foreground">So is your business.</span>
+              <span className="block text-muted-foreground">So is every living system.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Atlas models reality as relationships and events, not screens and spreadsheets.
-              Properties carry their own history. Knowledge outlives the person who earned it.
-              The interface is a living map of the systems you already run.
+              Wholes sit inside wholes. Atlas holds that holonarchy as it actually moves — every
+              state, every phase, and every transition between them — as identity, event,
+              relationship and evidence rather than rows in a form.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
