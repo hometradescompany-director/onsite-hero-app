@@ -8,16 +8,16 @@ import { atlasSelfBody } from "@/modules/auditability/contract";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Atlas — the operating system for continuity" },
+      { title: "Atlas — the living form of the holonarchy" },
       {
         name: "description",
         content:
-          "Atlas is an event-driven operating system for residential construction: a living map of properties, projects, people and knowledge rather than a collection of forms.",
+          "Atlas is an event-driven operating system for continuity: a living map of wholes within wholes, holding every state, phase and transition as identity, event, relationship and evidence.",
       },
-      { property: "og:title", content: "Atlas — the operating system for continuity" },
+      { property: "og:title", content: "Atlas — the living form of the holonarchy" },
       {
         property: "og:description",
-        content: "A navigable map of your systems. Operations, intelligence and stewardship in one spine.",
+        content: "Wholes within wholes. Every state, phase and transition between them, held as one navigable map.",
       },
       { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
@@ -32,17 +32,17 @@ const LENSES = [
   {
     icon: Compass,
     title: "Map",
-    body: "Every domain, console, module and registry as a real body in space. Descend until you reach the thing itself.",
+    body: "Every domain, registry, module and relation as a real body in space. Descend through the wholes until you reach the thing itself.",
   },
   {
     icon: LayoutGrid,
     title: "Hub",
-    body: "Live operations: today's work, the schedule, what needs attention and what money is moving.",
+    body: "The present tense of a whole: what is live, what is changing, what needs attention and what happens next.",
   },
   {
     icon: Sparkles,
     title: "Companions",
-    body: "The interpretive layer — how Atlas advises, challenges and keeps knowledge from dying with the individual.",
+    body: "The interpretive layer — how Atlas reasons, challenges and keeps knowledge from dying with the individual who earned it.",
   },
 ];
 
@@ -82,16 +82,16 @@ function IndexPage() {
         <section className="grid items-center gap-10 pt-10 md:grid-cols-[1.15fr_0.85fr] md:pt-20">
           <div>
             <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              Procedural operating system
+              The living form of the holonarchy
             </p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
               An atlas is a navigable collection of maps.
-              <span className="block text-muted-foreground">So is your business.</span>
+              <span className="block text-muted-foreground">So is every living system.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Atlas models reality as relationships and events, not screens and spreadsheets.
-              Properties carry their own history. Knowledge outlives the person who earned it.
-              The interface is a living map of the systems you already run.
+              Wholes sit inside wholes. Atlas holds that holonarchy as it actually moves — every
+              state, every phase, and every transition between them — as identity, event,
+              relationship and evidence rather than rows in a form.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -146,8 +146,9 @@ function IndexPage() {
         <section className="mt-16 rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-xl md:mt-24">
           <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">The principle</p>
           <p className="mt-3 max-w-2xl text-lg leading-snug md:text-xl">
-            Relationships before objects. Events before state. Knowledge preserved rather than lost.
-            One job, one apprentice, one property, one generation at a time.
+            Relationships before objects. Events before state. Enough of the path preserved to
+            explain the present. A whole is never only its latest snapshot — it is every phase it
+            passed through to get here.
           </p>
         </section>
       </main>
