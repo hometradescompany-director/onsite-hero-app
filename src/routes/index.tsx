@@ -8,16 +8,16 @@ import { atlasSelfBody } from "@/modules/auditability/contract";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Atlas — the operating system for continuity" },
+      { title: "Atlas — the living form of the holonarchy" },
       {
         name: "description",
         content:
-          "Atlas is an event-driven operating system for residential construction: a living map of properties, projects, people and knowledge rather than a collection of forms.",
+          "Atlas is an event-driven operating system for continuity: a living map of wholes within wholes, holding every state, phase and transition as identity, event, relationship and evidence.",
       },
-      { property: "og:title", content: "Atlas — the operating system for continuity" },
+      { property: "og:title", content: "Atlas — the living form of the holonarchy" },
       {
         property: "og:description",
-        content: "A navigable map of your systems. Operations, intelligence and stewardship in one spine.",
+        content: "Wholes within wholes. Every state, phase and transition between them, held as one navigable map.",
       },
       { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
