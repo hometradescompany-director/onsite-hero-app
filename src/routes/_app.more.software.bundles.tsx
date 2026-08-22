@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip, FieldValue, KV } from "@/components/software/primitives";
+import { ChainTimeline } from "@/components/software/ChainTimeline";
 import {
   BUNDLES,
   CAUSAL_TONE,
