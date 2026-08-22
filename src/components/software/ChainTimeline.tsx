@@ -12,7 +12,6 @@ import {
   PATTERNS,
   STANCE_TONE,
   evidenceById,
-  hypothesisById,
   type EvidenceBundle,
 } from "@/modules/software/causality";
 import { cn } from "@/lib/utils";
