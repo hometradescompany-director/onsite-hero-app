@@ -21,6 +21,8 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software/events", label: "Events" },
   { to: "/more/software/observations", label: "Observations" },
   { to: "/more/software/agents", label: "Agents" },
+  { to: "/more/software/causality", label: "Causality" },
+  { to: "/more/software/bundles", label: "Bundles" },
   { to: "/more/software/provenance", label: "Provenance" },
   { to: "/more/software/questions", label: "Questions" },
 ] as const;
