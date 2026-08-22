@@ -75,6 +75,8 @@ function BundlesPage() {
 
               <KV label="Earliest provenance"><FieldValue field={b.earliestProvenance} /></KV>
 
+              <KV label="Chain"><ChainTimeline bundle={b} /></KV>
+
               <KV label="Timeline">
                 <ul className="relative space-y-1.5 border-l border-border pl-3">
                   {b.timeline.map((t, i) => (
