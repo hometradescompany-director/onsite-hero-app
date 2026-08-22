@@ -105,6 +105,7 @@ const PILLARS: Pillar[] = [
     name: "Steward",
     tagline: "Rules · architecture · system events",
     items: [
+      { to: "/more/software", label: "Software Hub", desc: "Products · repositories · decisions · constraints · unknowns", icon: Layers },
       { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
       { to: "/more/cosmos", label: "Cosmos", desc: "Spatial projection · galaxies, systems, planets, moons", icon: Network },
       { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
