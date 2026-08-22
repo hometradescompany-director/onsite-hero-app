@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_app/more/software")({
   component: SoftwareLayout,
 });
 
-const LENSES = [
+const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software", label: "Overview", exact: true },
   { to: "/more/software/map", label: "Map" },
   { to: "/more/software/products", label: "Products" },
