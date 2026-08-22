@@ -95,6 +95,7 @@ import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.p
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as AppMoreSoftwareIndexRouteImport } from './routes/_app.more.software.index'
 import { Route as AppMoreSoftwareChangesRouteImport } from './routes/_app.more.software.changes'
+import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
 import { Route as AppMoreSoftwareModulesRouteImport } from './routes/_app.more.software.modules'
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
@@ -559,6 +560,12 @@ const AppMoreSoftwareChangesRoute = AppMoreSoftwareChangesRouteImport.update({
   path: '/changes',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareDeploymentsRoute =
+  AppMoreSoftwareDeploymentsRouteImport.update({
+    id: '/deployments',
+    path: '/deployments',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const AppMoreSoftwareMapRoute = AppMoreSoftwareMapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -784,6 +791,7 @@ export interface FileRoutesByFullPath {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -896,6 +904,7 @@ export interface FileRoutesByTo {
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -1012,6 +1021,7 @@ export interface FileRoutesById {
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/_app/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
   '/_app/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -1128,6 +1138,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/more/software/changes'
+    | '/more/software/deployments'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/products'
@@ -1240,6 +1251,7 @@ export interface FileRouteTypes {
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
     | '/more/software/changes'
+    | '/more/software/deployments'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/products'
@@ -1355,6 +1367,7 @@ export interface FileRouteTypes {
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
     | '/_app/more/software/changes'
+    | '/_app/more/software/deployments'
     | '/_app/more/software/map'
     | '/_app/more/software/modules'
     | '/_app/more/software/products'
@@ -2028,6 +2041,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareChangesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/deployments': {
+      id: '/_app/more/software/deployments'
+      path: '/deployments'
+      fullPath: '/more/software/deployments'
+      preLoaderRoute: typeof AppMoreSoftwareDeploymentsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/map': {
       id: '/_app/more/software/map'
       path: '/map'
@@ -2233,6 +2253,7 @@ const AppMoreLiveQuotesRouteWithChildren =
 
 interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareChangesRoute: typeof AppMoreSoftwareChangesRoute
+  AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
   AppMoreSoftwareModulesRoute: typeof AppMoreSoftwareModulesRoute
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
@@ -2242,6 +2263,7 @@ interface AppMoreSoftwareRouteChildren {
 
 const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareChangesRoute: AppMoreSoftwareChangesRoute,
+  AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
   AppMoreSoftwareModulesRoute: AppMoreSoftwareModulesRoute,
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
