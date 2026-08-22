@@ -99,6 +99,7 @@ import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.mo
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
 import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
+import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
 import { Route as AppMoreSoftwareModulesRouteImport } from './routes/_app.more.software.modules'
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
@@ -587,6 +588,11 @@ const AppMoreSoftwareDeploymentsRoute =
     path: '/deployments',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareEventsRoute = AppMoreSoftwareEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareMapRoute = AppMoreSoftwareMapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -816,6 +822,7 @@ export interface FileRoutesByFullPath {
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -932,6 +939,7 @@ export interface FileRoutesByTo {
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -1052,6 +1060,7 @@ export interface FileRoutesById {
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
   '/_app/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
@@ -1172,6 +1181,7 @@ export interface FileRouteTypes {
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
+    | '/more/software/events'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/products'
@@ -1288,6 +1298,7 @@ export interface FileRouteTypes {
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
+    | '/more/software/events'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/products'
@@ -1407,6 +1418,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/decisions'
     | '/_app/more/software/dependencies'
     | '/_app/more/software/deployments'
+    | '/_app/more/software/events'
     | '/_app/more/software/map'
     | '/_app/more/software/modules'
     | '/_app/more/software/products'
@@ -2108,6 +2120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareDeploymentsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/events': {
+      id: '/_app/more/software/events'
+      path: '/events'
+      fullPath: '/more/software/events'
+      preLoaderRoute: typeof AppMoreSoftwareEventsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/map': {
       id: '/_app/more/software/map'
       path: '/map'
@@ -2317,6 +2336,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
   AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
+  AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
   AppMoreSoftwareModulesRoute: typeof AppMoreSoftwareModulesRoute
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
@@ -2330,6 +2350,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
   AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
+  AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
   AppMoreSoftwareModulesRoute: AppMoreSoftwareModulesRoute,
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
