@@ -102,6 +102,7 @@ import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.mo
 import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
 import { Route as AppMoreSoftwareModulesRouteImport } from './routes/_app.more.software.modules'
+import { Route as AppMoreSoftwareObservationsRouteImport } from './routes/_app.more.software.observations'
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
@@ -603,6 +604,12 @@ const AppMoreSoftwareModulesRoute = AppMoreSoftwareModulesRouteImport.update({
   path: '/modules',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareObservationsRoute =
+  AppMoreSoftwareObservationsRouteImport.update({
+    id: '/observations',
+    path: '/observations',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const AppMoreSoftwareProductsRoute = AppMoreSoftwareProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -825,6 +832,7 @@ export interface FileRoutesByFullPath {
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -942,6 +950,7 @@ export interface FileRoutesByTo {
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -1063,6 +1072,7 @@ export interface FileRoutesById {
   '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
   '/_app/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/_app/more/software/observations': typeof AppMoreSoftwareObservationsRoute
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -1184,6 +1194,7 @@ export interface FileRouteTypes {
     | '/more/software/events'
     | '/more/software/map'
     | '/more/software/modules'
+    | '/more/software/observations'
     | '/more/software/products'
     | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
@@ -1301,6 +1312,7 @@ export interface FileRouteTypes {
     | '/more/software/events'
     | '/more/software/map'
     | '/more/software/modules'
+    | '/more/software/observations'
     | '/more/software/products'
     | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
@@ -1421,6 +1433,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/events'
     | '/_app/more/software/map'
     | '/_app/more/software/modules'
+    | '/_app/more/software/observations'
     | '/_app/more/software/products'
     | '/_app/more/software/repositories'
     | '/api/public/hooks/release-waves'
@@ -2141,6 +2154,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareModulesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/observations': {
+      id: '/_app/more/software/observations'
+      path: '/observations'
+      fullPath: '/more/software/observations'
+      preLoaderRoute: typeof AppMoreSoftwareObservationsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/products': {
       id: '/_app/more/software/products'
       path: '/products'
@@ -2339,6 +2359,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
   AppMoreSoftwareModulesRoute: typeof AppMoreSoftwareModulesRoute
+  AppMoreSoftwareObservationsRoute: typeof AppMoreSoftwareObservationsRoute
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
   AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
   AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
@@ -2353,6 +2374,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
   AppMoreSoftwareModulesRoute: AppMoreSoftwareModulesRoute,
+  AppMoreSoftwareObservationsRoute: AppMoreSoftwareObservationsRoute,
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
   AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
   AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
