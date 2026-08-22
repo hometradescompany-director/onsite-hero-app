@@ -66,6 +66,7 @@ import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.skill-diagnostics'
+import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
 import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
@@ -92,6 +93,21 @@ import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
+import { Route as AppMoreSoftwareIndexRouteImport } from './routes/_app.more.software.index'
+import { Route as AppMoreSoftwareAgentsRouteImport } from './routes/_app.more.software.agents'
+import { Route as AppMoreSoftwareChangesRouteImport } from './routes/_app.more.software.changes'
+import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.more.software.constraints'
+import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
+import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
+import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
+import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
+import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
+import { Route as AppMoreSoftwareModulesRouteImport } from './routes/_app.more.software.modules'
+import { Route as AppMoreSoftwareObservationsRouteImport } from './routes/_app.more.software.observations'
+import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
+import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
+import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
+import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
@@ -404,6 +420,11 @@ const AppMoreSkillDiagnosticsRoute = AppMoreSkillDiagnosticsRouteImport.update({
   path: '/more/skill-diagnostics',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreSoftwareRoute = AppMoreSoftwareRouteImport.update({
+  id: '/more/software',
+  path: '/more/software',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreStewardEvaluationRoute =
   AppMoreStewardEvaluationRouteImport.update({
     id: '/more/steward-evaluation',
@@ -537,6 +558,89 @@ const AppMorePropertiesIdRoute = AppMorePropertiesIdRouteImport.update({
   path: '/more/properties/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreSoftwareIndexRoute = AppMoreSoftwareIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareAgentsRoute = AppMoreSoftwareAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareChangesRoute = AppMoreSoftwareChangesRouteImport.update({
+  id: '/changes',
+  path: '/changes',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareConstraintsRoute =
+  AppMoreSoftwareConstraintsRouteImport.update({
+    id: '/constraints',
+    path: '/constraints',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareDecisionsRoute =
+  AppMoreSoftwareDecisionsRouteImport.update({
+    id: '/decisions',
+    path: '/decisions',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareDependenciesRoute =
+  AppMoreSoftwareDependenciesRouteImport.update({
+    id: '/dependencies',
+    path: '/dependencies',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareDeploymentsRoute =
+  AppMoreSoftwareDeploymentsRouteImport.update({
+    id: '/deployments',
+    path: '/deployments',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareEventsRoute = AppMoreSoftwareEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareMapRoute = AppMoreSoftwareMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareModulesRoute = AppMoreSoftwareModulesRouteImport.update({
+  id: '/modules',
+  path: '/modules',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareObservationsRoute =
+  AppMoreSoftwareObservationsRouteImport.update({
+    id: '/observations',
+    path: '/observations',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareProductsRoute = AppMoreSoftwareProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareProvenanceRoute =
+  AppMoreSoftwareProvenanceRouteImport.update({
+    id: '/provenance',
+    path: '/provenance',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareQuestionsRoute =
+  AppMoreSoftwareQuestionsRouteImport.update({
+    id: '/questions',
+    path: '/questions',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const AppMoreSoftwareRepositoriesRoute =
+  AppMoreSoftwareRepositoriesRouteImport.update({
+    id: '/repositories',
+    path: '/repositories',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const ApiPublicHooksReleaseWavesRoute =
   ApiPublicHooksReleaseWavesRouteImport.update({
     id: '/api/public/hooks/release-waves',
@@ -714,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/more/relationships': typeof AppMoreRelationshipsRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
+  '/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
@@ -739,6 +844,20 @@ export interface FileRoutesByFullPath {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/more/software/agents': typeof AppMoreSoftwareAgentsRoute
+  '/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
+  '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
+  '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/map': typeof AppMoreSoftwareMapRoute
+  '/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
+  '/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
+  '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -763,6 +882,7 @@ export interface FileRoutesByFullPath {
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs/': typeof AppMoreHubsIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
+  '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
@@ -845,6 +965,20 @@ export interface FileRoutesByTo {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/more/software/agents': typeof AppMoreSoftwareAgentsRoute
+  '/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
+  '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
+  '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/map': typeof AppMoreSoftwareMapRoute
+  '/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
+  '/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
+  '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -869,6 +1003,7 @@ export interface FileRoutesByTo {
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs': typeof AppMoreHubsIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
+  '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
@@ -929,6 +1064,7 @@ export interface FileRoutesById {
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
+  '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/_app/more/steward-research': typeof AppMoreStewardResearchRoute
@@ -954,6 +1090,20 @@ export interface FileRoutesById {
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/_app/more/software/agents': typeof AppMoreSoftwareAgentsRoute
+  '/_app/more/software/changes': typeof AppMoreSoftwareChangesRoute
+  '/_app/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
+  '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
+  '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
+  '/_app/more/software/modules': typeof AppMoreSoftwareModulesRoute
+  '/_app/more/software/observations': typeof AppMoreSoftwareObservationsRoute
+  '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
+  '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -978,6 +1128,7 @@ export interface FileRoutesById {
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/hubs/': typeof AppMoreHubsIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
+  '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
@@ -1038,6 +1189,7 @@ export interface FileRouteTypes {
     | '/more/relationships'
     | '/more/services'
     | '/more/skill-diagnostics'
+    | '/more/software'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
     | '/more/steward-research'
@@ -1063,6 +1215,20 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/more/software/agents'
+    | '/more/software/changes'
+    | '/more/software/constraints'
+    | '/more/software/decisions'
+    | '/more/software/dependencies'
+    | '/more/software/deployments'
+    | '/more/software/events'
+    | '/more/software/map'
+    | '/more/software/modules'
+    | '/more/software/observations'
+    | '/more/software/products'
+    | '/more/software/provenance'
+    | '/more/software/questions'
+    | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1087,6 +1253,7 @@ export interface FileRouteTypes {
     | '/more/document-intake/'
     | '/more/hubs/'
     | '/more/properties/'
+    | '/more/software/'
     | '/portal/c/$token/'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/hubs/$hubId/'
@@ -1169,6 +1336,20 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/more/software/agents'
+    | '/more/software/changes'
+    | '/more/software/constraints'
+    | '/more/software/decisions'
+    | '/more/software/dependencies'
+    | '/more/software/deployments'
+    | '/more/software/events'
+    | '/more/software/map'
+    | '/more/software/modules'
+    | '/more/software/observations'
+    | '/more/software/products'
+    | '/more/software/provenance'
+    | '/more/software/questions'
+    | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1193,6 +1374,7 @@ export interface FileRouteTypes {
     | '/more/document-intake'
     | '/more/hubs'
     | '/more/properties'
+    | '/more/software'
     | '/portal/c/$token'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/hubs/$hubId'
@@ -1252,6 +1434,7 @@ export interface FileRouteTypes {
     | '/_app/more/relationships'
     | '/_app/more/services'
     | '/_app/more/skill-diagnostics'
+    | '/_app/more/software'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
     | '/_app/more/steward-research'
@@ -1277,6 +1460,20 @@ export interface FileRouteTypes {
     | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
+    | '/_app/more/software/agents'
+    | '/_app/more/software/changes'
+    | '/_app/more/software/constraints'
+    | '/_app/more/software/decisions'
+    | '/_app/more/software/dependencies'
+    | '/_app/more/software/deployments'
+    | '/_app/more/software/events'
+    | '/_app/more/software/map'
+    | '/_app/more/software/modules'
+    | '/_app/more/software/observations'
+    | '/_app/more/software/products'
+    | '/_app/more/software/provenance'
+    | '/_app/more/software/questions'
+    | '/_app/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1301,6 +1498,7 @@ export interface FileRouteTypes {
     | '/_app/more/document-intake/'
     | '/_app/more/hubs/'
     | '/_app/more/properties/'
+    | '/_app/more/software/'
     | '/portal/c/$token/'
     | '/_app/more/hubs/$hubId/$consoleId'
     | '/_app/more/hubs/$hubId/'
@@ -1742,6 +1940,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSkillDiagnosticsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/software': {
+      id: '/_app/more/software'
+      path: '/more/software'
+      fullPath: '/more/software'
+      preLoaderRoute: typeof AppMoreSoftwareRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/steward-evaluation': {
       id: '/_app/more/steward-evaluation'
       path: '/more/steward-evaluation'
@@ -1924,6 +2129,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMorePropertiesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/software/': {
+      id: '/_app/more/software/'
+      path: '/'
+      fullPath: '/more/software/'
+      preLoaderRoute: typeof AppMoreSoftwareIndexRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/agents': {
+      id: '/_app/more/software/agents'
+      path: '/agents'
+      fullPath: '/more/software/agents'
+      preLoaderRoute: typeof AppMoreSoftwareAgentsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/changes': {
+      id: '/_app/more/software/changes'
+      path: '/changes'
+      fullPath: '/more/software/changes'
+      preLoaderRoute: typeof AppMoreSoftwareChangesRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/constraints': {
+      id: '/_app/more/software/constraints'
+      path: '/constraints'
+      fullPath: '/more/software/constraints'
+      preLoaderRoute: typeof AppMoreSoftwareConstraintsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/decisions': {
+      id: '/_app/more/software/decisions'
+      path: '/decisions'
+      fullPath: '/more/software/decisions'
+      preLoaderRoute: typeof AppMoreSoftwareDecisionsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/dependencies': {
+      id: '/_app/more/software/dependencies'
+      path: '/dependencies'
+      fullPath: '/more/software/dependencies'
+      preLoaderRoute: typeof AppMoreSoftwareDependenciesRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/deployments': {
+      id: '/_app/more/software/deployments'
+      path: '/deployments'
+      fullPath: '/more/software/deployments'
+      preLoaderRoute: typeof AppMoreSoftwareDeploymentsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/events': {
+      id: '/_app/more/software/events'
+      path: '/events'
+      fullPath: '/more/software/events'
+      preLoaderRoute: typeof AppMoreSoftwareEventsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/map': {
+      id: '/_app/more/software/map'
+      path: '/map'
+      fullPath: '/more/software/map'
+      preLoaderRoute: typeof AppMoreSoftwareMapRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/modules': {
+      id: '/_app/more/software/modules'
+      path: '/modules'
+      fullPath: '/more/software/modules'
+      preLoaderRoute: typeof AppMoreSoftwareModulesRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/observations': {
+      id: '/_app/more/software/observations'
+      path: '/observations'
+      fullPath: '/more/software/observations'
+      preLoaderRoute: typeof AppMoreSoftwareObservationsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/products': {
+      id: '/_app/more/software/products'
+      path: '/products'
+      fullPath: '/more/software/products'
+      preLoaderRoute: typeof AppMoreSoftwareProductsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/provenance': {
+      id: '/_app/more/software/provenance'
+      path: '/provenance'
+      fullPath: '/more/software/provenance'
+      preLoaderRoute: typeof AppMoreSoftwareProvenanceRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/questions': {
+      id: '/_app/more/software/questions'
+      path: '/questions'
+      fullPath: '/more/software/questions'
+      preLoaderRoute: typeof AppMoreSoftwareQuestionsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/repositories': {
+      id: '/_app/more/software/repositories'
+      path: '/repositories'
+      fullPath: '/more/software/repositories'
+      preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/api/public/hooks/release-waves': {
       id: '/api/public/hooks/release-waves'
       path: '/api/public/hooks/release-waves'
@@ -2099,6 +2409,46 @@ const AppMoreLiveQuotesRouteChildren: AppMoreLiveQuotesRouteChildren = {
 const AppMoreLiveQuotesRouteWithChildren =
   AppMoreLiveQuotesRoute._addFileChildren(AppMoreLiveQuotesRouteChildren)
 
+interface AppMoreSoftwareRouteChildren {
+  AppMoreSoftwareAgentsRoute: typeof AppMoreSoftwareAgentsRoute
+  AppMoreSoftwareChangesRoute: typeof AppMoreSoftwareChangesRoute
+  AppMoreSoftwareConstraintsRoute: typeof AppMoreSoftwareConstraintsRoute
+  AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
+  AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
+  AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
+  AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
+  AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
+  AppMoreSoftwareModulesRoute: typeof AppMoreSoftwareModulesRoute
+  AppMoreSoftwareObservationsRoute: typeof AppMoreSoftwareObservationsRoute
+  AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
+  AppMoreSoftwareProvenanceRoute: typeof AppMoreSoftwareProvenanceRoute
+  AppMoreSoftwareQuestionsRoute: typeof AppMoreSoftwareQuestionsRoute
+  AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
+  AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
+}
+
+const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
+  AppMoreSoftwareAgentsRoute: AppMoreSoftwareAgentsRoute,
+  AppMoreSoftwareChangesRoute: AppMoreSoftwareChangesRoute,
+  AppMoreSoftwareConstraintsRoute: AppMoreSoftwareConstraintsRoute,
+  AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
+  AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
+  AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
+  AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
+  AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
+  AppMoreSoftwareModulesRoute: AppMoreSoftwareModulesRoute,
+  AppMoreSoftwareObservationsRoute: AppMoreSoftwareObservationsRoute,
+  AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
+  AppMoreSoftwareProvenanceRoute: AppMoreSoftwareProvenanceRoute,
+  AppMoreSoftwareQuestionsRoute: AppMoreSoftwareQuestionsRoute,
+  AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
+  AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
+}
+
+const AppMoreSoftwareRouteWithChildren = AppMoreSoftwareRoute._addFileChildren(
+  AppMoreSoftwareRouteChildren,
+)
+
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
@@ -2135,6 +2485,7 @@ interface AppRouteChildren {
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSkillDiagnosticsRoute: typeof AppMoreSkillDiagnosticsRoute
+  AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
   AppMoreStewardResearchRoute: typeof AppMoreStewardResearchRoute
@@ -2200,6 +2551,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSkillDiagnosticsRoute: AppMoreSkillDiagnosticsRoute,
+  AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
   AppMoreStewardResearchRoute: AppMoreStewardResearchRoute,
