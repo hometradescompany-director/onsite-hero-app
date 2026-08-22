@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip, FieldValue, KV } from "@/components/software/primitives";
+import { ChainTimeline } from "@/components/software/ChainTimeline";
 import {
   BUNDLES,
   CAUSAL_TONE,
@@ -74,6 +75,8 @@ function BundlesPage() {
               </div>
 
               <KV label="Earliest provenance"><FieldValue field={b.earliestProvenance} /></KV>
+
+              <KV label="Chain"><ChainTimeline bundle={b} /></KV>
 
               <KV label="Timeline">
                 <ul className="relative space-y-1.5 border-l border-border pl-3">
