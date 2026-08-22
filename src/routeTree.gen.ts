@@ -94,6 +94,7 @@ import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
 import { Route as AppMoreSoftwareIndexRouteImport } from './routes/_app.more.software.index'
+import { Route as AppMoreSoftwareAgentsRouteImport } from './routes/_app.more.software.agents'
 import { Route as AppMoreSoftwareChangesRouteImport } from './routes/_app.more.software.changes'
 import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.more.software.constraints'
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
@@ -560,6 +561,11 @@ const AppMoreSoftwareIndexRoute = AppMoreSoftwareIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareAgentsRoute = AppMoreSoftwareAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareChangesRoute = AppMoreSoftwareChangesRouteImport.update({
   id: '/changes',
   path: '/changes',
@@ -824,6 +830,7 @@ export interface FileRoutesByFullPath {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/more/software/agents': typeof AppMoreSoftwareAgentsRoute
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
@@ -942,6 +949,7 @@ export interface FileRoutesByTo {
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/more/software/agents': typeof AppMoreSoftwareAgentsRoute
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
@@ -1064,6 +1072,7 @@ export interface FileRoutesById {
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
   '/_app/more/live-quotes/$id': typeof AppMoreLiveQuotesIdRoute
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
+  '/_app/more/software/agents': typeof AppMoreSoftwareAgentsRoute
   '/_app/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/_app/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
@@ -1186,6 +1195,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/more/software/agents'
     | '/more/software/changes'
     | '/more/software/constraints'
     | '/more/software/decisions'
@@ -1304,6 +1314,7 @@ export interface FileRouteTypes {
     | '/more/hubs/genesis'
     | '/more/live-quotes/$id'
     | '/more/properties/$id'
+    | '/more/software/agents'
     | '/more/software/changes'
     | '/more/software/constraints'
     | '/more/software/decisions'
@@ -1425,6 +1436,7 @@ export interface FileRouteTypes {
     | '/_app/more/hubs/genesis'
     | '/_app/more/live-quotes/$id'
     | '/_app/more/properties/$id'
+    | '/_app/more/software/agents'
     | '/_app/more/software/changes'
     | '/_app/more/software/constraints'
     | '/_app/more/software/decisions'
@@ -2098,6 +2110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareIndexRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/agents': {
+      id: '/_app/more/software/agents'
+      path: '/agents'
+      fullPath: '/more/software/agents'
+      preLoaderRoute: typeof AppMoreSoftwareAgentsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/changes': {
       id: '/_app/more/software/changes'
       path: '/changes'
@@ -2351,6 +2370,7 @@ const AppMoreLiveQuotesRouteWithChildren =
   AppMoreLiveQuotesRoute._addFileChildren(AppMoreLiveQuotesRouteChildren)
 
 interface AppMoreSoftwareRouteChildren {
+  AppMoreSoftwareAgentsRoute: typeof AppMoreSoftwareAgentsRoute
   AppMoreSoftwareChangesRoute: typeof AppMoreSoftwareChangesRoute
   AppMoreSoftwareConstraintsRoute: typeof AppMoreSoftwareConstraintsRoute
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
@@ -2366,6 +2386,7 @@ interface AppMoreSoftwareRouteChildren {
 }
 
 const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
+  AppMoreSoftwareAgentsRoute: AppMoreSoftwareAgentsRoute,
   AppMoreSoftwareChangesRoute: AppMoreSoftwareChangesRoute,
   AppMoreSoftwareConstraintsRoute: AppMoreSoftwareConstraintsRoute,
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
