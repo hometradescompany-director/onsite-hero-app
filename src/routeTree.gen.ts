@@ -96,6 +96,7 @@ import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.prop
 import { Route as AppMoreSoftwareIndexRouteImport } from './routes/_app.more.software.index'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
+import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
@@ -561,6 +562,12 @@ const AppMoreSoftwareProductsRoute = AppMoreSoftwareProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareRepositoriesRoute =
+  AppMoreSoftwareRepositoriesRouteImport.update({
+    id: '/repositories',
+    path: '/repositories',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const ApiPublicHooksReleaseWavesRoute =
   ApiPublicHooksReleaseWavesRouteImport.update({
     id: '/api/public/hooks/release-waves',
@@ -766,6 +773,7 @@ export interface FileRoutesByFullPath {
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -875,6 +883,7 @@ export interface FileRoutesByTo {
   '/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -988,6 +997,7 @@ export interface FileRoutesById {
   '/_app/more/properties/$id': typeof AppMorePropertiesIdRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
+  '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1101,6 +1111,7 @@ export interface FileRouteTypes {
     | '/more/properties/$id'
     | '/more/software/map'
     | '/more/software/products'
+    | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1210,6 +1221,7 @@ export interface FileRouteTypes {
     | '/more/properties/$id'
     | '/more/software/map'
     | '/more/software/products'
+    | '/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1322,6 +1334,7 @@ export interface FileRouteTypes {
     | '/_app/more/properties/$id'
     | '/_app/more/software/map'
     | '/_app/more/software/products'
+    | '/_app/more/software/repositories'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1998,6 +2011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareProductsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/repositories': {
+      id: '/_app/more/software/repositories'
+      path: '/repositories'
+      fullPath: '/more/software/repositories'
+      preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/api/public/hooks/release-waves': {
       id: '/api/public/hooks/release-waves'
       path: '/api/public/hooks/release-waves'
@@ -2176,12 +2196,14 @@ const AppMoreLiveQuotesRouteWithChildren =
 interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
+  AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
   AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
 }
 
 const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
+  AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
   AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
 }
 
