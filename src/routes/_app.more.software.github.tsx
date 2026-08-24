@@ -1,0 +1,311 @@
+// Software Hub — GitHub installation inspector (read-only).
+//
+// This lens observes. It never installs, uninstalls, grants, revokes, pushes,
+// or changes repository selection. Every call it makes is a GET.
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Building2,
+  CircleSlash,
+  Eye,
+  GitBranch,
+  Loader2,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+  ShieldAlert,
+  UserRound,
+} from "lucide-react";
+import { HtcCard, SectionHeader } from "@/components/htc";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/software/primitives";
+import {
+  inspectGithubInstallation,
+  type GithubInstallationReport,
+} from "@/modules/software/github-inspect.functions";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_app/more/software/github")({
+  head: () => ({
+    meta: [
+      { title: "GitHub Installation Inspector — Atlas" },
+      {
+        name: "description",
+        content:
+          "Read-only view of GitHub app authentication, visible organisations and repository access selection. Observes without changing anything.",
+      },
+      { property: "og:title", content: "GitHub Installation Inspector — Atlas" },
+      {
+        property: "og:description",
+        content: "App auth, visible organisations, and repository access selection — observed, never mutated.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: GithubInspectorPage,
+});
+
+const STATUS_TONE: Record<GithubInstallationReport["status"], string> = {
+  ok: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  "not-linked": "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  unauthorised: "border-red-500/30 bg-red-500/10 text-red-300",
+  error: "border-red-500/30 bg-red-500/10 text-red-300",
+};
+
+const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
+  ok: "Observed",
+  "not-linked": "No interface — connection not linked",
+  unauthorised: "Refused by GitHub",
+  error: "Probe failed",
+};
+
+function Absent({ children }: { children: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+      <CircleSlash className="h-3 w-3" />
+      {children}
+    </span>
+  );
+}
+
+function GithubInspectorPage() {
+  const [focusAccount] = useState("hometradescompany-director");
+  const inspect = useServerFn(inspectGithubInstallation);
+
+  const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
+    queryKey: ["github-installation-inspect", focusAccount],
+    queryFn: () => inspect({ data: { focusAccount } }) as Promise<GithubInstallationReport>,
+    staleTime: 60_000,
+  });
+
+  return (
+    <div className="space-y-6 pb-6">
+      <HtcCard variant="glass" className="p-4">
+        <div className="flex items-start gap-2">
+          <Eye className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+          <div className="space-y-1">
+            <p className="text-[12px] leading-relaxed text-muted-foreground">
+              Read-only by construction. This lens issues GET requests only — it does not install or
+              uninstall an app, grant or revoke access, change repository selection, push code, or
+              alter connector state. Where GitHub returns nothing, the absence is reported as an
+              absence rather than filled in.
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Chip>Focus account</Chip>
+              <span className="font-mono text-[11px]">{focusAccount}</span>
+            </div>
+          </div>
+        </div>
+      </HtcCard>
+
+      <div className="flex items-center gap-2">
+        <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+          {isFetching ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5" />
+          )}
+          Re-observe
+        </Button>
+        {data && (
+          <span className="text-[11px] text-muted-foreground font-mono">
+            observed {new Date(data.observedAt).toLocaleString()}
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <HtcCard className="p-4 border-red-500/30">
+          <p className="text-xs text-red-400">{(error as Error).message}</p>
+        </HtcCard>
+      )}
+
+      {data && (
+        <div
+          className={cn(
+            "flex items-start gap-2 rounded-2xl border p-4",
+            STATUS_TONE[data.status],
+          )}
+        >
+          {data.status === "ok" ? (
+            <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0" />
+          ) : (
+            <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
+          )}
+          <div className="space-y-1 text-xs">
+            <p className="font-semibold">{STATUS_LABEL[data.status]}</p>
+            <p className="opacity-90 leading-relaxed">{data.statement}</p>
+          </div>
+        </div>
+      )}
+
+      {/* 1 — App authentication */}
+      <div>
+        <SectionHeader title="App authentication" eyebrow="Which identity this project's token resolves to" />
+        <HtcCard className="p-4 mt-2">
+          {data?.viewer ? (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+              <span className="flex items-center gap-1.5">
+                <UserRound className="h-3.5 w-3.5 text-primary" />
+                <span className="font-mono">{data.viewer.login}</span>
+              </span>
+              <span className="text-muted-foreground">
+                {data.viewer.name ?? <Absent>name not exposed</Absent>}
+              </span>
+              <Chip>{data.viewer.type}</Chip>
+              <span className="font-mono text-muted-foreground">id {data.viewer.id}</span>
+            </div>
+          ) : (
+            <Absent>
+              {data?.status === "not-linked"
+                ? "no linked connection — identity cannot be observed"
+                : "identity not returned by GitHub"}
+            </Absent>
+          )}
+        </HtcCard>
+      </div>
+
+      {/* 2 — Visible organisations */}
+      <div>
+        <SectionHeader
+          title="Visible organisations"
+          eyebrow="What this token can see — not necessarily what exists"
+        />
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {data && data.organisations.length > 0 ? (
+            data.organisations.map((o) => (
+              <HtcCard key={o.id} className="p-3">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span className="font-mono text-xs">{o.login}</span>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {o.description ?? "no description declared"}
+                </p>
+              </HtcCard>
+            ))
+          ) : (
+            <HtcCard className="p-3">
+              <Absent>no organisations enumerable through this token</Absent>
+            </HtcCard>
+          )}
+        </div>
+      </div>
+
+      {/* 3 — Installations and repository access selection */}
+      <div>
+        <SectionHeader
+          title="Repository access selection"
+          eyebrow="Per installation: all repositories, a selected subset, or unknown"
+        />
+        <div className="mt-2 space-y-2">
+          {data && data.installations.length > 0 ? (
+            data.installations.map((inst) => {
+              const focused = inst.accountLogin.toLowerCase() === data.focusAccount.toLowerCase();
+              return (
+                <HtcCard
+                  key={inst.id}
+                  className={cn("p-4", focused && "border-primary/40 bg-primary/5")}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs">{inst.accountLogin}</span>
+                    <Chip>{inst.accountType}</Chip>
+                    <Chip>app: {inst.appSlug}</Chip>
+                    <Chip
+                      className={
+                        inst.repositorySelection === "all"
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                          : inst.repositorySelection === "selected"
+                            ? "border-sky-500/30 bg-sky-500/10 text-sky-300"
+                            : undefined
+                      }
+                    >
+                      selection: {inst.repositorySelection}
+                    </Chip>
+                    {focused && <Chip className="border-primary/40 text-primary">focus</Chip>}
+                  </div>
+
+                  {inst.permissions.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {inst.permissions.map((p) => (
+                        <Chip key={p.scope}>
+                          {p.scope}: {p.level}
+                        </Chip>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-3">
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                      Repositories granted
+                    </p>
+                    {inst.repositoriesEnumerable ? (
+                      <ul className="mt-1.5 space-y-1">
+                        {inst.repositories.map((r) => (
+                          <li key={r.fullName} className="flex items-center gap-1.5 text-xs font-mono">
+                            <GitBranch className="h-3 w-3 text-muted-foreground shrink-0" />
+                            {r.fullName}
+                            {r.private && <Lock className="h-3 w-3 text-muted-foreground" />}
+                            {r.archived && <Chip>archived</Chip>}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="mt-1.5">
+                        <Absent>
+                          installation present, zero repositories enumerable through this token
+                        </Absent>
+                      </div>
+                    )}
+                  </div>
+                </HtcCard>
+              );
+            })
+          ) : (
+            <HtcCard className="p-4">
+              <Absent>no installations enumerable — nothing observed, nothing inferred</Absent>
+            </HtcCard>
+          )}
+        </div>
+      </div>
+
+      {/* 4 — Probe log */}
+      <div>
+        <SectionHeader title="Probe log" eyebrow="Every request attempted, with the provider's own response" />
+        <HtcCard className="p-4 mt-2">
+          {data && data.probes.length > 0 ? (
+            <ul className="space-y-2">
+              {data.probes.map((p, i) => (
+                <li key={`${p.path}-${i}`} className="text-[11px]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Chip
+                      className={
+                        p.ok
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                          : "border-red-500/30 bg-red-500/10 text-red-300"
+                      }
+                    >
+                      GET {p.status ?? "no response"}
+                    </Chip>
+                    <span className="font-mono break-all">{p.path}</span>
+                  </div>
+                  <p className="mt-0.5 text-muted-foreground">{p.purpose}</p>
+                  {p.error && (
+                    <pre className="mt-1 rounded-md border border-border bg-muted/40 p-2 font-mono whitespace-pre-wrap break-all">
+                      {p.error}
+                    </pre>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Absent>no probes were issued</Absent>
+          )}
+        </HtcCard>
+      </div>
+    </div>
+  );
+}
