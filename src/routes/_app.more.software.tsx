@@ -25,6 +25,7 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software/bundles", label: "Bundles" },
   { to: "/more/software/provenance", label: "Provenance" },
   { to: "/more/software/questions", label: "Questions" },
+  { to: "/more/software/github", label: "GitHub" },
 ] as const;
 
 function SoftwareLayout() {
