@@ -42,6 +42,7 @@ import {
   type DiagnosticsSummary,
 } from "@/modules/software/github-diagnostics";
 import { GithubWatchPanel } from "@/components/software/GithubWatchPanel";
+import { HtmlReportPreviewDialog } from "@/components/software/HtmlReportPreviewDialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
