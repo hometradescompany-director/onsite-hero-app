@@ -240,6 +240,7 @@ function GithubInspectorPage() {
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
   // Redaction is on by default: exports leave this machine, the screen does not.
   const [redact, setRedact] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
     queryKey: ["github-installation-inspect", focusAccount],
