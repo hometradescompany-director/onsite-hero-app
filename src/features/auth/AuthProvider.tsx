@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "admin" | "tradie" | "customer";
+export type AppRole = "admin" | "tradie" | "customer" | "researcher";
 
 type AuthState = {
   user: User | null;
@@ -12,6 +12,8 @@ type AuthState = {
   isStaff: boolean;
   isAdmin: boolean;
   isCustomer: boolean;
+  /** Invite-only, read-only research actor. Never implies staff or write rights. */
+  isResearcher: boolean;
   signOut: () => Promise<void>;
   refreshRoles: () => Promise<void>;
 };
@@ -58,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isStaff: roles.includes("admin") || roles.includes("tradie"),
     isAdmin: roles.includes("admin"),
     isCustomer: roles.includes("customer"),
+    isResearcher: roles.includes("researcher"),
     signOut: async () => { await supabase.auth.signOut(); },
     refreshRoles: () => loadRoles(user?.id),
   };
