@@ -169,8 +169,14 @@ function GithubInspectorPage() {
             variant="outline"
             disabled={isFetching}
             onClick={() => {
-              const result = downloadReport(data);
-              if (!result.ok) console.warn(result.reason);
+              const result = downloadReport(data, redact);
+              if (!result.ok) {
+                toast.error("Download unavailable", { description: result.reason });
+                return;
+              }
+              toast.success(redact ? "Redacted report downloaded" : "Full report downloaded", {
+                description: result.filename,
+              });
             }}
           >
             <Download className="h-3.5 w-3.5" />
@@ -182,7 +188,7 @@ function GithubInspectorPage() {
             size="sm"
             variant="outline"
             disabled={shareMutation.isPending}
-            onClick={() => shareMutation.mutate(data)}
+            onClick={() => shareMutation.mutate(redact ? redactGithubReport(data) : data)}
           >
             {shareMutation.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
