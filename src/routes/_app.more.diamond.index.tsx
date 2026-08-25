@@ -18,6 +18,8 @@ import {
   Siren,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { LiveRunStream } from "@/components/diamond/LiveRunStream";
+import { useDiamondRunStream } from "@/modules/diamond/hooks/useDiamondRunStream";
 import { HtcCard } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,11 +99,15 @@ function DiamondConsole() {
   const runs: any[] = d?.runs ?? [];
   const emergency = Boolean(d?.emergency_stop);
 
+  // Console-wide activity: any run's probes, refusals and status transitions.
+  const stream = useDiamondRunStream({ invalidate: [["diamond_state"]] });
+
   return (
     <div className="pb-28">
       <PageHeader title="Diamond" subtitle="Governed security validation · mutual constraint" back="/more" />
 
       <div className="px-4 pt-4 space-y-4">
+        {/* Live activity is rendered below the hero. */}
         {/* Hero state ------------------------------------------------------ */}
         <HtcCard variant="glass" className="p-4">
           <div className="flex items-start justify-between gap-3">
