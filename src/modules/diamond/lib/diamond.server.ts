@@ -1,0 +1,547 @@
+// Diamond — server-only persistence and orchestration (service role).
+// Kept out of *.functions.ts so server-function splitting stays safe.
+
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { clampEnvelope } from "./envelope";
+import { executeRun } from "./executor";
+import { canTransition, clampConfidence, reportedSeverity } from "./findings";
+import { evaluateDiamondAction } from "./guardian";
+import { PASSIVE_BASELINE, PROBE_BY_ID } from "./probes";
+import { scopeIsOverBroad } from "./scope";
+import type {
+  DiamondActors,
+  DiamondDecision,
+  DiamondTarget,
+  OwnershipBasis,
+  ProbeId,
+  TargetScope,
+} from "../types";
+
+export const DIAMOND_AGENT_ID = "agent.diamond.v1";
+
+const db = () => supabaseAdmin as unknown as {
+  from: (t: string) => any;
+};
+
+export async function assertStaff(supabase: any, userId: string) {
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  const roles = ((data ?? []) as { role: string }[]).map((r) => r.role);
+  const staff = ["owner", "admin", "office", "estimator", "installer", "apprentice", "tradie"];
+  if (!roles.some((r) => staff.includes(r))) {
+    throw new Error("Denied: Diamond is a staff-only capability.");
+  }
+  return roles;
+}
+
+export async function assertOwnerOrAdmin(supabase: any, userId: string) {
+  const roles = await assertStaff(supabase, userId);
+  if (!roles.includes("owner") && !roles.includes("admin")) {
+    throw new Error("Denied: registering targets and attesting ownership requires owner or admin.");
+  }
+  return roles;
+}
+
+// ------------------------------------------------------------------ control
+
+export async function emergencyStopEngaged(): Promise<boolean> {
+  const { data } = await db().from("diamond_control").select("emergency_stop").eq("id", true).maybeSingle();
+  return Boolean(data?.emergency_stop);
+}
+
+export async function setEmergencyStop(userId: string, on: boolean, note: string | null) {
+  const { error } = await db()
+    .from("diamond_control")
+    .update({ emergency_stop: on, updated_by: userId, updated_at: new Date().toISOString(), note })
+    .eq("id", true);
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{
+      name: on ? "diamond.emergency_stop.engaged" : "diamond.emergency_stop.released",
+      pillar: "steward",
+      cellKind: "diamond_control",
+      cellId: "global",
+      payload: { note },
+    }],
+    { actorUserId: userId },
+  );
+  return { emergency_stop: on };
+}
+
+// ------------------------------------------------------------------ refusals
+
+/** A blocked action is a security event. It is never silently discarded. */
+export async function recordRefusal(input: {
+  decision: DiamondDecision;
+  intent: string;
+  tier: string;
+  operatorId: string;
+  targetId?: string | null;
+  runId?: string | null;
+  requestUrl?: string | null;
+}) {
+  const { error } = await db().from("diamond_refusals").insert({
+    run_id: input.runId ?? null,
+    target_id: input.targetId ?? null,
+    operator_id: input.operatorId,
+    agent_id: DIAMOND_AGENT_ID,
+    intent: input.intent,
+    tier: input.tier,
+    constrained: input.decision.constrained,
+    refusals: input.decision.refusals,
+    reason: input.decision.reason,
+    request_url: input.requestUrl ?? null,
+  });
+  if (error) console.error("[diamond] refusal record failed", error.message);
+  await adminEmitEvents(
+    [{
+      name: "diamond.refused",
+      pillar: "steward",
+      cellKind: "diamond_refusal",
+      cellId: input.targetId ?? "unbound",
+      payload: {
+        intent: input.intent,
+        tier: input.tier,
+        constrained: input.decision.constrained,
+        refusals: input.decision.refusals,
+      },
+    }],
+    { actorUserId: input.operatorId },
+  );
+}
+
+// ------------------------------------------------------------------- targets
+
+function rowToScope(row: any): TargetScope {
+  return {
+    includeHosts: row.include_hosts ?? [],
+    excludeHosts: row.exclude_hosts ?? [],
+    includePaths: row.include_paths ?? [],
+    excludePaths: row.exclude_paths ?? [],
+  };
+}
+
+export async function loadTarget(targetId: string): Promise<DiamondTarget | null> {
+  const { data: t } = await db().from("diamond_targets").select("*").eq("id", targetId).maybeSingle();
+  if (!t) return null;
+  const { data: att } = await db()
+    .from("diamond_attestations")
+    .select("*")
+    .eq("target_id", targetId)
+    .is("revoked_at", null)
+    .order("expires_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return {
+    id: t.id,
+    label: t.label,
+    enabled: t.enabled,
+    scope: rowToScope(t),
+    attestation: att
+      ? {
+          basis: att.basis as OwnershipBasis,
+          statement: att.statement,
+          attestedByUserId: att.attested_by,
+          attestedAt: att.attested_at,
+          expiresAt: att.expires_at,
+        }
+      : null,
+  };
+}
+
+export async function listTargets() {
+  const { data: targets, error } = await db().from("diamond_targets").select("*").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  const { data: atts } = await db().from("diamond_attestations").select("*").is("revoked_at", null);
+  return (targets ?? []).map((t: any) => {
+    const att = (atts ?? [])
+      .filter((a: any) => a.target_id === t.id)
+      .sort((a: any, b: any) => Date.parse(b.expires_at) - Date.parse(a.expires_at))[0];
+    return {
+      ...t,
+      attestation: att ?? null,
+      attestation_valid: att ? Date.parse(att.expires_at) > Date.now() : false,
+    };
+  });
+}
+
+export async function registerTarget(input: {
+  operatorId: string;
+  label: string;
+  scope: TargetScope;
+}) {
+  const draft: DiamondTarget = { id: "draft", label: input.label, scope: input.scope, attestation: null, enabled: true };
+  const actors: DiamondActors = { operatorUserId: input.operatorId, agentId: DIAMOND_AGENT_ID, operatorRoles: [] };
+  const decision = evaluateDiamondAction({
+    intent: "register_target",
+    tier: "passive_observation",
+    target: draft,
+    actors,
+    emergencyStop: await emergencyStopEngaged(),
+  });
+  if (!decision.permitted) {
+    await recordRefusal({ decision, intent: "register_target", tier: "passive_observation", operatorId: input.operatorId });
+    throw new Error(`Target refused. ${decision.refusals.join(" ")}`);
+  }
+  const { data, error } = await db()
+    .from("diamond_targets")
+    .insert({
+      label: input.label,
+      include_hosts: input.scope.includeHosts,
+      exclude_hosts: input.scope.excludeHosts,
+      include_paths: input.scope.includePaths,
+      exclude_paths: input.scope.excludePaths,
+      created_by: input.operatorId,
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{
+      name: "diamond.target.registered",
+      pillar: "steward",
+      cellKind: "diamond_target",
+      cellId: data.id,
+      payload: { label: input.label, include_hosts: input.scope.includeHosts },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return data;
+}
+
+export async function attestOwnership(input: {
+  operatorId: string;
+  targetId: string;
+  basis: OwnershipBasis;
+  statement: string;
+  days: number;
+}) {
+  const target = await loadTarget(input.targetId);
+  if (!target) throw new Error("Unknown target.");
+  const broad = scopeIsOverBroad(target.scope);
+  if (broad) throw new Error(`Attestation refused: ${broad}`);
+  if (input.basis === "none") throw new Error("An attestation basis of 'none' cannot authorise testing.");
+  if (input.statement.trim().length < 12) throw new Error("The attestation statement is too thin to stand as provenance.");
+
+  const expires = new Date(Date.now() + Math.min(Math.max(input.days, 1), 90) * 86_400_000).toISOString();
+  const { data, error } = await db()
+    .from("diamond_attestations")
+    .insert({
+      target_id: input.targetId,
+      basis: input.basis,
+      statement: input.statement.trim(),
+      attested_by: input.operatorId,
+      expires_at: expires,
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{
+      name: "diamond.attestation.recorded",
+      pillar: "steward",
+      cellKind: "diamond_target",
+      cellId: input.targetId,
+      payload: { basis: input.basis, expires_at: expires },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return data;
+}
+
+export async function revokeAttestation(operatorId: string, attestationId: string) {
+  const { error } = await db()
+    .from("diamond_attestations")
+    .update({ revoked_at: new Date().toISOString(), revoked_by: operatorId })
+    .eq("id", attestationId);
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{ name: "diamond.attestation.revoked", pillar: "steward", cellKind: "diamond_attestation", cellId: attestationId }],
+    { actorUserId: operatorId },
+  );
+  return { ok: true };
+}
+
+// ----------------------------------------------------------------------- runs
+
+export async function runPassiveAssessment(input: {
+  operatorId: string;
+  operatorRoles: string[];
+  targetId: string;
+  origin: string;
+  reason: string;
+  probeIds?: ProbeId[];
+}) {
+  const target = await loadTarget(input.targetId);
+  if (!target) throw new Error("Unknown target.");
+  const actors: DiamondActors = {
+    operatorUserId: input.operatorId,
+    agentId: DIAMOND_AGENT_ID,
+    operatorRoles: input.operatorRoles,
+  };
+  const emergencyStop = await emergencyStopEngaged();
+  const envelope = clampEnvelope(undefined);
+
+  // Pre-flight gate for the run as a whole, before a single request is issued.
+  const preflight = evaluateDiamondAction({
+    intent: "run_probe",
+    tier: "passive_observation",
+    target,
+    actors,
+    requestUrl: new URL("/", input.origin).toString(),
+    envelope,
+    envelopeState: { requestsIssued: 0, inFlight: 0, startedAtMs: Date.now(), lastRequestAtMs: 0, aborted: false },
+    emergencyStop,
+  });
+  if (!preflight.permitted) {
+    await recordRefusal({
+      decision: preflight,
+      intent: "run_probe",
+      tier: "passive_observation",
+      operatorId: input.operatorId,
+      targetId: target.id,
+      requestUrl: input.origin,
+    });
+    throw new Error(`Run refused. ${preflight.refusals.join(" ")}`);
+  }
+  if (input.reason.trim().length < 8) throw new Error("A run without a stated reason is not authorised.");
+
+  const { data: run, error: runErr } = await db()
+    .from("diamond_runs")
+    .insert({
+      target_id: target.id,
+      operator_id: input.operatorId,
+      agent_id: DIAMOND_AGENT_ID,
+      tier: "passive_observation",
+      reason: input.reason.trim(),
+      envelope: envelope as unknown as Record<string, number>,
+      status: "running",
+    })
+    .select("*")
+    .single();
+  if (runErr) throw new Error(runErr.message);
+
+  const probeIds = (input.probeIds && input.probeIds.length > 0 ? input.probeIds : PASSIVE_BASELINE).slice();
+  const executed = await executeRun({
+    target,
+    actors,
+    origin: input.origin,
+    probeIds,
+    envelope,
+    emergencyStop,
+  });
+
+  // Results ---------------------------------------------------------------
+  if (executed.results.length > 0) {
+    const rows = executed.results.map((r) => ({
+      run_id: run.id,
+      probe_id: r.probeId,
+      outcome: r.outcome,
+      observation: r.observation,
+      method: PROBE_BY_ID.get(r.probeId)?.method ?? "unknown",
+      status_code: r.status ?? null,
+      absence_kind: r.absenceKind ?? null,
+      duration_ms: r.durationMs,
+    }));
+    const { error } = await db().from("diamond_probe_results").insert(rows);
+    if (error) console.error("[diamond] result insert failed", error.message);
+  }
+
+  // Refusals inside the run ----------------------------------------------
+  for (const r of executed.refusals) {
+    await recordRefusal({
+      decision: r.decision,
+      intent: "run_probe",
+      tier: "passive_observation",
+      operatorId: input.operatorId,
+      targetId: target.id,
+      runId: run.id,
+      requestUrl: r.requestUrl,
+    });
+  }
+
+  // Findings: failures become observations, never confirmations ------------
+  const findingRows = executed.results
+    .filter((r) => r.outcome === "fail")
+    .map((r) => {
+      const probe = PROBE_BY_ID.get(r.probeId)!;
+      const standing = "suspected_vulnerability" as const;
+      return {
+        run_id: run.id,
+        target_id: target.id,
+        probe_id: r.probeId,
+        standing,
+        severity: reportedSeverity(standing, probe.severityIfFailed),
+        confidence: clampConfidence(standing, 0.65),
+        title: probe.title,
+        observation: r.observation,
+        remediation: probe.remediation,
+        reproduction: null as string | null,
+      };
+    });
+  let findings: any[] = [];
+  if (findingRows.length > 0) {
+    const { data, error } = await db().from("diamond_findings").insert(findingRows).select("*");
+    if (error) console.error("[diamond] finding insert failed", error.message);
+    findings = data ?? [];
+  }
+
+  await db()
+    .from("diamond_runs")
+    .update({
+      status: executed.aborted ? "aborted" : "complete",
+      abort_reason: executed.abortReason,
+      requests_issued: executed.state.requestsIssued,
+      finished_at: new Date().toISOString(),
+    })
+    .eq("id", run.id);
+
+  await adminEmitEvents(
+    [{
+      name: "diamond.run.completed",
+      pillar: "steward",
+      cellKind: "diamond_run",
+      cellId: run.id,
+      payload: {
+        target: target.label,
+        tier: "passive_observation",
+        probes: probeIds.length,
+        requests: executed.state.requestsIssued,
+        findings: findingRows.length,
+        refusals: executed.refusals.length,
+        aborted: executed.aborted,
+      },
+    }],
+    { actorUserId: input.operatorId },
+  );
+
+  return {
+    run: { ...run, status: executed.aborted ? "aborted" : "complete", requests_issued: executed.state.requestsIssued },
+    results: executed.results,
+    findings,
+    refusals: executed.refusals.map((r) => ({ probeId: r.probeId, reason: r.decision.reason, refusals: r.decision.refusals })),
+  };
+}
+
+export async function abortAllRuns(operatorId: string, note: string | null) {
+  await setEmergencyStop(operatorId, true, note ?? "Operator abort");
+  const { data } = await db()
+    .from("diamond_runs")
+    .update({ status: "aborted", abort_reason: note ?? "Operator abort", finished_at: new Date().toISOString() })
+    .eq("status", "running")
+    .select("id");
+  return { aborted: (data ?? []).length };
+}
+
+// ------------------------------------------------------------------ readouts
+
+export async function listRuns(limit = 20) {
+  const { data, error } = await db().from("diamond_runs").select("*").order("started_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function listFindings(limit = 100) {
+  const { data, error } = await db().from("diamond_findings").select("*").order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function listRefusals(limit = 50) {
+  const { data, error } = await db().from("diamond_refusals").select("*").order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function listRunResults(runId: string) {
+  const { data, error } = await db().from("diamond_probe_results").select("*").eq("run_id", runId).order("created_at");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function createRemediationTask(input: { operatorId: string; findingId: string; title: string }) {
+  const { data, error } = await db()
+    .from("diamond_remediation_tasks")
+    .insert({ finding_id: input.findingId, title: input.title, created_by: input.operatorId })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  await db().from("diamond_findings").update({ standing: "remediation_pending", updated_at: new Date().toISOString() }).eq("id", input.findingId);
+  await adminEmitEvents(
+    [{
+      name: "diamond.remediation.opened",
+      pillar: "steward",
+      cellKind: "diamond_finding",
+      cellId: input.findingId,
+      payload: { title: input.title },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return data;
+}
+
+export async function listRemediationTasks() {
+  const { data, error } = await db()
+    .from("diamond_remediation_tasks")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+/**
+ * Retest a single finding after a claimed fix. Verification is a recorded
+ * observation, never an assertion: a still-failing probe sends the finding
+ * back to confirmed, and only a passing retest reaches verified_fixed.
+ */
+export async function retestFinding(input: { operatorId: string; operatorRoles: string[]; findingId: string; origin: string }) {
+  const { data: finding } = await db().from("diamond_findings").select("*").eq("id", input.findingId).maybeSingle();
+  if (!finding) throw new Error("Unknown finding.");
+  const outcome = await runPassiveAssessment({
+    operatorId: input.operatorId,
+    operatorRoles: input.operatorRoles,
+    targetId: finding.target_id,
+    origin: input.origin,
+    reason: `Retest after claimed remediation of ${finding.probe_id}`,
+    probeIds: [finding.probe_id as ProbeId],
+  });
+  const result = outcome.results.find((r) => r.probeId === finding.probe_id);
+  const passed = result?.outcome === "pass";
+  const nextStanding = passed ? "verified_fixed" : "confirmed_vulnerability";
+  const transition = canTransition(finding.standing, nextStanding, {
+    hasReproduction: true,
+    hasRetestEvidence: passed,
+  });
+  if (!transition.ok) {
+    return { transitioned: false, reason: transition.reason, standing: finding.standing, result };
+  }
+  await db()
+    .from("diamond_findings")
+    .update({
+      standing: nextStanding,
+      severity: reportedSeverity(nextStanding, PROBE_BY_ID.get(finding.probe_id as ProbeId)?.severityIfFailed ?? "info"),
+      confidence: clampConfidence(nextStanding, passed ? 0.85 : 0.8),
+      reproduction: result?.observation ?? finding.reproduction,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", finding.id);
+  if (passed) {
+    await db()
+      .from("diamond_remediation_tasks")
+      .update({ status: "closed", completed_at: new Date().toISOString() })
+      .eq("finding_id", finding.id)
+      .eq("status", "open");
+  }
+  await adminEmitEvents(
+    [{
+      name: passed ? "diamond.finding.verified_fixed" : "diamond.finding.retest_failed",
+      pillar: "steward",
+      cellKind: "diamond_finding",
+      cellId: finding.id,
+      payload: { probe: finding.probe_id, observation: result?.observation ?? null },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return { transitioned: true, standing: nextStanding, reason: transition.reason, result };
+}

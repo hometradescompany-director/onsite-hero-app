@@ -857,6 +857,377 @@ export type Database = {
         }
         Relationships: []
       }
+      diamond_attestations: {
+        Row: {
+          attested_at: string
+          attested_by: string
+          basis: string
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          statement: string
+          target_id: string
+        }
+        Insert: {
+          attested_at?: string
+          attested_by: string
+          basis: string
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          statement: string
+          target_id: string
+        }
+        Update: {
+          attested_at?: string
+          attested_by?: string
+          basis?: string
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          statement?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_attestations_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_control: {
+        Row: {
+          emergency_stop: boolean
+          id: boolean
+          note: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          emergency_stop?: boolean
+          id?: boolean
+          note?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          emergency_stop?: boolean
+          id?: boolean
+          note?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      diamond_findings: {
+        Row: {
+          confidence: number
+          created_at: string
+          id: string
+          observation: string
+          probe_id: string
+          remediation: string
+          reproduction: string | null
+          run_id: string
+          severity: string
+          standing: string
+          target_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          id?: string
+          observation: string
+          probe_id: string
+          remediation: string
+          reproduction?: string | null
+          run_id: string
+          severity?: string
+          standing?: string
+          target_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          id?: string
+          observation?: string
+          probe_id?: string
+          remediation?: string
+          reproduction?: string | null
+          run_id?: string
+          severity?: string
+          standing?: string
+          target_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_findings_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diamond_findings_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_probe_results: {
+        Row: {
+          absence_kind: string | null
+          created_at: string
+          duration_ms: number
+          id: string
+          method: string
+          observation: string
+          outcome: string
+          probe_id: string
+          run_id: string
+          status_code: number | null
+        }
+        Insert: {
+          absence_kind?: string | null
+          created_at?: string
+          duration_ms?: number
+          id?: string
+          method: string
+          observation: string
+          outcome: string
+          probe_id: string
+          run_id: string
+          status_code?: number | null
+        }
+        Update: {
+          absence_kind?: string | null
+          created_at?: string
+          duration_ms?: number
+          id?: string
+          method?: string
+          observation?: string
+          outcome?: string
+          probe_id?: string
+          run_id?: string
+          status_code?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_probe_results_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_refusals: {
+        Row: {
+          agent_id: string | null
+          constrained: string
+          created_at: string
+          id: string
+          intent: string
+          operator_id: string | null
+          reason: string
+          refusals: string[]
+          request_url: string | null
+          run_id: string | null
+          target_id: string | null
+          tier: string
+        }
+        Insert: {
+          agent_id?: string | null
+          constrained: string
+          created_at?: string
+          id?: string
+          intent: string
+          operator_id?: string | null
+          reason: string
+          refusals?: string[]
+          request_url?: string | null
+          run_id?: string | null
+          target_id?: string | null
+          tier: string
+        }
+        Update: {
+          agent_id?: string | null
+          constrained?: string
+          created_at?: string
+          id?: string
+          intent?: string
+          operator_id?: string | null
+          reason?: string
+          refusals?: string[]
+          request_url?: string | null
+          run_id?: string | null
+          target_id?: string | null
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_refusals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diamond_refusals_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_remediation_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          finding_id: string
+          id: string
+          notes: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          finding_id: string
+          id?: string
+          notes?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          finding_id?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_remediation_tasks_finding_id_fkey"
+            columns: ["finding_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_findings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_runs: {
+        Row: {
+          abort_reason: string | null
+          agent_id: string
+          envelope: Json
+          finished_at: string | null
+          id: string
+          operator_id: string
+          reason: string
+          requests_issued: number
+          started_at: string
+          status: string
+          target_id: string
+          tier: string
+        }
+        Insert: {
+          abort_reason?: string | null
+          agent_id: string
+          envelope?: Json
+          finished_at?: string | null
+          id?: string
+          operator_id: string
+          reason: string
+          requests_issued?: number
+          started_at?: string
+          status?: string
+          target_id: string
+          tier: string
+        }
+        Update: {
+          abort_reason?: string | null
+          agent_id?: string
+          envelope?: Json
+          finished_at?: string | null
+          id?: string
+          operator_id?: string
+          reason?: string
+          requests_issued?: number
+          started_at?: string
+          status?: string
+          target_id?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_runs_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diamond_targets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          exclude_hosts: string[]
+          exclude_paths: string[]
+          id: string
+          include_hosts: string[]
+          include_paths: string[]
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          exclude_hosts?: string[]
+          exclude_paths?: string[]
+          id?: string
+          include_hosts?: string[]
+          include_paths?: string[]
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          exclude_hosts?: string[]
+          exclude_paths?: string[]
+          id?: string
+          include_hosts?: string[]
+          include_paths?: string[]
+          label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       document_uploads: {
         Row: {
           confidence: number | null
