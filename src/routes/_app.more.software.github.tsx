@@ -266,6 +266,12 @@ function GithubInspectorPage() {
 
   const diagnostics = useMemo(() => (data ? runGithubDiagnostics(data) : null), [data]);
 
+  const previewHtml = useMemo(
+    () => (previewOpen && data ? renderGithubReportHtml(data, redact) : ""),
+    [previewOpen, data, redact],
+  );
+
+
   return (
     <div className="space-y-6 pb-6">
       {diagnostics && <DiagnosticsPanel summary={diagnostics} />}
