@@ -135,19 +135,19 @@ function DiamondReport() {
               </div>
             </HtcCard>
 
-            {[
-              ["Publication blockers", report.blockers, "No exposure-grade finding stands against this origin."],
-              ["Advisories", report.advisories, "No advisories were raised."],
-            ].map(([title, entries, empty]) => (
-              <section key={String(title)} className="space-y-2">
+            {(
+              [
+                { title: "Publication blockers", entries: report.blockers, empty: "No exposure-grade finding stands against this origin." },
+                { title: "Advisories", entries: report.advisories, empty: "No advisories were raised." },
+              ] as { title: string; entries: PrePublicationReport["blockers"]; empty: string }[]
+            ).map((group) => (
+              <section key={group.title} className="space-y-2">
                 <h3 className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {String(title)}
+                  {group.title}
                 </h3>
-                {(entries as PrePublicationReport["blockers"]).length === 0 && (
-                  <p className="px-1 text-[12px] text-muted-foreground">{String(empty)}</p>
-                )}
-                {(entries as PrePublicationReport["blockers"]).map((e) => (
-                  <HtcCard key={`${title}-${e.probeId}`} variant="glass" className="space-y-1 p-3">
+                {group.entries.length === 0 && <p className="px-1 text-[12px] text-muted-foreground">{group.empty}</p>}
+                {group.entries.map((e) => (
+                  <HtcCard key={`${group.title}-${e.probeId}`} variant="glass" className="space-y-1 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <p className="truncate text-[13px] font-medium">{e.probeId}</p>
                       <Badge variant="outline">{e.severity}</Badge>
