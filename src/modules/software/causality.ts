@@ -62,6 +62,16 @@ export type TransmissionPathKind =
   | "technical-dependency"
   | "none-known";
 
+/**
+ * A claim that one actor influenced one artifact. Declaring the pair is what
+ * allows transmission-path linking to run automatically: the gate looks for a
+ * documented channel between exactly these two objects.
+ */
+export interface InfluenceClaim {
+  actorId: string;
+  artifactId: string;
+}
+
 export interface TransmissionPath {
   kind: TransmissionPathKind;
   description: string;
@@ -91,6 +101,8 @@ export interface Hypothesis {
   /** What this hypothesis tries to explain. */
   aboutObservationIds: string[];
   statement: string;
+  /** Present when the hypothesis asserts influence; drives automatic linking. */
+  influenceClaim?: InfluenceClaim;
   /** Kept even when disfavoured; the alternative set is never pruned. */
   status: "open" | "favoured" | "disfavoured" | "refuted" | "unresolved";
   strength: CausalStrength;
@@ -125,6 +137,8 @@ export interface PatternObservation {
   /** Every explanation on the table, including coincidence. */
   candidateExplanations: string[];
   hypothesisIds: string[];
+  /** Present only when someone has proposed influence, never by resemblance. */
+  influenceClaim?: InfluenceClaim;
   /** Explicitly NOT an attribution. */
   attributionId?: string;
   status: "open" | "explained" | "unresolved";
@@ -153,6 +167,8 @@ export interface Attribution {
   /** Null actor is legitimate: attribution may remain unresolved. */
   actor: Field<string>;
   hypothesisId: string;
+  /** Overrides the hypothesis claim when the attribution names a narrower pair. */
+  influenceClaim?: InfluenceClaim;
   strength: CausalStrength;
   temporalPosture: TemporalPosture;
   /** Precedence is recorded separately so it is never read as causation. */
@@ -241,6 +257,7 @@ export const HYPOTHESES: Hypothesis[] = [
     aboutObservationIds: ["obs.remote-mismatch"],
     statement:
       "The sandbox remote and the GitHub sync are two different transports; nothing was broken by the organisation move.",
+    influenceClaim: { actorId: "repo.atlas", artifactId: "dep.github" },
     status: "favoured",
     strength: "strongly-supported",
     transmissionPaths: [
@@ -260,6 +277,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.sync-broken",
     aboutObservationIds: ["obs.remote-mismatch"],
     statement: "The organisation transfer broke code synchronisation and the settings page is stale.",
+    influenceClaim: { actorId: "repo.atlas", artifactId: "dep.github" },
     status: "disfavoured",
     strength: "correlated",
     transmissionPaths: [
@@ -278,6 +296,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.pr-onsite",
     aboutObservationIds: ["obs.repo-ambiguity"],
     statement: "Frozen PRs 8 and 9 belong to onsite-hero-app, not to Atlas.",
+    influenceClaim: { actorId: "agent.copilot", artifactId: "repo.onsite-hero" },
     status: "open",
     strength: "correlated",
     transmissionPaths: [
@@ -296,6 +315,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.pr-atlas",
     aboutObservationIds: ["obs.repo-ambiguity"],
     statement: "Frozen PRs 8 and 9 belong to the Atlas repository as originally described.",
+    influenceClaim: { actorId: "agent.copilot", artifactId: "repo.atlas" },
     status: "open",
     strength: "recorded",
     transmissionPaths: [
@@ -332,6 +352,7 @@ export const PATTERNS: PatternObservation[] = [
       "Coincidence",
     ],
     hypothesisIds: [],
+    influenceClaim: { actorId: "external.unrelated-platform", artifactId: "repo.atlas" },
     status: "open",
   },
 ];
