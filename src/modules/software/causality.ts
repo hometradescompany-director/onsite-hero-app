@@ -257,6 +257,7 @@ export const HYPOTHESES: Hypothesis[] = [
     aboutObservationIds: ["obs.remote-mismatch"],
     statement:
       "The sandbox remote and the GitHub sync are two different transports; nothing was broken by the organisation move.",
+    influenceClaim: { actorId: "repo.atlas", artifactId: "dep.github" },
     status: "favoured",
     strength: "strongly-supported",
     transmissionPaths: [
@@ -276,6 +277,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.sync-broken",
     aboutObservationIds: ["obs.remote-mismatch"],
     statement: "The organisation transfer broke code synchronisation and the settings page is stale.",
+    influenceClaim: { actorId: "repo.atlas", artifactId: "dep.github" },
     status: "disfavoured",
     strength: "correlated",
     transmissionPaths: [
@@ -294,6 +296,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.pr-onsite",
     aboutObservationIds: ["obs.repo-ambiguity"],
     statement: "Frozen PRs 8 and 9 belong to onsite-hero-app, not to Atlas.",
+    influenceClaim: { actorId: "agent.copilot", artifactId: "repo.onsite-hero" },
     status: "open",
     strength: "correlated",
     transmissionPaths: [
@@ -312,6 +315,7 @@ export const HYPOTHESES: Hypothesis[] = [
     id: "hyp.pr-atlas",
     aboutObservationIds: ["obs.repo-ambiguity"],
     statement: "Frozen PRs 8 and 9 belong to the Atlas repository as originally described.",
+    influenceClaim: { actorId: "agent.copilot", artifactId: "repo.atlas" },
     status: "open",
     strength: "recorded",
     transmissionPaths: [
@@ -348,6 +352,7 @@ export const PATTERNS: PatternObservation[] = [
       "Coincidence",
     ],
     hypothesisIds: [],
+    influenceClaim: { actorId: "external.unrelated-platform", artifactId: "repo.atlas" },
     status: "open",
   },
 ];
