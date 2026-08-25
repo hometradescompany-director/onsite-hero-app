@@ -64,6 +64,7 @@ import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.proper
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
 import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
+import { Route as AppMoreResearchersRouteImport } from './routes/_app.more.researchers'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.skill-diagnostics'
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
@@ -414,6 +415,11 @@ const AppMoreRegistryRoute = AppMoreRegistryRouteImport.update({
 const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
   id: '/more/relationships',
   path: '/more/relationships',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreResearchersRoute = AppMoreResearchersRouteImport.update({
+  id: '/more/researchers',
+  path: '/more/researchers',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
@@ -855,6 +861,7 @@ export interface FileRoutesByFullPath {
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
+  '/more/researchers': typeof AppMoreResearchersRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
@@ -984,6 +991,7 @@ export interface FileRoutesByTo {
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
+  '/more/researchers': typeof AppMoreResearchersRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
@@ -1113,6 +1121,7 @@ export interface FileRoutesById {
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/_app/more/registry': typeof AppMoreRegistryRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
+  '/_app/more/researchers': typeof AppMoreResearchersRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
@@ -1244,6 +1253,7 @@ export interface FileRouteTypes {
     | '/more/quote-modules'
     | '/more/registry'
     | '/more/relationships'
+    | '/more/researchers'
     | '/more/services'
     | '/more/skill-diagnostics'
     | '/more/software'
@@ -1373,6 +1383,7 @@ export interface FileRouteTypes {
     | '/more/quote-modules'
     | '/more/registry'
     | '/more/relationships'
+    | '/more/researchers'
     | '/more/services'
     | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
@@ -1501,6 +1512,7 @@ export interface FileRouteTypes {
     | '/_app/more/quote-modules'
     | '/_app/more/registry'
     | '/_app/more/relationships'
+    | '/_app/more/researchers'
     | '/_app/more/services'
     | '/_app/more/skill-diagnostics'
     | '/_app/more/software'
@@ -2002,6 +2014,13 @@ declare module '@tanstack/react-router' {
       path: '/more/relationships'
       fullPath: '/more/relationships'
       preLoaderRoute: typeof AppMoreRelationshipsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/researchers': {
+      id: '/_app/more/researchers'
+      path: '/more/researchers'
+      fullPath: '/more/researchers'
+      preLoaderRoute: typeof AppMoreResearchersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/services': {
@@ -2609,6 +2628,7 @@ interface AppRouteChildren {
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
   AppMoreRegistryRoute: typeof AppMoreRegistryRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
+  AppMoreResearchersRoute: typeof AppMoreResearchersRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSkillDiagnosticsRoute: typeof AppMoreSkillDiagnosticsRoute
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
@@ -2675,6 +2695,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
   AppMoreRegistryRoute: AppMoreRegistryRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
+  AppMoreResearchersRoute: AppMoreResearchersRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSkillDiagnosticsRoute: AppMoreSkillDiagnosticsRoute,
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
