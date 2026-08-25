@@ -1,7 +1,8 @@
 // Software Hub — searchable projection of the declared registry content.
 //
 // This is derived from the existing registry arrays only. It creates no new
-// authority, storage, events or canonical state.
+// authority, storage, events or canonical state. Facets that are not declared
+// anywhere in the registry stay explicitly "undeclared" rather than guessed.
 import {
   AGENTS,
   CHANGES,
@@ -37,9 +38,18 @@ export interface SoftwareSearchItem {
   id: string;
   name: string;
   category: SoftwareSearchCategory;
+  /** Category listing page. */
   href: string;
+  /** Read-only detail page for this single entry. */
+  detailHref: string;
   summary: string;
   tags: string[];
+  /** Declared languages, frameworks, providers, tiers — never inferred. */
+  platforms: string[];
+  /** Declared licence, or "undeclared" when the registry does not state one. */
+  license: string;
+  /** First ISO timestamp declared on the entry, if any. */
+  at: string | null;
   searchText: string;
 }
 
@@ -94,6 +104,46 @@ function words(...values: unknown[]): string[] {
     .slice(0, 8);
 }
 
+/** Known-only unwrap: a Field<T> that is unknown contributes nothing. */
+function knownValue(value: unknown): unknown {
+  if (isRecord(value) && value.kind === "known") return value.value;
+  if (isRecord(value) && value.kind === "unknown") return undefined;
+  return value;
+}
+
+function platformsOf(record: Record<string, unknown>): string[] {
+  const raw = [
+    knownValue(record.languages),
+    knownValue(record.frameworks),
+    knownValue(record.provider),
+    record.tier,
+    record.dependencyClass,
+  ];
+  return raw
+    .flatMap((value) => (Array.isArray(value) ? value : value === undefined ? [] : [value]))
+    .map((value) => String(value).trim())
+    .filter((value) => value.length > 0)
+    .filter((value, index, all) => all.indexOf(value) === index);
+}
+
+const ISO_PATTERN = /\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?/;
+
+function dateOf(record: Record<string, unknown>): string | null {
+  const candidates = [record.at, record.lastMeaningfulChange, record.reassessment]
+    .map((value) => knownValue(value))
+    .filter((value): value is string => typeof value === "string");
+  for (const value of candidates) {
+    const match = ISO_PATTERN.exec(value);
+    if (match) return match[0];
+  }
+  return null;
+}
+
+function licenseOf(record: Record<string, unknown>): string {
+  const declared = knownValue(record.license);
+  return typeof declared === "string" && declared.trim().length > 0 ? declared.trim() : "undeclared";
+}
+
 function item(
   category: SoftwareSearchCategory,
   id: string,
@@ -108,10 +158,25 @@ function item(
     .filter((tag) => tag.length > 0)
     .filter((tag, index, all) => all.indexOf(tag) === index)
     .slice(0, 10);
-  const searchText = [id, name, category, summary, tags.join(" "), flattenText(record).join(" ")]
+  const platforms = platformsOf(record);
+  const license = licenseOf(record);
+  const at = dateOf(record);
+  const searchText = [id, name, category, summary, tags.join(" "), platforms.join(" "), flattenText(record).join(" ")]
     .join(" ")
     .toLowerCase();
-  return { id, name, category, href: CATEGORY_HREF[category], summary, tags, searchText };
+  return {
+    id,
+    name,
+    category,
+    href: CATEGORY_HREF[category],
+    detailHref: `/more/software/entry/${encodeURIComponent(id)}`,
+    summary,
+    tags,
+    platforms,
+    license,
+    at,
+    searchText,
+  };
 }
 
 export const SOFTWARE_SEARCH_INDEX: SoftwareSearchItem[] = [
@@ -129,3 +194,99 @@ export const SOFTWARE_SEARCH_INDEX: SoftwareSearchItem[] = [
   ...CHANGES.map((entry) => item("Changes", entry.id, entry.title, entry, ["title", "reference", "note"], [entry.state, entry.kind])),
   ...QUESTIONS.map((entry) => item("Questions", entry.id, entry.question, entry, ["question", "whyItMatters"], [entry.category, entry.status])),
 ];
+
+// ── Facets, filters and sorting ───────────────────────────────────────────
+
+export type SoftwareSortKey = "relevance" | "name" | "category" | "newest" | "oldest";
+
+export interface SoftwareFilterState {
+  query: string;
+  category: SoftwareSearchCategory | "All";
+  platforms: string[];
+  licenses: string[];
+  tags: string[];
+  from: string;
+  to: string;
+  sort: SoftwareSortKey;
+}
+
+export const EMPTY_FILTERS: SoftwareFilterState = {
+  query: "",
+  category: "All",
+  platforms: [],
+  licenses: [],
+  tags: [],
+  from: "",
+  to: "",
+  sort: "relevance",
+};
+
+function unique(values: string[]): string[] {
+  return values.filter((value, index, all) => all.indexOf(value) === index).sort((a, b) => a.localeCompare(b));
+}
+
+export const ALL_PLATFORMS = unique(SOFTWARE_SEARCH_INDEX.flatMap((entry) => entry.platforms));
+export const ALL_LICENSES = unique(SOFTWARE_SEARCH_INDEX.map((entry) => entry.license));
+export const ALL_TAGS = unique(SOFTWARE_SEARCH_INDEX.flatMap((entry) => entry.tags));
+
+export function activeFilterCount(filters: SoftwareFilterState): number {
+  return (
+    (filters.query.trim() ? 1 : 0) +
+    (filters.category === "All" ? 0 : 1) +
+    filters.platforms.length +
+    filters.licenses.length +
+    filters.tags.length +
+    (filters.from ? 1 : 0) +
+    (filters.to ? 1 : 0) +
+    (filters.sort === "relevance" ? 0 : 1)
+  );
+}
+
+export function applySoftwareFilters(
+  filters: SoftwareFilterState,
+  index: SoftwareSearchItem[] = SOFTWARE_SEARCH_INDEX,
+): SoftwareSearchItem[] {
+  const query = filters.query.trim().toLowerCase();
+  const results = index.filter((entry) => {
+    if (filters.category !== "All" && entry.category !== filters.category) return false;
+    if (query && !entry.searchText.includes(query)) return false;
+    if (filters.platforms.length && !filters.platforms.some((p) => entry.platforms.includes(p))) return false;
+    if (filters.licenses.length && !filters.licenses.includes(entry.license)) return false;
+    if (filters.tags.length && !filters.tags.every((tag) => entry.tags.includes(tag))) return false;
+    if (filters.from) {
+      if (!entry.at || entry.at.slice(0, 10) < filters.from) return false;
+    }
+    if (filters.to) {
+      if (!entry.at || entry.at.slice(0, 10) > filters.to) return false;
+    }
+    return true;
+  });
+
+  const sorted = [...results];
+  switch (filters.sort) {
+    case "name":
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case "category":
+      sorted.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+      break;
+    case "newest":
+      sorted.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "") || a.name.localeCompare(b.name));
+      break;
+    case "oldest":
+      sorted.sort((a, b) => {
+        if (!a.at && !b.at) return a.name.localeCompare(b.name);
+        if (!a.at) return 1;
+        if (!b.at) return -1;
+        return a.at.localeCompare(b.at);
+      });
+      break;
+    default:
+      break;
+  }
+  return sorted;
+}
+
+export function findSearchItem(id: string): SoftwareSearchItem | undefined {
+  return SOFTWARE_SEARCH_INDEX.find((entry) => entry.id === id);
+}
