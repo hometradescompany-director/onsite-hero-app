@@ -88,6 +88,7 @@ import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quot
 import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accept.$token'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
+import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
@@ -136,6 +137,7 @@ import { Route as PortalCTokenMoreRouteImport } from './routes/portal.c.$token.m
 import { Route as PortalCTokenPhotosRouteImport } from './routes/portal.c.$token.photos'
 import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$token.property'
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
+import { Route as AppMoreDiamondRunsRunIdRouteImport } from './routes/_app.more.diamond.runs.$runId'
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
@@ -541,6 +543,11 @@ const AppMoreConsolesConsoleIdRoute =
     path: '/more/consoles/$consoleId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreDiamondIndexRoute = AppMoreDiamondIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
 const AppMoreDocumentIntakeIndexRoute =
   AppMoreDocumentIntakeIndexRouteImport.update({
     id: '/more/document-intake/',
@@ -798,6 +805,11 @@ const PortalCTokenQuotesRoute = PortalCTokenQuotesRouteImport.update({
   path: '/quotes',
   getParentRoute: () => PortalCTokenRoute,
 } as any)
+const AppMoreDiamondRunsRunIdRoute = AppMoreDiamondRunsRunIdRouteImport.update({
+  id: '/runs/$runId',
+  path: '/runs/$runId',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
 const AppMoreHubsHubIdIndexRoute = AppMoreHubsHubIdIndexRouteImport.update({
   id: '/more/hubs/$hubId/',
   path: '/more/hubs/$hubId/',
@@ -851,7 +863,7 @@ export interface FileRoutesByFullPath {
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
-  '/more/diamond': typeof AppMoreDiamondRoute
+  '/more/diamond': typeof AppMoreDiamondRouteWithChildren
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
@@ -944,11 +956,13 @@ export interface FileRoutesByFullPath {
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/consoles/': typeof AppMoreConsolesIndexRoute
+  '/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs/': typeof AppMoreHubsIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
   '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
+  '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
@@ -983,7 +997,6 @@ export interface FileRoutesByTo {
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
-  '/more/diamond': typeof AppMoreDiamondRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
@@ -1074,11 +1087,13 @@ export interface FileRoutesByTo {
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/more/consoles': typeof AppMoreConsolesIndexRoute
+  '/more/diamond': typeof AppMoreDiamondIndexRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs': typeof AppMoreHubsIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
   '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
+  '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
@@ -1115,7 +1130,7 @@ export interface FileRoutesById {
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
-  '/_app/more/diamond': typeof AppMoreDiamondRoute
+  '/_app/more/diamond': typeof AppMoreDiamondRouteWithChildren
   '/_app/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
@@ -1208,11 +1223,13 @@ export interface FileRoutesById {
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
   '/_app/more/consoles/': typeof AppMoreConsolesIndexRoute
+  '/_app/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/hubs/': typeof AppMoreHubsIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
   '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
+  '/_app/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/_app/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
@@ -1342,11 +1359,13 @@ export interface FileRouteTypes {
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/more/consoles/'
+    | '/more/diamond/'
     | '/more/document-intake/'
     | '/more/hubs/'
     | '/more/properties/'
     | '/more/software/'
     | '/portal/c/$token/'
+    | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
@@ -1381,7 +1400,6 @@ export interface FileRouteTypes {
     | '/more/cost-review'
     | '/more/device-events'
     | '/more/devices'
-    | '/more/diamond'
     | '/more/epistemic-maturity'
     | '/more/finance'
     | '/more/gateway'
@@ -1472,11 +1490,13 @@ export interface FileRouteTypes {
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/more/consoles'
+    | '/more/diamond'
     | '/more/document-intake'
     | '/more/hubs'
     | '/more/properties'
     | '/more/software'
     | '/portal/c/$token'
+    | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
@@ -1605,11 +1625,13 @@ export interface FileRouteTypes {
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
     | '/_app/more/consoles/'
+    | '/_app/more/diamond/'
     | '/_app/more/document-intake/'
     | '/_app/more/hubs/'
     | '/_app/more/properties/'
     | '/_app/more/software/'
     | '/portal/c/$token/'
+    | '/_app/more/diamond/runs/$runId'
     | '/_app/more/hubs/$hubId/$consoleId'
     | '/_app/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
@@ -2209,6 +2231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreConsolesConsoleIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/diamond/': {
+      id: '/_app/more/diamond/'
+      path: '/'
+      fullPath: '/more/diamond/'
+      preLoaderRoute: typeof AppMoreDiamondIndexRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/document-intake/': {
       id: '/_app/more/document-intake/'
       path: '/more/document-intake'
@@ -2545,6 +2574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalCTokenQuotesRouteImport
       parentRoute: typeof PortalCTokenRoute
     }
+    '/_app/more/diamond/runs/$runId': {
+      id: '/_app/more/diamond/runs/$runId'
+      path: '/runs/$runId'
+      fullPath: '/more/diamond/runs/$runId'
+      preLoaderRoute: typeof AppMoreDiamondRunsRunIdRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/hubs/$hubId/': {
       id: '/_app/more/hubs/$hubId/'
       path: '/more/hubs/$hubId'
@@ -2575,6 +2611,20 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AppMoreDiamondRouteChildren {
+  AppMoreDiamondIndexRoute: typeof AppMoreDiamondIndexRoute
+  AppMoreDiamondRunsRunIdRoute: typeof AppMoreDiamondRunsRunIdRoute
+}
+
+const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
+  AppMoreDiamondIndexRoute: AppMoreDiamondIndexRoute,
+  AppMoreDiamondRunsRunIdRoute: AppMoreDiamondRunsRunIdRoute,
+}
+
+const AppMoreDiamondRouteWithChildren = AppMoreDiamondRoute._addFileChildren(
+  AppMoreDiamondRouteChildren,
+)
 
 interface AppMoreLiveQuotesRouteChildren {
   AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
@@ -2646,7 +2696,7 @@ interface AppRouteChildren {
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
-  AppMoreDiamondRoute: typeof AppMoreDiamondRoute
+  AppMoreDiamondRoute: typeof AppMoreDiamondRouteWithChildren
   AppMoreEpistemicMaturityRoute: typeof AppMoreEpistemicMaturityRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
@@ -2714,7 +2764,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
-  AppMoreDiamondRoute: AppMoreDiamondRoute,
+  AppMoreDiamondRoute: AppMoreDiamondRouteWithChildren,
   AppMoreEpistemicMaturityRoute: AppMoreEpistemicMaturityRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,

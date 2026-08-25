@@ -545,3 +545,228 @@ export async function retestFinding(input: { operatorId: string; operatorRoles: 
   );
   return { transitioned: true, standing: nextStanding, reason: transition.reason, result };
 }
+
+// ------------------------------------------------- tier approvals (operator)
+
+export async function listTierApprovals(limit = 50) {
+  const { data, error } = await db()
+    .from("diamond_tier_approvals")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function grantTierApproval(input: {
+  operatorId: string;
+  operatorRoles: string[];
+  targetId: string | null;
+  tier: string;
+  reason: string;
+  confirmationPhrase: string | null;
+  hours: number;
+}) {
+  const { checkApprovalGrant } = await import("./approvals");
+  const check = checkApprovalGrant({
+    tier: input.tier,
+    reason: input.reason,
+    confirmationPhrase: input.confirmationPhrase,
+  });
+  if (!check.ok) {
+    await recordRefusal({
+      decision: {
+        permitted: false,
+        approvalLevel: check.level,
+        refusals: [check.reason],
+        satisfied: [],
+        constrained: "operator",
+        reason: check.reason,
+      },
+      intent: "escalate_tier",
+      tier: input.tier,
+      operatorId: input.operatorId,
+      targetId: input.targetId,
+    });
+    throw new Error(check.reason);
+  }
+  if (await emergencyStopEngaged()) {
+    throw new Error("Emergency stop is engaged. Release it before recording an approval.");
+  }
+  const expires = new Date(Date.now() + Math.min(Math.max(input.hours, 1), 24) * 3_600_000).toISOString();
+  const { data, error } = await db()
+    .from("diamond_tier_approvals")
+    .insert({
+      target_id: input.targetId,
+      tier: input.tier,
+      approved_by: input.operatorId,
+      reason: input.reason.trim(),
+      confirmation_phrase: input.confirmationPhrase,
+      expires_at: expires,
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{
+      name: "diamond.tier_approval.granted",
+      pillar: "steward",
+      cellKind: "diamond_tier_approval",
+      cellId: data.id,
+      payload: { tier: input.tier, target_id: input.targetId, expires_at: expires, level: check.level },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return data;
+}
+
+export async function revokeTierApproval(operatorId: string, approvalId: string) {
+  const { error } = await db()
+    .from("diamond_tier_approvals")
+    .update({ revoked_at: new Date().toISOString(), revoked_by: operatorId })
+    .eq("id", approvalId)
+    .is("revoked_at", null);
+  if (error) throw new Error(error.message);
+  await adminEmitEvents(
+    [{
+      name: "diamond.tier_approval.revoked",
+      pillar: "steward",
+      cellKind: "diamond_tier_approval",
+      cellId: approvalId,
+    }],
+    { actorUserId: operatorId },
+  );
+  return { ok: true };
+}
+
+// ------------------------------------------------------------ run provenance
+
+/** Everything recorded about one run: attestations, results, findings, refusals, events. */
+export async function loadRunDetail(runId: string) {
+  const { data: run, error } = await db().from("diamond_runs").select("*").eq("id", runId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!run) throw new Error("Unknown run.");
+
+  const [target, attestations, results, findings, refusals, events] = await Promise.all([
+    db().from("diamond_targets").select("*").eq("id", run.target_id).maybeSingle(),
+    db().from("diamond_attestations").select("*").eq("target_id", run.target_id).order("attested_at", { ascending: false }),
+    db().from("diamond_probe_results").select("*").eq("run_id", runId).order("created_at"),
+    db().from("diamond_findings").select("*").eq("run_id", runId).order("created_at"),
+    db().from("diamond_refusals").select("*").eq("run_id", runId).order("created_at"),
+    db()
+      .from("system_events")
+      .select("name, occurred_at, payload, cell_kind, cell_id, actor_user_id")
+      .in("cell_id", [runId])
+      .order("occurred_at", { ascending: false })
+      .limit(50),
+  ]);
+
+  const findingRows = findings.data ?? [];
+  const findingEvents = findingRows.length
+    ? (
+        await db()
+          .from("system_events")
+          .select("name, occurred_at, payload, cell_kind, cell_id, actor_user_id")
+          .in("cell_id", findingRows.map((f: any) => f.id))
+          .order("occurred_at", { ascending: false })
+          .limit(50)
+      ).data ?? []
+    : [];
+
+  const tasks = findingRows.length
+    ? (await db().from("diamond_remediation_tasks").select("*").in("finding_id", findingRows.map((f: any) => f.id))).data ?? []
+    : [];
+
+  return {
+    run,
+    target: target.data ?? null,
+    attestations: attestations.data ?? [],
+    results: results.data ?? [],
+    findings: findingRows,
+    refusals: refusals.data ?? [],
+    tasks,
+    events: [...(events.data ?? []), ...findingEvents].sort(
+      (a: any, b: any) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at),
+    ),
+  };
+}
+
+// ----------------------------------------- remediation → verification loop
+
+/**
+ * Record a claimed fix with its evidence. This never verifies anything: it
+ * moves the finding to 'remediated', which only a passing retest may promote.
+ */
+export async function recordRemediationFix(input: {
+  operatorId: string;
+  findingId: string;
+  evidence: string;
+}) {
+  const { data: finding } = await db().from("diamond_findings").select("*").eq("id", input.findingId).maybeSingle();
+  if (!finding) throw new Error("Unknown finding.");
+  if (input.evidence.trim().length < 12) {
+    throw new Error("A claimed fix needs recorded evidence — what changed, and where.");
+  }
+  const transition = canTransition(finding.standing, "remediated", { hasReproduction: true, hasRetestEvidence: false });
+  if (!transition.ok) throw new Error(transition.reason);
+
+  await db()
+    .from("diamond_findings")
+    .update({
+      standing: "remediated",
+      severity: reportedSeverity("remediated", PROBE_BY_ID.get(finding.probe_id as ProbeId)?.severityIfFailed ?? "info"),
+      confidence: clampConfidence("remediated", 0.7),
+      reproduction: `${finding.reproduction ?? ""}\nClaimed fix: ${input.evidence.trim()}`.trim(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", finding.id);
+
+  await db()
+    .from("diamond_remediation_tasks")
+    .update({ status: "awaiting_verification", notes: input.evidence.trim() })
+    .eq("finding_id", finding.id)
+    .eq("status", "open");
+
+  await adminEmitEvents(
+    [{
+      name: "diamond.remediation.claimed",
+      pillar: "steward",
+      cellKind: "diamond_finding",
+      cellId: finding.id,
+      payload: { probe: finding.probe_id, evidence: input.evidence.trim() },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return { standing: "remediated" as const };
+}
+
+// --------------------------------------------------- pre-publication report
+
+export async function assessAtlasSurface(input: {
+  operatorId: string;
+  operatorRoles: string[];
+  origin: string;
+}) {
+  const { assessDeploymentSurface } = await import("./self-assessment");
+  const verdict = await assessDeploymentSurface({
+    origin: input.origin,
+    actors: { operatorUserId: input.operatorId, agentId: DIAMOND_AGENT_ID, operatorRoles: input.operatorRoles },
+    emergencyStop: await emergencyStopEngaged(),
+  });
+  await adminEmitEvents(
+    [{
+      name: "diamond.prepublication.assessed",
+      pillar: "steward",
+      cellKind: "diamond_assessment",
+      cellId: verdict.origin,
+      payload: {
+        readiness: verdict.readiness,
+        blockers: verdict.blockers.length,
+        advisories: verdict.advisories.length,
+        probes: verdict.results.length,
+      },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return { ...verdict, operator: { userId: input.operatorId, roles: input.operatorRoles }, generatedAt: new Date().toISOString() };
+}

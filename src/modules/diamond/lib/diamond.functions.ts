@@ -164,3 +164,79 @@ export const listDiamondRunResults = createServerFn({ method: "POST" })
     await mod.assertStaff(context.supabase, context.userId);
     return mod.listRunResults(data.runId);
   });
+
+export const loadDiamondRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { runId: string }) => {
+    if (!i?.runId) throw new Error("runId is required");
+    return { runId: i.runId };
+  })
+  .handler(async ({ data, context }) => {
+    const mod = await import("./diamond.server");
+    await mod.assertStaff(context.supabase, context.userId);
+    return mod.loadRunDetail(data.runId);
+  });
+
+export const listDiamondApprovals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const mod = await import("./diamond.server");
+    await mod.assertStaff(context.supabase, context.userId);
+    return mod.listTierApprovals();
+  });
+
+export const grantDiamondTierApproval = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { targetId?: string | null; tier: string; reason: string; confirmationPhrase?: string; hours?: number }) => ({
+    targetId: i?.targetId ?? null,
+    tier: String(i?.tier ?? ""),
+    reason: (i?.reason ?? "").trim(),
+    confirmationPhrase: (i?.confirmationPhrase ?? "").trim() || null,
+    hours: Number(i?.hours ?? 2),
+  }))
+  .handler(async ({ data, context }) => {
+    const mod = await import("./diamond.server");
+    const roles = await mod.assertOwnerOrAdmin(context.supabase, context.userId);
+    return mod.grantTierApproval({ operatorId: context.userId, operatorRoles: roles, ...data });
+  });
+
+export const revokeDiamondTierApproval = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { approvalId: string }) => {
+    if (!i?.approvalId) throw new Error("approvalId is required");
+    return { approvalId: i.approvalId };
+  })
+  .handler(async ({ data, context }) => {
+    const mod = await import("./diamond.server");
+    await mod.assertOwnerOrAdmin(context.supabase, context.userId);
+    return mod.revokeTierApproval(context.userId, data.approvalId);
+  });
+
+export const recordDiamondRemediationFix = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { findingId: string; evidence: string }) => {
+    if (!i?.findingId) throw new Error("findingId is required");
+    return { findingId: i.findingId, evidence: (i.evidence ?? "").trim() };
+  })
+  .handler(async ({ data, context }) => {
+    const mod = await import("./diamond.server");
+    await mod.assertStaff(context.supabase, context.userId);
+    return mod.recordRemediationFix({ operatorId: context.userId, ...data });
+  });
+
+export const assessAtlasPrePublication = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { origin: string }) => {
+    let origin: string;
+    try {
+      origin = new URL(i.origin).origin;
+    } catch {
+      throw new Error("origin must be an absolute URL such as https://example.com");
+    }
+    return { origin };
+  })
+  .handler(async ({ data, context }) => {
+    const mod = await import("./diamond.server");
+    const roles = await mod.assertStaff(context.supabase, context.userId);
+    return mod.assessAtlasSurface({ operatorId: context.userId, operatorRoles: roles, origin: data.origin });
+  });
