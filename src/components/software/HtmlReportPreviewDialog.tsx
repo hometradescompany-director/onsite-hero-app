@@ -25,6 +25,15 @@ export function HtmlReportPreviewDialog({
   redacted,
   onDownload,
 }: Props) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const handlePrint = () => {
+    const cw = iframeRef.current?.contentWindow;
+    if (!cw) return;
+    cw.focus();
+    cw.print();
+  };
+
   if (!open) return null;
 
   return (
@@ -62,6 +71,7 @@ export function HtmlReportPreviewDialog({
         <div className="flex-1 overflow-hidden bg-[#080b12]">
           {html ? (
             <iframe
+              ref={iframeRef}
               title="GitHub installation report preview"
               srcDoc={html}
               sandbox=""
@@ -77,6 +87,16 @@ export function HtmlReportPreviewDialog({
         <footer className="flex items-center justify-end gap-2 border-t border-border p-3">
           <Button size="sm" variant="outline" onClick={onClose}>
             Close
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!html}
+            onClick={handlePrint}
+            aria-label="Print or save as PDF"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Print / Save as PDF
           </Button>
           <Button size="sm" disabled={!html} onClick={onDownload}>
             <Download className="h-3.5 w-3.5" />
