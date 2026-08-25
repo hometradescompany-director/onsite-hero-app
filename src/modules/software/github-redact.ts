@@ -6,7 +6,7 @@
 // the access question — auth status, account type, repository selection,
 // permission scopes and counts — are left untouched.
 
-import type { GithubInstallationReport } from "./github-inspect.server";
+import type { GithubInstallationReport } from "./github-inspect.functions";
 
 export const REDACTED = "[redacted]";
 
