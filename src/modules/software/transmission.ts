@@ -17,6 +17,7 @@ import type { ProvenanceConfidence, SoftwareRelation } from "./types";
 import { k, u } from "./types";
 import type {
   Attribution,
+  InfluenceClaim,
   CausalStrength,
   Hypothesis,
   PatternObservation,
@@ -24,6 +25,7 @@ import type {
   TransmissionPathKind,
 } from "./causality";
 import { CAUSAL_LADDER } from "./causality";
+export type { InfluenceClaim } from "./causality";
 
 // ── Channels: the documented substrate ───────────────────────────────────
 
@@ -55,22 +57,23 @@ const RELATION_CHANNEL: Partial<Record<SoftwareRelation["kind"], TransmissionPat
 const NON_TRANSMITTING: SoftwareRelation["kind"][] = ["governed-by", "supersedes"];
 
 function channelsFromRelations(): TransmissionChannel[] {
-  return RELATIONS.filter((r) => !NON_TRANSMITTING.includes(r.kind))
-    .map((r) => {
-      const kind = RELATION_CHANNEL[r.kind];
-      if (!kind) return null;
-      return {
-        fromId: r.from,
-        toId: r.to,
-        kind,
-        description: `${nodeLabel(r.from)} ${r.kind.replace(/-/g, " ")} ${nodeLabel(r.to)}${
-          r.note ? ` — ${r.note}` : ""
-        }`,
-        confidence: r.confidence,
-        substrate: "relation" as const,
-      };
-    })
-    .filter((c): c is TransmissionChannel => c !== null);
+  const out: TransmissionChannel[] = [];
+  for (const r of RELATIONS) {
+    if (NON_TRANSMITTING.includes(r.kind)) continue;
+    const kind = RELATION_CHANNEL[r.kind];
+    if (!kind) continue;
+    out.push({
+      fromId: r.from,
+      toId: r.to,
+      kind,
+      description: `${nodeLabel(r.from)} ${r.kind.replace(/-/g, " ")} ${nodeLabel(r.to)}${
+        r.note ? ` — ${r.note}` : ""
+      }`,
+      confidence: r.confidence,
+      substrate: "relation",
+    });
+  }
+  return out;
 }
 
 const WRITE_PERMISSION = /(^|:)write|deploy|merge/i;
@@ -220,13 +223,6 @@ function dominantKind(hops: TransmissionChannel[]): TransmissionPathKind {
 }
 
 // ── The influence gate ───────────────────────────────────────────────────
-
-export interface InfluenceClaim {
-  /** The actor said to have influenced something. */
-  actorId: string;
-  /** The artifact or actor said to have been influenced. */
-  artifactId: string;
-}
 
 export type InfluenceVerdict =
   | "not-an-influence-claim"
