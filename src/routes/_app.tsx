@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LogIn, Sprout } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -8,18 +8,24 @@ export const Route = createFileRoute("/_app")({
   component: StaffArea,
 });
 
+// Subtrees that read only declared, static registry state (no live rows) and
+// are therefore readable without a staff session.
+const OPEN_SUBTREES = ["/more/software"];
+
 function StaffArea() {
   const nav = useNavigate();
   const { user, loading, isStaff, isCustomer } = useAuth();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const isOpen = OPEN_SUBTREES.some((p) => path.startsWith(p));
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || isOpen) return;
     if (!user) return; // signed out: show the hint below instead of a blank screen
     if (!isStaff && isCustomer) { nav({ to: "/portal" }); return; }
     if (!isStaff) { nav({ to: "/login", search: { next: undefined } }); return; }
-  }, [user, loading, isStaff, isCustomer, nav]);
+  }, [user, loading, isStaff, isCustomer, isOpen, nav]);
 
-  if (loading) {
+  if (loading && !isOpen) {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
         <div className="text-sm text-muted-foreground">Loading…</div>
@@ -27,7 +33,8 @@ function StaffArea() {
     );
   }
 
-  if (!user || !isStaff) {
+  if (!isOpen && (!user || !isStaff)) {
+
     return (
       <div className="min-h-screen grid place-items-center bg-background px-5">
         <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 space-y-4 text-center">
