@@ -5383,6 +5383,96 @@ export type Database = {
           },
         ]
       }
+      researcher_annotations: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          researcher_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          target_id: string | null
+          target_kind: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          researcher_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id?: string | null
+          target_kind?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          researcher_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id?: string | null
+          target_kind?: string | null
+        }
+        Relationships: []
+      }
+      researcher_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          institution: string | null
+          invited_by: string | null
+          invitee_name: string | null
+          note: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          status: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          institution?: string | null
+          invited_by?: string | null
+          invitee_name?: string | null
+          note?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          institution?: string | null
+          invited_by?: string | null
+          invitee_name?: string | null
+          note?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           conditions_json: Json
@@ -6150,6 +6240,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_researcher: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       merge_customers: {
         Args: { _source: string; _target: string }
@@ -6220,6 +6311,26 @@ export type Database = {
           _token: string
         }
         Returns: Json
+      }
+      research_event_feed: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          cell_kind: string
+          id: string
+          name: string
+          occurred_at: string
+          pillar: string
+        }[]
+      }
+      research_relationship_feed: {
+        Args: { _limit?: number }
+        Returns: {
+          created_at: string
+          from_kind: string
+          relation: string
+          strength: number
+          to_kind: string
+        }[]
       }
       resolve_or_create_property: {
         Args: {
