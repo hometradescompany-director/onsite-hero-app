@@ -197,6 +197,17 @@ export interface RunPlan {
   emergencyStop: boolean;
 }
 
+/**
+ * Streaming observers. Called as each probe settles so a caller can persist
+ * (and therefore broadcast) progress while the run is still in flight.
+ * Observer failures are swallowed: reporting must never alter a run.
+ */
+export interface RunObservers {
+  onResult?: (result: ProbeResult, progress: { completed: number; planned: number }) => void | Promise<void>;
+  onRefusal?: (refusal: { probeId: ProbeId; decision: DiamondDecision; requestUrl: string }) => void | Promise<void>;
+}
+
+
 export interface ExecutedRun {
   results: ProbeResult[];
   /** Guardian refusals, one per blocked probe. Never discarded. */
@@ -211,11 +222,33 @@ export interface ExecutedRun {
  * envelope. Every probe is re-evaluated by the Guardian immediately before it
  * runs — an approval or attestation that expires mid-run stops the run.
  */
-export async function executeRun(plan: RunPlan, fetcher: Fetcher = defaultFetcher): Promise<ExecutedRun> {
+export async function executeRun(
+  plan: RunPlan,
+  fetcher: Fetcher = defaultFetcher,
+  observers: RunObservers = {},
+): Promise<ExecutedRun> {
   const envelope = clampEnvelope(plan.envelope);
   let state = newEnvelopeState();
   const results: ProbeResult[] = [];
   const refusals: ExecutedRun["refusals"] = [];
+  const planned = plan.probeIds.length;
+
+  const emitResult = async (result: ProbeResult) => {
+    results.push(result);
+    try {
+      await observers.onResult?.(result, { completed: results.length, planned });
+    } catch (e) {
+      console.error("[diamond] result observer failed", e instanceof Error ? e.message : e);
+    }
+  };
+  const emitRefusal = async (refusal: { probeId: ProbeId; decision: DiamondDecision; requestUrl: string }) => {
+    refusals.push(refusal);
+    try {
+      await observers.onRefusal?.(refusal);
+    } catch (e) {
+      console.error("[diamond] refusal observer failed", e instanceof Error ? e.message : e);
+    }
+  };
 
   if (totalRequestCost(plan.probeIds) > envelope.maxRequests) {
     state = abortRun(state, `Plan of ${plan.probeIds.length} probes exceeds the ${envelope.maxRequests}-request envelope.`);
@@ -246,8 +279,8 @@ export async function executeRun(plan: RunPlan, fetcher: Fetcher = defaultFetche
     });
 
     if (!decision.permitted) {
-      refusals.push({ probeId, decision, requestUrl });
-      results.push({
+      await emitRefusal({ probeId, decision, requestUrl });
+      await emitResult({
         probeId,
         outcome: "refused",
         observation: decision.reason,
@@ -266,27 +299,30 @@ export async function executeRun(plan: RunPlan, fetcher: Fetcher = defaultFetche
     state = noteRequestStarted(state, started);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Math.min(10_000, envelope.maxDurationMs));
+    let settled: ProbeResult;
     try {
       const res = await fetcher(requestUrl, {
         redirect: probe.id === "https.enforced" ? "manual" : "follow",
         signal: controller.signal,
       });
-      results.push({ ...interpret(probe, res, requestUrl), durationMs: Date.now() - started });
+      settled = { ...interpret(probe, res, requestUrl), durationMs: Date.now() - started };
     } catch (e) {
-      results.push({
+      settled = {
         probeId,
         outcome: "inconclusive",
         observation: `No response could be observed: ${e instanceof Error ? e.message : "unknown transport error"}.`,
         absenceKind: "not_locatable",
         durationMs: Date.now() - started,
-      });
+      };
     } finally {
       clearTimeout(timer);
       state = noteRequestFinished(state);
     }
+    await emitResult(settled);
   }
 
   return { results, refusals, state, aborted: state.aborted, abortReason: state.abortReason ?? null };
 }
+
 
 export { PROBES };

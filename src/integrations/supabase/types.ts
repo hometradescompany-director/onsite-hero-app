@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -988,6 +988,83 @@ export type Database = {
           },
         ]
       }
+      diamond_notification_channels: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          destination: string
+          enabled: boolean
+          events: string[]
+          id: string
+          kind: string
+          label: string
+          signing_secret: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          destination: string
+          enabled?: boolean
+          events?: string[]
+          id?: string
+          kind: string
+          label: string
+          signing_secret?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          destination?: string
+          enabled?: boolean
+          events?: string[]
+          id?: string
+          kind?: string
+          label?: string
+          signing_secret?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      diamond_notification_deliveries: {
+        Row: {
+          channel_id: string
+          created_at: string
+          detail: string | null
+          event_name: string
+          id: string
+          payload: Json
+          status: string
+        }
+        Insert: {
+          channel_id: string
+          created_at?: string
+          detail?: string | null
+          event_name: string
+          id?: string
+          payload?: Json
+          status: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          detail?: string | null
+          event_name?: string
+          id?: string
+          payload?: Json
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_notification_deliveries_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_notification_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diamond_probe_results: {
         Row: {
           absence_kind: string | null
@@ -1144,6 +1221,8 @@ export type Database = {
           finished_at: string | null
           id: string
           operator_id: string
+          probes_completed: number
+          probes_planned: number | null
           reason: string
           requests_issued: number
           started_at: string
@@ -1158,6 +1237,8 @@ export type Database = {
           finished_at?: string | null
           id?: string
           operator_id: string
+          probes_completed?: number
+          probes_planned?: number | null
           reason: string
           requests_issued?: number
           started_at?: string
@@ -1172,6 +1253,8 @@ export type Database = {
           finished_at?: string | null
           id?: string
           operator_id?: string
+          probes_completed?: number
+          probes_planned?: number | null
           reason?: string
           requests_issued?: number
           started_at?: string

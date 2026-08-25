@@ -24,6 +24,7 @@ import {
   grantableTiers,
   listDiamondApprovals,
   listDiamondState,
+  loadDiamondPermissionMatrix,
   revokeDiamondTierApproval,
   setDiamondEmergencyStop,
 } from "@/modules/diamond";
@@ -74,6 +75,9 @@ function OperatorConsole() {
     void qc.invalidateQueries({ queryKey: ["diamond_approvals"] });
   };
 
+  const loadMatrix = useServerFn(loadDiamondPermissionMatrix);
+  const matrix = useQuery({ queryKey: ["diamond_matrix"], queryFn: () => loadMatrix() as Promise<any> });
+
   const [tier, setTier] = useState<string>(grantableTiers()[0] ?? "authenticated_probe");
   const [targetId, setTargetId] = useState<string>("");
   const [reason, setReason] = useState("");
@@ -92,6 +96,14 @@ function OperatorConsole() {
   const targets: any[] = state.data?.targets ?? [];
   const rows = approvals.data ?? [];
   const needsPhrase = approvalRequirement(tier as never) === "human_approval_with_typed_confirmation";
+
+  // Role matrix: what this operator may do, and why not when they may not.
+  const may = (action: string) => {
+    const row = (matrix.data?.actions ?? []).find((a: any) => a.action === action);
+    return { allowed: Boolean(row?.allowed), reason: row?.rationale ?? "", requires: row?.requires ?? [] };
+  };
+  const tierRow = (matrix.data?.tiers ?? []).find((t: any) => t.tier === tier);
+  const mayApproveTier = tierRow ? Boolean(tierRow.allowed) : may("diamond.approval.grant").allowed;
 
   return (
     <div className="pb-28">
@@ -131,7 +143,7 @@ function OperatorConsole() {
               size="sm"
               variant="destructive"
               className="flex-1 rounded-lg"
-              disabled={emergency}
+              disabled={emergency || !may("diamond.abort").allowed}
               onClick={() =>
                 act.mutate(async () => {
                   const out: any = await abort({ data: { note: note || "Operator kill control" } });
@@ -146,7 +158,7 @@ function OperatorConsole() {
               size="sm"
               variant="outline"
               className="flex-1 rounded-lg"
-              disabled={!emergency}
+              disabled={!emergency || !may("diamond.emergency_stop.release").allowed}
               onClick={() =>
                 act.mutate(async () => {
                   await stop({ data: { on: false, note: note || "Released by operator" } });
@@ -197,6 +209,35 @@ function OperatorConsole() {
           </p>
         </HtcCard>
 
+        {/* Role matrix ---------------------------------------------------- */}
+        <HtcCard variant="glass" className="space-y-2 p-4">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Your authority</h3>
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Roles held: {(matrix.data?.roles ?? []).join(", ") || "none recorded"}. Reading is wide, writing narrower,
+            governing narrowest — and engaging the stop is the widest write in Diamond.
+          </p>
+          <div className="space-y-1">
+            {(matrix.data?.actions ?? []).map((a: any) => (
+              <div
+                key={a.action}
+                className={`rounded-lg border px-2.5 py-1.5 ${
+                  a.allowed ? "border-primary/30 bg-primary/5" : "border-border/60 bg-card/40"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-medium">{a.label}</span>
+                  <Badge variant="outline" className={standingTone(a.allowed ? "active" : "expired")}>
+                    {a.allowed ? "permitted" : "denied"}
+                  </Badge>
+                </div>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">
+                  {a.consequence} · requires {a.requires.join(", ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </HtcCard>
+
         {/* Record an approval --------------------------------------------- */}
         <HtcCard variant="glass" className="space-y-2.5 p-4">
           <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Record a tier approval</h3>
@@ -243,7 +284,12 @@ function OperatorConsole() {
           <Button
             size="sm"
             className="w-full rounded-lg"
-            disabled={emergency || reason.trim().length < 12 || (needsPhrase && phrase.trim() !== REQUIRED_CONFIRMATION_PHRASE)}
+            disabled={
+              emergency ||
+              !mayApproveTier ||
+              reason.trim().length < 12 ||
+              (needsPhrase && phrase.trim() !== REQUIRED_CONFIRMATION_PHRASE)
+            }
             onClick={() =>
               act.mutate(async () => {
                 await grant({
@@ -263,6 +309,12 @@ function OperatorConsole() {
           >
             Record approval
           </Button>
+          {!mayApproveTier && (
+            <p className="text-[11px] leading-snug text-amber-500">
+              Your roles do not permit approving this tier. {tierRow?.rationale ?? ""}
+              {tierRow?.requires?.length ? ` Requires: ${tierRow.requires.join(" or ")}.` : ""}
+            </p>
+          )}
           <p className="text-[11px] leading-snug text-muted-foreground">
             An approval is evidence, not a mood: it names a tier, a target, a reason and a human, it expires, and the agent
             can never mint one for itself.

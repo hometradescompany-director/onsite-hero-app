@@ -41,7 +41,9 @@ function DiamondError({ error, reset }: { error: Error; reset: () => void }) {
 const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/diamond", label: "Console", exact: true },
   { to: "/more/diamond/operator", label: "Operator" },
+  { to: "/more/diamond/notifications", label: "Notifications" },
   { to: "/more/diamond/report", label: "Report" },
+
 ];
 
 function DiamondLayout() {
