@@ -81,6 +81,16 @@ const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
   error: "Probe failed",
 };
 
+function reportFilename(
+  data: GithubInstallationReport,
+  redact: boolean,
+  format: "json" | "html",
+): string {
+  const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
+  const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
+  return `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.${format}`;
+}
+
 function downloadReport(
   data: GithubInstallationReport,
   redact: boolean,
@@ -89,9 +99,7 @@ function downloadReport(
   if (typeof document === "undefined" || typeof URL === "undefined") {
     return { ok: false, reason: "Download is only available in the browser." };
   }
-  const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
-  const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
-  const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.${format}`;
+  const filename = reportFilename(data, redact, format);
   const diagnostics = runGithubDiagnostics(data);
   const body =
     format === "html"
@@ -109,6 +117,7 @@ function downloadReport(
   URL.revokeObjectURL(url);
   return { ok: true, filename };
 }
+
 
 const SEVERITY_STYLE: Record<CheckSeverity, string> = {
   blocking: "border-red-500/30 bg-red-500/10 text-red-300",
