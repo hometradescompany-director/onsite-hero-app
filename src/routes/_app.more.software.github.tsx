@@ -33,6 +33,9 @@ import {
   createGithubReportShare,
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
+import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/github")({
