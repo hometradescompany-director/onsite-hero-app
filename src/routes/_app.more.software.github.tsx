@@ -34,6 +34,7 @@ import {
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
 import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import { renderGithubReportHtml } from "@/modules/software/github-report-html";
 import {
   runGithubDiagnostics,
   type CheckFinding,
@@ -83,19 +84,22 @@ const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
 function downloadReport(
   data: GithubInstallationReport,
   redact: boolean,
+  format: "json" | "html" = "json",
 ): { ok: true; filename: string } | { ok: false; reason: string } {
   if (typeof document === "undefined" || typeof URL === "undefined") {
     return { ok: false, reason: "Download is only available in the browser." };
   }
   const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
   const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
-  const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.json`;
-  const body = JSON.stringify(
-    { ...buildExportPayload(data, redact), checks: runGithubDiagnostics(data) },
-    null,
-    2,
+  const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.${format}`;
+  const diagnostics = runGithubDiagnostics(data);
+  const body =
+    format === "html"
+      ? renderGithubReportHtml(data, redact, diagnostics)
+      : JSON.stringify({ ...buildExportPayload(data, redact), checks: diagnostics }, null, 2);
+  const url = URL.createObjectURL(
+    new Blob([body], { type: format === "html" ? "text/html;charset=utf-8" : "application/json" }),
   );
-  const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
@@ -284,26 +288,29 @@ function GithubInspectorPage() {
           )}
           Re-observe
         </Button>
-        {data && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isFetching}
-            onClick={() => {
-              const result = downloadReport(data, redact);
-              if (!result.ok) {
-                toast.error("Download unavailable", { description: result.reason });
-                return;
-              }
-              toast.success(redact ? "Redacted report downloaded" : "Full report downloaded", {
-                description: result.filename,
-              });
-            }}
-          >
-            <Download className="h-3.5 w-3.5" />
-            Download report
-          </Button>
-        )}
+        {data &&
+          (["json", "html"] as const).map((format) => (
+            <Button
+              key={format}
+              size="sm"
+              variant="outline"
+              disabled={isFetching}
+              onClick={() => {
+                const result = downloadReport(data, redact, format);
+                if (!result.ok) {
+                  toast.error("Download unavailable", { description: result.reason });
+                  return;
+                }
+                toast.success(
+                  `${redact ? "Redacted" : "Full"} ${format.toUpperCase()} report downloaded`,
+                  { description: result.filename },
+                );
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {format === "json" ? "Download JSON" : "Download HTML"}
+            </Button>
+          ))}
         {data && (
           <Button
             size="sm"
