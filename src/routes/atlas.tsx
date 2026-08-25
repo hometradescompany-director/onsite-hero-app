@@ -21,14 +21,18 @@ export const Route = createFileRoute("/atlas")({
 function AtlasArea() {
   const search = Route.useSearch();
   const nav = useNavigate();
-  const { user, loading, isStaff, isCustomer } = useAuth();
+  const { user, loading, isStaff, isCustomer, isResearcher } = useAuth();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // Researchers may open the read-only spatial/system lenses only.
+  const researcherAllowed = isResearcher && !isStaff && isResearcherPath(path, true);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || researcherAllowed) return;
     if (!user) return;
+    if (!isStaff && isResearcher) { nav({ to: "/atlas/map" }); return; }
     if (!isStaff && isCustomer) { nav({ to: "/portal" }); return; }
     if (!isStaff) { nav({ to: "/login", search: { next: undefined } }); return; }
-  }, [user, loading, isStaff, isCustomer, nav]);
+  }, [user, loading, isStaff, isCustomer, isResearcher, researcherAllowed, nav]);
 
   if (loading) {
     return (
