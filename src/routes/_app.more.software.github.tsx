@@ -40,6 +40,7 @@ import {
   type CheckSeverity,
   type DiagnosticsSummary,
 } from "@/modules/software/github-diagnostics";
+import { GithubWatchPanel } from "@/components/software/GithubWatchPanel";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
