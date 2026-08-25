@@ -40,6 +40,13 @@ export {
   revokeDiamondTierApproval,
   recordDiamondRemediationFix,
   assessAtlasPrePublication,
+  loadDiamondPermissionMatrix,
+  listDiamondNotifications,
+  createDiamondNotificationChannel,
+  setDiamondNotificationChannelEnabled,
+  deleteDiamondNotificationChannel,
+  loadDiamondRunDiff,
+  listDiamondTargetRuns,
 } from "./lib/diamond.functions";
 export {
   approvalRequirement,
@@ -58,3 +65,18 @@ export {
   ATLAS_SELF_TARGET_LABEL,
 } from "./lib/self-assessment";
 export type { PrePublicationVerdict } from "./lib/self-assessment";
+export {
+  DIAMOND_ACTION_MATRIX,
+  DIAMOND_ACTION_BY_KEY,
+  DIAMOND_STAFF_ROLES,
+  permitsDiamondAction,
+  permitsTierApproval,
+  projectMatrixForRoles,
+  tierApprovalRoles,
+} from "./lib/roles";
+export type { DiamondAction, DiamondRole, ActionPolicy, RoleDecision } from "./lib/roles";
+export { DIAMOND_NOTIFICATION_EVENTS, NOTIFICATION_EVENT_KEYS, validateChannelInput } from "./lib/notifications";
+export type { DiamondNotificationEvent, ChannelKind } from "./lib/notifications";
+export { diffRuns } from "./lib/run-diff";
+export type { RunDiff, ProbeDiff, FindingDiff, ProbeChange, DiffRunSide } from "./lib/run-diff";
+export type { RunObservers } from "./lib/executor";

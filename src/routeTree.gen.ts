@@ -89,6 +89,7 @@ import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accep
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
+import { Route as AppMoreDiamondNotificationsRouteImport } from './routes/_app.more.diamond.notifications'
 import { Route as AppMoreDiamondOperatorRouteImport } from './routes/_app.more.diamond.operator'
 import { Route as AppMoreDiamondReportRouteImport } from './routes/_app.more.diamond.report'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
@@ -144,6 +145,7 @@ import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hu
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
+import { Route as AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport } from './routes/_app.more.diamond.diff.$baselineRunId.$retestRunId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -550,6 +552,12 @@ const AppMoreDiamondIndexRoute = AppMoreDiamondIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppMoreDiamondRoute,
 } as any)
+const AppMoreDiamondNotificationsRoute =
+  AppMoreDiamondNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppMoreDiamondRoute,
+  } as any)
 const AppMoreDiamondOperatorRoute = AppMoreDiamondOperatorRouteImport.update({
   id: '/operator',
   path: '/operator',
@@ -845,6 +853,12 @@ const ApiPublicV1GithubReportTokenRoute =
     path: '/api/public/v1/github-report/$token',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute =
+  AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport.update({
+    id: '/diff/$baselineRunId/$retestRunId',
+    path: '/diff/$baselineRunId/$retestRunId',
+    getParentRoute: () => AppMoreDiamondRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -924,6 +938,7 @@ export interface FileRoutesByFullPath {
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
@@ -981,6 +996,7 @@ export interface FileRoutesByFullPath {
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
+  '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1057,6 +1073,7 @@ export interface FileRoutesByTo {
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
@@ -1114,6 +1131,7 @@ export interface FileRoutesByTo {
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
+  '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1195,6 +1213,7 @@ export interface FileRoutesById {
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/_app/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/_app/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/_app/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
@@ -1252,6 +1271,7 @@ export interface FileRoutesById {
   '/_app/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
+  '/_app/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1333,6 +1353,7 @@ export interface FileRouteTypes {
     | '/more/'
     | '/quotes/'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/notifications'
     | '/more/diamond/operator'
     | '/more/diamond/report'
     | '/more/document-intake/$id'
@@ -1390,6 +1411,7 @@ export interface FileRouteTypes {
     | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
+    | '/more/diamond/diff/$baselineRunId/$retestRunId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1466,6 +1488,7 @@ export interface FileRouteTypes {
     | '/more'
     | '/quotes'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/notifications'
     | '/more/diamond/operator'
     | '/more/diamond/report'
     | '/more/document-intake/$id'
@@ -1523,6 +1546,7 @@ export interface FileRouteTypes {
     | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
+    | '/more/diamond/diff/$baselineRunId/$retestRunId'
   id:
     | '__root__'
     | '/'
@@ -1603,6 +1627,7 @@ export interface FileRouteTypes {
     | '/_app/more/'
     | '/_app/quotes/'
     | '/_app/more/consoles/$consoleId'
+    | '/_app/more/diamond/notifications'
     | '/_app/more/diamond/operator'
     | '/_app/more/diamond/report'
     | '/_app/more/document-intake/$id'
@@ -1660,6 +1685,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
+    | '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2262,6 +2288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondIndexRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/_app/more/diamond/notifications': {
+      id: '/_app/more/diamond/notifications'
+      path: '/notifications'
+      fullPath: '/more/diamond/notifications'
+      preLoaderRoute: typeof AppMoreDiamondNotificationsRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/diamond/operator': {
       id: '/_app/more/diamond/operator'
       path: '/operator'
@@ -2647,21 +2680,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1GithubReportTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/more/diamond/diff/$baselineRunId/$retestRunId': {
+      id: '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
+      path: '/diff/$baselineRunId/$retestRunId'
+      fullPath: '/more/diamond/diff/$baselineRunId/$retestRunId'
+      preLoaderRoute: typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
   }
 }
 
 interface AppMoreDiamondRouteChildren {
+  AppMoreDiamondNotificationsRoute: typeof AppMoreDiamondNotificationsRoute
   AppMoreDiamondOperatorRoute: typeof AppMoreDiamondOperatorRoute
   AppMoreDiamondReportRoute: typeof AppMoreDiamondReportRoute
   AppMoreDiamondIndexRoute: typeof AppMoreDiamondIndexRoute
   AppMoreDiamondRunsRunIdRoute: typeof AppMoreDiamondRunsRunIdRoute
+  AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute: typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
 }
 
 const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
+  AppMoreDiamondNotificationsRoute: AppMoreDiamondNotificationsRoute,
   AppMoreDiamondOperatorRoute: AppMoreDiamondOperatorRoute,
   AppMoreDiamondReportRoute: AppMoreDiamondReportRoute,
   AppMoreDiamondIndexRoute: AppMoreDiamondIndexRoute,
   AppMoreDiamondRunsRunIdRoute: AppMoreDiamondRunsRunIdRoute,
+  AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute:
+    AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute,
 }
 
 const AppMoreDiamondRouteWithChildren = AppMoreDiamondRoute._addFileChildren(

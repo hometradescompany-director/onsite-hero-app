@@ -24,12 +24,69 @@ const db = () => supabaseAdmin as unknown as {
   from: (t: string) => any;
 };
 
-export async function assertStaff(supabase: any, userId: string) {
+export async function operatorRoles(supabase: any, userId: string): Promise<string[]> {
   const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-  const roles = ((data ?? []) as { role: string }[]).map((r) => r.role);
-  const staff = ["owner", "admin", "office", "estimator", "installer", "apprentice", "tradie"];
-  if (!roles.some((r) => staff.includes(r))) {
-    throw new Error("Denied: Diamond is a staff-only capability.");
+  return ((data ?? []) as { role: string }[]).map((r) => r.role);
+}
+
+export async function assertStaff(supabase: any, userId: string) {
+  const roles = await operatorRoles(supabase, userId);
+  const { permitsDiamondAction } = await import("./roles");
+  const decision = permitsDiamondAction("diamond.view", roles);
+  if (!decision.allowed) throw new Error("Denied: Diamond is a staff-only capability.");
+  return roles;
+}
+
+/**
+ * Role gate for one console action, resolved from the permission matrix.
+ * A denial is recorded as a refusal: an attempted escalation is a security
+ * event whether or not it succeeded.
+ */
+export async function assertDiamondAction(supabase: any, userId: string, action: string, targetId?: string | null) {
+  const roles = await assertStaff(supabase, userId);
+  const { permitsDiamondAction } = await import("./roles");
+  const decision = permitsDiamondAction(action as never, roles);
+  if (!decision.allowed) {
+    await recordRefusal({
+      decision: {
+        permitted: false,
+        approvalLevel: "none",
+        refusals: [decision.reason],
+        satisfied: [],
+        constrained: "operator",
+        reason: decision.reason,
+      },
+      intent: action,
+      tier: "passive_observation",
+      operatorId: userId,
+      targetId: targetId ?? null,
+    });
+    throw new Error(decision.reason);
+  }
+  return roles;
+}
+
+/** Tier escalation gate: narrower than the grant action above safe proof. */
+export async function assertTierApproval(supabase: any, userId: string, tier: string, targetId?: string | null) {
+  const roles = await assertStaff(supabase, userId);
+  const { permitsTierApproval } = await import("./roles");
+  const decision = permitsTierApproval(tier as never, roles);
+  if (!decision.allowed) {
+    await recordRefusal({
+      decision: {
+        permitted: false,
+        approvalLevel: "none",
+        refusals: [decision.reason],
+        satisfied: [],
+        constrained: "operator",
+        reason: decision.reason,
+      },
+      intent: "escalate_tier",
+      tier,
+      operatorId: userId,
+      targetId: targetId ?? null,
+    });
+    throw new Error(decision.reason);
   }
   return roles;
 }
@@ -41,6 +98,7 @@ export async function assertOwnerOrAdmin(supabase: any, userId: string) {
   }
   return roles;
 }
+
 
 // ------------------------------------------------------------------ control
 
@@ -306,6 +364,8 @@ export async function runPassiveAssessment(input: {
   }
   if (input.reason.trim().length < 8) throw new Error("A run without a stated reason is not authorised.");
 
+  const probeIds = (input.probeIds && input.probeIds.length > 0 ? input.probeIds : PASSIVE_BASELINE).slice();
+
   const { data: run, error: runErr } = await db()
     .from("diamond_runs")
     .insert({
@@ -316,49 +376,72 @@ export async function runPassiveAssessment(input: {
       reason: input.reason.trim(),
       envelope: envelope as unknown as Record<string, number>,
       status: "running",
+      probes_planned: probeIds.length,
+      probes_completed: 0,
     })
     .select("*")
     .single();
   if (runErr) throw new Error(runErr.message);
 
-  const probeIds = (input.probeIds && input.probeIds.length > 0 ? input.probeIds : PASSIVE_BASELINE).slice();
-  const executed = await executeRun({
-    target,
-    actors,
+  const { notifyDiamond } = await import("./notifications.server");
+  await adminEmitEvents(
+    [{
+      name: "diamond.run.started",
+      pillar: "steward",
+      cellKind: "diamond_run",
+      cellId: run.id,
+      payload: { target: target.label, probes: probeIds.length, origin: input.origin },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  void notifyDiamond("run.started", {
+    run_id: run.id,
+    target: target.label,
     origin: input.origin,
-    probeIds,
-    envelope,
-    emergencyStop,
+    probes_planned: probeIds.length,
+    reason: input.reason.trim(),
   });
 
-  // Results ---------------------------------------------------------------
-  if (executed.results.length > 0) {
-    const rows = executed.results.map((r) => ({
-      run_id: run.id,
-      probe_id: r.probeId,
-      outcome: r.outcome,
-      observation: r.observation,
-      method: PROBE_BY_ID.get(r.probeId)?.method ?? "unknown",
-      status_code: r.status ?? null,
-      absence_kind: r.absenceKind ?? null,
-      duration_ms: r.durationMs,
-    }));
-    const { error } = await db().from("diamond_probe_results").insert(rows);
-    if (error) console.error("[diamond] result insert failed", error.message);
-  }
-
-  // Refusals inside the run ----------------------------------------------
-  for (const r of executed.refusals) {
-    await recordRefusal({
-      decision: r.decision,
-      intent: "run_probe",
-      tier: "passive_observation",
-      operatorId: input.operatorId,
-      targetId: target.id,
-      runId: run.id,
-      requestUrl: r.requestUrl,
-    });
-  }
+  // Streamed persistence: each probe is written the moment it settles, so
+  // subscribers watch progress instead of waiting for the whole run.
+  const executed = await executeRun(
+    {
+      target,
+      actors,
+      origin: input.origin,
+      probeIds,
+      envelope,
+      emergencyStop,
+    },
+    undefined,
+    {
+      onResult: async (r, progress) => {
+        const { error } = await db().from("diamond_probe_results").insert({
+          run_id: run.id,
+          probe_id: r.probeId,
+          outcome: r.outcome,
+          observation: r.observation,
+          method: PROBE_BY_ID.get(r.probeId)?.method ?? "unknown",
+          status_code: r.status ?? null,
+          absence_kind: r.absenceKind ?? null,
+          duration_ms: r.durationMs,
+        });
+        if (error) console.error("[diamond] result insert failed", error.message);
+        await db().from("diamond_runs").update({ probes_completed: progress.completed }).eq("id", run.id);
+      },
+      onRefusal: async (r) => {
+        await recordRefusal({
+          decision: r.decision,
+          intent: "run_probe",
+          tier: "passive_observation",
+          operatorId: input.operatorId,
+          targetId: target.id,
+          runId: run.id,
+          requestUrl: r.requestUrl,
+        });
+      },
+    },
+  );
 
   // Findings: failures become observations, never confirmations ------------
   const findingRows = executed.results
@@ -392,6 +475,7 @@ export async function runPassiveAssessment(input: {
       status: executed.aborted ? "aborted" : "complete",
       abort_reason: executed.abortReason,
       requests_issued: executed.state.requestsIssued,
+      probes_completed: executed.results.length,
       finished_at: new Date().toISOString(),
     })
     .eq("id", run.id);
@@ -414,6 +498,17 @@ export async function runPassiveAssessment(input: {
     }],
     { actorUserId: input.operatorId },
   );
+  void notifyDiamond("run.completed", {
+    run_id: run.id,
+    target: target.label,
+    origin: input.origin,
+    status: executed.aborted ? "aborted" : "complete",
+    findings: findingRows.length,
+    refusals: executed.refusals.length,
+    requests: executed.state.requestsIssued,
+  });
+
+
 
   return {
     run: { ...run, status: executed.aborted ? "aborted" : "complete", requests_issued: executed.state.requestsIssued },
@@ -513,8 +608,9 @@ export async function retestFinding(input: { operatorId: string; operatorRoles: 
     hasReproduction: true,
     hasRetestEvidence: passed,
   });
+  const diffPair = { baselineRunId: finding.run_id as string, retestRunId: outcome.run.id as string };
   if (!transition.ok) {
-    return { transitioned: false, reason: transition.reason, standing: finding.standing, result };
+    return { transitioned: false, reason: transition.reason, standing: finding.standing, result, ...diffPair };
   }
   await db()
     .from("diamond_findings")
@@ -539,12 +635,56 @@ export async function retestFinding(input: { operatorId: string; operatorRoles: 
       pillar: "steward",
       cellKind: "diamond_finding",
       cellId: finding.id,
-      payload: { probe: finding.probe_id, observation: result?.observation ?? null },
+      payload: { probe: finding.probe_id, observation: result?.observation ?? null, retest_run_id: outcome.run.id },
     }],
     { actorUserId: input.operatorId },
   );
-  return { transitioned: true, standing: nextStanding, reason: transition.reason, result };
+  {
+    const { notifyDiamond } = await import("./notifications.server");
+    void notifyDiamond(passed ? "remediation.verified" : "remediation.failed", {
+      finding_id: finding.id,
+      probe: finding.probe_id,
+      standing: nextStanding,
+      observation: result?.observation ?? null,
+      baseline_run_id: diffPair.baselineRunId,
+      retest_run_id: diffPair.retestRunId,
+    });
+  }
+  return { transitioned: true, standing: nextStanding, reason: transition.reason, result, ...diffPair };
 }
+
+// ------------------------------------------------------------- run-to-run diff
+
+/** Two recorded runs, compared. The comparison itself is pure; this only reads. */
+export async function loadRunDiff(baselineRunId: string, retestRunId: string) {
+  const { diffRuns } = await import("./run-diff");
+  const side = async (id: string) => {
+    const { data: run } = await db().from("diamond_runs").select("*").eq("id", id).maybeSingle();
+    if (!run) throw new Error(`Unknown run ${id}.`);
+    const [results, findings] = await Promise.all([
+      db().from("diamond_probe_results").select("*").eq("run_id", id).order("created_at"),
+      db().from("diamond_findings").select("*").eq("run_id", id).order("created_at"),
+    ]);
+    return { run, results: results.data ?? [], findings: findings.data ?? [] };
+  };
+  const [baseline, retest] = await Promise.all([side(baselineRunId), side(retestRunId)]);
+  const diff = diffRuns(baseline, retest);
+  const { data: target } = await db().from("diamond_targets").select("id, label").eq("id", baseline.run.target_id).maybeSingle();
+  return { ...diff, target: target ?? null };
+}
+
+/** Candidate runs for the diff picker: same target, most recent first. */
+export async function listRunsForTarget(targetId: string, limit = 30) {
+  const { data, error } = await db()
+    .from("diamond_runs")
+    .select("id, started_at, status, reason, probes_planned, probes_completed")
+    .eq("target_id", targetId)
+    .order("started_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 
 // ------------------------------------------------- tier approvals (operator)
 
@@ -768,5 +908,16 @@ export async function assessAtlasSurface(input: {
     }],
     { actorUserId: input.operatorId },
   );
+  {
+    const { notifyDiamond } = await import("./notifications.server");
+    void notifyDiamond("assessment.completed", {
+      origin: verdict.origin,
+      readiness: verdict.readiness,
+      blockers: verdict.blockers.length,
+      advisories: verdict.advisories.length,
+      probes: verdict.results.length,
+    });
+  }
   return { ...verdict, operator: { userId: input.operatorId, roles: input.operatorRoles }, generatedAt: new Date().toISOString() };
+
 }

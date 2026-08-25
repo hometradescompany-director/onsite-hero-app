@@ -11,7 +11,9 @@ import { HtcCard } from "@/components/htc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { loadDiamondRun, recordDiamondRemediationFix, retestDiamondFinding } from "@/modules/diamond";
+import { listDiamondTargetRuns, loadDiamondRun, recordDiamondRemediationFix, retestDiamondFinding } from "@/modules/diamond";
+import { LiveRunStream } from "@/components/diamond/LiveRunStream";
+import { useDiamondRunStream } from "@/modules/diamond/hooks/useDiamondRunStream";
 
 export const Route = createFileRoute("/_app/more/diamond/runs/$runId")({
   component: RunViewer,
@@ -63,6 +65,17 @@ function RunViewer() {
   const [evidence, setEvidence] = useState("");
   const [activeFinding, setActiveFinding] = useState("");
   const [origin, setOrigin] = useState("");
+
+  // Live stream for this run: probe results, refusals, findings and progress.
+  const stream = useDiamondRunStream({ runId, invalidate: [["diamond_run", runId]] });
+
+  const listRuns = useServerFn(listDiamondTargetRuns);
+  const targetId = detail.data?.target?.id as string | undefined;
+  const siblings = useQuery({
+    queryKey: ["diamond_target_runs", targetId],
+    queryFn: () => listRuns({ data: { targetId: targetId! } }) as Promise<any[]>,
+    enabled: Boolean(targetId),
+  });
 
   const act = useMutation({
     mutationFn: async (fn: () => Promise<unknown>) => fn(),
@@ -133,6 +146,64 @@ function RunViewer() {
               {run.abort_reason && <p className="text-destructive">Aborted: {run.abort_reason}</p>}
             </div>
           </HtcCard>
+        )}
+
+        <LiveRunStream
+          events={stream.events}
+          progress={
+            stream.progress ??
+            (run
+              ? {
+                  status: run.status,
+                  planned: run.probes_planned ?? null,
+                  completed: run.probes_completed ?? results.length,
+                  requests: run.requests_issued ?? null,
+                }
+              : null)
+          }
+          percent={
+            stream.progress
+              ? stream.percent
+              : run?.probes_planned
+                ? Math.min(100, Math.round(((run.probes_completed ?? results.length) / run.probes_planned) * 100))
+                : run?.status === "complete"
+                  ? 100
+                  : 0
+          }
+          live={stream.live}
+          title="Live progress"
+          emptyHint="This run has already settled; its recorded evidence is below. New probe outcomes would appear here as they land."
+        />
+
+        {/* Compare with another run --------------------------------------- */}
+        {(siblings.data ?? []).filter((r: any) => r.id !== runId).length > 0 && (
+          <section className="space-y-2">
+            <h3 className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Compare with another run
+            </h3>
+            <HtcCard variant="glass" className="p-3">
+              <ul className="space-y-1.5">
+                {(siblings.data ?? [])
+                  .filter((r: any) => r.id !== runId)
+                  .slice(0, 8)
+                  .map((r: any) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-[12px] text-muted-foreground">
+                        {when(r.started_at)} · {r.status}
+                      </span>
+                      <Button asChild size="sm" variant="outline" className="shrink-0 rounded-lg">
+                        <Link
+                          to="/more/diamond/diff/$baselineRunId/$retestRunId"
+                          params={{ baselineRunId: r.id, retestRunId: runId }}
+                        >
+                          Diff
+                        </Link>
+                      </Button>
+                    </li>
+                  ))}
+              </ul>
+            </HtcCard>
+          </section>
         )}
 
         {/* Attestations --------------------------------------------------- */}
