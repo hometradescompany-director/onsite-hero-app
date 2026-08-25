@@ -140,6 +140,20 @@ function GithubInspectorPage() {
           Re-observe
         </Button>
         {data && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isFetching}
+            onClick={() => {
+              const result = downloadReport(data);
+              if (!result.ok) console.warn(result.reason);
+            }}
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download report
+          </Button>
+        )}
+        {data && (
           <span className="text-[11px] text-muted-foreground font-mono">
             observed {new Date(data.observedAt).toLocaleString()}
           </span>
