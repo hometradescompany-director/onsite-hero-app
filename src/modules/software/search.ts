@@ -98,16 +98,17 @@ function item(
   category: SoftwareSearchCategory,
   id: string,
   name: string,
-  source: Record<string, unknown>,
+  source: object,
   preferred: string[],
   extraTags: string[] = [],
 ): SoftwareSearchItem {
-  const summary = textFrom(source, preferred) || "Declared registry entry with no summary field.";
-  const tags = [category.toLowerCase(), ...extraTags, ...words(source.kind, source.lifecycle, source.domain, source.status)]
+  const record = source as Record<string, unknown>;
+  const summary = textFrom(record, preferred) || "Declared registry entry with no summary field.";
+  const tags = [category.toLowerCase(), ...extraTags, ...words(record.kind, record.lifecycle, record.domain, record.status)]
     .filter((tag) => tag.length > 0)
     .filter((tag, index, all) => all.indexOf(tag) === index)
     .slice(0, 10);
-  const searchText = [id, name, category, summary, tags.join(" "), flattenText(source).join(" ")]
+  const searchText = [id, name, category, summary, tags.join(" "), flattenText(record).join(" ")]
     .join(" ")
     .toLowerCase();
   return { id, name, category, href: CATEGORY_HREF[category], summary, tags, searchText };
@@ -121,10 +122,10 @@ export const SOFTWARE_SEARCH_INDEX: SoftwareSearchItem[] = [
   ...ENVIRONMENTS.map((entry) => item("Environments", entry.id, entry.name, entry, ["deployedVersion", "configurationProvenance"], [entry.tier])),
   ...DEPLOYMENTS.map((entry) => item("Deployments", entry.id, entry.id, entry, ["version", "outcome", "authorisedBy"], [entry.outcome])),
   ...DECISIONS.map((entry) => item("Decisions", entry.id, entry.question, entry, ["question", "context", "chosen", "consequence"], [entry.lifecycle, entry.reversibility])),
-  ...CONSTRAINTS.map((entry) => item("Constraints", entry.id, entry.name, entry, ["description", "effect", "currentPressure"], [entry.type, entry.severity])),
+  ...CONSTRAINTS.map((entry) => item("Constraints", entry.id, entry.name, entry, ["statement", "rationale", "verdict"], [entry.constraintType, entry.verdict])),
   ...EVENTS.map((entry) => item("Events", entry.id, entry.summary, entry, ["summary", "verb"], [entry.verb])),
   ...OBSERVATIONS.map((entry) => item("Observations", entry.id, entry.statement, entry, ["statement", "evidence"], [entry.status])),
-  ...AGENTS.map((entry) => item("Agents", entry.id, entry.name, entry, ["purpose", "authority", "limits"], [entry.status])),
-  ...CHANGES.map((entry) => item("Changes", entry.id, entry.title, entry, ["title", "summary", "risk", "status"], [entry.status])),
+  ...AGENTS.map((entry) => item("Agents", entry.id, entry.name, entry, ["purpose", "permissions", "allowedActions", "prohibitedActions"], [entry.currentAuthority])),
+  ...CHANGES.map((entry) => item("Changes", entry.id, entry.title, entry, ["title", "reference", "note"], [entry.state, entry.kind])),
   ...QUESTIONS.map((entry) => item("Questions", entry.id, entry.question, entry, ["question", "whyItMatters"], [entry.category, entry.status])),
 ];
