@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 import { clampEnvelope } from "./envelope";
 import { executeRun } from "./executor";
-import { clampConfidence, reportedSeverity } from "./findings";
+import { canTransition, clampConfidence, reportedSeverity } from "./findings";
 import { evaluateDiamondAction } from "./guardian";
 import { PASSIVE_BASELINE, PROBE_BY_ID } from "./probes";
 import { scopeIsOverBroad } from "./scope";
@@ -488,4 +488,60 @@ export async function listRemediationTasks() {
     .limit(100);
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+/**
+ * Retest a single finding after a claimed fix. Verification is a recorded
+ * observation, never an assertion: a still-failing probe sends the finding
+ * back to confirmed, and only a passing retest reaches verified_fixed.
+ */
+export async function retestFinding(input: { operatorId: string; operatorRoles: string[]; findingId: string; origin: string }) {
+  const { data: finding } = await db().from("diamond_findings").select("*").eq("id", input.findingId).maybeSingle();
+  if (!finding) throw new Error("Unknown finding.");
+  const outcome = await runPassiveAssessment({
+    operatorId: input.operatorId,
+    operatorRoles: input.operatorRoles,
+    targetId: finding.target_id,
+    origin: input.origin,
+    reason: `Retest after claimed remediation of ${finding.probe_id}`,
+    probeIds: [finding.probe_id as ProbeId],
+  });
+  const result = outcome.results.find((r) => r.probeId === finding.probe_id);
+  const passed = result?.outcome === "pass";
+  const nextStanding = passed ? "verified_fixed" : "confirmed_vulnerability";
+  const transition = canTransition(finding.standing, nextStanding, {
+    hasReproduction: true,
+    hasRetestEvidence: passed,
+  });
+  if (!transition.ok) {
+    return { transitioned: false, reason: transition.reason, standing: finding.standing, result };
+  }
+  await db()
+    .from("diamond_findings")
+    .update({
+      standing: nextStanding,
+      severity: reportedSeverity(nextStanding, PROBE_BY_ID.get(finding.probe_id as ProbeId)?.severityIfFailed ?? "info"),
+      confidence: clampConfidence(nextStanding, passed ? 0.85 : 0.8),
+      reproduction: result?.observation ?? finding.reproduction,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", finding.id);
+  if (passed) {
+    await db()
+      .from("diamond_remediation_tasks")
+      .update({ status: "closed", completed_at: new Date().toISOString() })
+      .eq("finding_id", finding.id)
+      .eq("status", "open");
+  }
+  await adminEmitEvents(
+    [{
+      name: passed ? "diamond.finding.verified_fixed" : "diamond.finding.retest_failed",
+      pillar: "steward",
+      cellKind: "diamond_finding",
+      cellId: finding.id,
+      payload: { probe: finding.probe_id, observation: result?.observation ?? null },
+    }],
+    { actorUserId: input.operatorId },
+  );
+  return { transitioned: true, standing: nextStanding, reason: transition.reason, result };
 }
