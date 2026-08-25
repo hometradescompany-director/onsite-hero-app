@@ -42,6 +42,7 @@ import {
   type DiagnosticsSummary,
 } from "@/modules/software/github-diagnostics";
 import { GithubWatchPanel } from "@/components/software/GithubWatchPanel";
+import { HtmlReportPreviewDialog } from "@/components/software/HtmlReportPreviewDialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -81,6 +82,16 @@ const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
   error: "Probe failed",
 };
 
+function reportFilename(
+  data: GithubInstallationReport,
+  redact: boolean,
+  format: "json" | "html",
+): string {
+  const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
+  const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
+  return `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.${format}`;
+}
+
 function downloadReport(
   data: GithubInstallationReport,
   redact: boolean,
@@ -89,9 +100,7 @@ function downloadReport(
   if (typeof document === "undefined" || typeof URL === "undefined") {
     return { ok: false, reason: "Download is only available in the browser." };
   }
-  const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
-  const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
-  const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.${format}`;
+  const filename = reportFilename(data, redact, format);
   const diagnostics = runGithubDiagnostics(data);
   const body =
     format === "html"
@@ -109,6 +118,7 @@ function downloadReport(
   URL.revokeObjectURL(url);
   return { ok: true, filename };
 }
+
 
 const SEVERITY_STYLE: Record<CheckSeverity, string> = {
   blocking: "border-red-500/30 bg-red-500/10 text-red-300",
@@ -230,6 +240,7 @@ function GithubInspectorPage() {
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
   // Redaction is on by default: exports leave this machine, the screen does not.
   const [redact, setRedact] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
     queryKey: ["github-installation-inspect", focusAccount],
@@ -254,6 +265,12 @@ function GithubInspectorPage() {
   });
 
   const diagnostics = useMemo(() => (data ? runGithubDiagnostics(data) : null), [data]);
+
+  const previewHtml = useMemo(
+    () => (previewOpen && data ? renderGithubReportHtml(data, redact) : ""),
+    [previewOpen, data, redact],
+  );
+
 
   return (
     <div className="space-y-6 pb-6">
@@ -311,6 +328,17 @@ function GithubInspectorPage() {
               {format === "json" ? "Download JSON" : "Download HTML"}
             </Button>
           ))}
+        {data && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isFetching}
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Preview HTML
+          </Button>
+        )}
         {data && (
           <Button
             size="sm"
@@ -579,6 +607,27 @@ function GithubInspectorPage() {
           )}
         </HtcCard>
       </div>
+
+      {data && (
+        <HtmlReportPreviewDialog
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          html={previewHtml}
+          filename={reportFilename(data, redact, "html")}
+          redacted={redact}
+          onDownload={() => {
+            const result = downloadReport(data, redact, "html");
+            if (!result.ok) {
+              toast.error("Download unavailable", { description: result.reason });
+              return;
+            }
+            setPreviewOpen(false);
+            toast.success(`${redact ? "Redacted" : "Full"} HTML report downloaded`, {
+              description: result.filename,
+            });
+          }}
+        />
+      )}
     </div>
   );
 }
