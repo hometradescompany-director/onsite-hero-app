@@ -108,6 +108,13 @@ function IndexPage() {
               >
                 Explore the projection tree
               </Link>
+              <Link
+                to="/more/software"
+                className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
+              >
+                Open the Software Hub
+              </Link>
+
             </div>
           </div>
 
