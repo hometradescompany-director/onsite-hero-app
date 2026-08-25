@@ -120,6 +120,7 @@ import { Route as ApiPublicV1EpistemicReplayRouteImport } from './routes/api/pub
 import { Route as ApiPublicV1EpistemicScoreRouteImport } from './routes/api/public/v1/epistemic-score'
 import { Route as ApiPublicV1EpistemicScoreHistoryRouteImport } from './routes/api/public/v1/epistemic-score-history'
 import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/events'
+import { Route as ApiPublicV1GithubWatchRunRouteImport } from './routes/api/public/v1/github-watch-run'
 import { Route as ApiPublicV1KnowledgeRouteImport } from './routes/api/public/v1/knowledge'
 import { Route as ApiPublicV1KnowledgeOutcomesRouteImport } from './routes/api/public/v1/knowledge-outcomes'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
@@ -711,6 +712,12 @@ const ApiPublicV1EventsRoute = ApiPublicV1EventsRouteImport.update({
   path: '/api/public/v1/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1GithubWatchRunRoute =
+  ApiPublicV1GithubWatchRunRouteImport.update({
+    id: '/api/public/v1/github-watch-run',
+    path: '/api/public/v1/github-watch-run',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1KnowledgeRoute = ApiPublicV1KnowledgeRouteImport.update({
   id: '/api/public/v1/knowledge',
   path: '/api/public/v1/knowledge',
@@ -896,6 +903,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
@@ -1021,6 +1029,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
@@ -1150,6 +1159,7 @@ export interface FileRoutesById {
   '/api/public/v1/epistemic-score': typeof ApiPublicV1EpistemicScoreRoute
   '/api/public/v1/epistemic-score-history': typeof ApiPublicV1EpistemicScoreHistoryRoute
   '/api/public/v1/events': typeof ApiPublicV1EventsRoute
+  '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
@@ -1279,6 +1289,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
@@ -1404,6 +1415,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
@@ -1532,6 +1544,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/epistemic-score'
     | '/api/public/v1/epistemic-score-history'
     | '/api/public/v1/events'
+    | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
@@ -1583,6 +1596,7 @@ export interface RootRouteChildren {
   ApiPublicV1EpistemicScoreRoute: typeof ApiPublicV1EpistemicScoreRoute
   ApiPublicV1EpistemicScoreHistoryRoute: typeof ApiPublicV1EpistemicScoreHistoryRoute
   ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRoute
+  ApiPublicV1GithubWatchRunRoute: typeof ApiPublicV1GithubWatchRunRoute
   ApiPublicV1KnowledgeRoute: typeof ApiPublicV1KnowledgeRoute
   ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
@@ -2369,6 +2383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/github-watch-run': {
+      id: '/api/public/v1/github-watch-run'
+      path: '/api/public/v1/github-watch-run'
+      fullPath: '/api/public/v1/github-watch-run'
+      preLoaderRoute: typeof ApiPublicV1GithubWatchRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/knowledge': {
       id: '/api/public/v1/knowledge'
       path: '/api/public/v1/knowledge'
@@ -2738,6 +2759,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1EpistemicScoreRoute: ApiPublicV1EpistemicScoreRoute,
   ApiPublicV1EpistemicScoreHistoryRoute: ApiPublicV1EpistemicScoreHistoryRoute,
   ApiPublicV1EventsRoute: ApiPublicV1EventsRoute,
+  ApiPublicV1GithubWatchRunRoute: ApiPublicV1GithubWatchRunRoute,
   ApiPublicV1KnowledgeRoute: ApiPublicV1KnowledgeRoute,
   ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
