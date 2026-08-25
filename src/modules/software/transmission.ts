@@ -54,7 +54,21 @@ const RELATION_CHANNEL: Partial<Record<SoftwareRelation["kind"], TransmissionPat
 };
 
 /** Governance and supersession are not transmission; they carry authority, not content. */
-const NON_TRANSMITTING: SoftwareRelation["kind"][] = ["governed-by", "supersedes"];
+/**
+ * Governance and supersession are not transmission; they carry authority, not content.
+ * The identity-ontology relations are likewise not transmission: founding and
+ * parentage are historical provenance, stewardship is responsibility, and legal
+ * ownership of an asset is a legal fact. None of them is a channel through which
+ * influence travels, and none may be read as implying another.
+ */
+const NON_TRANSMITTING: SoftwareRelation["kind"][] = [
+  "governed-by",
+  "supersedes",
+  "founded-by",
+  "parent-provenance",
+  "stewarded-by",
+  "legal-owner-of-asset",
+];
 
 function channelsFromRelations(): TransmissionChannel[] {
   const out: TransmissionChannel[] = [];
