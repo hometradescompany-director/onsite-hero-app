@@ -33,6 +33,9 @@ import {
   createGithubReportShare,
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
+import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/github")({
@@ -70,23 +73,17 @@ const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
   error: "Probe failed",
 };
 
-function downloadReport(data: GithubInstallationReport): { ok: true; filename: string } | { ok: false; reason: string } {
+function downloadReport(
+  data: GithubInstallationReport,
+  redact: boolean,
+): { ok: true; filename: string } | { ok: false; reason: string } {
   if (typeof document === "undefined" || typeof URL === "undefined") {
     return { ok: false, reason: "Download is only available in the browser." };
   }
   const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
   const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
-  const filename = `github-installation-${safeFocus}-${stamp}.json`;
-  const body = JSON.stringify(
-    {
-      atlas: "github-installation-report",
-      version: "1.0.0",
-      generatedAt: new Date().toISOString(),
-      ...data,
-    },
-    null,
-    2,
-  );
+  const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.json`;
+  const body = JSON.stringify(buildExportPayload(data, redact), null, 2);
   const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -112,6 +109,8 @@ function GithubInspectorPage() {
   const inspect = useServerFn(inspectGithubInstallation);
   const mintShare = useServerFn(createGithubReportShare);
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
+  // Redaction is on by default: exports leave this machine, the screen does not.
+  const [redact, setRedact] = useState(true);
 
   const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
     queryKey: ["github-installation-inspect", focusAccount],
@@ -170,8 +169,14 @@ function GithubInspectorPage() {
             variant="outline"
             disabled={isFetching}
             onClick={() => {
-              const result = downloadReport(data);
-              if (!result.ok) console.warn(result.reason);
+              const result = downloadReport(data, redact);
+              if (!result.ok) {
+                toast.error("Download unavailable", { description: result.reason });
+                return;
+              }
+              toast.success(redact ? "Redacted report downloaded" : "Full report downloaded", {
+                description: result.filename,
+              });
             }}
           >
             <Download className="h-3.5 w-3.5" />
@@ -183,7 +188,7 @@ function GithubInspectorPage() {
             size="sm"
             variant="outline"
             disabled={shareMutation.isPending}
-            onClick={() => shareMutation.mutate(data)}
+            onClick={() => shareMutation.mutate(redact ? redactGithubReport(data) : data)}
           >
             {shareMutation.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -199,6 +204,33 @@ function GithubInspectorPage() {
           </span>
         )}
       </div>
+
+      {data && (
+        <HtcCard variant="glass" className="p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 text-primary" />
+                <Label htmlFor="redact-exports" className="text-[12px] font-medium">
+                  Mask sensitive fields in exports
+                </Label>
+              </div>
+              <p className="max-w-xl text-[11px] leading-relaxed text-muted-foreground">
+                {redact
+                  ? "Numeric ids, viewer name, org descriptions, repository names and provider response bodies are replaced with typed markers. Auth status, account type, repository selection, permission scopes and counts stay intact. Masked values are marked as withheld, never as absent."
+                  : "Full fidelity. The export will contain numeric ids, repository names and verbatim provider response bodies — share it only with someone entitled to see them."}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Chip>{redact ? "Redacted" : "Unredacted"}</Chip>
+                <span className="text-[11px] text-muted-foreground">
+                  applies to the download and the one-time link
+                </span>
+              </div>
+            </div>
+            <Switch id="redact-exports" checked={redact} onCheckedChange={setRedact} />
+          </div>
+        </HtcCard>
+      )}
 
       {share && (
         <HtcCard variant="glass" className="p-4 space-y-2">
