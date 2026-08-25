@@ -73,3 +73,30 @@ separate-repository boundary and fractal sovereignty).
 - No agents, no runtime, no schema, no production permission changes.
 - No security testing as part of recording this seed.
 - Diamond can wait until Atlas has said Hello, World.
+
+---
+
+## STATE TRANSITION — 2026-08-25: SEED → IMPLEMENTED (bounded)
+
+The seed above is preserved verbatim as the deferred record. This section
+records the transition; it does not rewrite the history.
+
+- **Status now:** implemented as `src/modules/diamond/` — the security
+  specialisation of the Threshold Guardian (C16 §25), not a standalone
+  security product.
+- **Ceiling:** `MAX_PERMITTED_TIER = simulated_exploit`. Active exploitation,
+  destructive action, persistence, credential capture, exfiltration,
+  privilege expansion, DoS behaviour and scope widening are categorically
+  refused at every approval level.
+- **Mutual constraint:** the operator cannot test an unattested or
+  over-broad target; the agent cannot exceed its envelope, escalate tier,
+  follow discovered targets, or act while the emergency stop is engaged.
+- **Provenance:** every run, probe result, finding and refusal is stored and
+  evented. Blocked actions are recorded as security events, never discarded.
+- **Epistemic discipline:** observation → suspected → confirmed →
+  remediation_pending → remediated → verified, with severity and confidence
+  ceilings below confirmation (C18).
+- **Surfaces:** `/more/diamond` console; registered in the Software Hub as
+  `module.diamond` under `product.atlas`.
+- **Still deferred:** authenticated testing, third-party targets, any tier
+  above `simulated_exploit`, and autonomous scheduling.

@@ -41,6 +41,7 @@ import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
+import { Route as AppMoreDiamondRouteImport } from './routes/_app.more.diamond'
 import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more.epistemic-maturity'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
@@ -300,6 +301,11 @@ const AppMoreDeviceEventsRoute = AppMoreDeviceEventsRouteImport.update({
 const AppMoreDevicesRoute = AppMoreDevicesRouteImport.update({
   id: '/more/devices',
   path: '/more/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreDiamondRoute = AppMoreDiamondRouteImport.update({
+  id: '/more/diamond',
+  path: '/more/diamond',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreEpistemicMaturityRoute =
@@ -845,6 +851,7 @@ export interface FileRoutesByFullPath {
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
+  '/more/diamond': typeof AppMoreDiamondRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
@@ -976,6 +983,7 @@ export interface FileRoutesByTo {
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
+  '/more/diamond': typeof AppMoreDiamondRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
@@ -1107,6 +1115,7 @@ export interface FileRoutesById {
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
+  '/_app/more/diamond': typeof AppMoreDiamondRoute
   '/_app/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
@@ -1240,6 +1249,7 @@ export interface FileRouteTypes {
     | '/more/cost-review'
     | '/more/device-events'
     | '/more/devices'
+    | '/more/diamond'
     | '/more/epistemic-maturity'
     | '/more/finance'
     | '/more/gateway'
@@ -1371,6 +1381,7 @@ export interface FileRouteTypes {
     | '/more/cost-review'
     | '/more/device-events'
     | '/more/devices'
+    | '/more/diamond'
     | '/more/epistemic-maturity'
     | '/more/finance'
     | '/more/gateway'
@@ -1501,6 +1512,7 @@ export interface FileRouteTypes {
     | '/_app/more/cost-review'
     | '/_app/more/device-events'
     | '/_app/more/devices'
+    | '/_app/more/diamond'
     | '/_app/more/epistemic-maturity'
     | '/_app/more/finance'
     | '/_app/more/gateway'
@@ -1866,6 +1878,13 @@ declare module '@tanstack/react-router' {
       path: '/more/devices'
       fullPath: '/more/devices'
       preLoaderRoute: typeof AppMoreDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/diamond': {
+      id: '/_app/more/diamond'
+      path: '/more/diamond'
+      fullPath: '/more/diamond'
+      preLoaderRoute: typeof AppMoreDiamondRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/epistemic-maturity': {
@@ -2627,6 +2646,7 @@ interface AppRouteChildren {
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
+  AppMoreDiamondRoute: typeof AppMoreDiamondRoute
   AppMoreEpistemicMaturityRoute: typeof AppMoreEpistemicMaturityRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
@@ -2694,6 +2714,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
+  AppMoreDiamondRoute: AppMoreDiamondRoute,
   AppMoreEpistemicMaturityRoute: AppMoreEpistemicMaturityRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
