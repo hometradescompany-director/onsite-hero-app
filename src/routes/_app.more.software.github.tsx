@@ -2,7 +2,7 @@
 //
 // This lens observes. It never installs, uninstalls, grants, revokes, pushes,
 // or changes repository selection. Every call it makes is a GET.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
