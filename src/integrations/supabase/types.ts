@@ -2075,6 +2075,140 @@ export type Database = {
         }
         Relationships: []
       }
+      github_watch_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          current_value: string | null
+          detail: string
+          id: string
+          kind: string
+          observation_id: string | null
+          previous_value: string | null
+          raised_at: string
+          schedule_id: string
+          severity: string
+          title: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          current_value?: string | null
+          detail: string
+          id?: string
+          kind: string
+          observation_id?: string | null
+          previous_value?: string | null
+          raised_at?: string
+          schedule_id: string
+          severity?: string
+          title: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          current_value?: string | null
+          detail?: string
+          id?: string
+          kind?: string
+          observation_id?: string | null
+          previous_value?: string | null
+          raised_at?: string
+          schedule_id?: string
+          severity?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_watch_alerts_observation_id_fkey"
+            columns: ["observation_id"]
+            isOneToOne: false
+            referencedRelation: "github_watch_observations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "github_watch_alerts_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "github_watch_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      github_watch_observations: {
+        Row: {
+          changed: boolean
+          fingerprint: Json
+          id: string
+          observed_at: string
+          schedule_id: string
+          status: string
+          trigger: string
+        }
+        Insert: {
+          changed?: boolean
+          fingerprint: Json
+          id?: string
+          observed_at?: string
+          schedule_id: string
+          status: string
+          trigger?: string
+        }
+        Update: {
+          changed?: boolean
+          fingerprint?: Json
+          id?: string
+          observed_at?: string
+          schedule_id?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_watch_observations_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "github_watch_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      github_watch_schedules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          focus_account: string
+          id: string
+          interval_minutes: number
+          last_fingerprint: Json | null
+          last_run_at: string | null
+          last_run_status: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          focus_account: string
+          id?: string
+          interval_minutes?: number
+          last_fingerprint?: Json | null
+          last_run_at?: string | null
+          last_run_status?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          focus_account?: string
+          id?: string
+          interval_minutes?: number
+          last_fingerprint?: Json | null
+          last_run_at?: string | null
+          last_run_status?: string | null
+        }
+        Relationships: []
+      }
       inspiration_requests: {
         Row: {
           ai_suggestions: Json | null
