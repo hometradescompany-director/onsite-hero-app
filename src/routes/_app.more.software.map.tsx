@@ -5,6 +5,12 @@ import { SectionHeader, HtcCard } from "@/components/htc";
 import { Chip } from "@/components/software/primitives";
 import { SoftwareMap } from "@/components/software/SoftwareMap";
 import { RELATIONS, nodeLabel } from "@/modules/software/registry";
+import {
+  ONTOLOGY_INVARIANTS,
+  ONTOLOGY_LIMITS,
+  ONTOLOGY_ROLES,
+  ONTOLOGY_WITHHELD,
+} from "@/modules/software/identity-ontology";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/map")({
