@@ -5,13 +5,16 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   Building2,
   CircleSlash,
+  Copy,
   Download,
   Eye,
   GitBranch,
+  Link2 as LinkIcon,
   Loader2,
   Lock,
   RefreshCw,
@@ -26,6 +29,10 @@ import {
   inspectGithubInstallation,
   type GithubInstallationReport,
 } from "@/modules/software/github-inspect.functions";
+import {
+  createGithubReportShare,
+  type MintShareResult,
+} from "@/modules/software/github-share.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/github")({
@@ -103,11 +110,29 @@ function Absent({ children }: { children: string }) {
 function GithubInspectorPage() {
   const [focusAccount] = useState("hometradescompany-director");
   const inspect = useServerFn(inspectGithubInstallation);
+  const mintShare = useServerFn(createGithubReportShare);
+  const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
 
   const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
     queryKey: ["github-installation-inspect", focusAccount],
     queryFn: () => inspect({ data: { focusAccount } }) as Promise<GithubInstallationReport>,
     staleTime: 60_000,
+  });
+
+  const shareMutation = useMutation({
+    mutationFn: async (report: GithubInstallationReport) =>
+      (await mintShare({
+        data: { report, focusAccount: report.focusAccount },
+      })) as MintShareResult,
+    onSuccess: (result) => {
+      const url = `${window.location.origin}${result.path}`;
+      setShare({ url, expiresAt: result.expiresAt });
+      void navigator.clipboard?.writeText(url).catch(() => undefined);
+      toast.success("One-time link created and copied", {
+        description: "It serves the saved snapshot once, then stops working.",
+      });
+    },
+    onError: (e) => toast.error("Could not create link", { description: (e as Error).message }),
   });
 
   return (
@@ -130,7 +155,7 @@ function GithubInspectorPage() {
         </div>
       </HtcCard>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
           {isFetching ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -154,11 +179,56 @@ function GithubInspectorPage() {
           </Button>
         )}
         {data && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={shareMutation.isPending}
+            onClick={() => shareMutation.mutate(data)}
+          >
+            {shareMutation.isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <LinkIcon className="h-3.5 w-3.5" />
+            )}
+            One-time share link
+          </Button>
+        )}
+        {data && (
           <span className="text-[11px] text-muted-foreground font-mono">
             observed {new Date(data.observedAt).toLocaleString()}
           </span>
         )}
       </div>
+
+      {share && (
+        <HtcCard variant="glass" className="p-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <LinkIcon className="h-3.5 w-3.5 text-primary" />
+            <span className="text-[12px] font-medium">One-time download link</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Serves the snapshot observed at {data ? new Date(data.observedAt).toLocaleString() : "—"} without
+            re-running the probe. Valid until {new Date(share.expiresAt).toLocaleString()} or first use,
+            whichever comes first. Shown once — copy it now.
+          </p>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 break-all rounded-lg bg-background/50 px-2 py-1.5 font-mono text-[11px]">
+              {share.url}
+            </code>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                void navigator.clipboard?.writeText(share.url);
+                toast.success("Link copied");
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </HtcCard>
+      )}
+
 
       {error && (
         <HtcCard className="p-4 border-red-500/30">

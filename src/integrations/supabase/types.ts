@@ -2039,6 +2039,42 @@ export type Database = {
           },
         ]
       }
+      github_report_shares: {
+        Row: {
+          consumed_at: string | null
+          consumed_note: string | null
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          focus_account: string
+          id: string
+          payload: Json
+          token_hash: string
+        }
+        Insert: {
+          consumed_at?: string | null
+          consumed_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          focus_account: string
+          id?: string
+          payload: Json
+          token_hash: string
+        }
+        Update: {
+          consumed_at?: string | null
+          consumed_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          focus_account?: string
+          id?: string
+          payload?: Json
+          token_hash?: string
+        }
+        Relationships: []
+      }
       inspiration_requests: {
         Row: {
           ai_suggestions: Json | null

@@ -134,6 +134,7 @@ import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$tok
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
+import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -782,6 +783,12 @@ const AppMoreHubsHubIdConsoleIdRoute =
     path: '/more/hubs/$hubId/$consoleId',
     getParentRoute: () => AppRoute,
   } as any)
+const ApiPublicV1GithubReportTokenRoute =
+  ApiPublicV1GithubReportTokenRouteImport.update({
+    id: '/api/public/v1/github-report/$token',
+    path: '/api/public/v1/github-report/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -907,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -1031,6 +1039,7 @@ export interface FileRoutesByTo {
   '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
 }
 export interface FileRoutesById {
@@ -1159,6 +1168,7 @@ export interface FileRoutesById {
   '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -1287,6 +1297,7 @@ export interface FileRouteTypes {
     | '/more/software/'
     | '/portal/c/$token/'
     | '/more/hubs/$hubId/$consoleId'
+    | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1411,6 +1422,7 @@ export interface FileRouteTypes {
     | '/more/software'
     | '/portal/c/$token'
     | '/more/hubs/$hubId/$consoleId'
+    | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
   id:
     | '__root__'
@@ -1538,6 +1550,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/'
     | '/portal/c/$token/'
     | '/_app/more/hubs/$hubId/$consoleId'
+    | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
   fileRoutesById: FileRoutesById
 }
@@ -1574,6 +1587,7 @@ export interface RootRouteChildren {
   ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
+  ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2453,6 +2467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHubsHubIdConsoleIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/v1/github-report/$token': {
+      id: '/api/public/v1/github-report/$token'
+      path: '/api/public/v1/github-report/$token'
+      fullPath: '/api/public/v1/github-report/$token'
+      preLoaderRoute: typeof ApiPublicV1GithubReportTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2721,6 +2742,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
+  ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
