@@ -34,7 +34,24 @@ export {
   revokeDiamondAttestation,
   runDiamondAssessment,
   setDiamondEmergencyStop,
+  loadDiamondRun,
+  listDiamondApprovals,
+  grantDiamondTierApproval,
+  revokeDiamondTierApproval,
+  recordDiamondRemediationFix,
+  assessAtlasPrePublication,
 } from "./lib/diamond.functions";
+export {
+  approvalRequirement,
+  approvalStanding,
+  activeApproval,
+  checkApprovalGrant,
+  grantableTiers,
+  toTierApproval,
+} from "./lib/approvals";
+export type { ApprovalRow } from "./lib/approvals";
+export { buildDiamondReportHtml, reportFilename } from "./lib/report";
+export type { PrePublicationReport, ReportRunDetail } from "./lib/report";
 export {
   assessDeploymentSurface,
   buildSelfTarget,

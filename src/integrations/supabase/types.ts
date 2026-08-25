@@ -1228,6 +1228,69 @@ export type Database = {
         }
         Relationships: []
       }
+      diamond_tier_approvals: {
+        Row: {
+          approved_by: string
+          confirmation_phrase: string | null
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          reason: string
+          revoked_at: string | null
+          revoked_by: string | null
+          run_id: string | null
+          target_id: string | null
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          approved_by: string
+          confirmation_phrase?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          reason: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          run_id?: string | null
+          target_id?: string | null
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          approved_by?: string
+          confirmation_phrase?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          reason?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          run_id?: string | null
+          target_id?: string | null
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_tier_approvals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diamond_tier_approvals_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "diamond_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_uploads: {
         Row: {
           confidence: number | null
