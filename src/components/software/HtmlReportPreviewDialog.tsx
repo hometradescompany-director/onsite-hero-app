@@ -1,7 +1,8 @@
 // Preview the rendered HTML export before it leaves the machine.
 // The document is shown in a sandboxed iframe (no scripts, no same-origin),
 // so previewing is as read-only as the report it presents.
-import { Download, Loader2, X } from "lucide-react";
+import { Download, Loader2, Printer, X } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/software/primitives";
 
