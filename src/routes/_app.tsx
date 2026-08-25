@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { LogIn, Sprout } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { isResearcherPath } from "@/modules/research-access/types";
 
 export const Route = createFileRoute("/_app")({
   component: StaffArea,
@@ -14,16 +15,19 @@ const OPEN_SUBTREES = ["/more/software"];
 
 function StaffArea() {
   const nav = useNavigate();
-  const { user, loading, isStaff, isCustomer } = useAuth();
+  const { user, loading, isStaff, isCustomer, isResearcher } = useAuth();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isOpen = OPEN_SUBTREES.some((p) => path.startsWith(p));
+  // Researchers may open read-only research surfaces, nothing else.
+  const researcherAllowed = isResearcher && !isStaff && isResearcherPath(path);
 
   useEffect(() => {
-    if (loading || isOpen) return;
+    if (loading || isOpen || researcherAllowed) return;
     if (!user) return; // signed out: show the hint below instead of a blank screen
+    if (!isStaff && isResearcher) { nav({ to: "/more/software" }); return; }
     if (!isStaff && isCustomer) { nav({ to: "/portal" }); return; }
     if (!isStaff) { nav({ to: "/login", search: { next: undefined } }); return; }
-  }, [user, loading, isStaff, isCustomer, isOpen, nav]);
+  }, [user, loading, isStaff, isCustomer, isResearcher, isOpen, researcherAllowed, nav]);
 
   if (loading && !isOpen) {
     return (
