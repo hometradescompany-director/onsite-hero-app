@@ -5,7 +5,7 @@
 // than guessed. Anything not observable from this repository is flagged
 // `mocked: true` or given `confidence: "mocked"`.
 
-import { ONTOLOGY_ACTORS, ONTOLOGY_RELATIONS } from "./identity-ontology";
+import { ONTOLOGY_ACTORS, ONTOLOGY_INVARIANTS, ONTOLOGY_RELATIONS } from "./identity-ontology";
 import {
   k,
   u,
