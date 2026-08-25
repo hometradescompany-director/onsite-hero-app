@@ -775,6 +775,9 @@ export const RELATIONS: SoftwareRelation[] = [
   rel("module.software", "dec.software-as-projection", "generated-from", "declared"),
   rel("repo.atlas", "module.registry", "documented-by", "declared"),
   rel("repo.atlas", "dep.vitest", "tested-by", "observed"),
+  // Separated identity ontology: founded-by / parent-provenance / stewarded-by /
+  // legal-owner-of-asset. Declared independently in ./identity-ontology.
+  ...ONTOLOGY_RELATIONS,
 ];
 
 function rel(
