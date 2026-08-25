@@ -64,6 +64,11 @@ export type RelationKind =
   | "documented-by"
   | "tested-by"
   | "owned-by"
+  // Separated ontology relations. Never inferred from one another.
+  | "founded-by"
+  | "parent-provenance"
+  | "stewarded-by"
+  | "legal-owner-of-asset"
   | "generated-from"
   | "supersedes";
 
