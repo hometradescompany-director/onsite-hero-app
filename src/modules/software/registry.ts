@@ -707,7 +707,52 @@ export const QUESTIONS: OpenQuestion[] = [
   q("q.deployment-kind", "Is Deployment an Event, a Transition, or both?", ["deploy.release-1", "thr.test-deploy"], "lifecycle", "Determines whether Deployment deserves its own registry."),
   q("q.dependency-entity", "When does a Dependency stop being a relationship and become an entity?", ["dep.github", "dep.google-cloud"], "dependency", "External dependencies with their own lifecycle behave like entities."),
   q("q.permissions-constraints", "Are permissions simply Constraints, or a distinct form of authority?", ["agent.copilot", "con.deferred-seeds"], "constraint", "Collapsing them would simplify the model — or lose the authority distinction."),
-  q("q.ownership-stewardship", "Does Ownership differ fundamentally from Stewardship in software?", ["repo.atlas", "agent.steward"], "ownership", "Construction distinguished them clearly; software conflates them in Git."),
+  {
+    // Original state preserved below in stateHistory[0]; this record is
+    // appended to, never rewritten.
+    ...q(
+      "q.ownership-stewardship",
+      "Does Ownership differ fundamentally from Stewardship in software?",
+      ["repo.atlas", "agent.steward", "identity.atlas", "person.jarrod-cobb", "org.endless-technologies"],
+      "ownership",
+      "Construction distinguished them clearly; software conflates them in Git.",
+    ),
+    status: "under-test",
+    stateHistory: [
+      {
+        status: "open",
+        at: "2026-08-08T00:00:00.000Z",
+        source: "Software Hub ontology pass — original question declaration.",
+        relationToPrior: "initial",
+        evidence: "src/modules/software/registry.ts QUESTIONS (Release 1 compilation).",
+        statement:
+          "OPEN: ownership and stewardship were declared as one unresolved question; Git conflates them under repository ownership.",
+      },
+      {
+        status: "under-test",
+        at: "2026-08-25T16:40:00.000Z",
+        source: "Steward statement (Jarrod Cobb), ontology/provenance refinement request.",
+        relationToPrior: "answer-candidate",
+        evidence: "src/modules/software/identity-ontology.ts · mem/doctrine/identity-parentage-stewardship-ownership.md",
+        statement:
+          "ANSWER CANDIDATE: identity, parentage, stewardship and legal ownership are four distinct relationship types. The prior OPEN state is preserved, not replaced.",
+      },
+    ],
+    answerCandidate: {
+      statement:
+        "Yes. identity = self; parent = provenance relationship; founder = historical provenance role; steward = responsibility relationship; owner = legal or asset relationship where applicable. A parent is provenance, a steward is responsibility, and neither by itself grants ownership of another identity.",
+      at: "2026-08-25T16:40:00.000Z",
+      source: "Steward statement (Jarrod Cobb).",
+      evidence:
+        "ONTOLOGY_ROLES, ONTOLOGY_RELATIONS and ONTOLOGY_WITHHELD in src/modules/software/identity-ontology.ts.",
+      invariants: ONTOLOGY_INVARIANTS,
+      unresolved: [
+        "Git itself still exposes only one ownership notion; the four-way distinction is Atlas-side and cannot yet be read back from the host platform.",
+        "`owned-by` remains on repo.atlas → agent.lovable from the earlier model; it is retained rather than silently rewritten, and its correct kind is not yet established.",
+        "Whether stewardship should carry its own lifecycle ladder (assumed → active → handed over → withdrawn) is not decided.",
+      ],
+    },
+  },
   q("q.module-used", "Which declared Atlas modules are still actually exercised at runtime?", ["module.cosmos", "module.cloud"], "purpose", "Unexercised modules accumulate maintenance cost without evidence of value."),
 ];
 
