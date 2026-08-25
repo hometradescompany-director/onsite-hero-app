@@ -1,6 +1,6 @@
 // Diamond — governed security validation console.
 // Mission Control language: one hero state, floating intelligence cards.
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -270,6 +270,31 @@ function DiamondConsole() {
                 </div>
               )}
             </HtcCard>
+          ))}
+        </section>
+
+        {/* Runs ------------------------------------------------------------ */}
+        <section className="space-y-2">
+          <h3 className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Runs</h3>
+          {runs.length === 0 && <p className="px-1 text-[12px] text-muted-foreground">No run has been recorded.</p>}
+          {runs.slice(0, 10).map((r) => (
+            <Link key={r.id} to="/more/diamond/runs/$runId" params={{ runId: r.id }} className="block">
+              <HtcCard variant="glass" className="p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] font-medium">
+                      {targets.find((t) => t.id === r.target_id)?.label ?? "target removed"}
+                    </p>
+                    <p className="truncate text-[11px] text-muted-foreground">{r.reason}</p>
+                  </div>
+                  <Badge variant="outline">{r.status}</Badge>
+                </div>
+                <p className="mt-1 text-[10.5px] text-muted-foreground">
+                  {new Date(r.started_at).toLocaleString()} · {r.requests_issued ?? 0} requests · open the run for
+                  attestations, probe results, refusals and provenance
+                </p>
+              </HtcCard>
+            </Link>
           ))}
         </section>
 
