@@ -325,6 +325,17 @@ function GithubInspectorPage() {
           <Button
             size="sm"
             variant="outline"
+            disabled={isFetching}
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Preview HTML
+          </Button>
+        )}
+        {data && (
+          <Button
+            size="sm"
+            variant="outline"
             disabled={shareMutation.isPending}
             onClick={() => shareMutation.mutate(redact ? redactGithubReport(data) : data)}
           >
