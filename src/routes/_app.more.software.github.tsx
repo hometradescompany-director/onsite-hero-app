@@ -5,13 +5,16 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   Building2,
   CircleSlash,
+  Copy,
   Download,
   Eye,
   GitBranch,
+  Link2 as LinkIcon,
   Loader2,
   Lock,
   RefreshCw,
@@ -26,6 +29,10 @@ import {
   inspectGithubInstallation,
   type GithubInstallationReport,
 } from "@/modules/software/github-inspect.functions";
+import {
+  createGithubReportShare,
+  type MintShareResult,
+} from "@/modules/software/github-share.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/github")({
