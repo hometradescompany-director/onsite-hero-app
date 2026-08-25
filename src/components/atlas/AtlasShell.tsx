@@ -39,6 +39,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <ResearcherModeBanner />
       <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
         <div className="max-w-5xl mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
           <div className="flex items-center gap-1.5 pr-1">
