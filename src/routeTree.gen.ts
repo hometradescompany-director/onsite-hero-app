@@ -137,6 +137,7 @@ import { Route as PortalCTokenPropertyRouteImport } from './routes/portal.c.$tok
 import { Route as PortalCTokenQuotesRouteImport } from './routes/portal.c.$token.quotes'
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
+import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -802,6 +803,12 @@ const AppMoreHubsHubIdConsoleIdRoute =
     path: '/more/hubs/$hubId/$consoleId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreSoftwareEntryEntryIdRoute =
+  AppMoreSoftwareEntryEntryIdRouteImport.update({
+    id: '/entry/$entryId',
+    path: '/entry/$entryId',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const ApiPublicV1GithubReportTokenRoute =
   ApiPublicV1GithubReportTokenRouteImport.update({
     id: '/api/public/v1/github-report/$token',
@@ -936,6 +943,7 @@ export interface FileRoutesByFullPath {
   '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
 }
@@ -1064,6 +1072,7 @@ export interface FileRoutesByTo {
   '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
 }
@@ -1196,6 +1205,7 @@ export interface FileRoutesById {
   '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
+  '/_app/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
 }
@@ -1328,6 +1338,7 @@ export interface FileRouteTypes {
     | '/more/software/'
     | '/portal/c/$token/'
     | '/more/hubs/$hubId/$consoleId'
+    | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
   fileRoutesByTo: FileRoutesByTo
@@ -1456,6 +1467,7 @@ export interface FileRouteTypes {
     | '/more/software'
     | '/portal/c/$token'
     | '/more/hubs/$hubId/$consoleId'
+    | '/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
   id:
@@ -1587,6 +1599,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/'
     | '/portal/c/$token/'
     | '/_app/more/hubs/$hubId/$consoleId'
+    | '/_app/more/software/entry/$entryId'
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
   fileRoutesById: FileRoutesById
@@ -2527,6 +2540,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHubsHubIdConsoleIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/software/entry/$entryId': {
+      id: '/_app/more/software/entry/$entryId'
+      path: '/entry/$entryId'
+      fullPath: '/more/software/entry/$entryId'
+      preLoaderRoute: typeof AppMoreSoftwareEntryEntryIdRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/api/public/v1/github-report/$token': {
       id: '/api/public/v1/github-report/$token'
       path: '/api/public/v1/github-report/$token'
@@ -2567,6 +2587,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareQuestionsRoute: typeof AppMoreSoftwareQuestionsRoute
   AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
   AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
+  AppMoreSoftwareEntryEntryIdRoute: typeof AppMoreSoftwareEntryEntryIdRoute
 }
 
 const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
@@ -2588,6 +2609,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareQuestionsRoute: AppMoreSoftwareQuestionsRoute,
   AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
   AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
+  AppMoreSoftwareEntryEntryIdRoute: AppMoreSoftwareEntryEntryIdRoute,
 }
 
 const AppMoreSoftwareRouteWithChildren = AppMoreSoftwareRoute._addFileChildren(
