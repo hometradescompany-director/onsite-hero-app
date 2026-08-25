@@ -805,6 +805,7 @@ export function nodeLabel(id: string): string {
   const n = ALL_NODES.find((x) => x.id === id);
   if (n) return n.name;
   return (
+    ONTOLOGY_ACTORS.find((a) => a.id === id)?.name ??
     DEPENDENCIES.find((d) => d.id === id)?.name ??
     ENVIRONMENTS.find((e) => e.id === id)?.name ??
     AGENTS.find((a) => a.id === id)?.name ??
