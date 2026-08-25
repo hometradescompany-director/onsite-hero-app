@@ -63,6 +63,34 @@ const STATUS_LABEL: Record<GithubInstallationReport["status"], string> = {
   error: "Probe failed",
 };
 
+function downloadReport(data: GithubInstallationReport): { ok: true; filename: string } | { ok: false; reason: string } {
+  if (typeof document === "undefined" || typeof URL === "undefined") {
+    return { ok: false, reason: "Download is only available in the browser." };
+  }
+  const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
+  const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
+  const filename = `github-installation-${safeFocus}-${stamp}.json`;
+  const body = JSON.stringify(
+    {
+      atlas: "github-installation-report",
+      version: "1.0.0",
+      generatedAt: new Date().toISOString(),
+      ...data,
+    },
+    null,
+    2,
+  );
+  const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  return { ok: true, filename };
+}
+
 function Absent({ children }: { children: string }) {
   return (
     <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
