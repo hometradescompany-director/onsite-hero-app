@@ -1,10 +1,11 @@
-import { createFileRoute, Outlet, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LogIn, Sprout } from "lucide-react";
 import { z } from "zod";
 import { AtlasShell } from "@/components/atlas/AtlasShell";
 import { AtlasContextProvider } from "@/atlas/shell/AtlasContext";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { isResearcherPath } from "@/modules/research-access/types";
 
 const searchSchema = z.object({
   selKind: z.string().optional(),
