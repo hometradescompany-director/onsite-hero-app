@@ -89,7 +89,11 @@ function downloadReport(
   const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
   const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
   const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.json`;
-  const body = JSON.stringify(buildExportPayload(data, redact), null, 2);
+  const body = JSON.stringify(
+    { ...buildExportPayload(data, redact), checks: runGithubDiagnostics(data) },
+    null,
+    2,
+  );
   const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
