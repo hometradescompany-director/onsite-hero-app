@@ -63,6 +63,10 @@ function has(headers: Record<string, string>, name: string): string | null {
   return v === undefined || v === "" ? null : v;
 }
 
+function isHtml(headers: Record<string, string>): boolean {
+  return /text\/html/i.test(headers["content-type"] ?? "");
+}
+
 /** Interpretation of a single probe's response. Never sees a body. */
 export function interpret(probe: ProbeDefinition, res: HttpProbeResponse, requestedUrl: string): Omit<ProbeResult, "durationMs"> {
   const h = res.headers;
@@ -146,14 +150,27 @@ export function interpret(probe: ProbeDefinition, res: HttpProbeResponse, reques
     case "secrets.dotenv_exposed":
     case "secrets.git_config_exposed": {
       if (res.status === 200) {
+        // A single-page app answers every unknown path with its HTML shell.
+        // That is not exposure, and the Content-Type says so without reading
+        // one byte of the body. Absence of the file stays distinguishable
+        // from absence of evidence (Preserve the Path).
+        if (isHtml(h)) {
+          return meh(
+            "The path returned 200 but served HTML — the single-page fallback, not a dotfile. No file content was read.",
+          );
+        }
         return fail(
-          `The path returned 200 with ${res.contentLength ?? "an unknown number of"} bytes. The body was NOT read; treat as exposed until proven otherwise.`,
+          `The path returned 200 with ${res.contentLength ?? "an unknown number of"} bytes and a non-HTML content type. The body was NOT read; treat as exposed until proven otherwise.`,
         );
       }
       return pass(`The path is not served (${res.status}).`);
     }
     case "sourcemap.exposed": {
-      return res.status === 200 ? fail("A production source map is publicly served.") : pass(`No source map at the conventional path (${res.status}).`);
+      if (res.status !== 200) return pass(`No source map at the conventional path (${res.status}).`);
+      if (isHtml(h)) {
+        return meh("The source-map path returned the single-page HTML fallback, not a map. No map is served here.");
+      }
+      return fail("A production source map is publicly served.");
     }
     case "public_api.unauthenticated_surface": {
       if (res.status === 401 || res.status === 403) return pass(`Unauthenticated read refused (${res.status}).`);
