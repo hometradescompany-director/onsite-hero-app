@@ -34,6 +34,7 @@ import {
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
 import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import { renderGithubReportHtml } from "@/modules/software/github-report-html";
 import {
   runGithubDiagnostics,
   type CheckFinding,
