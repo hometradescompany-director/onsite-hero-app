@@ -1,11 +1,47 @@
 // Software Hub — domain layout. One header, one lens rail, one Outlet.
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { HtcCard } from "@/components/htc";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software")({
+  pendingComponent: SoftwareRouteLoading,
+  errorComponent: SoftwareRouteError,
   component: SoftwareLayout,
 });
+
+function SoftwareRouteLoading() {
+  return (
+    <div className="px-4 py-8">
+      <HtcCard variant="glass" className="mx-auto max-w-md p-5 text-center">
+        <Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" />
+        <p className="mt-3 text-sm font-semibold">Opening Software Hub…</p>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Loading the registry surface. If a registry projection fails, Atlas will show the error here instead of hanging.
+        </p>
+      </HtcCard>
+    </div>
+  );
+}
+
+function SoftwareRouteError({ error, reset }: { error: Error; reset: () => void }) {
+  return (
+    <div className="px-4 py-8">
+      <HtcCard variant="glass" className="mx-auto max-w-md p-5 text-center">
+        <AlertTriangle className="mx-auto h-5 w-5 text-destructive" />
+        <p className="mt-3 text-sm font-semibold">Software Hub failed to render</p>
+        <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
+          The staff gate is open for this route, but the registry projection hit an error: {error.message}
+        </p>
+        <Button type="button" size="sm" onClick={reset} className="mt-4 rounded-lg">
+          <RefreshCw className="h-4 w-4" /> Retry
+        </Button>
+      </HtcCard>
+    </div>
+  );
+}
 
 const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software", label: "Overview", exact: true },

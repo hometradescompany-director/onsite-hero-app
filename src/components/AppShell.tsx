@@ -1,9 +1,10 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot } from "lucide-react";
+import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const tabs = [
@@ -33,6 +34,16 @@ export function AppShell() {
           <div className="flex items-center gap-1.5 pr-1">
             <HubSwitcher />
           </div>
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0 rounded-xl glass text-muted-foreground hover:text-foreground"
+          >
+            <Link to="/more/software" aria-label="Open Software Hub" title="Software Hub">
+              <Boxes className="h-4 w-4" />
+            </Link>
+          </Button>
           <button
             onClick={openPalette}
             className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition"
