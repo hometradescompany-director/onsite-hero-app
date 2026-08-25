@@ -14,7 +14,13 @@ import {
   evidenceById,
   hypothesisById,
 } from "@/modules/software/causality";
-import { OBSERVATIONS } from "@/modules/software/registry";
+import { OBSERVATIONS, nodeLabel } from "@/modules/software/registry";
+import {
+  assessPattern,
+  gateAttribution,
+  gateHypothesis,
+  type TransmissionAssessment,
+} from "@/modules/software/transmission";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software/causality")({
@@ -66,6 +72,56 @@ function Ladder({ current }: { current: string }) {
   );
 }
 
+const VERDICT_TONE: Record<string, string> = {
+  "path-demonstrated": "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+  "path-undemonstrated": "border-amber-500/30 bg-amber-500/10 text-amber-400",
+  "withheld-no-path": "border-rose-500/30 bg-rose-500/10 text-rose-400",
+  "not-an-influence-claim": "border-border/60 bg-muted/40 text-muted-foreground",
+};
+
+/** Automatic transmission-path linking, shown with its verdict and routes. */
+function TransmissionGate({ assessment }: { assessment: TransmissionAssessment }) {
+  return (
+    <KV label="Transmission path (linked automatically)">
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip className={VERDICT_TONE[assessment.verdict]}>
+            {assessment.verdict.replace(/-/g, " ")}
+          </Chip>
+          {assessment.claim && (
+            <span className="text-[10.5px] text-muted-foreground">
+              {nodeLabel(assessment.claim.actorId)} → {nodeLabel(assessment.claim.artifactId)}
+            </span>
+          )}
+          <Chip>ceiling {assessment.admissibleCeiling.replace(/-/g, " ")}</Chip>
+        </div>
+        <p className="text-[11.5px] text-muted-foreground leading-snug">{assessment.note}</p>
+        {assessment.derivedPaths.length > 0 ? (
+          <ul className="space-y-1">
+            {assessment.derivedPaths.map((path, i) => (
+              <li key={i} className="text-[11.5px] text-muted-foreground leading-snug">
+                <Chip className="mr-1.5">{path.kind.replace(/-/g, " ")}</Chip>
+                {path.description}
+                <span className="ml-1 text-[10px] text-muted-foreground/70">
+                  {path.demonstrated.kind === "known" ? "(demonstrated)" : "(route unconfirmed)"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[11px] italic text-muted-foreground/80">
+            No documented communication, access, document, API interaction or dependency was found in the
+            substrate, so no path was linked.
+          </p>
+        )}
+        {assessment.question && (
+          <p className="text-[11px] italic text-muted-foreground/80">{assessment.question}</p>
+        )}
+      </div>
+    </KV>
+  );
+}
+
 function EvidenceLine({ id }: { id: string }) {
   const e = evidenceById(id);
   if (!e) return <li className="text-[11.5px] text-muted-foreground">— {id}</li>;
@@ -109,13 +165,20 @@ function CausalityPage() {
         <div className="space-y-2.5">
           {HYPOTHESES.map((h) => {
             const obs = OBSERVATIONS.filter((o) => h.aboutObservationIds.includes(o.id));
+            const gated = gateHypothesis(h);
             return (
               <HtcCard key={h.id} variant="glass" className="p-4 space-y-2">
                 <div className="flex items-start gap-2">
                   <p className="text-[12.5px] font-semibold leading-snug flex-1">{h.statement}</p>
                   <Chip className={HYP_TONE[h.status]}>{h.status}</Chip>
                 </div>
-                <Ladder current={h.strength} />
+                <Ladder current={gated.gatedStrength} />
+                {gated.reduction && (
+                  <p className="text-[11px] text-amber-400/90 leading-snug">
+                    Declared {gated.reduction.declared.replace(/-/g, " ")}, held at{" "}
+                    {gated.gatedStrength.replace(/-/g, " ")} — no transmission path supports more.
+                  </p>
+                )}
                 {obs.length > 0 && (
                   <KV label="Explains observation">
                     <ul className="space-y-0.5">
@@ -125,16 +188,19 @@ function CausalityPage() {
                     </ul>
                   </KV>
                 )}
-                <KV label="Transmission path">
-                  <ul className="space-y-1">
-                    {h.transmissionPaths.map((p, i) => (
-                      <li key={i} className="text-[11.5px] text-muted-foreground leading-snug">
-                        <Chip className="mr-1.5">{p.kind.replace(/-/g, " ")}</Chip>
-                        {p.description}
-                      </li>
-                    ))}
-                  </ul>
-                </KV>
+                <TransmissionGate assessment={gated.assessment} />
+                {h.transmissionPaths.length > 0 && (
+                  <KV label="Transmission path (declared on the record)">
+                    <ul className="space-y-1">
+                      {h.transmissionPaths.map((p, i) => (
+                        <li key={i} className="text-[11.5px] text-muted-foreground leading-snug">
+                          <Chip className="mr-1.5">{p.kind.replace(/-/g, " ")}</Chip>
+                          {p.description}
+                        </li>
+                      ))}
+                    </ul>
+                  </KV>
+                )}
                 {(h.supportingEvidenceIds.length > 0 || h.contradictingEvidenceIds.length > 0) && (
                   <KV label="Evidence">
                     <ul className="space-y-1">
@@ -181,8 +247,9 @@ function CausalityPage() {
                   ))}
                 </div>
               </KV>
+              <TransmissionGate assessment={assessPattern(p)} />
               <p className="text-[11px] italic text-muted-foreground/80">
-                No attribution recorded. Influence is only inferred where a credible transmission path exists.
+                No attribution recorded. Influence is only inferred where a documented transmission path exists.
               </p>
             </HtcCard>
           ))}
@@ -225,11 +292,20 @@ function CausalityPage() {
       <section>
         <SectionHeader eyebrow="Only when justified" title="Attributions" />
         <div className="space-y-2">
-          {ATTRIBUTIONS.map((a) => (
+          {ATTRIBUTIONS.map((a) => {
+            const gated = gateAttribution(a, hypothesisById(a.hypothesisId));
+            return (
             <HtcCard key={a.id} variant="quiet" className="p-3.5 space-y-2">
               <p className="text-[12.5px] font-semibold leading-snug">{a.claim}</p>
               <KV label="Actor"><FieldValue field={a.actor} /></KV>
-              <Ladder current={a.strength} />
+              <Ladder current={gated.gatedStrength} />
+              {gated.reduction && (
+                <p className="text-[11px] text-amber-400/90 leading-snug">
+                  Declared {gated.reduction.declared.replace(/-/g, " ")}, held at{" "}
+                  {gated.gatedStrength.replace(/-/g, " ")} until a transmission path is documented.
+                </p>
+              )}
+              <TransmissionGate assessment={gated.assessment} />
               <p className="text-[11.5px] text-muted-foreground leading-snug">
                 <span className="text-foreground/70">Temporal posture:</span> {a.temporalPosture.replace(/-/g, " ")}
               </p>
@@ -238,7 +314,8 @@ function CausalityPage() {
               </p>
               <KV label="Resolved at"><FieldValue field={a.resolvedAt} /></KV>
             </HtcCard>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
