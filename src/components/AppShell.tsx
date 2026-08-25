@@ -3,6 +3,7 @@ import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot } from
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { toast } from "sonner";
 
 const tabs = [

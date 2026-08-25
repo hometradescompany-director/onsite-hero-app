@@ -37,7 +37,7 @@ function StaffArea() {
     );
   }
 
-  if (!isOpen && (!user || !isStaff)) {
+  if (!isOpen && !researcherAllowed && (!user || !isStaff)) {
 
     return (
       <div className="min-h-screen grid place-items-center bg-background px-5">
