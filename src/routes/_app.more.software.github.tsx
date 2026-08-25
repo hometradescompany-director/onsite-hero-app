@@ -607,6 +607,27 @@ function GithubInspectorPage() {
           )}
         </HtcCard>
       </div>
+
+      {data && (
+        <HtmlReportPreviewDialog
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          html={previewHtml}
+          filename={reportFilename(data, redact, "html")}
+          redacted={redact}
+          onDownload={() => {
+            const result = downloadReport(data, redact, "html");
+            if (!result.ok) {
+              toast.error("Download unavailable", { description: result.reason });
+              return;
+            }
+            setPreviewOpen(false);
+            toast.success(`${redact ? "Redacted" : "Full"} HTML report downloaded`, {
+              description: result.filename,
+            });
+          }}
+        />
+      )}
     </div>
   );
 }
