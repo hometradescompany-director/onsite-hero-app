@@ -34,6 +34,12 @@ import {
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
 import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import {
+  runGithubDiagnostics,
+  type CheckFinding,
+  type CheckSeverity,
+  type DiagnosticsSummary,
+} from "@/modules/software/github-diagnostics";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
