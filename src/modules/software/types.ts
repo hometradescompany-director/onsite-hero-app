@@ -64,6 +64,11 @@ export type RelationKind =
   | "documented-by"
   | "tested-by"
   | "owned-by"
+  // Separated ontology relations. Never inferred from one another.
+  | "founded-by"
+  | "parent-provenance"
+  | "stewarded-by"
+  | "legal-owner-of-asset"
   | "generated-from"
   | "supersedes";
 
@@ -320,6 +325,24 @@ export interface ChangeRecord {
   note?: string;
 }
 
+/**
+ * One historical state of a question. States are appended, never rewritten:
+ * an earlier OPEN state remains readable after a candidate answer arrives.
+ */
+export interface QuestionStateEntry {
+  status: "open" | "under-test" | "answered";
+  /** ISO timestamp the state was recorded. */
+  at: string;
+  /** Where this state came from (session, doctrine file, human statement). */
+  source: string;
+  /** How this state relates to the state before it. */
+  relationToPrior: "initial" | "refines" | "answer-candidate" | "supersedes" | "reopens";
+  /** Evidence / provenance reference for the state. */
+  evidence: string;
+  /** The statement recorded at this state, if any. */
+  statement?: string;
+}
+
 export interface OpenQuestion {
   id: string;
   question: string;
@@ -327,6 +350,17 @@ export interface OpenQuestion {
   category: "ontology" | "ownership" | "purpose" | "lifecycle" | "constraint" | "dependency";
   status: "open" | "under-test" | "answered";
   whyItMatters: string;
+  /** Append-only state history. The first entry is the original state. */
+  stateHistory?: QuestionStateEntry[];
+  /** Current answer candidate, if one has been recorded. Never a settled answer. */
+  answerCandidate?: {
+    statement: string;
+    at: string;
+    source: string;
+    evidence: string;
+    invariants: string[];
+    unresolved: string[];
+  };
 }
 
 /** Next Pressure: what would most efficiently break the current assumption. */
