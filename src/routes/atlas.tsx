@@ -42,7 +42,7 @@ function AtlasArea() {
     );
   }
 
-  if (!user || !isStaff) {
+  if (!researcherAllowed && (!user || !isStaff)) {
     return (
       <div className="min-h-screen grid place-items-center bg-background px-5">
         <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 space-y-4 text-center">
