@@ -90,6 +90,7 @@ import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.con
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
 import { Route as AppMoreDiamondOperatorRouteImport } from './routes/_app.more.diamond.operator'
+import { Route as AppMoreDiamondReportRouteImport } from './routes/_app.more.diamond.report'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
 import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
@@ -554,6 +555,11 @@ const AppMoreDiamondOperatorRoute = AppMoreDiamondOperatorRouteImport.update({
   path: '/operator',
   getParentRoute: () => AppMoreDiamondRoute,
 } as any)
+const AppMoreDiamondReportRoute = AppMoreDiamondReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
 const AppMoreDocumentIntakeIndexRoute =
   AppMoreDocumentIntakeIndexRouteImport.update({
     id: '/more/document-intake/',
@@ -919,6 +925,7 @@ export interface FileRoutesByFullPath {
   '/quotes/': typeof AppQuotesIndexRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
@@ -1051,6 +1058,7 @@ export interface FileRoutesByTo {
   '/quotes': typeof AppQuotesIndexRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
@@ -1188,6 +1196,7 @@ export interface FileRoutesById {
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/_app/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/_app/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
   '/_app/more/hubs/genesis': typeof AppMoreHubsGenesisRoute
@@ -1325,6 +1334,7 @@ export interface FileRouteTypes {
     | '/quotes/'
     | '/more/consoles/$consoleId'
     | '/more/diamond/operator'
+    | '/more/diamond/report'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
     | '/more/hubs/genesis'
@@ -1457,6 +1467,7 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/more/consoles/$consoleId'
     | '/more/diamond/operator'
+    | '/more/diamond/report'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
     | '/more/hubs/genesis'
@@ -1593,6 +1604,7 @@ export interface FileRouteTypes {
     | '/_app/quotes/'
     | '/_app/more/consoles/$consoleId'
     | '/_app/more/diamond/operator'
+    | '/_app/more/diamond/report'
     | '/_app/more/document-intake/$id'
     | '/_app/more/hubs/comparison'
     | '/_app/more/hubs/genesis'
@@ -2257,6 +2269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondOperatorRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/_app/more/diamond/report': {
+      id: '/_app/more/diamond/report'
+      path: '/report'
+      fullPath: '/more/diamond/report'
+      preLoaderRoute: typeof AppMoreDiamondReportRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/document-intake/': {
       id: '/_app/more/document-intake/'
       path: '/more/document-intake'
@@ -2633,12 +2652,14 @@ declare module '@tanstack/react-router' {
 
 interface AppMoreDiamondRouteChildren {
   AppMoreDiamondOperatorRoute: typeof AppMoreDiamondOperatorRoute
+  AppMoreDiamondReportRoute: typeof AppMoreDiamondReportRoute
   AppMoreDiamondIndexRoute: typeof AppMoreDiamondIndexRoute
   AppMoreDiamondRunsRunIdRoute: typeof AppMoreDiamondRunsRunIdRoute
 }
 
 const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
   AppMoreDiamondOperatorRoute: AppMoreDiamondOperatorRoute,
+  AppMoreDiamondReportRoute: AppMoreDiamondReportRoute,
   AppMoreDiamondIndexRoute: AppMoreDiamondIndexRoute,
   AppMoreDiamondRunsRunIdRoute: AppMoreDiamondRunsRunIdRoute,
 }
