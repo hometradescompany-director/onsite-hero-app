@@ -161,7 +161,7 @@ function DiamondReport() {
           </>
         )}
 
-        {run.error && <p className="px-1 text-[12px] text-destructive">{(run.error as Error).message}</p>}
+        {run.error ? <p className="px-1 text-[12px] text-destructive">{(run.error as Error).message}</p> : null}
       </div>
 
       {report && (
