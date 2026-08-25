@@ -210,6 +210,13 @@ export async function executeRun(plan: RunPlan, fetcher: Fetcher = defaultFetche
     if (!probe) continue;
     const requestUrl = new URL(probe.path, plan.origin).toString();
 
+    // Wait out the rate limit first, so the Guardian evaluates a state that
+    // can actually proceed. A refusal must mean a boundary, not a delay.
+    const pre = checkEnvelope(envelope, state);
+    if (!pre.ok && !pre.abort && pre.waitMs > 0) {
+      await new Promise((r) => setTimeout(r, pre.waitMs));
+    }
+
     const decision = evaluateDiamondAction({
       intent: "run_probe",
       tier: probe.tier,
@@ -237,9 +244,6 @@ export async function executeRun(plan: RunPlan, fetcher: Fetcher = defaultFetche
       }
       continue;
     }
-
-    const gap = checkEnvelope(envelope, state);
-    if (gap.waitMs > 0) await new Promise((r) => setTimeout(r, gap.waitMs));
 
     const started = Date.now();
     state = noteRequestStarted(state, started);

@@ -173,7 +173,7 @@ export const PRODUCTS: Product[] = [
       repoSource("src/routes/index.tsx"),
     ),
     repositoryIds: ["repo.atlas"],
-    moduleIds: ["module.registry", "module.gateway", "module.auditability", "module.cosmos", "module.software"],
+    moduleIds: ["module.registry", "module.gateway", "module.auditability", "module.cosmos", "module.software", "module.diamond"],
     interfaces: ["atlas-entity/v1", "atlas-event/v1", "atlas-knowledge/v1", "MCP server", "/api/public/v1/*"],
     environments: ["env.preview", "env.production"],
     responsibleParty: k("Endless Technologies", repoSource("org settings")),
@@ -227,6 +227,7 @@ export const MODULES: SoftwareNode[] = [
   mod("module.cloud", "Cloud adapters", "BigQuery read-only guard, budgets, health.", "src/modules/cloud"),
   mod("module.constitution", "Constitution", "Doctrine evaluators and restraint charter.", "src/modules/constitution"),
   mod("module.software", "Software Hub", "This domain: software as a living system.", "src/modules/software"),
+  mod("module.diamond", "Diamond", "Governed security validation: attested targets, passive probes, recorded refusals.", "src/modules/diamond"),
 ];
 
 function mod(id: string, name: string, purpose: string, path: string): SoftwareNode {

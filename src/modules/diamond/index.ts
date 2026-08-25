@@ -35,3 +35,9 @@ export {
   runDiamondAssessment,
   setDiamondEmergencyStop,
 } from "./lib/diamond.functions";
+export {
+  assessDeploymentSurface,
+  buildSelfTarget,
+  ATLAS_SELF_TARGET_LABEL,
+} from "./lib/self-assessment";
+export type { PrePublicationVerdict } from "./lib/self-assessment";
