@@ -205,6 +205,33 @@ function GithubInspectorPage() {
         )}
       </div>
 
+      {data && (
+        <HtcCard variant="glass" className="p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 text-primary" />
+                <Label htmlFor="redact-exports" className="text-[12px] font-medium">
+                  Mask sensitive fields in exports
+                </Label>
+              </div>
+              <p className="max-w-xl text-[11px] leading-relaxed text-muted-foreground">
+                {redact
+                  ? "Numeric ids, viewer name, org descriptions, repository names and provider response bodies are replaced with typed markers. Auth status, account type, repository selection, permission scopes and counts stay intact. Masked values are marked as withheld, never as absent."
+                  : "Full fidelity. The export will contain numeric ids, repository names and verbatim provider response bodies — share it only with someone entitled to see them."}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Chip>{redact ? "Redacted" : "Unredacted"}</Chip>
+                <span className="text-[11px] text-muted-foreground">
+                  applies to the download and the one-time link
+                </span>
+              </div>
+            </div>
+            <Switch id="redact-exports" checked={redact} onCheckedChange={setRedact} />
+          </div>
+        </HtcCard>
+      )}
+
       {share && (
         <HtcCard variant="glass" className="p-4 space-y-2">
           <div className="flex items-center gap-2">
