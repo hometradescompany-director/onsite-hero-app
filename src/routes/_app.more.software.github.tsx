@@ -288,26 +288,29 @@ function GithubInspectorPage() {
           )}
           Re-observe
         </Button>
-        {data && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isFetching}
-            onClick={() => {
-              const result = downloadReport(data, redact);
-              if (!result.ok) {
-                toast.error("Download unavailable", { description: result.reason });
-                return;
-              }
-              toast.success(redact ? "Redacted report downloaded" : "Full report downloaded", {
-                description: result.filename,
-              });
-            }}
-          >
-            <Download className="h-3.5 w-3.5" />
-            Download report
-          </Button>
-        )}
+        {data &&
+          (["json", "html"] as const).map((format) => (
+            <Button
+              key={format}
+              size="sm"
+              variant="outline"
+              disabled={isFetching}
+              onClick={() => {
+                const result = downloadReport(data, redact, format);
+                if (!result.ok) {
+                  toast.error("Download unavailable", { description: result.reason });
+                  return;
+                }
+                toast.success(
+                  `${redact ? "Redacted" : "Full"} ${format.toUpperCase()} report downloaded`,
+                  { description: result.filename },
+                );
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {format === "json" ? "Download JSON" : "Download HTML"}
+            </Button>
+          ))}
         {data && (
           <Button
             size="sm"
