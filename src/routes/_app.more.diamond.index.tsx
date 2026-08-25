@@ -107,7 +107,6 @@ function DiamondConsole() {
       <PageHeader title="Diamond" subtitle="Governed security validation · mutual constraint" back="/more" />
 
       <div className="px-4 pt-4 space-y-4">
-        {/* Live activity is rendered below the hero. */}
         {/* Hero state ------------------------------------------------------ */}
         <HtcCard variant="glass" className="p-4">
           <div className="flex items-start justify-between gap-3">
@@ -169,6 +168,15 @@ function DiamondConsole() {
         {state.error && (
           <p className="px-1 text-[12px] text-destructive">{(state.error as Error).message}</p>
         )}
+
+        <LiveRunStream
+          events={stream.events}
+          progress={stream.progress}
+          percent={stream.percent}
+          live={stream.live}
+          title="Live activity"
+          emptyHint="Diamond is quiet. Start a run and each probe outcome, refusal and status change appears here as it happens."
+        />
 
         {/* Register a target ---------------------------------------------- */}
         <HtcCard variant="glass" className="p-4 space-y-2.5">
