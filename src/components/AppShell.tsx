@@ -3,6 +3,7 @@ import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot } from
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { toast } from "sonner";
 
 const tabs = [
@@ -25,6 +26,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <ResearcherModeBanner />
       {/* Global glass top bar — universal search, notifications, quick create */}
       <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
         <div className="max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">

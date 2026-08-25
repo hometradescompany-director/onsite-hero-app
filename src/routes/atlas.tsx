@@ -1,10 +1,11 @@
-import { createFileRoute, Outlet, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LogIn, Sprout } from "lucide-react";
 import { z } from "zod";
 import { AtlasShell } from "@/components/atlas/AtlasShell";
 import { AtlasContextProvider } from "@/atlas/shell/AtlasContext";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { isResearcherPath } from "@/modules/research-access/types";
 
 const searchSchema = z.object({
   selKind: z.string().optional(),
@@ -20,14 +21,18 @@ export const Route = createFileRoute("/atlas")({
 function AtlasArea() {
   const search = Route.useSearch();
   const nav = useNavigate();
-  const { user, loading, isStaff, isCustomer } = useAuth();
+  const { user, loading, isStaff, isCustomer, isResearcher } = useAuth();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // Researchers may open the read-only spatial/system lenses only.
+  const researcherAllowed = isResearcher && !isStaff && isResearcherPath(path, true);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || researcherAllowed) return;
     if (!user) return;
+    if (!isStaff && isResearcher) { nav({ to: "/atlas/map" }); return; }
     if (!isStaff && isCustomer) { nav({ to: "/portal" }); return; }
     if (!isStaff) { nav({ to: "/login", search: { next: undefined } }); return; }
-  }, [user, loading, isStaff, isCustomer, nav]);
+  }, [user, loading, isStaff, isCustomer, isResearcher, researcherAllowed, nav]);
 
   if (loading) {
     return (
@@ -37,7 +42,7 @@ function AtlasArea() {
     );
   }
 
-  if (!user || !isStaff) {
+  if (!researcherAllowed && (!user || !isStaff)) {
     return (
       <div className="min-h-screen grid place-items-center bg-background px-5">
         <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 space-y-4 text-center">

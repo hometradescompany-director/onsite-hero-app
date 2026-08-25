@@ -64,6 +64,7 @@ import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.proper
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
 import { Route as AppMoreRegistryRouteImport } from './routes/_app.more.registry'
 import { Route as AppMoreRelationshipsRouteImport } from './routes/_app.more.relationships'
+import { Route as AppMoreResearchersRouteImport } from './routes/_app.more.researchers'
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.skill-diagnostics'
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
@@ -83,6 +84,7 @@ import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
 import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twilio-sms'
 import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
 import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
+import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accept.$token'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
@@ -415,6 +417,11 @@ const AppMoreRelationshipsRoute = AppMoreRelationshipsRouteImport.update({
   path: '/more/relationships',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreResearchersRoute = AppMoreResearchersRouteImport.update({
+  id: '/more/researchers',
+  path: '/more/researchers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreServicesRoute = AppMoreServicesRouteImport.update({
   id: '/more/services',
   path: '/more/services',
@@ -509,6 +516,11 @@ const PortalCTokenRoute = PortalCTokenRouteImport.update({
 const PortalQuotePublicTokenRoute = PortalQuotePublicTokenRouteImport.update({
   id: '/portal/quote/$publicToken',
   path: '/portal/quote/$publicToken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchAcceptTokenRoute = ResearchAcceptTokenRouteImport.update({
+  id: '/research/accept/$token',
+  path: '/research/accept/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
@@ -849,6 +861,7 @@ export interface FileRoutesByFullPath {
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
+  '/more/researchers': typeof AppMoreResearchersRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
@@ -867,6 +880,7 @@ export interface FileRoutesByFullPath {
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/c/$token': typeof PortalCTokenRouteWithChildren
   '/portal/quote/$publicToken': typeof PortalQuotePublicTokenRoute
+  '/research/accept/$token': typeof ResearchAcceptTokenRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
@@ -977,6 +991,7 @@ export interface FileRoutesByTo {
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/more/registry': typeof AppMoreRegistryRoute
   '/more/relationships': typeof AppMoreRelationshipsRoute
+  '/more/researchers': typeof AppMoreResearchersRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
@@ -993,6 +1008,7 @@ export interface FileRoutesByTo {
   '/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/quote/$publicToken': typeof PortalQuotePublicTokenRoute
+  '/research/accept/$token': typeof ResearchAcceptTokenRoute
   '/customers': typeof AppCustomersIndexRoute
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
@@ -1105,6 +1121,7 @@ export interface FileRoutesById {
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
   '/_app/more/registry': typeof AppMoreRegistryRoute
   '/_app/more/relationships': typeof AppMoreRelationshipsRoute
+  '/_app/more/researchers': typeof AppMoreResearchersRoute
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
@@ -1123,6 +1140,7 @@ export interface FileRoutesById {
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
   '/portal/c/$token': typeof PortalCTokenRouteWithChildren
   '/portal/quote/$publicToken': typeof PortalQuotePublicTokenRoute
+  '/research/accept/$token': typeof ResearchAcceptTokenRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
@@ -1235,6 +1253,7 @@ export interface FileRouteTypes {
     | '/more/quote-modules'
     | '/more/registry'
     | '/more/relationships'
+    | '/more/researchers'
     | '/more/services'
     | '/more/skill-diagnostics'
     | '/more/software'
@@ -1253,6 +1272,7 @@ export interface FileRouteTypes {
     | '/api/public/twilio-sms'
     | '/portal/c/$token'
     | '/portal/quote/$publicToken'
+    | '/research/accept/$token'
     | '/customers/'
     | '/jobs/'
     | '/more/'
@@ -1363,6 +1383,7 @@ export interface FileRouteTypes {
     | '/more/quote-modules'
     | '/more/registry'
     | '/more/relationships'
+    | '/more/researchers'
     | '/more/services'
     | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
@@ -1379,6 +1400,7 @@ export interface FileRouteTypes {
     | '/quotes/new'
     | '/api/public/twilio-sms'
     | '/portal/quote/$publicToken'
+    | '/research/accept/$token'
     | '/customers'
     | '/jobs'
     | '/more'
@@ -1490,6 +1512,7 @@ export interface FileRouteTypes {
     | '/_app/more/quote-modules'
     | '/_app/more/registry'
     | '/_app/more/relationships'
+    | '/_app/more/researchers'
     | '/_app/more/services'
     | '/_app/more/skill-diagnostics'
     | '/_app/more/software'
@@ -1508,6 +1531,7 @@ export interface FileRouteTypes {
     | '/api/public/twilio-sms'
     | '/portal/c/$token'
     | '/portal/quote/$publicToken'
+    | '/research/accept/$token'
     | '/_app/customers/'
     | '/_app/jobs/'
     | '/_app/more/'
@@ -1587,6 +1611,7 @@ export interface RootRouteChildren {
   ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
+  ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
@@ -1991,6 +2016,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreRelationshipsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/researchers': {
+      id: '/_app/more/researchers'
+      path: '/more/researchers'
+      fullPath: '/more/researchers'
+      preLoaderRoute: typeof AppMoreResearchersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/services': {
       id: '/_app/more/services'
       path: '/more/services'
@@ -2122,6 +2154,13 @@ declare module '@tanstack/react-router' {
       path: '/portal/quote/$publicToken'
       fullPath: '/portal/quote/$publicToken'
       preLoaderRoute: typeof PortalQuotePublicTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research/accept/$token': {
+      id: '/research/accept/$token'
+      path: '/research/accept/$token'
+      fullPath: '/research/accept/$token'
+      preLoaderRoute: typeof ResearchAcceptTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/more/consoles/': {
@@ -2589,6 +2628,7 @@ interface AppRouteChildren {
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
   AppMoreRegistryRoute: typeof AppMoreRegistryRoute
   AppMoreRelationshipsRoute: typeof AppMoreRelationshipsRoute
+  AppMoreResearchersRoute: typeof AppMoreResearchersRoute
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSkillDiagnosticsRoute: typeof AppMoreSkillDiagnosticsRoute
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
@@ -2655,6 +2695,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
   AppMoreRegistryRoute: AppMoreRegistryRoute,
   AppMoreRelationshipsRoute: AppMoreRelationshipsRoute,
+  AppMoreResearchersRoute: AppMoreResearchersRoute,
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSkillDiagnosticsRoute: AppMoreSkillDiagnosticsRoute,
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
@@ -2750,6 +2791,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
+  ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
