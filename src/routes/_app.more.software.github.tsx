@@ -2,7 +2,7 @@
 //
 // This lens observes. It never installs, uninstalls, grants, revokes, pushes,
 // or changes repository selection. Every call it makes is a GET.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -34,6 +34,12 @@ import {
   type MintShareResult,
 } from "@/modules/software/github-share.functions";
 import { buildExportPayload, redactGithubReport } from "@/modules/software/github-redact";
+import {
+  runGithubDiagnostics,
+  type CheckFinding,
+  type CheckSeverity,
+  type DiagnosticsSummary,
+} from "@/modules/software/github-diagnostics";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -83,7 +89,11 @@ function downloadReport(
   const stamp = data.observedAt.replace(/[:.]/g, "-").replace(/Z$/, "");
   const safeFocus = data.focusAccount.replace(/[^a-z0-9_-]/gi, "-");
   const filename = `github-installation-${safeFocus}${redact ? "-redacted" : "-full"}-${stamp}.json`;
-  const body = JSON.stringify(buildExportPayload(data, redact), null, 2);
+  const body = JSON.stringify(
+    { ...buildExportPayload(data, redact), checks: runGithubDiagnostics(data) },
+    null,
+    2,
+  );
   const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -93,6 +103,110 @@ function downloadReport(
   a.remove();
   URL.revokeObjectURL(url);
   return { ok: true, filename };
+}
+
+const SEVERITY_STYLE: Record<CheckSeverity, string> = {
+  blocking: "border-red-500/30 bg-red-500/10 text-red-300",
+  attention: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  advisory: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  clear: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+};
+
+const SEVERITY_LABEL: Record<CheckSeverity, string> = {
+  blocking: "Blocking",
+  attention: "Needs attention",
+  advisory: "Advisory",
+  clear: "Nothing raised",
+};
+
+function FindingRow({ finding }: { finding: CheckFinding }) {
+  return (
+    <div className="rounded-xl border border-border/40 bg-background/30 p-3 space-y-2">
+      <div className="flex items-start gap-2">
+        <span
+          className={cn(
+            "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+            SEVERITY_STYLE[finding.severity],
+          )}
+        >
+          {SEVERITY_LABEL[finding.severity]}
+        </span>
+        <span className="text-[12px] font-medium leading-snug">{finding.title}</span>
+      </div>
+      <dl className="space-y-1 text-[11px] leading-relaxed">
+        <div>
+          <dt className="inline text-muted-foreground">Observed — </dt>
+          <dd className="inline">{finding.observed}</dd>
+        </div>
+        <div>
+          <dt className="inline text-muted-foreground">Likely means — </dt>
+          <dd className="inline">{finding.inference}</dd>
+        </div>
+        {finding.limit && (
+          <div>
+            <dt className="inline text-muted-foreground">Cannot know — </dt>
+            <dd className="inline text-muted-foreground">{finding.limit}</dd>
+          </div>
+        )}
+        {finding.remedy && (
+          <div>
+            <dt className="inline text-muted-foreground">Next step — </dt>
+            <dd className="inline">{finding.remedy}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+function DiagnosticsPanel({ summary }: { summary: DiagnosticsSummary }) {
+  return (
+    <HtcCard variant="glass" className="p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          {summary.headline === "clear" ? (
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          ) : (
+            <ShieldAlert className="h-4 w-4 text-amber-400" />
+          )}
+          <SectionHeader title="Configuration checks" />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["blocking", "attention", "advisory"] as CheckSeverity[])
+            .filter((s) => summary.counts[s] > 0)
+            .map((s) => (
+              <span
+                key={s}
+                className={cn(
+                  "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                  SEVERITY_STYLE[s],
+                )}
+              >
+                {summary.counts[s]} {SEVERITY_LABEL[s].toLowerCase()}
+              </span>
+            ))}
+          {summary.findings.length === 0 && (
+            <span
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                SEVERITY_STYLE.clear,
+              )}
+            >
+              Nothing raised
+            </span>
+          )}
+        </div>
+      </div>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">{summary.statement}</p>
+      {summary.findings.length > 0 && (
+        <div className="space-y-2">
+          {summary.findings.map((f) => (
+            <FindingRow key={f.id} finding={f} />
+          ))}
+        </div>
+      )}
+    </HtcCard>
+  );
 }
 
 function Absent({ children }: { children: string }) {
@@ -134,8 +248,12 @@ function GithubInspectorPage() {
     onError: (e) => toast.error("Could not create link", { description: (e as Error).message }),
   });
 
+  const diagnostics = useMemo(() => (data ? runGithubDiagnostics(data) : null), [data]);
+
   return (
     <div className="space-y-6 pb-6">
+      {diagnostics && <DiagnosticsPanel summary={diagnostics} />}
+
       <HtcCard variant="glass" className="p-4">
         <div className="flex items-start gap-2">
           <Eye className="h-4 w-4 mt-0.5 text-primary shrink-0" />
