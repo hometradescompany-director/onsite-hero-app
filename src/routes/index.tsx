@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Compass, LayoutGrid, Sparkles } from "lucide-react";
+import { ArrowRight, Boxes, Compass, LayoutGrid, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { SpiralCore } from "@/components/atlas/SpiralCore";
 import { atlasSelfBody } from "@/modules/auditability/contract";
@@ -69,12 +69,21 @@ function IndexPage() {
       <header className="relative z-10 safe-top">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
           <span className="text-sm font-semibold tracking-[0.28em] uppercase">Atlas</span>
-          <Link
-            to={primary.to}
-            className="rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
-          >
-            {loading ? "…" : primary.label}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/more/software"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
+            >
+              <Boxes className="h-3.5 w-3.5" />
+              Software Hub
+            </Link>
+            <Link
+              to={primary.to}
+              className="rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
+            >
+              {loading ? "…" : primary.label}
+            </Link>
+          </div>
         </div>
       </header>
 

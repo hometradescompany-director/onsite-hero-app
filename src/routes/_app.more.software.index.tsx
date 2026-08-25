@@ -4,6 +4,7 @@ import { Boxes, GitBranch, HelpCircle, Layers, Rocket, ShieldAlert } from "lucid
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Chip, HealthGrid, NextPressure } from "@/components/software/primitives";
 import { SoftwareMap } from "@/components/software/SoftwareMap";
+import { SoftwareRegistrySearch } from "@/components/software/SoftwareRegistrySearch";
 import {
   AGENTS,
   CONSTRAINTS,
@@ -35,8 +36,34 @@ export const Route = createFileRoute("/_app/more/software/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  pendingComponent: SoftwareOverviewLoading,
+  errorComponent: SoftwareOverviewError,
   component: SoftwareOverview,
 });
+
+function SoftwareOverviewLoading() {
+  return (
+    <div className="space-y-3 pb-6">
+      <HtcCard variant="glass" className="p-4">
+        <p className="text-sm font-semibold">Loading Software Hub…</p>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Preparing the registry explorer, topology and declared system views.
+        </p>
+      </HtcCard>
+    </div>
+  );
+}
+
+function SoftwareOverviewError({ error }: { error: Error }) {
+  return (
+    <HtcCard variant="glass" className="p-5 text-center">
+      <p className="text-sm font-semibold">Software Hub data could not be shown.</p>
+      <p className="mt-1 text-[12px] text-muted-foreground">
+        The route opened, but the registry projection failed while rendering: {error.message}
+      </p>
+    </HtcCard>
+  );
+}
 
 const ENTITY_CLASSES = [
   { label: "Products", n: PRODUCTS.length, to: "/more/software/products" },
@@ -75,6 +102,8 @@ function SoftwareOverview() {
         <MetricCard label="Open observations" value={openObs} icon={ShieldAlert} tone="warning" hint="Learned, not merely happened" />
         <MetricCard label="Open questions" value={QUESTIONS.length} icon={HelpCircle} tone="muted" hint="Unknown with an identity" />
       </div>
+
+      <SoftwareRegistrySearch />
 
       <section>
         <SectionHeader eyebrow="Topology first" title="Software ecosystem" action={{ to: "/more/software/map", label: "Full map" }} />
