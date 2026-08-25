@@ -248,8 +248,12 @@ function GithubInspectorPage() {
     onError: (e) => toast.error("Could not create link", { description: (e as Error).message }),
   });
 
+  const diagnostics = useMemo(() => (data ? runGithubDiagnostics(data) : null), [data]);
+
   return (
     <div className="space-y-6 pb-6">
+      {diagnostics && <DiagnosticsPanel summary={diagnostics} />}
+
       <HtcCard variant="glass" className="p-4">
         <div className="flex items-start gap-2">
           <Eye className="h-4 w-4 mt-0.5 text-primary shrink-0" />
