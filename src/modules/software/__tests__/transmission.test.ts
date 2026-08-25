@@ -69,9 +69,15 @@ describe("the influence gate", () => {
   });
 
   it("permits inference where the substrate demonstrates a route", () => {
-    const a = assessInfluence({ actorId: "agent.copilot", artifactId: "repo.onsite-hero" });
+    const a = assessInfluence({ actorId: "agent.lovable", artifactId: "repo.atlas" });
     expect(a.verdict).toBe("path-demonstrated");
     expect(a.derivedPaths.length).toBeGreaterThan(0);
+  });
+
+  it("caps a route whose substrate is only mocked", () => {
+    const a = assessInfluence({ actorId: "agent.copilot", artifactId: "repo.onsite-hero" });
+    expect(a.verdict).toBe("path-undemonstrated");
+    expect(a.admissibleCeiling).toBe("plausibly-linked");
   });
 
   it("lowers strength but never raises it", () => {
