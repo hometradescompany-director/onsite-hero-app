@@ -109,6 +109,8 @@ function GithubInspectorPage() {
   const inspect = useServerFn(inspectGithubInstallation);
   const mintShare = useServerFn(createGithubReportShare);
   const [share, setShare] = useState<{ url: string; expiresAt: string } | null>(null);
+  // Redaction is on by default: exports leave this machine, the screen does not.
+  const [redact, setRedact] = useState(true);
 
   const { data, isFetching, refetch, error } = useQuery<GithubInstallationReport>({
     queryKey: ["github-installation-inspect", focusAccount],
