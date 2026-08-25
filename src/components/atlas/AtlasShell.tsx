@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { COMPANIONS_ENABLED } from "@/modules/companions/integration";
 import { toast } from "sonner";
 
