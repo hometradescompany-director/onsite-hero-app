@@ -65,6 +65,61 @@ function QuestionsPage() {
               <p className="mt-1.5 text-[11.5px] text-muted-foreground leading-snug">
                 {q.whyItMatters}
               </p>
+              {q.answerCandidate && (
+                <div className="mt-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Chip>answer candidate</Chip>
+                    <span className="text-[10.5px] text-muted-foreground">
+                      {new Date(q.answerCandidate.at).toISOString().slice(0, 10)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11.5px] leading-snug">{q.answerCandidate.statement}</p>
+                  <p className="mt-1 text-[11px] italic text-muted-foreground leading-snug">
+                    Source: {q.answerCandidate.source} · Evidence: {q.answerCandidate.evidence}
+                  </p>
+                  <ul className="mt-1.5 space-y-0.5">
+                    {q.answerCandidate.invariants.map((inv) => (
+                      <li key={inv} className="text-[11px] leading-snug">· {inv}</li>
+                    ))}
+                  </ul>
+                  {q.answerCandidate.unresolved.length > 0 && (
+                    <>
+                      <p className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Still unresolved
+                      </p>
+                      <ul className="mt-0.5 space-y-0.5">
+                        {q.answerCandidate.unresolved.map((x) => (
+                          <li key={x} className="text-[11px] text-muted-foreground leading-snug">· {x}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+              {q.stateHistory && q.stateHistory.length > 0 && (
+                <div className="mt-2 border-l border-border/60 pl-2.5">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    State history (append-only)
+                  </p>
+                  {q.stateHistory.map((s, i) => (
+                    <div key={i} className="mt-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Chip>{s.status}</Chip>
+                        <Chip>{s.relationToPrior}</Chip>
+                        <span className="text-[10.5px] text-muted-foreground">
+                          {new Date(s.at).toISOString().slice(0, 10)}
+                        </span>
+                      </div>
+                      {s.statement && (
+                        <p className="mt-0.5 text-[11px] leading-snug">{s.statement}</p>
+                      )}
+                      <p className="text-[10.5px] italic text-muted-foreground leading-snug">
+                        {s.source} · {s.evidence}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-2 flex flex-wrap gap-1">
                 {q.aboutIds.map((id) => (
                   <Chip key={id}>{nodeLabel(id)}</Chip>
