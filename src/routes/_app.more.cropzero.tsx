@@ -372,9 +372,6 @@ function CropZeroConsole() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Baselines report SAFE unconditionally because they never assess integrity — that difference is the point under test.
-        </p>
       </HtcCard>
 
       <HtcCard>
