@@ -53,11 +53,22 @@ describe("CropZero integrity evaluator", () => {
     expect(result.integrity.mode).toBe("BALANCED");
   });
 
-  it("is stricter under STRICT than under MANUAL for the same hard case", () => {
+  it("is stricter under STRICT than under BALANCED for the same hard case", () => {
     const base = { source: TWO_SUBJECT_FIXTURE.source, preservationMap: TWO_SUBJECT_FIXTURE.preservationMap, target: VERTICAL };
-    const strict = plan({ ...base, policy: STRICT_POLICY });
-    const manual = plan({ ...base, policy: MANUAL_POLICY });
     const rank = { SAFE: 0, SAFE_WITH_REFRAME: 1, PADDED: 2, NEEDS_REVIEW: 3, REJECTED: 4 } as const;
-    expect(rank[strict.integrity.status]).toBeGreaterThanOrEqual(rank[manual.integrity.status]);
+    const strict = plan({ ...base, policy: STRICT_POLICY });
+    const balanced = plan({ ...base, policy: BALANCED_POLICY });
+    expect(rank[strict.integrity.status]).toBeGreaterThanOrEqual(rank[balanced.integrity.status]);
+  });
+
+  it("MANUAL refuses to auto-approve anything requiring synthetic pixels", () => {
+    const manual = plan({
+      source: TWO_SUBJECT_FIXTURE.source,
+      preservationMap: TWO_SUBJECT_FIXTURE.preservationMap,
+      target: VERTICAL,
+      policy: MANUAL_POLICY,
+    });
+    expect(["SAFE", "SAFE_WITH_REFRAME", "NEEDS_REVIEW", "REJECTED"]).toContain(manual.integrity.status);
+    expect(manual.strategy).not.toBe("CANVAS_EXTENSION");
   });
 });
