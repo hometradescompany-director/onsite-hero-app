@@ -15,11 +15,11 @@ describe("CropZero render compilation", () => {
   it("compiles a plan into integer pixel operations inside the source bounds", () => {
     const p = plan({ source: CENTRED_SUBJECT_FIXTURE.source, preservationMap: CENTRED_SUBJECT_FIXTURE.preservationMap, target: SQUARE });
     const ops = compileRenderOps(CENTRED_SUBJECT_FIXTURE.source, p);
-    expect(Number.isInteger(ops.output.width)).toBe(true);
-    expect(Number.isInteger(ops.output.height)).toBe(true);
+    expect(Number.isInteger(ops.canvas.width)).toBe(true);
+    expect(Number.isInteger(ops.canvas.height)).toBe(true);
     expect(ops.src.x).toBeGreaterThanOrEqual(0);
-    expect(ops.src.x + ops.src.w).toBeLessThanOrEqual(CENTRED_SUBJECT_FIXTURE.source.width);
-    expect(ops.src.y + ops.src.h).toBeLessThanOrEqual(CENTRED_SUBJECT_FIXTURE.source.height);
+    expect(ops.src.x + ops.src.width).toBeLessThanOrEqual(CENTRED_SUBJECT_FIXTURE.source.width);
+    expect(ops.src.y + ops.src.height).toBeLessThanOrEqual(CENTRED_SUBJECT_FIXTURE.source.height);
   });
 
   it("keeps destination inside the output canvas", () => {
@@ -31,8 +31,8 @@ describe("CropZero render compilation", () => {
     });
     const ops = compileRenderOps(TWO_SUBJECT_FIXTURE.source, p);
     expect(ops.dest.x).toBeGreaterThanOrEqual(0);
-    expect(ops.dest.x + ops.dest.w).toBeLessThanOrEqual(ops.output.width);
-    expect(ops.dest.y + ops.dest.h).toBeLessThanOrEqual(ops.output.height);
+    expect(ops.dest.x + ops.dest.width).toBeLessThanOrEqual(ops.canvas.width);
+    expect(ops.dest.y + ops.dest.height).toBeLessThanOrEqual(ops.canvas.height);
   });
 
   it("refuses a plan that belongs to another source", () => {
