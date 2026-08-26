@@ -77,7 +77,7 @@ export function StewardshipContinuityPanel() {
 
   // Role authority. Composing a candidate is always readable; recording an
   // episode is not. Denials are shown with the required roles and the reason.
-  const { roles, userId } = useAuth();
+  const { roles, user } = useAuth();
   const authority = view && chosen ? permitsTransition(view.currentState, chosen, roles) : null;
 
   const result = useMemo(() => {
@@ -108,7 +108,7 @@ export function StewardshipContinuityPanel() {
     setSubmitting(true);
     try {
       const boundary = createSessionTransitionBoundary({
-        actorId: userId ?? null,
+        actorId: user?.id ?? null,
         roles,
         seed: ledger,
       });
