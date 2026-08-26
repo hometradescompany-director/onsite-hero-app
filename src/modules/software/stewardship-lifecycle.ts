@@ -253,3 +253,130 @@ export const LIFECYCLE_LIMITS: string[] = [
   "A stewardship relation with no declared episode is unknown, not active.",
   "Transfer requires a named successor; relinquishment explicitly leaves responsibility unheld.",
 ];
+
+// ---------------------------------------------------------------------------
+// Episode composition (controls layer)
+//
+// Episodes are declared provenance, not user-entered rows. The UI therefore
+// never writes them silently: it *composes* a candidate episode, validates it
+// against the declared ledger, and emits the exact declaration to append to
+// STEWARDSHIP_EPISODES. Validation is the same function the ledger is checked
+// with, so an episode that would be illegal can never be produced.
+// ---------------------------------------------------------------------------
+
+/** States a relation may legally move to from its current standing. */
+export function allowedNextStates(
+  current: StewardshipState | "unknown",
+): StewardshipState[] {
+  if (current === "unknown") return ["proposed", "active"];
+  return stateDefinition(current).mayBecome;
+}
+
+export interface EpisodeDraftInput {
+  subjectId: string;
+  stewardId: string;
+  state: StewardshipState;
+  at: string;
+  source: string;
+  confidence: ProvenanceConfidence;
+  reason: string;
+  successorId?: string;
+  scope?: string;
+}
+
+export interface EpisodeDraftResult {
+  episode: StewardshipEpisode | null;
+  violations: LifecycleViolation[];
+  /** Ledger with the candidate appended, when the candidate is legal. */
+  projectedLedger: StewardshipEpisode[];
+}
+
+/** Deterministic id: `stw.<subject>.<steward>.<n>` over declared episodes. */
+export function nextEpisodeId(
+  subjectId: string,
+  stewardId: string,
+  episodes: StewardshipEpisode[] = STEWARDSHIP_EPISODES,
+): string {
+  const slug = (v: string) => v.split(".").slice(1).join("-") || v;
+  const n =
+    episodes.filter((e) => e.subjectId === subjectId && e.stewardId === stewardId).length + 1;
+  return `stw.${slug(subjectId)}.${slug(stewardId)}.${n}`;
+}
+
+/**
+ * Compose and validate a candidate episode. Returns violations instead of
+ * throwing, so the UI can explain a refusal rather than fail opaquely.
+ */
+export function draftEpisode(
+  input: EpisodeDraftInput,
+  episodes: StewardshipEpisode[] = STEWARDSHIP_EPISODES,
+): EpisodeDraftResult {
+  const violations: LifecycleViolation[] = [];
+  const id = nextEpisodeId(input.subjectId, input.stewardId, episodes);
+  const standing = currentStanding(input.subjectId, input.stewardId, episodes);
+  const prior = standing.episodes[standing.episodes.length - 1];
+
+  if (!input.reason.trim()) {
+    violations.push({ episodeId: id, problem: "A state change requires a stated reason; it is never inferred." });
+  }
+  if (!input.source.trim()) {
+    violations.push({ episodeId: id, problem: "A state change requires a provenance source." });
+  }
+  if (Number.isNaN(Date.parse(input.at))) {
+    violations.push({ episodeId: id, problem: "Timestamp must be a valid ISO datetime." });
+  }
+  if (!allowedNextStates(standing.currentState).includes(input.state)) {
+    violations.push({
+      episodeId: id,
+      problem: `Illegal transition ${standing.currentState} → ${input.state}.`,
+    });
+  }
+  if (input.state === "transferred" && input.successorId === input.stewardId) {
+    violations.push({ episodeId: id, problem: "A steward cannot transfer responsibility to themselves." });
+  }
+
+  const candidate: StewardshipEpisode = {
+    id,
+    subjectId: input.subjectId,
+    stewardId: input.stewardId,
+    state: input.state,
+    at: input.at,
+    source: input.source,
+    confidence: input.confidence,
+    reason: input.reason,
+    ...(prior ? { supersedes: prior.id } : {}),
+    ...(input.successorId ? { successorId: input.successorId } : {}),
+    ...(input.scope ? { scope: input.scope } : {}),
+  };
+
+  const projectedLedger = [...episodes, candidate];
+  const ledgerViolations = validateEpisodes(projectedLedger).filter((v) => v.episodeId === id);
+  const all = [...violations, ...ledgerViolations];
+
+  return {
+    episode: all.length ? null : candidate,
+    violations: all,
+    projectedLedger: all.length ? episodes : projectedLedger,
+  };
+}
+
+/** The exact source line to append to STEWARDSHIP_EPISODES. Append, never edit. */
+export function episodeDeclarationSource(episode: StewardshipEpisode): string {
+  const q = (v: string) => JSON.stringify(v);
+  const lines = [
+    "  {",
+    `    id: ${q(episode.id)},`,
+    `    subjectId: ${q(episode.subjectId)},`,
+    `    stewardId: ${q(episode.stewardId)},`,
+    `    state: ${q(episode.state)},`,
+    `    at: ${q(episode.at)},`,
+    `    source: ${q(episode.source)},`,
+    `    confidence: ${q(episode.confidence)},`,
+    `    reason: ${q(episode.reason)},`,
+  ];
+  if (episode.supersedes) lines.push(`    supersedes: ${q(episode.supersedes)},`);
+  if (episode.successorId) lines.push(`    successorId: ${q(episode.successorId)},`);
+  if (episode.scope) lines.push(`    scope: ${q(episode.scope)},`);
+  lines.push("  },");
+  return lines.join("\n");
+}
