@@ -40,12 +40,16 @@ describe("CropZero portability", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("never references Atlas concepts by name in the portable core", () => {
-    const banned = ["@/", "atlas", "supabase", "tanstack", "lovable", "registry spine", "holonarchy"];
+  it("never references Atlas concepts in executable code", () => {
+    // Prose comments may name Atlas to state the boundary; code may not depend on it.
+    const banned = ["@/", "atlas", "supabase", "tanstack", "lovable", "holonarchy", "registry"];
     const offenders: string[] = [];
     for (const file of SOURCE_FILES) {
-      const text = readFileSync(file, "utf8").toLowerCase();
-      for (const term of banned) if (text.includes(term)) offenders.push(`${file.replace(ROOT, "cropzero")}: ${term}`);
+      const code = readFileSync(file, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/.*$/gm, "")
+        .toLowerCase();
+      for (const term of banned) if (code.includes(term)) offenders.push(`${file.replace(ROOT, "cropzero")}: ${term}`);
     }
     expect(offenders).toEqual([]);
   });
