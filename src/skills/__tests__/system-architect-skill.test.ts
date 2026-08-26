@@ -43,11 +43,13 @@ describe("system-architect skill — frontmatter", () => {
 
 describe("system-architect skill — triggers", () => {
   const triggers: Array<[label: string, pattern: RegExp]> = [
+    ["registry changes", /registry/],
     ["module changes", /module/],
     ["table / schema changes", /table/],
-    ["feature work", /feature/],
-    ["workflow design", /workflow/],
-    ["architecture redesign", /architect/],
+    ["contract changes", /contract/],
+    ["event types", /event/],
+    ["architecture redesign", /architect|redesign/],
+    ["integration work", /integrat/],
   ];
 
   it.each(triggers)("description mentions %s", (_label, pattern) => {
@@ -56,14 +58,17 @@ describe("system-architect skill — triggers", () => {
 });
 
 describe("system-architect skill — spine invariants", () => {
-  const pillars = ["operations", "intelligence", "communication", "strategy", "steward"];
+  // The spine was generalised away from the HTC-specific pillars: Atlas's
+  // permanent layers are Identity · Events · Relationships · Evidence ·
+  // Stewardship. These are the layers the skill must keep naming.
+  const layers = ["identity", "events", "relationships", "evidence", "stewardship"];
 
-  it.each(pillars)("names the %s pillar", (pillar) => {
-    expect(body).toContain(pillar);
+  it.each(layers)("names the %s layer", (layer) => {
+    expect(body).toContain(layer);
   });
 
-  it("forbids a sixth pillar", () => {
-    expect(body).toMatch(/never a sixth pillar/);
+  it("forbids a sixth layer", () => {
+    expect(body).toMatch(/never becomes a sixth layer/);
   });
 
   it("forbids duplicate storage", () => {
@@ -81,6 +86,6 @@ describe("system-architect skill — spine invariants", () => {
   });
 
   it("keeps the extend-before-create decision order", () => {
-    expect(body).toMatch(/extend an existing module[\s\S]*generalize[\s\S]*new module/);
+    expect(body).toMatch(/extend an existing registry[\s\S]*generalise[\s\S]*new registry/);
   });
 });
