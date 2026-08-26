@@ -6,10 +6,11 @@
 // Nothing is written silently, nothing prior is edited, and an illegal
 // transition can never be produced — refusals are shown with their reason.
 import { useMemo, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Lock } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip } from "./primitives";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { nodeLabel } from "@/modules/software/registry";
 import { ONTOLOGY_ACTORS } from "@/modules/software/identity-ontology";
 import {
@@ -23,6 +24,12 @@ import {
   type StewardshipEpisode,
   type StewardshipState,
 } from "@/modules/software/stewardship-lifecycle";
+import {
+  AUTHORITY_LIMITS,
+  STEWARDSHIP_ACTION_MATRIX,
+  actionForTransition,
+  permitsTransition,
+} from "@/modules/software/stewardship-authority";
 import type { ProvenanceConfidence } from "@/modules/software/types";
 
 const STATE_TONE: Record<StewardshipState | "unknown", string> = {
