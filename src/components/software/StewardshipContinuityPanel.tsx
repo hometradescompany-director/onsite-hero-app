@@ -6,7 +6,7 @@
 // Nothing is written silently, nothing prior is edited, and an illegal
 // transition can never be produced — refusals are shown with their reason.
 import { useMemo, useState } from "react";
-import { Check, Copy, Lock } from "lucide-react";
+import { Check, Copy, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip } from "./primitives";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,13 @@ import {
   actionForTransition,
   permitsTransition,
 } from "@/modules/software/stewardship-authority";
+import {
+  createSessionTransitionBoundary,
+  requestStewardshipTransition,
+  TRANSITION_BOUNDARY_LIMITS,
+  type TransitionAuditRecord,
+} from "@/modules/software/stewardship-transition";
+import { classifyEventId } from "@/modules/software/event-identity";
 import type { ProvenanceConfidence } from "@/modules/software/types";
 
 const STATE_TONE: Record<StewardshipState | "unknown", string> = {
@@ -61,6 +68,8 @@ export function StewardshipContinuityPanel() {
   const [successorId, setSuccessorId] = useState("");
   const [scope, setScope] = useState("");
   const [copied, setCopied] = useState(false);
+  const [audits, setAudits] = useState<TransitionAuditRecord[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const view = views.find((v) => `${v.subjectId}::${v.stewardId}` === pairKey) ?? views[0];
   const options = view ? allowedNextStates(view.currentState) : [];
@@ -68,7 +77,7 @@ export function StewardshipContinuityPanel() {
 
   // Role authority. Composing a candidate is always readable; recording an
   // episode is not. Denials are shown with the required roles and the reason.
-  const { roles } = useAuth();
+  const { roles, userId } = useAuth();
   const authority = view && chosen ? permitsTransition(view.currentState, chosen, roles) : null;
 
   const result = useMemo(() => {
@@ -91,13 +100,43 @@ export function StewardshipContinuityPanel() {
 
   const declaration = result?.episode ? episodeDeclarationSource(result.episode) : "";
 
-  const record = () => {
-    if (!result?.episode) return;
-    setDrafts((d) => [...d, result.episode!]);
-    setState("");
-    setReason("");
-    setSuccessorId("");
-    setScope("");
+  // The UI never authorises. It *requests*, and the trusted boundary decides
+  // independently — resolving the actor, re-reading the ledger, re-running
+  // authority and lifecycle validation. The panel only renders the verdict.
+  const requestTransition = async () => {
+    if (!view || !chosen || submitting) return;
+    setSubmitting(true);
+    try {
+      const boundary = createSessionTransitionBoundary({
+        actorId: userId ?? null,
+        roles,
+        seed: ledger,
+      });
+      const { audit, episode } = await requestStewardshipTransition(
+        {
+          subjectId: view.subjectId,
+          stewardId: view.stewardId,
+          requestedState: chosen,
+          reason,
+          source,
+          confidence,
+          observedCurrentState: view.currentState,
+          ...(successorId ? { successorId } : {}),
+          ...(scope ? { scope } : {}),
+        },
+        boundary,
+      );
+      setAudits((a) => [audit, ...a]);
+      if (episode) {
+        setDrafts((d) => [...d, episode]);
+        setState("");
+        setReason("");
+        setSuccessorId("");
+        setScope("");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -316,10 +355,12 @@ export function StewardshipContinuityPanel() {
                         </pre>
                         <div className="flex flex-wrap gap-1.5">
                           <button
-                            onClick={record}
-                            className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary"
+                            onClick={() => void requestTransition()}
+                            disabled={submitting}
+                            className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary disabled:opacity-60"
                           >
-                            Record episode (session)
+                            <ShieldCheck className="h-3 w-3" />
+                            {submitting ? "Requesting…" : "Request transition"}
                           </button>
                           <button
                             onClick={() => {
@@ -334,9 +375,14 @@ export function StewardshipContinuityPanel() {
                           </button>
                         </div>
                         <p className="text-[10.5px] italic text-muted-foreground">
-                          Recording projects the episode for this session. Append the declaration to
-                          STEWARDSHIP_EPISODES to make it durable provenance — never edit a prior
-                          entry.
+                          Three distinct steps:{" "}
+                          <span className="text-foreground">client composition</span> (this form,
+                          advisory only) →{" "}
+                          <span className="text-foreground">trusted authorisation</span> (the
+                          boundary re-resolves the actor and revalidates) →{" "}
+                          <span className="text-amber-400">durable append</span>, which does not
+                          exist yet. Append the declaration to STEWARDSHIP_EPISODES for durable
+                          provenance — never edit a prior entry.
                         </p>
                       </div>
                     )}
