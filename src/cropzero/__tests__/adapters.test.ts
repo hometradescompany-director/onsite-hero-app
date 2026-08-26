@@ -10,13 +10,13 @@ import { PROTOCOL_VERSION } from "../protocol/version";
 describe("CropZero detector adapters", () => {
   it("assigns defensible default preservation classes by kind", () => {
     expect(DEFAULT_PRESERVATION_BY_KIND.face).toBe("MUST_PRESERVE");
-    expect(DEFAULT_PRESERVATION_BY_KIND.text).toBe("SHOULD_PRESERVE");
+    expect(DEFAULT_PRESERVATION_BY_KIND.text).toBe("MUST_PRESERVE");
   });
 
   it("builds a preservation map from detector proposals", async () => {
     const source = makeSource("czs_det", 2000, 1000);
     const detector = new HeuristicGeometryDetector();
-    const result = await detector.detect({ source });
+    const result = await detector.detect({ descriptor: source });
     expect(result.detectorId).toBe(HEURISTIC_DETECTOR_ID);
     const map = buildPreservationMap(source, [result]);
     expect(map.protocolVersion).toBe(PROTOCOL_VERSION);
