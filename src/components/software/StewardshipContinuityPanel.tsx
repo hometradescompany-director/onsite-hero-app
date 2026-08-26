@@ -66,6 +66,11 @@ export function StewardshipContinuityPanel() {
   const options = view ? allowedNextStates(view.currentState) : [];
   const chosen = state && options.includes(state) ? state : "";
 
+  // Role authority. Composing a candidate is always readable; recording an
+  // episode is not. Denials are shown with the required roles and the reason.
+  const { roles } = useAuth();
+  const authority = view && chosen ? permitsTransition(view.currentState, chosen, roles) : null;
+
   const result = useMemo(() => {
     if (!view || !chosen) return null;
     return draftEpisode(
@@ -182,20 +187,26 @@ export function StewardshipContinuityPanel() {
             ) : (
               <>
                 <div className="flex flex-wrap gap-1.5">
-                  {options.map((o) => (
-                    <button
-                      key={o}
-                      onClick={() => setState(o)}
-                      className={cn(
-                        "rounded-lg border px-2.5 py-1.5 text-[10.5px] font-semibold transition",
-                        chosen === o
-                          ? STATE_TONE[o]
-                          : "border-border/60 text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {stateDefinition(o).label}
-                    </button>
-                  ))}
+                  {options.map((o) => {
+                    const may = permitsTransition(view.currentState, o, roles).allowed;
+                    return (
+                      <button
+                        key={o}
+                        onClick={() => setState(o)}
+                        title={may ? undefined : `Requires a higher role · ${actionForTransition(view.currentState, o)}`}
+                        className={cn(
+                          "flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10.5px] font-semibold transition",
+                          chosen === o
+                            ? STATE_TONE[o]
+                            : "border-border/60 text-muted-foreground hover:text-foreground",
+                          !may && "opacity-60",
+                        )}
+                      >
+                        {!may && <Lock className="h-2.5 w-2.5" />}
+                        {stateDefinition(o).label}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {chosen && (
@@ -284,7 +295,21 @@ export function StewardshipContinuityPanel() {
                       </ul>
                     )}
 
-                    {declaration && (
+                    {authority && !authority.allowed && (
+                      <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-2.5">
+                        <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-rose-400">
+                          <Lock className="h-3 w-3" /> Not authorised
+                        </p>
+                        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                          {authority.reason}
+                        </p>
+                        <p className="mt-1 text-[10.5px] font-mono text-muted-foreground">
+                          {authority.action} · requires {authority.requires.join(", ") || "an unrecorded role"}
+                        </p>
+                      </div>
+                    )}
+
+                    {declaration && authority?.allowed && (
                       <div className="space-y-2">
                         <pre className="overflow-x-auto rounded-lg border border-border/60 bg-background/60 p-2 text-[10.5px] leading-snug">
                           {declaration}
@@ -321,6 +346,39 @@ export function StewardshipContinuityPanel() {
             )}
           </div>
         )}
+
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Who may record what
+          </p>
+          <ul className="mt-1 space-y-1">
+            {STEWARDSHIP_ACTION_MATRIX.map((p) => {
+              const held = roles.some((r) => (p.roles as readonly string[]).includes(r));
+              return (
+                <li key={p.action} className="text-[11px] leading-snug">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {held ? (
+                      <Check className="h-3 w-3 text-emerald-400" />
+                    ) : (
+                      <Lock className="h-3 w-3 text-muted-foreground" />
+                    )}
+                    <span className="font-medium">{p.label}</span>
+                    <Chip>{p.consequence}</Chip>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      {p.roles.join(" · ")}
+                    </span>
+                  </span>
+                  <span className="block italic text-muted-foreground">{p.rationale}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="mt-2 space-y-0.5">
+            {AUTHORITY_LIMITS.map((l) => (
+              <li key={l} className="text-[10.5px] text-muted-foreground leading-snug">· {l}</li>
+            ))}
+          </ul>
+        </div>
 
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
