@@ -59,3 +59,19 @@ When the Expedition Control generalisation test runs, compare against this check
 4. Known vs inferred — whether the test relies on facts this checkpoint marks as unestablished.
 
 Nothing in this checkpoint authorises Expedition Control or Skin OS work.
+
+## Supplement 2026-08-26 (S1) — Connector-verified platform observation
+
+**Standing:** Appended supplement; the "Known vs inferred at this checkpoint" section above is preserved unchanged as a true statement about what was observable from the working tree at checkpoint time.
+
+**Now directly observed at the platform boundary** (authenticated Lovable connector, 2026-08-26), which moves the following out of "not-yet-established" *at the platform boundary only*:
+
+- Visibility: `private`
+- Publish state: `is_published: false`
+- Platform project status: `completed`; nested project state `ready`
+- Platform internal project name: `onsite-hero-app`
+- Pre-provenance-update `latest_commit_sha` observed from project metadata: `7d08bfdef83c11e7ea8c10ef4ed2e16b3cb68c13` — **consistent with this checkpoint's source boundary.**
+
+**Documentation-transition evidence:** the provenance reconciliation itself is identified by message `umsg_01m0yya268era9qc5rmzv4y2bn`, edit `edt-7db970f7-8841-4a3b-b6c6-0b6378671c9c`, and resulting provenance-docs commit `b8c7f74878187d685aa0ece9aed4b469f5bbbb8c`. These prove the documentation change occurred, not any historical origin.
+
+**Source boundary unchanged:** the Expedition Control baseline remains commit `7d08bfdef83c11e7ea8c10ef4ed2e16b3cb68c13`. The later provenance-only commit(s), including `b8c7f74`, are documentation *about* that frozen boundary and are not part of the capabilities under test. Any future comparison must diff capabilities from `7d08bfde`, not from the provenance-docs commits.
