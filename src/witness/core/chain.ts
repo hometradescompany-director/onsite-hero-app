@@ -78,7 +78,7 @@ export async function verifyChain(
         message: `Not device-attributed: ${entry.signature.reason}`,
       });
     } else {
-      const device = deviceMap.get(entry.signature.value ? entry.signature.deviceId : entry.deviceId);
+      const device = deviceMap.get(entry.signature.value.deviceId || entry.deviceId);
       if (!device) {
         findings.push({ ...at, code: "UNKNOWN_DEVICE", message: `No public key known for device ${entry.deviceId}.` });
       } else {
