@@ -11,7 +11,9 @@ export const Route = createFileRoute("/_app")({
 
 // Subtrees that read only declared, static registry state (no live rows) and
 // are therefore readable without a staff session.
-const OPEN_SUBTREES = ["/more/software"];
+// CropZero qualifies: it reads no rows at all — every value is computed
+// deterministically in the browser from the portable package.
+const OPEN_SUBTREES = ["/more/software", "/more/cropzero"];
 
 function StaffArea() {
   const nav = useNavigate();
