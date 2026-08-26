@@ -1,7 +1,7 @@
 // Atlas Home — the authenticated inside of Atlas.
 //
-// This is where Enter Atlas lands. It is domain-neutral: no deposits, no
-// invoices, no quote/job/customer actions. It represents Atlas itself and
+// This is where Enter Atlas lands. It is domain-neutral: it carries no
+// hub-local financial or work-item furniture. It represents Atlas itself and
 // offers two views over the same model.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
