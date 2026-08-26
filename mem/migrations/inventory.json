@@ -2697,6 +2697,296 @@
       ],
       "absence_kind": "none",
       "open_debt": false
+    },
+    {
+      "id": "MIG-0064",
+      "path": "supabase/migrations/20260825061917_5ea512b0-3737-4cc1-b0fd-fa4a292e97e3.sql",
+      "git_blob_sha": "832ac398a88bf2218866e91087818f5bcba18753",
+      "timestamp": "2026-08-25T06:19:17Z",
+      "purpose": "create tables: github_report_shares; alter tables: github_report_shares; indexes: github_report_shares_expires_idx",
+      "objects": {
+        "create_tables": [
+          "github_report_shares"
+        ],
+        "alter_tables": [
+          "github_report_shares"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "github_report_shares_expires_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825061917_5ea512b0-3737-4cc1-b0fd-fa4a292e97e3.sql",
+        "Git blob: 832ac398a88bf2218866e91087818f5bcba18753",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0065",
+      "path": "supabase/migrations/20260825063129_55d35c04-56ff-4ccc-8503-33b77ff01f3f.sql",
+      "git_blob_sha": "b152b4896ff12aba82cbac8d89a40f0a8ffaf1fa",
+      "timestamp": "2026-08-25T06:31:29Z",
+      "purpose": "create tables: github_watch_schedules, github_watch_observations, github_watch_alerts; alter tables: github_watch_schedules, github_watch_observations, github_watch_alerts; indexes: github_watch_observations_schedule_idx, github_watch_alerts_schedule_idx",
+      "objects": {
+        "create_tables": [
+          "github_watch_schedules",
+          "github_watch_observations",
+          "github_watch_alerts"
+        ],
+        "alter_tables": [
+          "github_watch_schedules",
+          "github_watch_observations",
+          "github_watch_alerts"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "github_watch_observations_schedule_idx",
+          "github_watch_alerts_schedule_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825063129_55d35c04-56ff-4ccc-8503-33b77ff01f3f.sql",
+        "Git blob: b152b4896ff12aba82cbac8d89a40f0a8ffaf1fa",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0066",
+      "path": "supabase/migrations/20260825124534_724db7b2-f0f0-4dfe-9ece-f2f15320d6a0.sql",
+      "git_blob_sha": "2a764a06a1655ed44219a8577c9a95dbc0ebd011",
+      "timestamp": "2026-08-25T12:45:34Z",
+      "purpose": "no schema objects declared",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825124534_724db7b2-f0f0-4dfe-9ece-f2f15320d6a0.sql",
+        "Git blob: 2a764a06a1655ed44219a8577c9a95dbc0ebd011",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0067",
+      "path": "supabase/migrations/20260825124657_2a52e339-cefd-47f0-9187-bdc386713a18.sql",
+      "git_blob_sha": "2b2f6b8ddb1a2f5635f59581ee8cdd4a9109a80c",
+      "timestamp": "2026-08-25T12:46:57Z",
+      "purpose": "create tables: researcher_invitations, researcher_annotations; alter tables: researcher_invitations, researcher_annotations; functions: is_researcher, research_event_feed, research_relationship_feed; policies: admins read researcher invitations, annotations own read, annotations own insert, annotations admin review; indexes: researcher_invitations_email_idx",
+      "objects": {
+        "create_tables": [
+          "researcher_invitations",
+          "researcher_annotations"
+        ],
+        "alter_tables": [
+          "researcher_invitations",
+          "researcher_annotations"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "is_researcher",
+          "research_event_feed",
+          "research_relationship_feed"
+        ],
+        "policies": [
+          "admins read researcher invitations",
+          "annotations own read",
+          "annotations own insert",
+          "annotations admin review"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "researcher_invitations_email_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825124657_2a52e339-cefd-47f0-9187-bdc386713a18.sql",
+        "Git blob: 2b2f6b8ddb1a2f5635f59581ee8cdd4a9109a80c",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0068",
+      "path": "supabase/migrations/20260825135335_b46e0af7-6eff-4d10-bd17-25d96b35c31c.sql",
+      "git_blob_sha": "7f944a724eb6cfad8a014fc9aa7d0d65f6f18a8a",
+      "timestamp": "2026-08-25T13:53:35Z",
+      "purpose": "create tables: diamond_targets, diamond_attestations, diamond_runs, diamond_probe_results, diamond_findings, diamond_remediation_tasks, diamond_refusals, diamond_control; alter tables: diamond_targets, diamond_attestations, diamond_runs, diamond_probe_results, diamond_findings, diamond_remediation_tasks, diamond_refusals, diamond_control; policies: diamond targets staff read, diamond attestations staff read, diamond runs staff read, diamond results staff read, diamond findings staff read, diamond tasks staff read, diamond refusals staff read, diamond control staff read; indexes: diamond_attestations_target_idx, diamond_runs_target_idx, diamond_probe_results_run_idx, diamond_findings_target_idx, diamond_refusals_created_idx",
+      "objects": {
+        "create_tables": [
+          "diamond_targets",
+          "diamond_attestations",
+          "diamond_runs",
+          "diamond_probe_results",
+          "diamond_findings",
+          "diamond_remediation_tasks",
+          "diamond_refusals",
+          "diamond_control"
+        ],
+        "alter_tables": [
+          "diamond_targets",
+          "diamond_attestations",
+          "diamond_runs",
+          "diamond_probe_results",
+          "diamond_findings",
+          "diamond_remediation_tasks",
+          "diamond_refusals",
+          "diamond_control"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "diamond targets staff read",
+          "diamond attestations staff read",
+          "diamond runs staff read",
+          "diamond results staff read",
+          "diamond findings staff read",
+          "diamond tasks staff read",
+          "diamond refusals staff read",
+          "diamond control staff read"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "diamond_attestations_target_idx",
+          "diamond_runs_target_idx",
+          "diamond_probe_results_run_idx",
+          "diamond_findings_target_idx",
+          "diamond_refusals_created_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825135335_b46e0af7-6eff-4d10-bd17-25d96b35c31c.sql",
+        "Git blob: 7f944a724eb6cfad8a014fc9aa7d0d65f6f18a8a",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0069",
+      "path": "supabase/migrations/20260825143814_3970d2d4-aaba-4890-8b32-c0570fd61748.sql",
+      "git_blob_sha": "885b3860dbb7abc6c285ef618ac0146ce3ac98fc",
+      "timestamp": "2026-08-25T14:38:14Z",
+      "purpose": "create tables: diamond_tier_approvals; alter tables: diamond_tier_approvals; policies: staff can read diamond tier approvals; triggers: update_diamond_tier_approvals_updated_at; indexes: diamond_tier_approvals_target_idx",
+      "objects": {
+        "create_tables": [
+          "diamond_tier_approvals"
+        ],
+        "alter_tables": [
+          "diamond_tier_approvals"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff can read diamond tier approvals"
+        ],
+        "triggers": [
+          "update_diamond_tier_approvals_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "diamond_tier_approvals_target_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825143814_3970d2d4-aaba-4890-8b32-c0570fd61748.sql",
+        "Git blob: 885b3860dbb7abc6c285ef618ac0146ce3ac98fc",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0070",
+      "path": "supabase/migrations/20260825151644_d54d79f8-f5b9-42ea-8575-93033619ba06.sql",
+      "git_blob_sha": "d45116aee20fd49871024f922cbccbb77f5f4900",
+      "timestamp": "2026-08-25T15:16:44Z",
+      "purpose": "create tables: diamond_notification_channels, diamond_notification_deliveries; alter tables: diamond_runs, diamond_notification_channels, diamond_notification_deliveries, diamond_probe_results, diamond_findings, diamond_refusals; policies: staff can read diamond notification channels, staff can read diamond notification deliveries; triggers: diamond_notification_channels_updated_at; indexes: diamond_notification_deliveries_channel_idx",
+      "objects": {
+        "create_tables": [
+          "diamond_notification_channels",
+          "diamond_notification_deliveries"
+        ],
+        "alter_tables": [
+          "diamond_runs",
+          "diamond_notification_channels",
+          "diamond_notification_deliveries",
+          "diamond_probe_results",
+          "diamond_findings",
+          "diamond_refusals"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "staff can read diamond notification channels",
+          "staff can read diamond notification deliveries"
+        ],
+        "triggers": [
+          "diamond_notification_channels_updated_at"
+        ],
+        "types": [],
+        "indexes": [
+          "diamond_notification_deliveries_channel_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260825151644_d54d79f8-f5b9-42ea-8575-93033619ba06.sql",
+        "Git blob: d45116aee20fd49871024f922cbccbb77f5f4900",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
     }
   ]
 }
