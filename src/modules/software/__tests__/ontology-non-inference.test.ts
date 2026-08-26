@@ -15,9 +15,20 @@ import {
   ONTOLOGY_WITHHELD,
 } from "../identity-ontology";
 import { RELATIONS } from "../registry";
-import { CHANNELS, findTransmissionRoutes } from "../transmission";
+import {
+  CHANNELS,
+  assessInfluence,
+  classifyRelationKind,
+  findTransmissionRoutes,
+  unclassifiedRelationKinds,
+} from "../transmission";
 import { AUDITED_RELATION_KINDS, auditTimeline } from "../ontology-audit";
-import type { RelationKind } from "../types";
+import { STEWARDSHIP_ACTION_MATRIX } from "../stewardship-authority";
+import {
+  createSessionTransitionBoundary,
+  requestStewardshipTransition,
+} from "../stewardship-transition";
+import { RELATION_KINDS, type RelationKind } from "../types";
 
 const PROVENANCE_KINDS: RelationKind[] = ["founded-by", "parent-provenance"];
 const RESPONSIBILITY_KINDS: RelationKind[] = ["stewarded-by"];
