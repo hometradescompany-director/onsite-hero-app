@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SectionHeader, HtcCard } from "@/components/htc";
 import { Chip } from "@/components/software/primitives";
 import { SoftwareMap } from "@/components/software/SoftwareMap";
+import { StewardshipContinuityPanel } from "@/components/software/StewardshipContinuityPanel";
 import { RELATIONS, nodeLabel } from "@/modules/software/registry";
 import {
   ONTOLOGY_INVARIANTS,
@@ -88,6 +89,8 @@ function SoftwareMapPage() {
           </div>
         </HtcCard>
       </section>
+
+      <StewardshipContinuityPanel />
 
       <section>
         <SectionHeader eyebrow="Declared edges" title="Relationship register" />
