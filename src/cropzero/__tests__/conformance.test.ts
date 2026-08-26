@@ -13,17 +13,25 @@ describe("CropZero conformance suite", () => {
     });
   }
 
-  it("detects a non-conforming implementation", () => {
+  it("detects a non-conforming implementation that centre-crops and claims safety", () => {
     const cheating = {
       name: "always-center-crop",
       plan: (input: Parameters<typeof plan>[0]) => {
         const honest = plan(input);
-        // Claims safety unconditionally — exactly what the suite must catch.
-        return { ...honest, integrity: { ...honest.integrity, status: "SAFE" as const, reasons: [] } };
+        const outcome = runBaseline("CENTER_CROP", input.source, input.preservationMap, input.target);
+        // Ignores the preservation map, then reports SAFE with no reasons.
+        return {
+          ...honest,
+          strategy: "SAFE_CROP" as const,
+          sourceRect: outcome.sourceRect,
+          integrity: { ...honest.integrity, status: "SAFE" as const, score: 1, reasons: [] },
+        };
       },
     };
     const reports = CONFORMANCE_FIXTURES.map(({ fixture }) => runConformanceSuite(cheating, fixture));
     expect(reports.some((r) => !r.passed)).toBe(true);
+    const failedIds = reports.flatMap((r) => r.checks.filter((c) => !c.passed).map((c) => c.id));
+    expect(failedIds).toContain("protected-regions-not-silently-discarded");
   });
 
   it("covers the required invariant families", () => {
