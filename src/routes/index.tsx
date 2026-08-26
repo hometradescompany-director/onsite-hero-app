@@ -52,7 +52,7 @@ function IndexPage() {
   const primary = !user
     ? { to: "/login" as const, label: "Sign in to Atlas" }
     : isStaff
-      ? { to: "/atlas/hub" as const, label: "Enter Atlas" }
+      ? { to: "/atlas" as const, label: "Enter Atlas" }
       : isCustomer
         ? { to: "/portal" as const, label: "Open your portal" }
         : { to: "/login" as const, label: "Sign in" };

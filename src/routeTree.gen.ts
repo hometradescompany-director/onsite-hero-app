@@ -22,6 +22,7 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as AtlasIndexRouteImport } from './routes/atlas.index'
 import { Route as AtlasCompanionsRouteImport } from './routes/atlas.companions'
 import { Route as AtlasHubRouteImport } from './routes/atlas.hub'
 import { Route as AtlasMapRouteImport } from './routes/atlas.map'
@@ -216,6 +217,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AtlasIndexRoute = AtlasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AtlasRoute,
 } as any)
 const AtlasCompanionsRoute = AtlasCompanionsRouteImport.update({
   id: '/companions',
@@ -903,6 +909,7 @@ export interface FileRoutesByFullPath {
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
+  '/atlas/': typeof AtlasIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -1030,7 +1037,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/atlas': typeof AtlasRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -1045,6 +1051,7 @@ export interface FileRoutesByTo {
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
+  '/atlas': typeof AtlasIndexRoute
   '/portal': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -1186,6 +1193,7 @@ export interface FileRoutesById {
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
+  '/atlas/': typeof AtlasIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -1330,6 +1338,7 @@ export interface FileRouteTypes {
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
+    | '/atlas/'
     | '/portal/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -1457,7 +1466,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/atlas'
     | '/forgot-password'
     | '/login'
     | '/mcp'
@@ -1472,6 +1480,7 @@ export interface FileRouteTypes {
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
+    | '/atlas'
     | '/portal'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -1612,6 +1621,7 @@ export interface FileRouteTypes {
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
+    | '/atlas/'
     | '/portal/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -1868,6 +1878,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/atlas/': {
+      id: '/atlas/'
+      path: '/'
+      fullPath: '/atlas/'
+      preLoaderRoute: typeof AtlasIndexRouteImport
+      parentRoute: typeof AtlasRoute
     }
     '/atlas/companions': {
       id: '/atlas/companions'
@@ -3000,12 +3017,14 @@ interface AtlasRouteChildren {
   AtlasCompanionsRoute: typeof AtlasCompanionsRoute
   AtlasHubRoute: typeof AtlasHubRoute
   AtlasMapRoute: typeof AtlasMapRoute
+  AtlasIndexRoute: typeof AtlasIndexRoute
 }
 
 const AtlasRouteChildren: AtlasRouteChildren = {
   AtlasCompanionsRoute: AtlasCompanionsRoute,
   AtlasHubRoute: AtlasHubRoute,
   AtlasMapRoute: AtlasMapRoute,
+  AtlasIndexRoute: AtlasIndexRoute,
 }
 
 const AtlasRouteWithChildren = AtlasRoute._addFileChildren(AtlasRouteChildren)

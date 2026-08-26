@@ -1,0 +1,216 @@
+// Atlas Home — two views over ONE model.
+//
+// The view switch changes representation only. Both views read the same
+// AtlasHomeModel object identities and the same standing values; neither
+// derives, filters or upgrades truth the other does not have.
+import { Link } from "@tanstack/react-router";
+import { AlertTriangle, CircleDashed, Hammer, Layers, Boxes, Compass } from "lucide-react";
+import {
+  STANDING_LABEL,
+  operationalSignals,
+  spatialRings,
+  type AtlasHomeModel,
+  type AtlasHomeObject,
+  type AtlasStanding,
+  type SignalTone,
+} from "@/atlas/home/model";
+import { cn } from "@/lib/utils";
+
+const STANDING_CLASS: Record<AtlasStanding, string> = {
+  "live-registered": "text-success border-success/30 bg-success/10",
+  "projected-or-derived": "text-info border-info/30 bg-info/10",
+  "known-not-registered": "text-warning border-warning/30 bg-warning/10",
+  unknown: "text-muted-foreground border-border/60 bg-muted/40",
+};
+
+const TONE_CLASS: Record<SignalTone, string> = {
+  attention: "text-warning border-warning/30 bg-warning/10",
+  unresolved: "text-muted-foreground border-border/60 bg-muted/40",
+  building: "text-info border-info/30 bg-info/10",
+  steady: "text-success border-success/30 bg-success/10",
+};
+
+export function StandingBadge({ standing }: { standing: AtlasStanding }) {
+  return (
+    <span
+      className={cn(
+        "text-[8.5px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded border font-semibold",
+        STANDING_CLASS[standing],
+      )}
+    >
+      {STANDING_LABEL[standing]}
+    </span>
+  );
+}
+
+function ObjectCard({ obj }: { obj: AtlasHomeObject }) {
+  const body = (
+    <div
+      className={cn(
+        "h-full rounded-2xl border border-border/60 glass p-3 transition",
+        obj.to && "hover:border-primary/40 hover:bg-primary/5",
+      )}
+      data-atlas-object={obj.id}
+      data-standing={obj.standing}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[13px] font-semibold tracking-tight truncate">{obj.label}</p>
+        <StandingBadge standing={obj.standing} />
+      </div>
+      <p className="text-[11px] text-muted-foreground leading-snug mt-1">{obj.blurb}</p>
+      <p className="text-[9.5px] text-muted-foreground/70 mt-2 truncate">{obj.source}</p>
+      {obj.absence && (
+        <p className="text-[9.5px] text-warning/80 mt-0.5">absence: {obj.absence}</p>
+      )}
+      {!obj.to && (
+        <p className="text-[9.5px] text-muted-foreground/70 mt-0.5">No reachable surface in this build.</p>
+      )}
+    </div>
+  );
+  return obj.to ? (
+    <Link to={obj.to} className="block h-full">
+      {body}
+    </Link>
+  ) : (
+    body
+  );
+}
+
+function Ring({
+  title,
+  hint,
+  icon: Icon,
+  objects,
+}: {
+  title: string;
+  hint: string;
+  icon: typeof Layers;
+  objects: AtlasHomeObject[];
+}) {
+  if (objects.length === 0) return null;
+  return (
+    <section className="space-y-2">
+      <header className="flex items-center gap-2">
+        <span className="grid place-items-center h-7 w-7 rounded-lg glass text-primary">
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+        <div>
+          <h2 className="text-[12px] font-semibold tracking-tight">{title}</h2>
+          <p className="text-[10px] text-muted-foreground">{hint}</p>
+        </div>
+      </header>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {objects.map((o) => (
+          <ObjectCard key={o.id} obj={o} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
+  const { hubs, domains, buildings } = spatialRings(model);
+  return (
+    <div className="space-y-5" data-atlas-view="spatial">
+      <Ring
+        title="Hubs"
+        hint="Deliberate descents. Atlas looks into a hub; it does not become one."
+        icon={Hammer}
+        objects={hubs}
+      />
+      <Ring
+        title="Domains"
+        hint="Declared console domains and the registries beneath them."
+        icon={Layers}
+        objects={domains}
+      />
+      <Ring
+        title="Buildings"
+        hint="Products and systems standing inside Atlas, registered or otherwise."
+        icon={Boxes}
+        objects={buildings}
+      />
+    </div>
+  );
+}
+
+export function AtlasOperationalView({ model }: { model: AtlasHomeModel }) {
+  const signals = operationalSignals(model);
+  const byId = new Map(model.objects.map((o) => [o.id, o]));
+
+  return (
+    <div className="space-y-3" data-atlas-view="operational">
+      <p className="text-[10.5px] text-muted-foreground">
+        Flattened cross-Atlas state. Every line below is read from a declared source; nothing is
+        measured, sampled or estimated in this pass.
+      </p>
+      {signals.length === 0 && (
+        <p className="text-[12px] text-muted-foreground">No declared signals in the current state.</p>
+      )}
+      <ul className="space-y-2">
+        {signals.map((s) => {
+          const obj = byId.get(s.objectId);
+          return (
+            <li
+              key={s.id}
+              className="rounded-2xl border border-border/60 glass p-3"
+              data-atlas-object={s.objectId}
+              data-tone={s.tone}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[12.5px] font-semibold tracking-tight">{s.label}</p>
+                <span
+                  className={cn(
+                    "text-[8.5px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded border font-semibold shrink-0",
+                    TONE_CLASS[s.tone],
+                  )}
+                >
+                  {s.tone}
+                </span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-snug mt-1">{s.detail}</p>
+              <p className="text-[9.5px] text-muted-foreground/70 mt-1.5">basis: {s.basis}</p>
+              {obj?.to && (
+                <Link
+                  to={obj.to}
+                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5"
+                >
+                  <Compass className="h-3 w-3" /> Open {obj.label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function AtlasHomeLegend({ model }: { model: AtlasHomeModel }) {
+  const counts = model.objects.reduce<Record<string, number>>((acc, o) => {
+    acc[o.standing] = (acc[o.standing] ?? 0) + 1;
+    return acc;
+  }, {});
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {(Object.keys(STANDING_LABEL) as AtlasStanding[]).map((s) =>
+        counts[s] ? (
+          <span key={s} className="flex items-center gap-1">
+            <StandingBadge standing={s} />
+            <span className="text-[10px] text-muted-foreground">{counts[s]}</span>
+          </span>
+        ) : null,
+      )}
+      {model.signals.some((s) => s.tone === "unresolved") && (
+        <span className="flex items-center gap-1 text-[10px] text-muted-foreground ml-1">
+          <AlertTriangle className="h-3 w-3 text-warning" /> unresolved present
+        </span>
+      )}
+      {model.objects.some((o) => !o.to) && (
+        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+          <CircleDashed className="h-3 w-3" /> some objects have no surface
+        </span>
+      )}
+    </div>
+  );
+}

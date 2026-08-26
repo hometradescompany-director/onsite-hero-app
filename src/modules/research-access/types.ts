@@ -36,7 +36,7 @@ export const RESEARCHER_SUBTREES: string[] = [
 ];
 
 /** Atlas subtrees a researcher may open (spatial / system views). */
-export const RESEARCHER_ATLAS_SUBTREES: string[] = ["/atlas/map", "/atlas/hub"];
+export const RESEARCHER_ATLAS_SUBTREES: string[] = ["/atlas", "/atlas/map", "/atlas/hub"];
 
 export function isResearcherPath(path: string, atlas = false): boolean {
   const list = atlas ? RESEARCHER_ATLAS_SUBTREES : RESEARCHER_SUBTREES;

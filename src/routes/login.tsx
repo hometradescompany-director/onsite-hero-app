@@ -54,7 +54,7 @@ function LoginPage() {
         window.location.href = next;
         return;
       }
-      nav({ to: isStaff ? "/dashboard" : "/portal" });
+      nav({ to: isStaff ? "/atlas" : "/portal" });
     }
   }, [user, isStaff, loading, nav, next]);
 
