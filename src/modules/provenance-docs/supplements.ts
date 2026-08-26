@@ -55,7 +55,7 @@ export interface DocSupplement {
 }
 
 /** Frozen source boundary. Capability comparisons diff from here, never from the docs commits. */
-export const CAPABILITY_BASELINE_SHA = "7d08bfdefx".replace("x", "83c11e7ea8c10ef4ed2e16b3cb68c13");
+export const CAPABILITY_BASELINE_SHA = "7d08bfdef83c11e7ea8c10ef4ed2e16b3cb68c13";
 
 /** Documentation-only commit. Must never be treated as a capability baseline. */
 export const PROVENANCE_DOCS_COMMIT_SHA = "b8c7f74878187d685aa0ece9aed4b469f5bbbb8c";
