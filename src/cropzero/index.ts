@@ -19,10 +19,11 @@ export { cropZero as default } from "./sdk";
 export { CanvasRenderer, CANVAS_RENDERER_IDENTITY } from "./render/canvas-renderer";
 export { compileRenderOps } from "./render/ops";
 export type { RenderOps, PixelRect } from "./render/ops";
-export type { Renderer } from "./render/renderer";
-export { decodeImageSource } from "./render/decode";
+export type { Renderer, RenderSource, RenderOptions, RenderedImage } from "./render/renderer";
+export { decodeImageSource, describeFile, sniffMimeType } from "./render/decode";
+export type { DecodedSource } from "./render/decode";
 
-export { HeuristicDetector } from "./adapters/detectors/heuristic-detector";
+export { HeuristicGeometryDetector, HEURISTIC_DETECTOR_ID } from "./adapters/detectors/heuristic-detector";
 export type { Detector, DetectionResult, DetectionProposal } from "./adapters/detector";
 export { GENERIC_FRAMES, EXAMPLE_PLATFORM_PRESETS, customAspectFrame, explicitSizeFrame, presetFrames } from "./adapters/presets/generic-frames";
 export { planForExamplePlatform } from "./adapters/example-platform";
