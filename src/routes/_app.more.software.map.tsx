@@ -90,6 +90,8 @@ function SoftwareMapPage() {
         </HtcCard>
       </section>
 
+      <StewardshipContinuityPanel />
+
       <section>
         <SectionHeader eyebrow="Declared edges" title="Relationship register" />
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
