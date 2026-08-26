@@ -39,6 +39,7 @@ import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
+import { Route as AppMoreCropzeroRouteImport } from './routes/_app.more.cropzero'
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreDiamondRouteImport } from './routes/_app.more.diamond'
@@ -299,6 +300,11 @@ const AppMoreCosmosRoute = AppMoreCosmosRouteImport.update({
 const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
   id: '/more/cost-review',
   path: '/more/cost-review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCropzeroRoute = AppMoreCropzeroRouteImport.update({
+  id: '/more/cropzero',
+  path: '/more/cropzero',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreDeviceEventsRoute = AppMoreDeviceEventsRouteImport.update({
@@ -901,6 +907,7 @@ export interface FileRoutesByFullPath {
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/diamond': typeof AppMoreDiamondRouteWithChildren
@@ -1041,6 +1048,7 @@ export interface FileRoutesByTo {
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
@@ -1180,6 +1188,7 @@ export interface FileRoutesById {
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
+  '/_app/more/cropzero': typeof AppMoreCropzeroRoute
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/diamond': typeof AppMoreDiamondRouteWithChildren
@@ -1322,6 +1331,7 @@ export interface FileRouteTypes {
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
+    | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
     | '/more/diamond'
@@ -1462,6 +1472,7 @@ export interface FileRouteTypes {
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
+    | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
     | '/more/epistemic-maturity'
@@ -1600,6 +1611,7 @@ export interface FileRouteTypes {
     | '/_app/more/communications'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
+    | '/_app/more/cropzero'
     | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/diamond'
@@ -1962,6 +1974,13 @@ declare module '@tanstack/react-router' {
       path: '/more/cost-review'
       fullPath: '/more/cost-review'
       preLoaderRoute: typeof AppMoreCostReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/cropzero': {
+      id: '/_app/more/cropzero'
+      path: '/more/cropzero'
+      fullPath: '/more/cropzero'
+      preLoaderRoute: typeof AppMoreCropzeroRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/device-events': {
@@ -2825,6 +2844,7 @@ interface AppRouteChildren {
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
+  AppMoreCropzeroRoute: typeof AppMoreCropzeroRoute
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreDiamondRoute: typeof AppMoreDiamondRouteWithChildren
@@ -2893,6 +2913,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
+  AppMoreCropzeroRoute: AppMoreCropzeroRoute,
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreDiamondRoute: AppMoreDiamondRouteWithChildren,

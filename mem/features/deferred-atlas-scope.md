@@ -41,3 +41,13 @@ Atlas and Home Flow remain separate repositories. They are not merged. Atlas pro
 - 2026-08-26: Diamond is observed as an implemented module in source. Recorded, with evidence, in
   [Pre-Test Checkpoint — Before Expedition Control Generalisation](mem://changes/CHECKPOINT-2026-08-26-PRE-EXPEDITION-CONTROL).
   The date Diamond left deferred status is `unobserved · not_locatable`; nothing above is retroactively corrected.
+
+### 2026-08-26 — CropZero implemented as a bounded, extractable subsystem
+
+- **Change:** CropZero (Semantic Reframing Protocol + Reference Engine) exists at `src/cropzero/` with protocol, core, render, adapters, conformance and benchmark layers, plus a consumer console at `/more/cropzero`.
+- **Replaces:** nothing (new). It does not extend, absorb or duplicate any Atlas registry.
+- **Why:** CropZero is intended to become a standalone, platform-neutral media technology. Atlas is the development factory, not the owner of its runtime.
+- **Evidence:** 55 tests including `portability.test.ts`, which fails the build if core code names the host system, imports a framework, touches the DOM or performs network access. Benchmark harness measures protected-content clip rate against conventional baselines.
+- **Status:** candidate
+- **Consequence:** Extraction is a directory move plus a dependency-free `package.json`. Atlas must never make CropZero depend on registries, doctrine or the event spine; the console at `/more/cropzero` is a consumer only and is deletable without affecting CropZero.
+- **Reversal:** delete the route; the package stands alone.
