@@ -23,8 +23,8 @@ describe("CropZero multi-target planning", () => {
       targets: GENERIC_FRAMES,
       policy: STRICT_POLICY,
     });
-    expect(preview.survival.length).toBe(TWO_SUBJECT_FIXTURE.preservationMap.regions.length);
-    for (const entry of preview.survival) {
+    expect(preview.regions.length).toBe(TWO_SUBJECT_FIXTURE.preservationMap.regions.length);
+    for (const entry of preview.regions) {
       expect(["all", "some", "one", "none"]).toContain(entry.scope);
     }
   });
@@ -36,7 +36,7 @@ describe("CropZero multi-target planning", () => {
       targets: GENERIC_FRAMES,
       policy: STRICT_POLICY,
     });
-    const protectedSurvival = preview.survival.filter((s) =>
+    const protectedSurvival = preview.regions.filter((s) =>
       TWO_SUBJECT_FIXTURE.preservationMap.regions.some((r) => r.id === s.regionId && r.preservation === "MUST_PRESERVE"),
     );
     const anyConflict = protectedSurvival.some((s) => s.scope !== "all");
