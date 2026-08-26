@@ -53,7 +53,6 @@ const RELATION_CHANNEL: Partial<Record<SoftwareRelation["kind"], TransmissionPat
   "generated-from": "transmitted-document",
 };
 
-/** Governance and supersession are not transmission; they carry authority, not content. */
 /**
  * Governance and supersession are not transmission; they carry authority, not content.
  * The identity-ontology relations are likewise not transmission: founding and
@@ -61,7 +60,7 @@ const RELATION_CHANNEL: Partial<Record<SoftwareRelation["kind"], TransmissionPat
  * ownership of an asset is a legal fact. None of them is a channel through which
  * influence travels, and none may be read as implying another.
  */
-const NON_TRANSMITTING: SoftwareRelation["kind"][] = [
+export const NON_TRANSMITTING: SoftwareRelation["kind"][] = [
   "governed-by",
   "supersedes",
   "founded-by",
@@ -70,12 +69,55 @@ const NON_TRANSMITTING: SoftwareRelation["kind"][] = [
   "legal-owner-of-asset",
 ];
 
+export type RelationTransmissionClass = "transmitting" | "non-transmitting" | "unclassified";
+
+export interface RelationClassification {
+  kind: string;
+  class: RelationTransmissionClass;
+  /** Path kind opened, only when transmitting. */
+  opens: TransmissionPathKind | null;
+  reason: string;
+}
+
+/**
+ * Fail-closed classification. A relation kind carries influence only when it is
+ * listed in RELATION_CHANNEL; it is inert only when listed in NON_TRANSMITTING.
+ * A kind in neither list is `unclassified` and opens no channel — so a newly
+ * added RelationKind cannot leak into causality by omission. It must be
+ * deliberately placed in one list or the other.
+ */
+export function classifyRelationKind(kind: string): RelationClassification {
+  if (NON_TRANSMITTING.includes(kind as SoftwareRelation["kind"])) {
+    return {
+      kind,
+      class: "non-transmitting",
+      opens: null,
+      reason: "Declared non-transmitting: it carries authority, provenance, responsibility or a legal fact — not content.",
+    };
+  }
+  const opens = RELATION_CHANNEL[kind as SoftwareRelation["kind"]];
+  if (opens) {
+    return { kind, class: "transmitting", opens, reason: `Declared channel of kind ${opens}.` };
+  }
+  return {
+    kind,
+    class: "unclassified",
+    opens: null,
+    reason: "Not classified in RELATION_CHANNEL or NON_TRANSMITTING. Fail-closed: no channel is opened until classified explicitly.",
+  };
+}
+
+/** Kinds present in the RelationKind union that no list has classified yet. */
+export function unclassifiedRelationKinds(kinds: readonly string[]): string[] {
+  return kinds.filter((k) => classifyRelationKind(k).class === "unclassified");
+}
+
 function channelsFromRelations(): TransmissionChannel[] {
   const out: TransmissionChannel[] = [];
   for (const r of RELATIONS) {
-    if (NON_TRANSMITTING.includes(r.kind)) continue;
-    const kind = RELATION_CHANNEL[r.kind];
-    if (!kind) continue;
+    const classification = classifyRelationKind(r.kind);
+    if (classification.class !== "transmitting" || !classification.opens) continue;
+    const kind = classification.opens;
     out.push({
       fromId: r.from,
       toId: r.to,
