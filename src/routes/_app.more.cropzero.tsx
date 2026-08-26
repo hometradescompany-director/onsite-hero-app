@@ -176,7 +176,7 @@ function CropZeroConsole() {
     <div className="space-y-6 pb-24">
       <PageHeader
         title="CropZero"
-        description="Semantic Reframing Protocol — when a rectangle and meaning conflict, meaning wins."
+        subtitle="Semantic Reframing Protocol — when a rectangle and meaning conflict, meaning wins."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -202,7 +202,8 @@ function CropZeroConsole() {
       </div>
 
       <HtcCard>
-        <SectionHeader title="Reframe an image" description="Decoded and rendered entirely in this browser. Nothing is uploaded." />
+        <SectionHeader title="Reframe an image" />
+        <p className="mb-3 px-1 text-xs text-muted-foreground">"Decoded and rendered entirely in this browser. Nothing is uploaded."</p>
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={fileRef}
@@ -258,10 +259,8 @@ function CropZeroConsole() {
 
       {derivatives.length > 0 && (
         <HtcCard>
-          <SectionHeader
-            title="Derivatives"
-            description="Every derivative renders from the original source. A refusal is a legitimate outcome, not a failure."
-          />
+          <SectionHeader title="Derivatives" />
+          <p className="mb-3 px-1 text-xs text-muted-foreground">"Every derivative renders from the original source. A refusal is a legitimate outcome, not a failure."</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {derivatives.map((derivative) => (
               <div key={derivative.plan.planId} className="rounded-xl border border-border/60 bg-background/40 p-3">
@@ -316,10 +315,8 @@ function CropZeroConsole() {
       )}
 
       <HtcCard>
-        <SectionHeader
-          title="Conformance and measurement"
-          description="Invariants any implementation must satisfy, plus measured comparison against conventional baselines."
-        />
+        <SectionHeader title="Conformance and measurement" />
+        <p className="mb-3 px-1 text-xs text-muted-foreground">"Invariants any implementation must satisfy, plus measured comparison against conventional baselines."</p>
         <div className="flex flex-wrap gap-2">
           {conformance.map((entry) => (
             <Badge
@@ -381,7 +378,8 @@ function CropZeroConsole() {
       </HtcCard>
 
       <HtcCard>
-        <SectionHeader title="Engine capabilities" description="Self-describing surface for integrators; no network, deterministic planning." />
+        <SectionHeader title="Engine capabilities" />
+        <p className="mb-3 px-1 text-xs text-muted-foreground">"Self-describing surface for integrators; no network, deterministic planning."</p>
         <div className="flex flex-wrap gap-2 text-xs">
           {capabilities.strategies.map((strategy) => (
             <Badge key={strategy} variant="outline" className="font-mono">
