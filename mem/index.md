@@ -38,6 +38,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Every returned fact declares its observability state** — observed · inferred · expected · unobserved — alongside provenance and confidence. Visuals may style the four differently but must never collapse them.
 **Preserve the Path:** absence is never one fact. Every `unobserved` declares an absence kind — never_existed · not_locatable · deleted · superseded · corrupted · rejected · provenance_lost · unknown. Preserve the smallest chain identity → event → transformation → evidence → outcome. Reliability moves constraints upward; it does not remove them. See mem://doctrine/preserve-the-path.
 
+**identity != parentage != stewardship != legal ownership** (answer candidate, not settled). Parent = provenance, steward = responsibility; neither grants ownership of an identity. Jarrod Cobb is founder/parent/steward of Atlas, never owner_of_identity; asset-level legal ownership stays separate. Atlas is not a legal person. See mem://doctrine/identity-parentage-stewardship-ownership.
+
 **Epistemic Middleware sits between Constitution and Doctrine (C18, ratified).** Twelve stages, no step skipped: observation → capture → evidence → cross-domain → contradiction → alternatives → prediction → confidence → registry → doctrine review → implementation → continuous audit.
 **Origin is never evidence** — age, novelty, popularity, ridicule and authority are discounted appeals. Doctrine is earned; Atlas may investigate everything and conclude almost nothing.
 **Ideas are cheap to preserve, expensive to ratify.** Default disposition is capture or dormant registry. Uncertainty is preserved; confidence never reaches certainty.
