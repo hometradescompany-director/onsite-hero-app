@@ -42,33 +42,16 @@ export interface SealContext {
   readonly entryId?: string;
 }
 
-/** Everything the hash covers. Never includes the hash or the signature itself. */
-export function hashablepayload(entry: LedgerEntry): Record<string, unknown> {
-  const { entryHash: _hash, signature: _signature, ...rest } = entry as Record<string, unknown> & LedgerEntry;
-  return rest;
-}
-
-export async function computeEntryHash(entry: LedgerEntry): Promise<string> {
-  return digestStructure(hashableputSafe(entry));
-}
-
-function hashableputSafe(entry: LedgerEntry): Record<string, unknown> {
-  return hashablePayloadOf(entry);
-}
-
-function hashablePayloadOf(entry: LedgerEntry): Record<string, unknown> {
-  return hashablePayload(entry);
-}
-
-function hashablePayload(entry: LedgerEntry): Record<string, unknown> {
-  return hashableFields(entry);
-}
-
-function hashableFields(entry: LedgerEntry): Record<string, unknown> {
+/** Everything the hash covers: the entry minus its own hash and signature. */
+export function hashableFields(entry: LedgerEntry): Record<string, unknown> {
   const copy: Record<string, unknown> = { ...(entry as unknown as Record<string, unknown>) };
   delete copy.entryHash;
   delete copy.signature;
   return copy;
+}
+
+export async function computeEntryHash(entry: LedgerEntry): Promise<string> {
+  return digestStructure(hashableFields(entry));
 }
 
 /** Build, hash and sign an entry in one step. */
@@ -90,7 +73,7 @@ export async function sealEntry(body: UnsealedEntry, context: SealContext): Prom
     deviceId: context.deviceId,
   } as const;
 
-  const draft = { ...base, ...body, entryHash: "", signature: present({} as EntrySignature) } as unknown as LedgerEntry;
+  const draft = { ...base, ...body } as unknown as LedgerEntry;
   const entryHash = await digestStructure(hashableFields(draft));
 
   let signature: Known<EntrySignature>;
