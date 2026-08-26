@@ -50,10 +50,15 @@ describe("CropZero render compilation", () => {
     expect(CANVAS_RENDERER_IDENTITY.version).toBeTruthy();
   });
 
-  it("sniffs supported formats and refuses unknown bytes", () => {
-    expect(sniffMimeType(new Uint8Array([0xff, 0xd8, 0xff, 0x00]))).toBe("image/jpeg");
-    expect(sniffMimeType(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe("image/png");
-    expect(sniffMimeType(new Uint8Array([0x00, 0x01, 0x02, 0x03]))).toBeNull();
+  it("sniffs supported formats and refuses unknown or truncated bytes", () => {
+    const pad = (head: readonly number[]) => new Uint8Array([...head, ...new Array(16 - head.length).fill(0)]);
+    expect(sniffMimeType(pad([0xff, 0xd8, 0xff]))).toBe("image/jpeg");
+    expect(sniffMimeType(pad([0x89, 0x50, 0x4e, 0x47]))).toBe("image/png");
+    const webp = pad([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+    expect(sniffMimeType(webp)).toBe("image/webp");
+    expect(sniffMimeType(pad([0x00, 0x01, 0x02, 0x03]))).toBeNull();
+    // Truncated header must not be guessed.
+    expect(sniffMimeType(new Uint8Array([0xff, 0xd8, 0xff]))).toBeNull();
   });
 
   it("describes a file into a protocol source descriptor", () => {
