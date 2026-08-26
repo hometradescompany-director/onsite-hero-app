@@ -107,4 +107,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Stewarded Contribution and Retained Livelihood (C19)](mem://doctrine/stewarded-contribution) — approved Policy-layer boundary for contributing designated learning without implied ownership, assignment or unrelated commercial rights; authority begins on human merge.
 - [Stewarded contribution rights record](mem://changes/ACR-2026-0002-stewarded-contribution) — licensor, rights axes, Five-Gate result, founder-originated counterexample, platform-contract limitation and machine-enforced artifact boundary.
 
+- [Observer boundary — direct Lovable read access (2026-08-26)](mem://changes/OBSERVER-BOUNDARY-2026-08-26) — evidence-capability event, reconciled project-identity facts (project ID, creation timestamp `2026-05-08T21:13:28.995Z`, retained Home Trades CRM description as fossil evidence), and the unestablished `Home Trades → HomeFlow → Atlas` intermediate.
+- [Pre-test checkpoint before Expedition Control generalisation (2026-08-26)](mem://changes/CHECKPOINT-2026-08-26-PRE-EXPEDITION-CONTROL) — commit boundary `7d08bfde`, what Atlas could express beforehand, known vs inferred, Diamond's later implemented state without correcting the 2026-08-07 deferral.
+
 These are navigation links. They do not rewrite or outrank the doctrine articles they reference.
