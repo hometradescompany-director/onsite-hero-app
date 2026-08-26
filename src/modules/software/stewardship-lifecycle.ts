@@ -306,13 +306,18 @@ export function nextEpisodeId(
 /**
  * Compose and validate a candidate episode. Returns violations instead of
  * throwing, so the UI can explain a refusal rather than fail opaquely.
+ *
+ * `options.id` lets a trusted boundary supply a canonical minted identity
+ * (see event-identity.ts) instead of the positional prototype id. When absent
+ * the legacy counter scheme is used, preserving existing behaviour.
  */
 export function draftEpisode(
   input: EpisodeDraftInput,
   episodes: StewardshipEpisode[] = STEWARDSHIP_EPISODES,
+  options: { id?: string } = {},
 ): EpisodeDraftResult {
   const violations: LifecycleViolation[] = [];
-  const id = nextEpisodeId(input.subjectId, input.stewardId, episodes);
+  const id = options.id ?? nextEpisodeId(input.subjectId, input.stewardId, episodes);
   const standing = currentStanding(input.subjectId, input.stewardId, episodes);
   const prior = standing.episodes[standing.episodes.length - 1];
 

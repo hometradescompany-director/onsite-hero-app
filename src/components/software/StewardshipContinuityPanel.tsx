@@ -6,7 +6,7 @@
 // Nothing is written silently, nothing prior is edited, and an illegal
 // transition can never be produced — refusals are shown with their reason.
 import { useMemo, useState } from "react";
-import { Check, Copy, Lock } from "lucide-react";
+import { Check, Copy, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip } from "./primitives";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,13 @@ import {
   actionForTransition,
   permitsTransition,
 } from "@/modules/software/stewardship-authority";
+import {
+  createSessionTransitionBoundary,
+  requestStewardshipTransition,
+  TRANSITION_BOUNDARY_LIMITS,
+  type TransitionAuditRecord,
+} from "@/modules/software/stewardship-transition";
+import { classifyEventId } from "@/modules/software/event-identity";
 import type { ProvenanceConfidence } from "@/modules/software/types";
 
 const STATE_TONE: Record<StewardshipState | "unknown", string> = {
@@ -61,6 +68,8 @@ export function StewardshipContinuityPanel() {
   const [successorId, setSuccessorId] = useState("");
   const [scope, setScope] = useState("");
   const [copied, setCopied] = useState(false);
+  const [audits, setAudits] = useState<TransitionAuditRecord[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const view = views.find((v) => `${v.subjectId}::${v.stewardId}` === pairKey) ?? views[0];
   const options = view ? allowedNextStates(view.currentState) : [];
@@ -68,7 +77,7 @@ export function StewardshipContinuityPanel() {
 
   // Role authority. Composing a candidate is always readable; recording an
   // episode is not. Denials are shown with the required roles and the reason.
-  const { roles } = useAuth();
+  const { roles, user } = useAuth();
   const authority = view && chosen ? permitsTransition(view.currentState, chosen, roles) : null;
 
   const result = useMemo(() => {
@@ -91,13 +100,43 @@ export function StewardshipContinuityPanel() {
 
   const declaration = result?.episode ? episodeDeclarationSource(result.episode) : "";
 
-  const record = () => {
-    if (!result?.episode) return;
-    setDrafts((d) => [...d, result.episode!]);
-    setState("");
-    setReason("");
-    setSuccessorId("");
-    setScope("");
+  // The UI never authorises. It *requests*, and the trusted boundary decides
+  // independently — resolving the actor, re-reading the ledger, re-running
+  // authority and lifecycle validation. The panel only renders the verdict.
+  const requestTransition = async () => {
+    if (!view || !chosen || submitting) return;
+    setSubmitting(true);
+    try {
+      const boundary = createSessionTransitionBoundary({
+        actorId: user?.id ?? null,
+        roles,
+        seed: ledger,
+      });
+      const { audit, episode } = await requestStewardshipTransition(
+        {
+          subjectId: view.subjectId,
+          stewardId: view.stewardId,
+          requestedState: chosen,
+          reason,
+          source,
+          confidence,
+          observedCurrentState: view.currentState,
+          ...(successorId ? { successorId } : {}),
+          ...(scope ? { scope } : {}),
+        },
+        boundary,
+      );
+      setAudits((a) => [audit, ...a]);
+      if (episode) {
+        setDrafts((d) => [...d, episode]);
+        setState("");
+        setReason("");
+        setSuccessorId("");
+        setScope("");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -316,10 +355,12 @@ export function StewardshipContinuityPanel() {
                         </pre>
                         <div className="flex flex-wrap gap-1.5">
                           <button
-                            onClick={record}
-                            className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary"
+                            onClick={() => void requestTransition()}
+                            disabled={submitting}
+                            className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary disabled:opacity-60"
                           >
-                            Record episode (session)
+                            <ShieldCheck className="h-3 w-3" />
+                            {submitting ? "Requesting…" : "Request transition"}
                           </button>
                           <button
                             onClick={() => {
@@ -334,9 +375,14 @@ export function StewardshipContinuityPanel() {
                           </button>
                         </div>
                         <p className="text-[10.5px] italic text-muted-foreground">
-                          Recording projects the episode for this session. Append the declaration to
-                          STEWARDSHIP_EPISODES to make it durable provenance — never edit a prior
-                          entry.
+                          Three distinct steps:{" "}
+                          <span className="text-foreground">client composition</span> (this form,
+                          advisory only) →{" "}
+                          <span className="text-foreground">trusted authorisation</span> (the
+                          boundary re-resolves the actor and revalidates) →{" "}
+                          <span className="text-amber-400">durable append</span>, which does not
+                          exist yet. Append the declaration to STEWARDSHIP_EPISODES for durable
+                          provenance — never edit a prior entry.
                         </p>
                       </div>
                     )}
@@ -346,6 +392,64 @@ export function StewardshipContinuityPanel() {
             )}
           </div>
         )}
+
+        {/* Governance attempts — a refusal is provenance too. */}
+        {audits.length > 0 && (
+          <div className="rounded-lg border border-border/60 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Boundary decisions
+              <Chip className="border-amber-500/30 bg-amber-500/10 text-amber-400">
+                simulated append
+              </Chip>
+            </p>
+            <ul className="mt-2 space-y-2">
+              {audits.map((a) => (
+                <li key={a.requestId} className="text-[11px] leading-snug">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {a.outcome === "accepted" ? (
+                      <Chip className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                        accepted
+                      </Chip>
+                    ) : (
+                      <Chip className="border-rose-500/30 bg-rose-500/10 text-rose-400">refused</Chip>
+                    )}
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {a.requestedTransition.from} → {a.requestedTransition.to} ·{" "}
+                      {a.requestedTransition.action}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">{a.at.slice(11, 19)}</span>
+                  </span>
+                  {a.refusals.map((r) => (
+                    <span key={r.code + r.message} className="flex items-start gap-1 text-rose-400/90">
+                      <TriangleAlert className="mt-0.5 h-2.5 w-2.5 shrink-0" />
+                      <span>
+                        <span className="font-mono text-[10px]">{r.code}</span> — {r.message}
+                      </span>
+                    </span>
+                  ))}
+                  {a.episodeId && (
+                    <span className="block font-mono text-[10px] text-muted-foreground">
+                      episode {a.episodeId} · {classifyEventId(a.episodeId).scheme}
+                    </span>
+                  )}
+                  <span className="block font-mono text-[10px] text-muted-foreground">
+                    request {a.requestId}
+                  </span>
+                  <span className="block italic text-muted-foreground">{a.persistenceNote}</span>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-2 space-y-0.5">
+              {TRANSITION_BOUNDARY_LIMITS.map((l) => (
+                <li key={l} className="text-[10.5px] leading-snug text-muted-foreground">
+                  · {l}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
 
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">

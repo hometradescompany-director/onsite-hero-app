@@ -15,9 +15,20 @@ import {
   ONTOLOGY_WITHHELD,
 } from "../identity-ontology";
 import { RELATIONS } from "../registry";
-import { CHANNELS, findTransmissionRoutes } from "../transmission";
+import {
+  CHANNELS,
+  assessInfluence,
+  classifyRelationKind,
+  findTransmissionRoutes,
+  unclassifiedRelationKinds,
+} from "../transmission";
 import { AUDITED_RELATION_KINDS, auditTimeline } from "../ontology-audit";
-import type { RelationKind } from "../types";
+import { STEWARDSHIP_ACTION_MATRIX } from "../stewardship-authority";
+import {
+  createSessionTransitionBoundary,
+  requestStewardshipTransition,
+} from "../stewardship-transition";
+import { RELATION_KINDS, type RelationKind } from "../types";
 
 const PROVENANCE_KINDS: RelationKind[] = ["founded-by", "parent-provenance"];
 const RESPONSIBILITY_KINDS: RelationKind[] = ["stewarded-by"];
@@ -96,6 +107,105 @@ describe("ontology · non-transmitting relations", () => {
     expect([...AUDITED_RELATION_KINDS].sort()).toEqual(
       ["founded-by", "legal-owner-of-asset", "parent-provenance", "stewarded-by"].sort(),
     );
+  });
+});
+
+// ── Structural API guards ─────────────────────────────────────────────────
+//
+// The regex scan below is defense-in-depth. These tests are the actual proof:
+// they exercise the real classification, transmission and authority APIs, so a
+// future change that opens a channel or grants authority through provenance
+// fails here regardless of how it is written.
+
+describe("ontology · structural guards over the real APIs", () => {
+  it("classifies every audited ontology kind as non-transmitting", () => {
+    for (const kind of NON_TRANSMITTING_ONTOLOGY) {
+      const c = classifyRelationKind(kind);
+      expect(c.class).toBe("non-transmitting");
+      expect(c.opens).toBeNull();
+    }
+  });
+
+  it("fails closed on an unclassified relation kind", () => {
+    const c = classifyRelationKind("some-future-kind");
+    expect(c.class).toBe("unclassified");
+    expect(c.opens).toBeNull();
+    expect(c.reason).toMatch(/fail-closed/i);
+  });
+
+  it("leaves no declared RelationKind unclassified", () => {
+    expect(unclassifiedRelationKinds(RELATION_KINDS)).toEqual([]);
+  });
+
+  it("opens no transmission channel for any ontology relation pair", () => {
+    for (const r of ONTOLOGY_RELATIONS) {
+      const direct = CHANNELS.filter(
+        (c) =>
+          (c.fromId === r.from && c.toId === r.to) || (c.fromId === r.to && c.toId === r.from),
+      );
+      for (const c of direct) {
+        // Any coincident channel must be justified by a separate transmitting relation.
+        const alternative = RELATIONS.some(
+          (x) =>
+            ((x.from === c.fromId && x.to === c.toId) || (x.from === c.toId && x.to === c.fromId)) &&
+            classifyRelationKind(x.kind).class === "transmitting",
+        );
+        expect(alternative).toBe(true);
+      }
+    }
+  });
+
+  it("grants no influence ceiling above correlation from provenance alone", () => {
+    for (const r of ONTOLOGY_RELATIONS) {
+      const forward = assessInfluence({ actorId: r.to, artifactId: r.from, claim: "test" } as never);
+      const back = assessInfluence({ actorId: r.from, artifactId: r.to, claim: "test" } as never);
+      for (const a of [forward, back]) {
+        if (a.verdict === "withheld-no-path") {
+          expect(a.admissibleCeiling).toBe("correlated");
+        }
+        expect(a.routes.some((route) => route.hops.length === 1)).toBe(false);
+      }
+    }
+  });
+
+  it("gives founding, parentage and legal asset ownership no authority in the stewardship matrix", () => {
+    // Authority is role-based. No ontology relation kind appears as a grantable role.
+    const roles = new Set(STEWARDSHIP_ACTION_MATRIX.flatMap((p) => [...p.roles] as string[]));
+    for (const kind of NON_TRANSMITTING_ONTOLOGY) {
+      expect(roles.has(kind)).toBe(false);
+    }
+    // And no action exists that would confer identity ownership.
+    for (const p of STEWARDSHIP_ACTION_MATRIX) {
+      expect(p.action).not.toContain("own");
+      expect(p.rationale + p.label).not.toMatch(/owner of (the )?identity/i);
+    }
+  });
+
+  it("keeps stewardship authority from producing an ownership relation", async () => {
+    const b = createSessionTransitionBoundary({ actorId: "person.jarrod-cobb", roles: ["owner"] });
+    const { episode } = await requestStewardshipTransition(
+      {
+        subjectId: "identity.atlas",
+        stewardId: "person.jarrod-cobb",
+        requestedState: "suspended",
+        reason: "Structural guard: an accepted transition must remain a responsibility record.",
+        source: "test",
+        confidence: "declared",
+      },
+      b,
+    );
+    expect(episode).not.toBeNull();
+    // The accepted event is an episode over a relation; it declares no relation kind at all.
+    expect(Object.keys(episode!)).not.toContain("kind");
+    expect(RELATIONS.some((r) => (r.kind as string).includes("owner-of-identity"))).toBe(false);
+    // And it opens no channel between the two parties.
+    expect(
+      CHANNELS.some(
+        (c) =>
+          (c.fromId === "identity.atlas" && c.toId === "person.jarrod-cobb") ||
+          (c.fromId === "person.jarrod-cobb" && c.toId === "identity.atlas"),
+      ),
+    ).toBe(false);
   });
 });
 

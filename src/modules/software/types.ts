@@ -72,6 +72,38 @@ export type RelationKind =
   | "generated-from"
   | "supersedes";
 
+/**
+ * Every declared relation kind, enumerated for exhaustiveness checks. The
+ * assignment below fails to compile if a RelationKind is added to the union
+ * without being listed here, which is what forces new kinds to be explicitly
+ * classified rather than silently defaulting into a transmission channel.
+ */
+export const RELATION_KINDS = [
+  "contains",
+  "depends-on",
+  "calls",
+  "publishes-to",
+  "consumes-from",
+  "deploys-to",
+  "governed-by",
+  "documented-by",
+  "tested-by",
+  "owned-by",
+  "founded-by",
+  "parent-provenance",
+  "stewarded-by",
+  "legal-owner-of-asset",
+  "generated-from",
+  "supersedes",
+] as const satisfies readonly RelationKind[];
+
+// Compile-time completeness: every RelationKind must appear in RELATION_KINDS.
+type _RelationKindsExhaustive = Exclude<RelationKind, (typeof RELATION_KINDS)[number]> extends never
+  ? true
+  : ["RELATION_KINDS is missing a RelationKind", Exclude<RelationKind, (typeof RELATION_KINDS)[number]>];
+const _relationKindsExhaustive: _RelationKindsExhaustive = true;
+void _relationKindsExhaustive;
+
 export interface SoftwareRelation {
   from: string;
   to: string;
