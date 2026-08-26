@@ -35,3 +35,9 @@ The following are recorded for future work but are not to be built during the cu
 ## Repository boundary
 
 Atlas and Home Flow remain separate repositories. They are not merged. Atlas provides callable services; Home Flow consumes them.
+
+## Later evidence (append-only; this document's 2026-08-07 state stands unedited)
+
+- 2026-08-26: Diamond is observed as an implemented module in source. Recorded, with evidence, in
+  [Pre-Test Checkpoint — Before Expedition Control Generalisation](mem://changes/CHECKPOINT-2026-08-26-PRE-EXPEDITION-CONTROL).
+  The date Diamond left deferred status is `unobserved · not_locatable`; nothing above is retroactively corrected.
