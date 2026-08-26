@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONFORMANCE_FIXTURES, referenceConformanceTarget, runConformanceSuite } from "../conformance";
 import { plan } from "../core/planner";
+import { runBaseline } from "../benchmark/baselines";
 
 describe("CropZero conformance suite", () => {
   for (const { id, fixture } of CONFORMANCE_FIXTURES) {
