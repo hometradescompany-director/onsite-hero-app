@@ -393,6 +393,64 @@ export function StewardshipContinuityPanel() {
           </div>
         )}
 
+        {/* Governance attempts — a refusal is provenance too. */}
+        {audits.length > 0 && (
+          <div className="rounded-lg border border-border/60 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Boundary decisions
+              <Chip className="border-amber-500/30 bg-amber-500/10 text-amber-400">
+                simulated append
+              </Chip>
+            </p>
+            <ul className="mt-2 space-y-2">
+              {audits.map((a) => (
+                <li key={a.requestId} className="text-[11px] leading-snug">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {a.outcome === "accepted" ? (
+                      <Chip className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                        accepted
+                      </Chip>
+                    ) : (
+                      <Chip className="border-rose-500/30 bg-rose-500/10 text-rose-400">refused</Chip>
+                    )}
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {a.requestedTransition.from} → {a.requestedTransition.to} ·{" "}
+                      {a.requestedTransition.action}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">{a.at.slice(11, 19)}</span>
+                  </span>
+                  {a.refusals.map((r) => (
+                    <span key={r.code + r.message} className="flex items-start gap-1 text-rose-400/90">
+                      <TriangleAlert className="mt-0.5 h-2.5 w-2.5 shrink-0" />
+                      <span>
+                        <span className="font-mono text-[10px]">{r.code}</span> — {r.message}
+                      </span>
+                    </span>
+                  ))}
+                  {a.episodeId && (
+                    <span className="block font-mono text-[10px] text-muted-foreground">
+                      episode {a.episodeId} · {classifyEventId(a.episodeId).scheme}
+                    </span>
+                  )}
+                  <span className="block font-mono text-[10px] text-muted-foreground">
+                    request {a.requestId}
+                  </span>
+                  <span className="block italic text-muted-foreground">{a.persistenceNote}</span>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-2 space-y-0.5">
+              {TRANSITION_BOUNDARY_LIMITS.map((l) => (
+                <li key={l} className="text-[10.5px] leading-snug text-muted-foreground">
+                  · {l}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
+
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Who may record what
