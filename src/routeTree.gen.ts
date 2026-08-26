@@ -80,6 +80,7 @@ import { Route as AppMoreTaskLibraryRouteImport } from './routes/_app.more.task-
 import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.template-library'
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
+import { Route as AppMoreWitnessRouteImport } from './routes/_app.more.witness'
 import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
@@ -507,6 +508,11 @@ const AppMoreTemplatesRoute = AppMoreTemplatesRouteImport.update({
 const AppMoreVendorsRoute = AppMoreVendorsRouteImport.update({
   id: '/more/vendors',
   path: '/more/vendors',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreWitnessRoute = AppMoreWitnessRouteImport.update({
+  id: '/more/witness',
+  path: '/more/witness',
   getParentRoute: () => AppRoute,
 } as any)
 const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
@@ -948,6 +954,7 @@ export interface FileRoutesByFullPath {
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
+  '/more/witness': typeof AppMoreWitnessRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1087,6 +1094,7 @@ export interface FileRoutesByTo {
   '/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
+  '/more/witness': typeof AppMoreWitnessRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1229,6 +1237,7 @@ export interface FileRoutesById {
   '/_app/more/template-library': typeof AppMoreTemplateLibraryRoute
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/more/vendors': typeof AppMoreVendorsRoute
+  '/_app/more/witness': typeof AppMoreWitnessRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1372,6 +1381,7 @@ export interface FileRouteTypes {
     | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
+    | '/more/witness'
     | '/quotes/$id'
     | '/quotes/new'
     | '/api/public/twilio-sms'
@@ -1511,6 +1521,7 @@ export interface FileRouteTypes {
     | '/more/template-library'
     | '/more/templates'
     | '/more/vendors'
+    | '/more/witness'
     | '/quotes/$id'
     | '/quotes/new'
     | '/api/public/twilio-sms'
@@ -1652,6 +1663,7 @@ export interface FileRouteTypes {
     | '/_app/more/template-library'
     | '/_app/more/templates'
     | '/_app/more/vendors'
+    | '/_app/more/witness'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
     | '/api/public/twilio-sms'
@@ -2261,6 +2273,13 @@ declare module '@tanstack/react-router' {
       path: '/more/vendors'
       fullPath: '/more/vendors'
       preLoaderRoute: typeof AppMoreVendorsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/witness': {
+      id: '/_app/more/witness'
+      path: '/more/witness'
+      fullPath: '/more/witness'
+      preLoaderRoute: typeof AppMoreWitnessRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/quotes/': {
@@ -2885,6 +2904,7 @@ interface AppRouteChildren {
   AppMoreTemplateLibraryRoute: typeof AppMoreTemplateLibraryRoute
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppMoreVendorsRoute: typeof AppMoreVendorsRoute
+  AppMoreWitnessRoute: typeof AppMoreWitnessRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
   AppQuotesNewRoute: typeof AppQuotesNewRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
@@ -2954,6 +2974,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreTemplateLibraryRoute: AppMoreTemplateLibraryRoute,
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppMoreVendorsRoute: AppMoreVendorsRoute,
+  AppMoreWitnessRoute: AppMoreWitnessRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
   AppQuotesNewRoute: AppQuotesNewRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
