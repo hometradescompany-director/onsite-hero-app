@@ -11,6 +11,8 @@ const searchSchema = z.object({
   selKind: z.string().optional(),
   selId: z.string().optional(),
   selLabel: z.string().optional(),
+  // Atlas Home representation switch. Representation only — never authority.
+  view: z.enum(["spatial", "operational"]).optional(),
 });
 
 export const Route = createFileRoute("/atlas")({
@@ -29,7 +31,7 @@ function AtlasArea() {
   useEffect(() => {
     if (loading || researcherAllowed) return;
     if (!user) return;
-    if (!isStaff && isResearcher) { nav({ to: "/atlas/map" }); return; }
+    if (!isStaff && isResearcher) { nav({ to: "/atlas" }); return; }
     if (!isStaff && isCustomer) { nav({ to: "/portal" }); return; }
     if (!isStaff) { nav({ to: "/login", search: { next: undefined } }); return; }
   }, [user, loading, isStaff, isCustomer, isResearcher, researcherAllowed, nav]);
@@ -57,7 +59,7 @@ function AtlasArea() {
           <div className="space-y-2">
             <Link
               to="/login"
-              search={{ next: "/atlas/hub" }}
+              search={{ next: "/atlas" }}
               className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-[12px] font-semibold text-primary hover:bg-primary/20 transition"
             >
               <LogIn className="h-4 w-4" /> Sign in

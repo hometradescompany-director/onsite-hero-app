@@ -5,18 +5,20 @@
 // integration boundary: visible in development, hidden in production until
 // the real Mythic registry is transplanted.
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Map as MapIcon, LayoutGrid, Sparkles, Search, MoreHorizontal, Bell, Plus } from "lucide-react";
+import { Map as MapIcon, LayoutGrid, Sparkles, Search, MoreHorizontal, Bell, Plus, Home } from "lucide-react";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { COMPANIONS_ENABLED } from "@/modules/companions/integration";
 import { toast } from "sonner";
 
-export type LensTab = { to: string; label: string; icon: typeof MapIcon };
+export type LensTab = { to: string; label: string; icon: typeof MapIcon; exact?: boolean };
 
 export const ATLAS_LENSES: LensTab[] = [
+  { to: "/atlas", label: "Atlas", icon: Home, exact: true },
   { to: "/atlas/map", label: "Map", icon: MapIcon },
   { to: "/atlas/hub", label: "Hub", icon: LayoutGrid },
   ...(COMPANIONS_ENABLED
@@ -30,7 +32,8 @@ export function openPalette() {
 
 export function AtlasShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (to: string) => path.startsWith(to);
+  const isActive = (to: string, exact?: boolean) =>
+    exact ? path === to || path === `${to}/` : path.startsWith(to);
 
   const tabs = [
     ...ATLAS_LENSES,
@@ -51,7 +54,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
           <nav className="hidden md:flex items-center gap-1">
             {ATLAS_LENSES.map((l) => {
               const Icon = l.icon;
-              const active = isActive(l.to);
+              const active = isActive(l.to, l.exact);
               return (
                 <Link
                   key={l.to}
@@ -107,6 +110,10 @@ export function AtlasShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <div className="w-full max-w-5xl mx-auto px-3 pt-2">
+        <AtlasBreadcrumb />
+      </div>
+
       <main className="flex-1 pb-28 md:pb-10 w-full max-w-5xl mx-auto">{children}</main>
 
       <ThemeToggle />
@@ -135,7 +142,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
                 </li>
               );
             }
-            const active = isActive(t.to);
+            const active = isActive(t.to, (t as LensTab).exact);
             return (
               <li key={t.to}>
                 <Link

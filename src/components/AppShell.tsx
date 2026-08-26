@@ -3,6 +3,7 @@ import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -70,6 +71,11 @@ export function AppShell() {
           </button>
         </div>
       </header>
+
+      {/* Atlas-level return path — Atlas stays present inside every hub. */}
+      <div className="max-w-md mx-auto w-full px-3 pt-2">
+        <AtlasBreadcrumb />
+      </div>
 
       <main className="flex-1 pb-28">
         <Outlet />
