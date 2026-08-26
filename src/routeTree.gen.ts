@@ -110,6 +110,7 @@ import { Route as AppMoreSoftwareContradictionsRouteImport } from './routes/_app
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
 import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
+import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.more.software.doc-provenance'
 import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
 import { Route as AppMoreSoftwareGithubRouteImport } from './routes/_app.more.software.github'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
@@ -666,6 +667,12 @@ const AppMoreSoftwareDeploymentsRoute =
     path: '/deployments',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareDocProvenanceRoute =
+  AppMoreSoftwareDocProvenanceRouteImport.update({
+    id: '/doc-provenance',
+    path: '/doc-provenance',
+    getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
 const AppMoreSoftwareEventsRoute = AppMoreSoftwareEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -962,6 +969,7 @@ export interface FileRoutesByFullPath {
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
@@ -1098,6 +1106,7 @@ export interface FileRoutesByTo {
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
@@ -1239,6 +1248,7 @@ export interface FileRoutesById {
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
+  '/_app/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/_app/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
@@ -1380,6 +1390,7 @@ export interface FileRouteTypes {
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
+    | '/more/software/doc-provenance'
     | '/more/software/events'
     | '/more/software/github'
     | '/more/software/map'
@@ -1516,6 +1527,7 @@ export interface FileRouteTypes {
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
+    | '/more/software/doc-provenance'
     | '/more/software/events'
     | '/more/software/github'
     | '/more/software/map'
@@ -1656,6 +1668,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/decisions'
     | '/_app/more/software/dependencies'
     | '/_app/more/software/deployments'
+    | '/_app/more/software/doc-provenance'
     | '/_app/more/software/events'
     | '/_app/more/software/github'
     | '/_app/more/software/map'
@@ -2448,6 +2461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareDeploymentsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/doc-provenance': {
+      id: '/_app/more/software/doc-provenance'
+      path: '/doc-provenance'
+      fullPath: '/more/software/doc-provenance'
+      preLoaderRoute: typeof AppMoreSoftwareDocProvenanceRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/events': {
       id: '/_app/more/software/events'
       path: '/events'
@@ -2754,6 +2774,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
   AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
+  AppMoreSoftwareDocProvenanceRoute: typeof AppMoreSoftwareDocProvenanceRoute
   AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
   AppMoreSoftwareGithubRoute: typeof AppMoreSoftwareGithubRoute
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
@@ -2777,6 +2798,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
   AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
+  AppMoreSoftwareDocProvenanceRoute: AppMoreSoftwareDocProvenanceRoute,
   AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
   AppMoreSoftwareGithubRoute: AppMoreSoftwareGithubRoute,
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
