@@ -15,7 +15,7 @@ import {
   ONTOLOGY_WITHHELD,
 } from "../identity-ontology";
 import { RELATIONS } from "../registry";
-import { transmissionChannels, influenceRoute } from "../transmission";
+import { CHANNELS, findTransmissionRoutes } from "../transmission";
 import { AUDITED_RELATION_KINDS, auditTimeline } from "../ontology-audit";
 import type { RelationKind } from "../types";
 
@@ -66,7 +66,7 @@ describe("ontology · no ownership inference", () => {
 
 describe("ontology · non-transmitting relations", () => {
   it("opens no transmission channel through provenance, stewardship or asset ownership", () => {
-    const channels = transmissionChannels();
+    const channels = CHANNELS;
     for (const c of channels) {
       const backing = RELATIONS.find(
         (r) => r.from === c.fromId && r.to === c.toId && NON_TRANSMITTING_ONTOLOGY.includes(r.kind),
@@ -87,8 +87,8 @@ describe("ontology · non-transmitting relations", () => {
 
   it("derives no influence route along a declared ontology relation", () => {
     for (const r of ONTOLOGY_RELATIONS) {
-      const route = influenceRoute(r.to, r.from);
-      expect(route.demonstrated).toBe(false);
+      const routes = findTransmissionRoutes(r.to, r.from);
+      expect(routes.some((route) => route.hops.length === 1)).toBe(false);
     }
   });
 
