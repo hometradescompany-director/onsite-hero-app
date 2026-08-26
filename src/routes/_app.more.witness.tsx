@@ -203,7 +203,7 @@ function WitnessConsole() {
     <div className="space-y-6 pb-24">
       <PageHeader
         title="Witness"
-        description="Tamper-evident field observations. Originals are immutable, derivatives are separately provenanced, and absence is typed rather than silent."
+        subtitle="Tamper-evident field observations. Originals are immutable, derivatives are separately provenanced, and absence is typed rather than silent."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -214,7 +214,8 @@ function WitnessConsole() {
       </div>
 
       <HtcCard className="p-4">
-        <SectionHeader title="Device identity" subtitle="Entries are attributable to a device key, not merely internally consistent." />
+        <SectionHeader title="Device identity" />
+        <p className="px-1 -mt-1 mb-2 text-xs text-muted-foreground">Entries are attributable to a device key, not merely internally consistent.</p>
         <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
           <p><span className="text-foreground">Device</span> · {recorder?.device.deviceId ?? "opening…"}</p>
           <p><span className="text-foreground">Suite</span> · {CAPS.signatureSuite} over {CAPS.digestSuite}</p>
@@ -227,7 +228,8 @@ function WitnessConsole() {
       </HtcCard>
 
       <HtcCard className="p-4">
-        <SectionHeader title="Record an observation" subtitle="Capture first, describe second. Nothing leaves this device." />
+        <SectionHeader title="Record an observation" />
+        <p className="px-1 -mt-1 mb-2 text-xs text-muted-foreground">Capture first, describe second. Nothing leaves this device.</p>
         <div className="mt-4 space-y-3">
           <div>
             <Label htmlFor="witness-subject">Subject</Label>
@@ -272,7 +274,8 @@ function WitnessConsole() {
 
       <HtcCard className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <SectionHeader title="Chain" subtitle="Append-only. Any edit, deletion or reordering breaks a link." />
+          <SectionHeader title="Chain" />
+        <p className="px-1 -mt-1 mb-2 text-xs text-muted-foreground">Append-only. Any edit, deletion or reordering breaks a link.</p>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" onClick={() => recorder && refresh(recorder)} disabled={!recorder}>
               <ShieldCheck className="mr-2 h-4 w-4" /> Verify
@@ -344,7 +347,8 @@ function WitnessConsole() {
       </HtcCard>
 
       <HtcCard className="p-4">
-        <SectionHeader title="What Witness does not claim" subtitle="Stated plainly, so the evidence is not over-read." />
+        <SectionHeader title="What Witness does not claim" />
+        <p className="px-1 -mt-1 mb-2 text-xs text-muted-foreground">Stated plainly, so the evidence is not over-read.</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
           <li>The chain proves internal consistency and device attribution. It does not prove to a third party <em>when</em> something happened.</li>
           <li>Trusted timestamping requires anchoring the chain head externally — deliberately out of scope for protocol {CAPS.protocolVersion}.</li>
