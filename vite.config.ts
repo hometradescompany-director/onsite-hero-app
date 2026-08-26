@@ -6,14 +6,58 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
+import { VitePWA } from "vite-plugin-pwa";
 
-// Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-// @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
   vite: {
-    plugins: [mcpPlugin()],
+    plugins: [
+      mcpPlugin(),
+      // Witness is offline-first: the field device must keep recording with no
+      // network. Registration itself is gated in src/lib/pwa.ts, never here.
+      VitePWA({
+        registerType: "autoUpdate",
+        injectRegister: null,
+        devOptions: { enabled: false },
+        filename: "sw.js",
+        manifest: {
+          id: "/more/witness",
+          name: "Witness — tamper-evident field observations",
+          short_name: "Witness",
+          description:
+            "Offline-first field observation recorder. Originals stay immutable, every derivative is separately provenanced, and absence is typed.",
+          start_url: "/more/witness",
+          scope: "/",
+          display: "standalone",
+          background_color: "#0f1216",
+          theme_color: "#0f1216",
+          icons: [
+            { src: "/witness-icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/witness-icon-512.png", sizes: "512x512", type: "image/png" },
+            { src: "/witness-icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          ],
+        },
+        workbox: {
+          navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//],
+          runtimeCaching: [
+            {
+              urlPattern: ({ request }: { request: Request }) => request.mode === "navigate",
+              handler: "NetworkFirst",
+              options: { cacheName: "atlas-navigations", networkTimeoutSeconds: 5 },
+            },
+            {
+              urlPattern: ({ url, request }: { url: URL; request: Request }) =>
+                url.origin === self.location.origin &&
+                (request.destination === "script" || request.destination === "style" || request.destination === "image"),
+              handler: "CacheFirst",
+              options: { cacheName: "atlas-assets", expiration: { maxEntries: 200 } },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });
+

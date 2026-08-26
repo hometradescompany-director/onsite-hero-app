@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app")({
 // are therefore readable without a staff session.
 // CropZero qualifies: it reads no rows at all — every value is computed
 // deterministically in the browser from the portable package.
-const OPEN_SUBTREES = ["/more/software", "/more/cropzero"];
+const OPEN_SUBTREES = ["/more/software", "/more/cropzero", "/more/witness"];
 
 function StaffArea() {
   const nav = useNavigate();
