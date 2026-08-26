@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SectionHeader, HtcCard } from "@/components/htc";
 import { Chip } from "@/components/software/primitives";
 import { SoftwareMap } from "@/components/software/SoftwareMap";
+import { OntologyAuditTimeline } from "@/components/software/OntologyAuditTimeline";
 import { StewardshipContinuityPanel } from "@/components/software/StewardshipContinuityPanel";
 import { RELATIONS, nodeLabel } from "@/modules/software/registry";
 import {
@@ -91,6 +92,8 @@ function SoftwareMapPage() {
       </section>
 
       <StewardshipContinuityPanel />
+
+      <OntologyAuditTimeline />
 
       <section>
         <SectionHeader eyebrow="Declared edges" title="Relationship register" />
