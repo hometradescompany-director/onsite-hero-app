@@ -60,6 +60,7 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software/causality", label: "Causality" },
   { to: "/more/software/bundles", label: "Bundles" },
   { to: "/more/software/provenance", label: "Provenance" },
+  { to: "/more/software/doc-provenance", label: "Doc provenance" },
   { to: "/more/software/questions", label: "Questions" },
   { to: "/more/software/contradictions", label: "Contradictions" },
   { to: "/more/software/github", label: "GitHub" },

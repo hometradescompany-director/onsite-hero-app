@@ -1,0 +1,43 @@
+name: Provenance docs gate
+
+# Blocks any change that lets a connector-verified supplement rewrite, delete or
+# absorb a repository-only uncertainty statement in the Atlas provenance records.
+#
+# Failure conditions:
+#   1. a retained uncertainty statement disappears or moves into the supplement
+#   2. documentation-transition identifiers (message / edit / docs-commit IDs)
+#      leak into the pre-supplement record
+#   3. the documentation-only commit is promoted into a capability baseline
+
+on:
+  pull_request:
+    paths:
+      - "mem/changes/**"
+      - "src/modules/provenance-docs/**"
+      - ".github/workflows/provenance-docs-gate.yml"
+  push:
+    branches: [main]
+
+concurrency:
+  group: provenance-docs-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  provenance-docs-gate:
+    name: Supplement preservation check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Validate provenance documentation supplements
+        env:
+          CI: "true"
+        run: bun run test:provenance-docs

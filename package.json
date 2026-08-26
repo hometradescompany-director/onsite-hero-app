@@ -19,6 +19,7 @@
     "test:cloud:coverage": "vitest run --config vitest.cloud.config.ts --coverage",
     "test:normalization": "vitest run --config vitest.normalization.config.ts",
     "test:security": "vitest run src/modules/security",
+    "test:provenance-docs": "vitest run src/modules/provenance-docs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts",
