@@ -4,9 +4,9 @@
 // hub-local financial or work-item furniture. It represents Atlas itself and
 // offers two views over the same model.
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { LayoutList, Orbit } from "lucide-react";
-import { buildAtlasHome } from "@/atlas/home/model";
+import { useEffect, useState } from "react";
+import { LayoutList, Orbit, RadioTower, RefreshCw } from "lucide-react";
+import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
 import {
   AtlasAttentionQueue,
   AtlasHomeLegend,
@@ -14,6 +14,7 @@ import {
   AtlasSpatialView,
 } from "@/components/atlas/home/AtlasHomeViews";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/atlas/")({
   head: () => ({
