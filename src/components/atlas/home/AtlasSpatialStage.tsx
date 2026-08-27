@@ -45,6 +45,7 @@ import {
   reconcileCamera,
   writeCamera,
 } from "@/atlas/home/camera";
+import { reducePan, type DragState } from "@/atlas/home/pan";
 import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
 import { STANDING_LABEL } from "@/atlas/home/model";
 import type { AtlasStanding } from "@/atlas/home/model";
@@ -150,37 +151,66 @@ function Toggle({
   );
 }
 
+/** Honour prefers-reduced-motion. Read after mount so SSR stays stable. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduced(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  return reduced;
+}
+
 export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   const space = useMemo(() => layoutAtlasSpace(model), [model]);
   const survey = useMemo(() => surveySpace(space), [space]);
-
-  const initial = useMemo(
-    () => reconcileCamera(readCamera(), space.bodies.map((b) => b.object.id)),
-    [space],
-  );
+  const reducedMotion = useReducedMotion();
 
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(initial.zoom);
-  const [offset, setOffset] = useState({ x: initial.x, y: initial.y });
-  const [selectedId, setSelectedId] = useState<string | null>(initial.selectedId);
+  // Always render the default camera on the server and on first paint; the
+  // stored camera is applied after mount so hydration cannot mismatch.
+  const [zoom, setZoom] = useState(() => defaultCamera().zoom);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [layers, setLayers] = useState<SpatialLayers>(initial.layers);
+  const [layers, setLayers] = useState<SpatialLayers>(() => defaultCamera().layers);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(initial.selectedId !== null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [hintsOpen, setHintsOpen] = useState(false);
+  const [restored, setRestored] = useState(false);
 
   const zoomRef = useRef(zoom);
   const offsetRef = useRef(offset);
   zoomRef.current = zoom;
   offsetRef.current = offset;
 
-  // Camera continuity — pan, zoom, selection and layers all restore together.
-  useEffect(() => {
-    writeCamera({ zoom, x: offset.x, y: offset.y, selectedId, layers });
-  }, [zoom, offset, selectedId, layers]);
+  const knownIds = useMemo(() => space.bodies.map((b) => b.object.id), [space]);
 
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
+  // Restore the camera this session left behind, discarding a stale selection
+  // while keeping the geometry it was viewed at.
+  useEffect(() => {
+    const cam = reconcileCamera(readCamera(), knownIds);
+    setZoom(cam.zoom);
+    setOffset({ x: cam.x, y: cam.y });
+    setLayers(cam.layers);
+    setSelectedId(cam.selectedId);
+    setFocusId(cam.selectedId);
+    setDrawerOpen(cam.selectedId !== null);
+    setRestored(true);
+  }, [knownIds]);
+
+  // Camera continuity — pan, zoom, selection and layers all persist together.
+  // Never write before the restore has run, or it would erase the stored view.
+  useEffect(() => {
+    if (!restored) return;
+    writeCamera({ zoom, x: offset.x, y: offset.y, selectedId, layers });
+  }, [restored, zoom, offset, selectedId, layers]);
+
+  const drag = useRef<DragState | null>(null);
 
   const layered = useMemo(() => applyLayers(space, layers), [space, layers]);
   const visibleIds = useMemo(
@@ -190,6 +220,19 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
 
   const selected =
     space.bodies.find((b) => b.object.id === selectedId && visibleIds.has(b.object.id)) ?? null;
+
+  // A body hidden by a filter must not stay selected behind the scenes: drop
+  // the selection, close the inspector, and let the live region say so.
+  const [withdrawn, setWithdrawn] = useState<string | null>(null);
+  useEffect(() => {
+    if (selectedId && !visibleIds.has(selectedId)) {
+      const label = space.bodies.find((b) => b.object.id === selectedId)?.object.label ?? selectedId;
+      setWithdrawn(label);
+      setSelectedId(null);
+      setFocusId(null);
+      setDrawerOpen(false);
+    }
+  }, [selectedId, visibleIds, space]);
 
   const reset = useCallback(() => {
     const d = defaultCamera();
@@ -229,20 +272,16 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y, moved: false };
   };
   const moveDrag = (e: React.PointerEvent) => {
-    const d = drag.current;
     const el = wrapRef.current;
-    if (!d || !el) return;
-    // Safety: if no button is held, the drag already ended (e.g. a body
-    // swallowed the pointerup). Drop the stale drag instead of panning.
-    if (e.buttons === 0) {
-      drag.current = null;
-      return;
-    }
+    if (!el) return;
     const scale = el.getBoundingClientRect().width / SPACE;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
-    setOffset({ x: d.ox + dx / scale, y: d.oy + dy / scale });
+    const out = reducePan(
+      drag.current,
+      { clientX: e.clientX, clientY: e.clientY, buttons: e.buttons },
+      scale,
+    );
+    drag.current = out.drag;
+    if (out.offset) setOffset(out.offset);
   };
   const endDrag = () => {
     drag.current = null;
@@ -255,9 +294,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   }, []);
 
   const open = useCallback((body: SpatialBody) => {
+    setWithdrawn(null);
     setSelectedId(body.object.id);
     setFocusId(body.object.id);
     setDrawerOpen(true);
+    // Keyboard users stay on the map: the drawer is inspected, not entered.
+    wrapRef.current?.focus();
   }, []);
 
   const pick = (body: SpatialBody) => {
@@ -293,7 +335,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
       return;
     }
     if (e.key === "Enter" || e.key === " ") {
-      const body = space.bodies.find((b) => b.object.id === (focusId ?? selectedId));
+      const body =
+        layered.bodies.find((b) => b.object.id === (focusId ?? selectedId)) ?? layered.bodies[0];
       if (body) {
         e.preventDefault();
         open(body);
@@ -331,12 +374,19 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
 
   return (
     <div className="space-y-3" data-testid="atlas-spatial-stage">
+      {/*
+        One coherent model: the stage is a single-select listbox of bodies. It
+        owns keyboard focus and points at the current body through
+        aria-activedescendant; only decorative layers are hidden.
+      */}
       <div
         ref={wrapRef}
         tabIndex={0}
-        role="application"
-        aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, Escape resets."
+        role="listbox"
+        aria-roledescription="spatial map"
+        aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, question mark lists shortcuts, Escape closes the inspector then resets the view."
         aria-describedby="atlas-map-status"
+        aria-activedescendant={focusId ? `atlas-body-${focusId.replace(/[^\w-]/g, "-")}` : undefined}
         onKeyDown={onKeyDown}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
@@ -346,7 +396,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" aria-hidden="true">
+        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" role="presentation">
           <defs>
             <radialGradient id="atlas-core-glow">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.85" />
@@ -365,6 +415,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             return (
               <g
                 key={layer}
+                aria-hidden="true"
                 transform={`translate(${offset.x * p} ${offset.y * p}) scale(${1 + (zoom - 1) * p})`}
                 className="text-foreground"
               >
@@ -380,7 +431,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
           <g transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}>
             {/* rings — the scale ladder */}
             {space.rings.map((ring) => (
-              <g key={ring.kind}>
+              <g key={ring.kind} aria-hidden="true">
                 <ellipse
                   cx={SPACE_CENTER}
                   cy={SPACE_CENTER}
@@ -412,6 +463,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               return (
                 <line
                   key={e.id}
+                  aria-hidden="true"
                   data-atlas-edge={e.id}
                   data-strained={e.strained ? "true" : "false"}
                   x1={SPACE_CENTER}
@@ -423,7 +475,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   strokeOpacity={dim ? 0.08 : e.strained ? 0.5 : 0.3}
                   strokeDasharray={lum === "dim" || lum === "dark" ? "4 6" : undefined}
                 >
-                  {e.strained && !dim && (
+                  {e.strained && !dim && !reducedMotion && (
                     <animate
                       attributeName="stroke-opacity"
                       values="0.25;0.65;0.25"
@@ -436,10 +488,10 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             })}
 
             {/* the containing whole */}
-            <g className="text-primary">
+            <g className="text-primary" aria-hidden="true">
               <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={165} fill="url(#atlas-core-glow)" />
+              <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={26} className="fill-primary" />
             </g>
-            <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={26} className="fill-primary" />
             <text
               x={SPACE_CENTER}
               y={SPACE_CENTER + 52}
@@ -461,12 +513,13 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               return (
                 <g
                   key={b.object.id}
+                  id={`atlas-body-${b.object.id.replace(/[^\w-]/g, "-")}`}
                   className="cursor-pointer outline-none"
                   data-atlas-body={b.object.id}
                   data-tone={b.tone ?? "none"}
                   data-luminosity={lum}
-                  role="button"
-                  tabIndex={-1}
+                  role="option"
+                  aria-selected={isSelected}
                   aria-label={bodyAria(b, lum)}
                   onPointerEnter={() => setHoverId(b.object.id)}
                   onPointerLeave={() => setHoverId((h) => (h === b.object.id ? null : h))}
@@ -504,7 +557,9 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                       strokeDasharray="2 4"
                       opacity={dim ? 0.15 : 0.75}
                     >
-                      {(b.tone === "attention" || b.tone === "unresolved") && !dim && (
+                      {(b.tone === "attention" || b.tone === "unresolved") &&
+                        !dim &&
+                        !reducedMotion && (
                         <animate
                           attributeName="r"
                           values={`${b.r + 6};${b.r + 12};${b.r + 6}`}
@@ -674,9 +729,16 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-0.5">
-              <p className="text-[9.5px] text-muted-foreground">
-                {layered.hiddenBodies} hidden · {layered.hiddenEdges} edges withheld
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <p className="text-[9.5px] leading-tight text-muted-foreground">
+                {layered.hiddenBodies} of {space.bodies.length} bodies hidden ·{" "}
+                {layered.hiddenEdges} of {space.edges.length} edges withheld
+                {layered.hiddenEdgesFollowingBody > 0 &&
+                  ` (${layered.hiddenEdgesFollowingBody} following a hidden body)`}
+                <br />
+                {layered.inferredEdges === 0
+                  ? "every declared object declares its parent, so the edge filter changes nothing here"
+                  : `${layered.inferredEdges} edge(s) are inferred, not declared`}
               </p>
               {layersActive(layers) && (
                 <button
@@ -844,7 +906,9 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
           ? `${bodyAria(selected, effectiveLuminosity(selected, layers))}. Inspector ${
               drawerOpen ? "open" : "closed"
             }.`
-          : `${layered.bodies.length} of ${space.bodies.length} bodies shown. No body selected.`}
+          : withdrawn
+            ? `${withdrawn} is now hidden by a filter, so the selection was released. ${layered.bodies.length} of ${space.bodies.length} bodies shown.`
+            : `${layered.bodies.length} of ${space.bodies.length} bodies shown. No body selected.`}
       </p>
 
       {/* luminosity readout — how much of the map is actually observed */}
