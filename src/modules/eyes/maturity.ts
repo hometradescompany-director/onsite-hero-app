@@ -78,6 +78,8 @@ function toProposition(
   const gaps = lensResults.reduce((n, r) => n + r.coverageGaps.length, 0);
   return {
     id: "eyes.evidence-base",
+    claim: "The observed pattern is stable enough to reason about.",
+    completedStages: [],
     supportingObservations: Math.max(0, observations.length - contradicting),
     contradictingObservations: contradicting,
     predictionsSucceeded: 0,
@@ -86,7 +88,7 @@ function toProposition(
     failureModesDiscovered: gaps,
     revisions: 0,
     lastReviewedAt: null,
-  } as PropositionRecord;
+  };
 }
 
 function sortedTimes(observations: readonly EyesObservation[]): number[] {
