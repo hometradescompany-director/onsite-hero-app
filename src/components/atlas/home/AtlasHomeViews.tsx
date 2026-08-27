@@ -85,9 +85,10 @@ function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
       )}
       {!obj.to && (
         <p className="text-[9.5px] text-muted-foreground/70 mt-0.5 break-words">
-          Nowhere to open yet — no surface is declared for this object, so Atlas offers no link
-          rather than a dead one.
+          No navigable surface is declared for this feature in the current Atlas registry — its
+          identity and provenance are shown, but Atlas will not invent a destination.
         </p>
+
       )}
     </div>
   );

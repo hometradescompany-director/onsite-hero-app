@@ -13,6 +13,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildAtlasHome, type AtlasHomeModel } from "./model";
+import {
+  installAtlasObservationBridge,
+  subscribeAtlasObservations,
+} from "./observation";
+
 
 /** How often a mounted Atlas Home re-observes the declared sources. */
 export const OBSERVE_INTERVAL_MS = 15_000;
@@ -75,6 +80,12 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    installAtlasObservationBridge();
+    // The real event path: an observation recorded anywhere in the app (or in
+    // another tab of it) reaches the mounted map immediately.
+    const unsubscribe = subscribeAtlasObservations(() => refresh());
+    // The cadence below is only for the compile-time manifests, which emit
+    // nothing of their own. It is re-observation, not a stream.
     const tick = () => {
       if (document.visibilityState === "hidden") return; // a hidden tab is not observing
       refresh();
@@ -86,11 +97,13 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", refresh);
     return () => {
+      unsubscribe();
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", refresh);
     };
   }, [intervalMs, refresh]);
+
 
   return { model, observedAt, changedAt, revision, refresh };
 }

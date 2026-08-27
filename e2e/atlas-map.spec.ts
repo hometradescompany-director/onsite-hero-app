@@ -245,7 +245,115 @@ test.describe("Atlas Home spatial map", () => {
     await page.getByTestId("atlas-observe-now").click();
     await expect(pulse).toContainText(/just now/i);
   });
+
+  test("a runtime observation repaints overlays without a reload", async ({ page }) => {
+    await gotoSettled(page, "/atlas?view=spatial");
+    const stage = page.getByTestId("atlas-spatial-stage");
+    await expect(stage).toBeVisible();
+
+    const target = page.locator("[data-atlas-body]").first();
+    const id = (await target.getAttribute("data-atlas-body"))!;
+    const toneBefore = await target.getAttribute("data-tone");
+    const revBefore = await page
+      .getByTestId("atlas-observation-pulse")
+      .getAttribute("data-revision");
+
+    // Record a genuine runtime observation through the app's own bus.
+    await page.evaluate((objectId) => {
+      (
+        window as unknown as {
+          __atlasObservation: { record: (o: unknown) => void };
+        }
+      ).__atlasObservation.record({
+        id: "e2e:probe",
+        objectId,
+        standing: "known-not-registered",
+        source: "e2e heartbeat probe",
+        signal: {
+          label: "heartbeat degraded",
+          detail: "probe failed twice",
+          tone: "attention",
+          basis: "runtime health probe",
+        },
+      });
+    }, id);
+
+    // The mounted map must repaint: tone, the containment edge and the pulse.
+    await expect(target).toHaveAttribute("data-tone", "attention");
+    expect(toneBefore).not.toBe("attention");
+    await expect(page.locator(`[data-atlas-edge][data-strained="true"]`)).not.toHaveCount(0);
+    await expect(page.getByTestId("atlas-observation-pulse")).not.toHaveAttribute(
+      "data-revision",
+      revBefore!,
+    );
+    await expect(page.getByTestId("atlas-observation-pulse")).toContainText(/last change/i);
+
+    // Withdrawing the observation restores the prior overlay, live.
+    await page.evaluate(() =>
+      (
+        window as unknown as { __atlasObservation: { clear: (id: string) => void } }
+      ).__atlasObservation.clear("e2e:probe"),
+    );
+    await expect(target).toHaveAttribute("data-tone", toneBefore ?? "none");
+  });
+
+  test("a live observation never disturbs the camera you set", async ({ page }) => {
+    await openMap(page);
+    const c = await stageCentre(page);
+    await page.mouse.move(c.x, c.y);
+    await page.mouse.down();
+    await page.mouse.move(c.x + 90, c.y + 60, { steps: 6 });
+    await page.mouse.up();
+    const panned = await camera(page);
+
+    const id = (await page.locator("[data-atlas-body]").first().getAttribute("data-atlas-body"))!;
+    await page.evaluate((objectId) => {
+      (
+        window as unknown as { __atlasObservation: { record: (o: unknown) => void } }
+      ).__atlasObservation.record({
+        id: "e2e:camera",
+        objectId,
+        source: "e2e probe",
+        signal: {
+          label: "observed",
+          detail: "live",
+          tone: "attention",
+          basis: "runtime health probe",
+        },
+      });
+    }, id);
+
+    await expect(page.locator(`[data-atlas-body="${id}"]`)).toHaveAttribute(
+      "data-tone",
+      "attention",
+    );
+    // Re-projection must not snap the view back to the restored camera.
+    expect(await camera(page)).toMatchObject({ x: panned.x, y: panned.y, zoom: panned.zoom });
+  });
+
+  test("the inspector explains why an unreachable feature has no route", async ({ page }) => {
+    await openMap(page);
+    // Bodies announce reachability in their label, so the test picks a genuinely
+    // unreachable one rather than clicking blindly through the map.
+    const unreachable = page.locator('[data-atlas-body][aria-label*="no reachable surface"]');
+    const count = await unreachable.count();
+    expect(count, "the map declares no unreachable body to inspect").toBeGreaterThan(0);
+
+    await unreachable.first().click({ force: true });
+    const drawer = page.getByTestId("atlas-spatial-drawer");
+    await expect(drawer).toBeVisible();
+
+    const empty = page.getByTestId("atlas-no-surface");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText(/No navigable surface declared/i);
+    await expect(empty).toContainText(/will not invent a route to it/i);
+    await expect(empty).toContainText(/declared by/i);
+    // Never a dead link beside the explanation.
+    await expect(drawer.getByRole("link")).toHaveCount(0);
+  });
+
 });
+
 
 test.describe("Atlas chrome on iPhone-sized viewports", () => {
   const SIZES = [
