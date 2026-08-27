@@ -18,6 +18,7 @@ import {
   type SignalTone,
 } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
+import { AtlasSpatialStage } from "./AtlasSpatialStage";
 import { cn } from "@/lib/utils";
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {

@@ -18,9 +18,29 @@ import {
 } from "@/atlas/home/spatial";
 import type { AtlasHomeModel, SignalTone } from "@/atlas/home/model";
 import { STANDING_LABEL } from "@/atlas/home/model";
+import type { AtlasStanding } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
 import { cn } from "@/lib/utils";
-import { StandingBadge } from "./AtlasHomeViews";
+
+const STANDING_CLASS: Record<AtlasStanding, string> = {
+  "live-registered": "text-success border-success/30 bg-success/10",
+  "projected-or-derived": "text-info border-info/30 bg-info/10",
+  "known-not-registered": "text-warning border-warning/30 bg-warning/10",
+  unknown: "text-muted-foreground border-border/60 bg-muted/40",
+};
+
+function Standing({ standing }: { standing: AtlasStanding }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded border px-1.5 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em]",
+        STANDING_CLASS[standing],
+      )}
+    >
+      {STANDING_LABEL[standing]}
+    </span>
+  );
+}
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 5;
@@ -156,7 +176,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   const spotlight = selected ?? hovered;
 
   return (
-    <div className="space-y-3" data-atlas-view="spatial">
+    <div className="space-y-3" data-testid="atlas-spatial-stage">
       <div
         ref={wrapRef}
         tabIndex={0}
@@ -389,7 +409,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   {selected.object.label}
                 </h2>
               </div>
-              <StandingBadge standing={selected.object.standing} />
+              <Standing standing={selected.object.standing} />
             </div>
             <p className="text-[11.5px] leading-snug text-muted-foreground">{selected.object.blurb}</p>
             <p className="text-[9.5px] text-muted-foreground/70">{selected.object.source}</p>
