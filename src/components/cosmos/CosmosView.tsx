@@ -84,7 +84,8 @@ function place(focus: CosmosNode): Placed[] {
 export interface CosmosViewProps {
   map: CosmosMap;
   path: CosmosNode[];
-  onDescend: (node: CosmosNode) => void;
+  /** Descent is an explicit inspector action, not a hidden gesture. */
+  onDescend?: (node: CosmosNode) => void;
   onSelect: (node: CosmosNode) => void;
   selectedId?: string;
   /** Active health overlay. "none" keeps the pure luminosity projection. */
@@ -101,7 +102,6 @@ export interface CosmosViewProps {
 export function CosmosView({
   map,
   path,
-  onDescend,
   onSelect,
   selectedId,
   layer = "none",
@@ -418,7 +418,6 @@ export function CosmosView({
           {/* orbiting bodies */}
           {bodies.map((b) => {
             const selected = b.node.id === selectedId;
-            const hasChildren = b.node.children.length > 0;
             const health = layer === "none" ? undefined : healthByNodeId?.get(b.node.id);
             const tone = health ? SEVERITY_FILL[health.severity] : "fill-primary";
             const stroke = health ? SEVERITY_STROKE[health.severity] : "stroke-primary";
