@@ -8,6 +8,11 @@ import { useEffect, useState } from "react";
 import { LayoutList, Orbit, RadioTower, RefreshCw } from "lucide-react";
 import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
 import { OVERLAY_LIVENESS } from "@/atlas/home/observation";
+import {
+  overlayRepaintTelemetry,
+  subscribeOverlayRepaints,
+  type CategoryTelemetry,
+} from "@/atlas/home/telemetry";
 
 import {
   AtlasAttentionQueue,
@@ -39,6 +44,49 @@ export const Route = createFileRoute("/atlas/")({
   }),
   component: AtlasHome,
 });
+
+/**
+ * Measured time from a source change on the observation channel to the frame
+ * after the spatial overlays repaint, per overlay family. Nothing is shown for
+ * a category until it has actually been measured in this session.
+ */
+function RepaintLatency() {
+  const [rows, setRows] = useState<CategoryTelemetry[]>(() => overlayRepaintTelemetry());
+  useEffect(() => subscribeOverlayRepaints(() => setRows(overlayRepaintTelemetry())), []);
+
+  const measured = rows.filter((r) => r.count > 0);
+
+  return (
+    <div className="pt-2" data-testid="atlas-repaint-telemetry">
+      <p className="font-semibold text-foreground/80">Source change to overlay repaint</p>
+      {measured.length === 0 ? (
+        <p className="text-muted-foreground/70">
+          Nothing measured yet this session — no source has changed since you arrived.
+        </p>
+      ) : (
+        <ul className="space-y-0.5 pt-0.5">
+          {measured.map((r) => (
+            <li
+              key={r.category}
+              data-testid={`atlas-repaint-${r.category}`}
+              data-last-ms={r.lastMs ?? ""}
+              data-count={r.count}
+              className="flex flex-wrap items-baseline gap-x-2 leading-snug"
+            >
+              <span className="text-foreground/80">{r.label}</span>
+              <span className="tabular-nums text-primary">{r.lastMs?.toFixed(1)} ms</span>
+              <span className="tabular-nums text-muted-foreground/70">
+                median {r.medianMs?.toFixed(1)} ms · worst {r.worstMs?.toFixed(1)} ms · {r.count}{" "}
+                repaint{r.count === 1 ? "" : "s"}
+                {r.cancelled > 0 ? ` · ${r.cancelled} no-op` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /**
  * Shows that the projection is being re-observed while the page is open, and
@@ -110,6 +158,7 @@ function ObservationPulse({
             </li>
           ))}
         </ul>
+        <RepaintLatency />
       </details>
     </div>
   );

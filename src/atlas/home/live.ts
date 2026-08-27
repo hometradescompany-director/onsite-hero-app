@@ -17,6 +17,7 @@ import {
   installAtlasObservationBridge,
   subscribeAtlasObservations,
 } from "./observation";
+import { cancelOverlayRepaint, installAtlasTelemetryBridge } from "./telemetry";
 
 
 /** How often a mounted Atlas Home re-observes the declared sources. */
@@ -71,7 +72,11 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
     const print = projectionFingerprint(next);
     const now = Date.now();
     setObservedAt(now);
-    if (print === fingerprint.current) return;
+    if (print === fingerprint.current) {
+      // Nothing to repaint: an open repaint span would never close honestly.
+      cancelOverlayRepaint();
+      return;
+    }
     fingerprint.current = print;
     setModel(next);
     setChangedAt(now);
@@ -81,6 +86,7 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
   useEffect(() => {
     if (typeof window === "undefined") return;
     installAtlasObservationBridge();
+    installAtlasTelemetryBridge();
     // The real event path: an observation recorded anywhere in the app (or in
     // another tab of it) reaches the mounted map immediately.
     const unsubscribe = subscribeAtlasObservations(() => refresh());

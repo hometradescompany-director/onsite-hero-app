@@ -210,15 +210,20 @@ test.describe("Atlas Home spatial map", () => {
   test("Space activates the focused body exactly as Enter does", async ({ page }) => {
     const stage = await openMap(page);
 
-    await stage.focus();
+    // Focus the map itself, not a camera button inside it: map shortcuts
+    // belong to the map and must not fire from a nested control.
+    const map = stage.getByRole("listbox");
+    await map.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("atlas-spatial-drawer")).toBeVisible();
     const viaEnter = (await camera(page)).selectedId;
     expect(viaEnter).not.toBeNull();
 
+    await map.focus();
     await page.keyboard.press("Escape"); // closes the drawer
     await expect(page.getByTestId("atlas-spatial-drawer")).toHaveCount(0);
 
+    await map.focus();
     await page.keyboard.press(" ");
     await expect(page.getByTestId("atlas-spatial-drawer")).toBeVisible();
     expect((await camera(page)).selectedId).toBe(viaEnter);
