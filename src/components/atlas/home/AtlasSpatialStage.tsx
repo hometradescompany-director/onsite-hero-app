@@ -454,7 +454,11 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             );
           })}
 
-          <g transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}>
+          <g
+            data-testid="atlas-camera"
+            data-camera={`${offset.x}|${offset.y}|${zoom}`}
+            transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}
+          >
             {/* rings — the scale ladder */}
             {space.rings.map((ring) => (
               <g key={ring.kind} aria-hidden="true">
