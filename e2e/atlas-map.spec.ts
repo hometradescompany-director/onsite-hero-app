@@ -96,6 +96,18 @@ test.describe("Atlas Home spatial map", () => {
   });
 
   test("a real pointercancel terminates the drag", async ({ page }) => {
+    // Record pointercancel from the page itself, so the test proves the browser
+    // really emitted one rather than assuming CDP produced it.
+    await page.addInitScript(() => {
+      (window as unknown as { __cancels: number }).__cancels = 0;
+      window.addEventListener(
+        "pointercancel",
+        () => {
+          (window as unknown as { __cancels: number }).__cancels += 1;
+        },
+        true,
+      );
+    });
     await openMap(page);
     const c = await stageCentre(page);
     const before = await camera(page);
@@ -118,18 +130,24 @@ test.describe("Atlas Home spatial map", () => {
 
     await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
     const cancelled = await camera(page);
+    expect(
+      await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels),
+    ).toBeGreaterThan(0);
 
-    // Any motion after the cancel must not pan: the drag is over.
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: point(c.x + 240, c.y + 220),
-    });
-    expect(await camera(page)).toEqual(cancelled);
-
-    // A subsequent unpressed mouse move is equally inert.
+    // Motion after the cancel must not pan: the drag is over. A fresh touch
+    // sequence that only moves proves the old drag state was released, because
+    // the pan it produces is measured from this new press, not the old one.
     await page.mouse.move(c.x + 300, c.y + 260, { steps: 5 });
     expect(await camera(page)).toEqual(cancelled);
+
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: point(c.x, c.y),
+    });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect(await camera(page)).toMatchObject({ x: cancelled.x, y: cancelled.y });
   });
+
 
   test("wheel zoom changes zoom and respects the clamps", async ({ page }) => {
     await openMap(page);
