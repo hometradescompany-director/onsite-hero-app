@@ -4,7 +4,7 @@
 // let one lens see something another cannot lives here, in the open.
 
 import type { EyesObservation, FactValue } from "../contracts/observation-adapter.v1";
-import type { EvidenceRef, LensInput, LensResultV1 } from "../contracts/lens-result.v1";
+import type { EvidenceRef, LensDraft, LensInput } from "../contracts/lens-result.v1";
 
 export function bySubject(
   input: LensInput,
