@@ -346,7 +346,7 @@ test.describe("Atlas Home spatial map", () => {
     const empty = page.getByTestId("atlas-no-surface");
     await expect(empty).toBeVisible();
     await expect(empty).toContainText(/No navigable surface declared/i);
-    await expect(empty).toContainText(/will not invent a destination/i);
+    await expect(empty).toContainText(/will not invent a route to it/i);
     await expect(empty).toContainText(/declared by/i);
     // Never a dead link beside the explanation.
     await expect(drawer.getByRole("link")).toHaveCount(0);
