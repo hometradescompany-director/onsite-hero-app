@@ -516,12 +516,13 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               return (
                 <g
                   key={b.object.id}
+                  id={`atlas-body-${b.object.id.replace(/[^\w-]/g, "-")}`}
                   className="cursor-pointer outline-none"
                   data-atlas-body={b.object.id}
                   data-tone={b.tone ?? "none"}
                   data-luminosity={lum}
-                  role="button"
-                  tabIndex={-1}
+                  role="option"
+                  aria-selected={isSelected}
                   aria-label={bodyAria(b, lum)}
                   onPointerEnter={() => setHoverId(b.object.id)}
                   onPointerLeave={() => setHoverId((h) => (h === b.object.id ? null : h))}
@@ -559,7 +560,9 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                       strokeDasharray="2 4"
                       opacity={dim ? 0.15 : 0.75}
                     >
-                      {(b.tone === "attention" || b.tone === "unresolved") && !dim && (
+                      {(b.tone === "attention" || b.tone === "unresolved") &&
+                        !dim &&
+                        !reducedMotion && (
                         <animate
                           attributeName="r"
                           values={`${b.r + 6};${b.r + 12};${b.r + 6}`}
