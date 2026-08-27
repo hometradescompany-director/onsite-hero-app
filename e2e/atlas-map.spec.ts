@@ -33,12 +33,20 @@ async function openMap(page: Page) {
   return stage;
 }
 
-/** Centre of the stage, in viewport coordinates. */
+/**
+ * A point inside the stage that is also inside the viewport. The stage is
+ * square and can be taller than the window, so its geometric centre is not
+ * always a place the mouse can actually be.
+ */
 async function stageCentre(page: Page) {
   const box = await page.getByTestId("atlas-spatial-stage").boundingBox();
   if (!box) throw new Error("spatial stage has no box");
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
+  const vh = page.viewportSize()?.height ?? 900;
+  const maxY = Math.min(box.y + box.height - 40, vh - 40);
+  const y = Math.min(box.y + box.height / 2, maxY);
+  return { x: box.x + box.width / 2, y, box };
 }
+
 
 test.describe("Atlas Home spatial map", () => {
   test.beforeEach(async ({ page }) => {
