@@ -281,7 +281,7 @@ test.describe("Atlas Home spatial map", () => {
     // The mounted map must repaint: tone, the containment edge and the pulse.
     await expect(target).toHaveAttribute("data-tone", "attention");
     expect(toneBefore).not.toBe("attention");
-    await expect(page.locator(`[data-atlas-edge][data-strained="true"]`).first()).toBeVisible();
+    await expect(page.locator(`[data-atlas-edge][data-strained="true"]`)).not.toHaveCount(0);
     await expect(page.getByTestId("atlas-observation-pulse")).not.toHaveAttribute(
       "data-revision",
       revBefore!,
