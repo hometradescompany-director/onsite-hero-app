@@ -909,7 +909,9 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
           ? `${bodyAria(selected, effectiveLuminosity(selected, layers))}. Inspector ${
               drawerOpen ? "open" : "closed"
             }.`
-          : `${layered.bodies.length} of ${space.bodies.length} bodies shown. No body selected.`}
+          : withdrawn
+            ? `${withdrawn} is now hidden by a filter, so the selection was released. ${layered.bodies.length} of ${space.bodies.length} bodies shown.`
+            : `${layered.bodies.length} of ${space.bodies.length} bodies shown. No body selected.`}
       </p>
 
       {/* luminosity readout — how much of the map is actually observed */}
