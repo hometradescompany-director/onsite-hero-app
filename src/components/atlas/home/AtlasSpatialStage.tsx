@@ -732,9 +732,16 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-0.5">
-              <p className="text-[9.5px] text-muted-foreground">
-                {layered.hiddenBodies} hidden · {layered.hiddenEdges} edges withheld
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <p className="text-[9.5px] leading-tight text-muted-foreground">
+                {layered.hiddenBodies} of {space.bodies.length} bodies hidden ·{" "}
+                {layered.hiddenEdges} of {space.edges.length} edges withheld
+                {layered.hiddenEdgesFollowingBody > 0 &&
+                  ` (${layered.hiddenEdgesFollowingBody} following a hidden body)`}
+                <br />
+                {layered.inferredEdges === 0
+                  ? "every declared object declares its parent, so the edge filter changes nothing here"
+                  : `${layered.inferredEdges} edge(s) are inferred, not declared`}
               </p>
               {layersActive(layers) && (
                 <button
