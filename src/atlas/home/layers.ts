@@ -77,8 +77,24 @@ export interface LayeredSpace {
   edges: SpatialEdge[];
   /** Bodies the model declares but the current layers withhold. */
   hiddenBodies: number;
-  /** Edges withheld because the child declares no parent. */
+  /** Every declared edge not drawn, for any reason. Never undercounts. */
   hiddenEdges: number;
+  /** Of those, the ones withheld only because their body is filtered out. */
+  hiddenEdgesFollowingBody: number;
+  /** Of those, the ones withheld because the child declares no parent. */
+  hiddenEdgesUndeclared: number;
+  /**
+   * Edges whose child declares no parent, in the whole space. When this is 0
+   * the declared-edges-only layer cannot change the map, and the UI says so
+   * rather than implying a filter took effect.
+   */
+  inferredEdges: number;
+}
+
+/** An edge is inferred when its child object declares no parent of its own. */
+function isInferred(space: AtlasSpace, edge: SpatialEdge): boolean {
+  const child = space.bodies.find((b) => b.object.id === edge.toId);
+  return !child?.object.parentId;
 }
 
 export function applyLayers(space: AtlasSpace, layers: SpatialLayers): LayeredSpace {
@@ -86,17 +102,17 @@ export function applyLayers(space: AtlasSpace, layers: SpatialLayers): LayeredSp
   const visible = new Set(bodies.map((b) => b.object.id));
   const candidate = space.edges.filter((e) => visible.has(e.toId));
   const edges = layers.declaredEdgesOnly
-    ? candidate.filter((e) => {
-        const child = space.bodies.find((b) => b.object.id === e.toId);
-        return !!child?.object.parentId;
-      })
+    ? candidate.filter((e) => !isInferred(space, e))
     : candidate;
 
   return {
     bodies,
     edges,
     hiddenBodies: space.bodies.length - bodies.length,
-    hiddenEdges: candidate.length - edges.length,
+    hiddenEdges: space.edges.length - edges.length,
+    hiddenEdgesFollowingBody: space.edges.length - candidate.length,
+    hiddenEdgesUndeclared: candidate.length - edges.length,
+    inferredEdges: space.edges.filter((e) => isInferred(space, e)).length,
   };
 }
 
