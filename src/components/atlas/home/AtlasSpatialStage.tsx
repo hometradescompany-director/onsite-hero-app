@@ -45,6 +45,7 @@ import {
   reconcileCamera,
   writeCamera,
 } from "@/atlas/home/camera";
+import { reducePan, type DragState } from "@/atlas/home/pan";
 import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
 import { STANDING_LABEL } from "@/atlas/home/model";
 import type { AtlasStanding } from "@/atlas/home/model";
