@@ -491,10 +491,10 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             })}
 
             {/* the containing whole */}
-            <g className="text-primary">
+            <g className="text-primary" aria-hidden="true">
               <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={165} fill="url(#atlas-core-glow)" />
+              <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={26} className="fill-primary" />
             </g>
-            <circle cx={SPACE_CENTER} cy={SPACE_CENTER} r={26} className="fill-primary" />
             <text
               x={SPACE_CENTER}
               y={SPACE_CENTER + 52}
