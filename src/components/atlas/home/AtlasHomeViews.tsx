@@ -68,26 +68,30 @@ function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
   const body = (
     <div
       className={cn(
-        "h-full rounded-2xl border border-border/60 glass p-3 transition",
+        "h-full min-w-0 rounded-2xl border border-border/60 glass p-3 transition",
         obj.to && "hover:border-primary/40 hover:bg-primary/5",
       )}
       data-atlas-object={obj.id}
       data-standing={obj.standing}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] font-semibold tracking-tight truncate">{obj.label}</p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+        <p className="min-w-0 truncate text-[13px] font-semibold tracking-tight">{obj.label}</p>
         <StandingBadge standing={obj.standing} />
       </div>
-      <p className="text-[11px] text-muted-foreground leading-snug mt-1">{obj.blurb}</p>
+      <p className="text-[11px] text-muted-foreground leading-snug mt-1 break-words">{obj.blurb}</p>
       <p className="text-[9.5px] text-muted-foreground/70 mt-2 truncate">{obj.source}</p>
       {obj.absence && (
         <p className="text-[9.5px] text-warning/80 mt-0.5">absence: {obj.absence}</p>
       )}
       {!obj.to && (
-        <p className="text-[9.5px] text-muted-foreground/70 mt-0.5">No reachable surface in this build.</p>
+        <p className="text-[9.5px] text-muted-foreground/70 mt-0.5 break-words">
+          Nowhere to open yet — no surface is declared for this object, so Atlas offers no link
+          rather than a dead one.
+        </p>
       )}
     </div>
   );
+
   return obj.to ? (
     <Link to={obj.to} className="block h-full" onClick={() => descend(obj, view)}>
       {body}
