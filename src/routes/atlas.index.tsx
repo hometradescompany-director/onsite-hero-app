@@ -4,9 +4,9 @@
 // hub-local financial or work-item furniture. It represents Atlas itself and
 // offers two views over the same model.
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { LayoutList, Orbit } from "lucide-react";
-import { buildAtlasHome } from "@/atlas/home/model";
+import { useEffect, useState } from "react";
+import { LayoutList, Orbit, RadioTower, RefreshCw } from "lucide-react";
+import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
 import {
   AtlasAttentionQueue,
   AtlasHomeLegend,
@@ -14,6 +14,7 @@ import {
   AtlasSpatialView,
 } from "@/components/atlas/home/AtlasHomeViews";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/atlas/")({
   head: () => ({
@@ -37,9 +38,59 @@ export const Route = createFileRoute("/atlas/")({
   component: AtlasHome,
 });
 
+/**
+ * Shows that the projection is being re-observed while the page is open, and
+ * lets an operator force an observation. It reports observation times only —
+ * it makes no claim about the health of what was observed.
+ */
+function ObservationPulse({
+  observedAt,
+  changedAt,
+  revision,
+  onRefresh,
+}: {
+  observedAt: number;
+  changedAt: number | null;
+  revision: number;
+  onRefresh: () => void;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground/80"
+      data-testid="atlas-observation-pulse"
+      data-revision={revision}
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <RadioTower className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+        <span aria-live="polite">
+          Overlays re-observed {sinceLabel(observedAt, now)}
+          {changedAt !== null
+            ? ` · last change ${sinceLabel(changedAt, now)} (${revision})`
+            : " · unchanged since you arrived"}
+        </span>
+      </span>
+      <button
+        type="button"
+        onClick={onRefresh}
+        data-testid="atlas-observe-now"
+        className="inline-flex items-center gap-1 rounded-lg border border-border/60 px-2 py-0.5 font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+      >
+        <RefreshCw className="h-3 w-3" aria-hidden="true" />
+        Observe now
+      </button>
+    </div>
+  );
+}
+
 function AtlasHome() {
   const { view = "spatial" } = Route.useSearch();
-  const model = useMemo(() => buildAtlasHome(), []);
+  const { model, observedAt, changedAt, revision, refresh } = useLiveAtlasHome();
 
   return (
     <div className="px-3 py-4 space-y-4" data-testid="atlas-home">
@@ -48,7 +99,15 @@ function AtlasHome() {
         <h1 className="text-xl font-semibold tracking-tight">{model.root.label}</h1>
         <p className="text-[12px] text-muted-foreground leading-snug max-w-prose">{model.root.blurb}</p>
         <AtlasHomeLegend model={model} />
+        <ObservationPulse
+          observedAt={observedAt}
+          changedAt={changedAt}
+          revision={revision}
+          onRefresh={refresh}
+        />
       </header>
+
+
 
       <div className="flex items-center gap-1 rounded-xl glass border border-border/60 p-1 w-fit">
         {(

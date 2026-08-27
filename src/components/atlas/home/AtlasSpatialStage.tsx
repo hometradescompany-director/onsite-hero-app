@@ -47,6 +47,8 @@ import {
 } from "@/atlas/home/camera";
 import { reducePan, type DragState } from "@/atlas/home/pan";
 import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
+import type { AbsenceKind } from "@/modules/software/types";
+
 import { STANDING_LABEL } from "@/atlas/home/model";
 import type { AtlasStanding } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
@@ -91,6 +93,20 @@ const TONE_TEXT: Record<SignalTone, string> = {
   building: "text-info",
   steady: "text-success",
 };
+
+/**
+ * Why a body offers no navigation. Phrased for a person, keyed to the typed
+ * absence already recorded on the object — never invented here.
+ */
+const NO_SURFACE_REASON: Record<AbsenceKind, string> = {
+  "never-existed": "This body is a declared idea, not a built surface. There is nothing to open.",
+  "cannot-locate": "A surface is believed to exist, but Atlas cannot locate a route to it.",
+  "not-yet-declared": "No route has been declared for this body yet, so Atlas will not guess one.",
+  superseded: "The surface this body pointed at was superseded and its replacement is not declared.",
+  "provenance-lost": "The route to this body was lost, and Atlas will not reconstruct it from memory.",
+  "status-unknown": "Atlas does not know whether a surface exists for this body.",
+};
+
 
 const SOURCE_LABEL: Record<AttentionSource, string> = {
   registry: "registry",
@@ -868,10 +884,23 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   Open {selected.object.label}
                 </Link>
               ) : (
-                <span className="self-center text-[10px] text-muted-foreground/80">
-                  No reachable surface in this build.
-                </span>
+                <div
+                  data-testid="atlas-no-surface"
+                  className="w-full rounded-xl border border-dashed border-border/70 bg-muted/20 px-2.5 py-2 text-[10px] leading-snug text-muted-foreground"
+                >
+                  <p className="font-semibold text-foreground/80">Nowhere to open yet</p>
+                  <p className="pt-0.5">
+                    {NO_SURFACE_REASON[selected.object.absence ?? "status-unknown"]}
+                  </p>
+                  <p className="pt-0.5 text-muted-foreground/70">
+                    Atlas only offers a route when a surface is actually declared, so this shows no
+                    link rather than a dead one. Standing:{" "}
+                    {STANDING_LABEL[selected.object.standing].toLowerCase()} · declared by{" "}
+                    <span className="break-words">{selected.object.source}</span>.
+                  </p>
+                </div>
               )}
+
             </div>
           </aside>
         )}
