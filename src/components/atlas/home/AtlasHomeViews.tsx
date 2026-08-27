@@ -55,7 +55,15 @@ export function StandingBadge({ standing }: { standing: AtlasStanding }) {
   );
 }
 
-function ObjectCard({ obj }: { obj: AtlasHomeObject }) {
+export type AtlasView = "spatial" | "operational";
+
+/** Persist the Atlas-level context this descent started from. */
+function descend(obj: AtlasHomeObject, view: AtlasView) {
+  if (!obj.to) return;
+  rememberAtlasReturnPath({ objectId: obj.id, label: obj.label, to: obj.to, view });
+}
+
+function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
   const body = (
     <div
       className={cn(
@@ -80,7 +88,7 @@ function ObjectCard({ obj }: { obj: AtlasHomeObject }) {
     </div>
   );
   return obj.to ? (
-    <Link to={obj.to} className="block h-full">
+    <Link to={obj.to} className="block h-full" onClick={() => descend(obj, view)}>
       {body}
     </Link>
   ) : (
@@ -98,6 +106,7 @@ function Ring({
   hint: string;
   icon: typeof Layers;
   objects: AtlasHomeObject[];
+  view: AtlasView;
 }) {
   if (objects.length === 0) return null;
   return (
@@ -113,7 +122,7 @@ function Ring({
       </header>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {objects.map((o) => (
-          <ObjectCard key={o.id} obj={o} />
+          <ObjectCard key={o.id} obj={o} view={view} />
         ))}
       </div>
     </section>
@@ -129,18 +138,21 @@ export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
         hint="Deliberate descents. Atlas looks into a hub; it does not become one."
         icon={Hammer}
         objects={hubs}
+        view="spatial"
       />
       <Ring
         title="Domains"
         hint="Declared console domains and the registries beneath them."
         icon={Layers}
         objects={domains}
+        view="spatial"
       />
       <Ring
         title="Buildings"
         hint="Products and systems standing inside Atlas, registered or otherwise."
         icon={Boxes}
         objects={buildings}
+        view="spatial"
       />
     </div>
   );
@@ -185,6 +197,7 @@ export function AtlasOperationalView({ model }: { model: AtlasHomeModel }) {
               {obj?.to && (
                 <Link
                   to={obj.to}
+                  onClick={() => descend(obj, "operational")}
                   className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5"
                 >
                   <Compass className="h-3 w-3" /> Open {obj.label}
