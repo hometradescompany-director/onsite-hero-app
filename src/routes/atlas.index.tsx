@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { LayoutList, Orbit } from "lucide-react";
 import { buildAtlasHome } from "@/atlas/home/model";
 import {
+  AtlasAttentionQueue,
   AtlasHomeLegend,
   AtlasOperationalView,
   AtlasSpatialView,
@@ -79,6 +80,8 @@ function AtlasHome() {
           );
         })}
       </div>
+
+      <AtlasAttentionQueue model={model} view={view} />
 
       {view === "operational" ? (
         <AtlasOperationalView model={model} />
