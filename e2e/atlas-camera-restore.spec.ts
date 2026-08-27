@@ -118,13 +118,8 @@ test.describe("Atlas camera restore is a one-time mount hydration", () => {
     await page.getByRole("button", { name: "Zoom in" }).click();
     await page.getByRole("button", { name: "Zoom in" }).click();
 
-    // Select a real body: selection + inspector drawer become active.
-    const body = page.locator("[data-atlas-body]").first();
-    const selectedId = (await body.getAttribute("data-atlas-body"))!;
-    await body.click({ force: true });
-    await expect(page.getByTestId("atlas-spatial-drawer")).toBeVisible();
-
-    // Flip one layer away from its default.
+    // Flip one layer away from its default (before selection, so the inspector
+    // drawer never sits over the control being clicked).
     await page.getByRole("button", { name: "Layers and filters" }).click();
     const layerPanel = page.getByTestId("atlas-map-layers");
     await expect(layerPanel).toBeVisible();
@@ -132,6 +127,13 @@ test.describe("Atlas camera restore is a one-time mount hydration", () => {
     const defaultChecked = await firstToggle.getAttribute("aria-checked");
     await firstToggle.click();
     await expect(firstToggle).not.toHaveAttribute("aria-checked", defaultChecked!);
+
+    // Select a real body: selection + inspector drawer become active.
+    const body = page.locator("[data-atlas-body]").first();
+    const selectedId = (await body.getAttribute("data-atlas-body"))!;
+    await body.click({ force: true });
+    await expect(page.getByTestId("atlas-spatial-drawer")).toBeVisible();
+
 
     // ---- 3. Capture the truthful rendered state.
     const before = await renderedView(page);
