@@ -7,13 +7,17 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CircleDashed, Hammer, Layers, Boxes, Compass } from "lucide-react";
 import {
   STANDING_LABEL,
+  attentionQueue,
+  attentionSummary,
   operationalSignals,
   spatialRings,
   type AtlasHomeModel,
   type AtlasHomeObject,
   type AtlasStanding,
+  type AttentionSource,
   type SignalTone,
 } from "@/atlas/home/model";
+import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
 import { cn } from "@/lib/utils";
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {
@@ -29,6 +33,14 @@ const TONE_CLASS: Record<SignalTone, string> = {
   building: "text-info border-info/30 bg-info/10",
   steady: "text-success border-success/30 bg-success/10",
 };
+
+const SOURCE_LABEL: Record<AttentionSource, string> = {
+  registry: "registry",
+  heartbeat: "heartbeat",
+  provenance: "provenance",
+  declaration: "declaration",
+};
+
 
 export function StandingBadge({ standing }: { standing: AtlasStanding }) {
   return (
