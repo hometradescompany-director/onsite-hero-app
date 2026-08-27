@@ -84,7 +84,8 @@ function place(focus: CosmosNode): Placed[] {
 export interface CosmosViewProps {
   map: CosmosMap;
   path: CosmosNode[];
-  onDescend: (node: CosmosNode) => void;
+  /** Descent is an explicit inspector action, not a hidden gesture. */
+  onDescend?: (node: CosmosNode) => void;
   onSelect: (node: CosmosNode) => void;
   selectedId?: string;
   /** Active health overlay. "none" keeps the pure luminosity projection. */
@@ -101,7 +102,6 @@ export interface CosmosViewProps {
 export function CosmosView({
   map,
   path,
-  onDescend,
   onSelect,
   selectedId,
   layer = "none",
@@ -117,7 +117,48 @@ export function CosmosView({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [box, setBox] = useState({ w: 0, h: 0 });
+
+  /** Live pointers on the surface — one pans, two pinch. */
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const pinch = useRef<{ dist: number } | null>(null);
+  /** True once the gesture travelled far enough to be a pan, not a tap. */
+  const moved = useRef(false);
+
+  // Track the real box so the viewBox can match its aspect ratio: a square
+  // viewBox inside a tall phone card leaves the system floating in emptiness.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const read = () => {
+      const r = el.getBoundingClientRect();
+      setBox({ w: r.width, h: r.height });
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const view = useMemo(() => {
+    const w = box.w || VIEW;
+    const h = box.h || VIEW;
+    const ratio = w / h;
+    const vbW = VIEW * Math.max(1, ratio);
+    const vbH = VIEW * Math.max(1, 1 / ratio);
+    return { vbW, vbH, minX: CENTER - vbW / 2, minY: CENTER - vbH / 2, pxPerUnit: Math.min(w, h) / VIEW };
+  }, [box]);
+
+  /** Base scale that makes the placed system fill the available box. */
+  const fit = useMemo(() => {
+    const extent = bodies.reduce((acc, b) => {
+      const dx = Math.abs(b.x - CENTER) + b.r + 46;
+      const dy = Math.abs(b.y - CENTER) + b.r + 46;
+      return Math.max(acc, dx, dy);
+    }, 200);
+    return Math.max(0.6, Math.min(2.6, Math.min(view.vbW, view.vbH) / 2 / extent));
+  }, [bodies, view]);
 
   // Reset the camera whenever we descend or ascend.
   useEffect(() => {
@@ -127,68 +168,138 @@ export function CosmosView({
 
   const zoomRef = useRef(zoom);
   const offsetRef = useRef(offset);
+  const fitRef = useRef(fit);
+  const viewRef = useRef(view);
   zoomRef.current = zoom;
   offsetRef.current = offset;
+  fitRef.current = fit;
+  viewRef.current = view;
 
-  const applyWheel = useCallback((e: WheelEvent) => {
+  /** Client point → view units on the untransformed surface. */
+  const toUnits = useCallback((clientX: number, clientY: number) => {
     const el = wrapRef.current;
-    if (!el) return;
+    const v = viewRef.current;
+    if (!el) return { x: CENTER, y: CENTER };
     const rect = el.getBoundingClientRect();
-    const scale = rect.width / VIEW;
-    const px = (e.clientX - rect.left) / scale;
-    const py = (e.clientY - rect.top) / scale;
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
-    const z = zoomRef.current;
-    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z * Math.exp(-dy * 0.0015)));
-    const k = next / z;
-    const o = offsetRef.current;
-    setOffset({ x: px - (px - o.x) * k, y: py - (py - o.y) * k });
-    setZoom(next);
+    return {
+      x: v.minX + (clientX - rect.left) / v.pxPerUnit,
+      y: v.minY + (clientY - rect.top) / v.pxPerUnit,
+    };
   }, []);
+
+  /** Zoom by `factor`, keeping the client point under the gesture fixed. */
+  const zoomAround = useCallback(
+    (factor: number, clientX: number, clientY: number) => {
+      const z = zoomRef.current;
+      const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z * factor));
+      if (next === z) return;
+      const r = next / z;
+      const u = toUnits(clientX, clientY);
+      const o = offsetRef.current;
+      const ax = u.x - CENTER;
+      const ay = u.y - CENTER;
+      setOffset({ x: ax - r * (ax - o.x), y: ay - r * (ay - o.y) });
+      setZoom(next);
+    },
+    [toUnits],
+  );
 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      applyWheel(e);
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      zoomAround(Math.exp(-dy * 0.0015), e.clientX, e.clientY);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [applyWheel]);
+  }, [zoomAround]);
 
-  const startDrag = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+  const centroid = () => {
+    const pts = [...pointers.current.values()];
+    const x = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+    const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+    const dist =
+      pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+    return { x, y, dist };
   };
-  const moveDrag = (e: React.PointerEvent) => {
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 1) {
+      moved.current = false;
+      drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+      pinch.current = null;
+    } else if (pointers.current.size === 2) {
+      drag.current = null;
+      pinch.current = { dist: centroid().dist };
+      moved.current = true;
+    }
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.current.size >= 2 && pinch.current) {
+      const c = centroid();
+      if (c.dist > 0 && pinch.current.dist > 0) {
+        zoomAround(c.dist / pinch.current.dist, c.x, c.y);
+      }
+      pinch.current = { dist: c.dist };
+      return;
+    }
+
     const d = drag.current;
     if (!d) return;
-    const el = wrapRef.current;
-    if (!el) return;
-    const scale = el.getBoundingClientRect().width / VIEW;
-    setOffset({ x: d.ox + (e.clientX - d.x) / scale, y: d.oy + (e.clientY - d.y) / scale });
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      endGesture(e);
+      return;
+    }
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved.current = true;
+    const px = viewRef.current.pxPerUnit || 1;
+    setOffset({ x: d.ox + dx / px, y: d.oy + dy / px });
   };
-  const endDrag = () => {
-    drag.current = null;
+
+  const endGesture = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0) {
+      drag.current = null;
+      pinch.current = null;
+    } else if (pointers.current.size === 1) {
+      pinch.current = null;
+      const [p] = [...pointers.current.values()];
+      drag.current = { x: p.x, y: p.y, ox: offsetRef.current.x, oy: offsetRef.current.y };
+    }
   };
+
+  /** A tap only counts when the gesture never became a pan or pinch. */
+  const isTap = () => !moved.current;
 
   const galaxyPositions = useMemo(() => {
     if (focus.kind !== "universe") return new Map<string, Placed>();
     return new Map(bodies.map((b) => [b.node.id, b]));
   }, [bodies, focus.kind]);
 
+  const k = zoom * fit;
+
   return (
     <div
       ref={wrapRef}
-      className="relative w-full overflow-hidden rounded-3xl border border-border bg-background touch-none select-none"
-      style={{ aspectRatio: "1 / 1" }}
-      onPointerDown={startDrag}
-      onPointerMove={moveDrag}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
+      className="relative w-full overflow-hidden rounded-3xl border border-border bg-background touch-none select-none h-[78dvh] min-h-[380px] md:h-auto md:min-h-0 md:aspect-square"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endGesture}
+      onPointerCancel={endGesture}
+      onPointerLeave={endGesture}
     >
-      <svg viewBox={`0 0 ${VIEW} ${VIEW}`} className="w-full h-full">
+      <svg
+        viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
+        className="w-full h-full"
+      >
         <defs>
           <radialGradient id="cosmos-core">
             <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
@@ -197,7 +308,10 @@ export function CosmosView({
           </radialGradient>
         </defs>
 
-        <g transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}>
+        <g
+          transform={`translate(${offset.x} ${offset.y}) translate(${CENTER} ${CENTER}) scale(${k}) translate(${-CENTER} ${-CENTER})`}
+        >
+
           {/* orbital paths — clickable: each ring is a relationship */}
           {[...new Set(bodies.map((b) => b.ring))].map((ring) => {
             const onRing = bodies.filter((b) => b.ring === ring);
@@ -227,7 +341,7 @@ export function CosmosView({
                     strokeWidth={16}
                     onPointerUp={(e) => {
                       e.stopPropagation();
-                      if (drag.current) return;
+                      if (!isTap()) return;
                       onSelectOrbit(orbit);
                     }}
                   />
@@ -270,7 +384,7 @@ export function CosmosView({
                       strokeWidth={12}
                       onPointerUp={(e) => {
                         e.stopPropagation();
-                        if (drag.current) return;
+                        if (!isTap()) return;
                         onSelectOrbit(orbit);
                       }}
                     />
@@ -304,7 +418,6 @@ export function CosmosView({
           {/* orbiting bodies */}
           {bodies.map((b) => {
             const selected = b.node.id === selectedId;
-            const hasChildren = b.node.children.length > 0;
             const health = layer === "none" ? undefined : healthByNodeId?.get(b.node.id);
             const tone = health ? SEVERITY_FILL[health.severity] : "fill-primary";
             const stroke = health ? SEVERITY_STROKE[health.severity] : "stroke-primary";
@@ -316,10 +429,9 @@ export function CosmosView({
                 className="cursor-pointer"
                 onPointerUp={(e) => {
                   e.stopPropagation();
-                  if (drag.current) return;
+                  if (!isTap()) return;
                   onSelect(b.node);
                 }}
-                onDoubleClick={() => hasChildren && onDescend(b.node)}
               >
                 {/* overlay halo — intensity of the active layer */}
                 {health && halo > 0 && (
@@ -401,7 +513,8 @@ export function CosmosView({
       </svg>
 
       <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline · double-tap to descend
+        <span className="md:hidden">drag to pan · pinch to zoom · tap a body to inspect · tap an orbit for its timeline</span>
+        <span className="hidden md:inline">drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline</span>
       </p>
     </div>
   );
