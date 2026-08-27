@@ -87,7 +87,7 @@ function toProposition(
     // A discovered coverage gap is a discovered failure mode of our own seeing.
     failureModesDiscovered: gaps,
     revisions: 0,
-    lastReviewedAt: null,
+    lastReviewedAt: undefined,
   };
 }
 
