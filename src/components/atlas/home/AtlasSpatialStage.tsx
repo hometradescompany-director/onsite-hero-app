@@ -205,11 +205,20 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   offsetRef.current = offset;
 
   const knownIds = useMemo(() => space.bodies.map((b) => b.object.id), [space]);
+  const knownIdsRef = useRef(knownIds);
+  knownIdsRef.current = knownIds;
 
   // Restore the camera this session left behind, discarding a stale selection
   // while keeping the geometry it was viewed at.
+  //
+  // This runs exactly once per mount. A live observation that changes standing
+  // or signals re-projects the model — it must never re-run the restore, or an
+  // in-flight pan/zoom would be snapped back to the last persisted geometry.
+  const didRestore = useRef(false);
   useEffect(() => {
-    const cam = reconcileCamera(readCamera(), knownIds);
+    if (didRestore.current) return;
+    didRestore.current = true;
+    const cam = reconcileCamera(readCamera(), knownIdsRef.current);
     setZoom(cam.zoom);
     setOffset({ x: cam.x, y: cam.y });
     setLayers(cam.layers);
@@ -217,7 +226,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     setFocusId(cam.selectedId);
     setDrawerOpen(cam.selectedId !== null);
     setRestored(true);
-  }, [knownIds]);
+  }, []);
+
 
   // Camera continuity — pan, zoom, selection and layers all persist together.
   // Never write before the restore has run, or it would erase the stored view.
