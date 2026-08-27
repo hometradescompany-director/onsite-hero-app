@@ -150,35 +150,64 @@ function Toggle({
   );
 }
 
+/** Honour prefers-reduced-motion. Read after mount so SSR stays stable. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduced(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  return reduced;
+}
+
 export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   const space = useMemo(() => layoutAtlasSpace(model), [model]);
   const survey = useMemo(() => surveySpace(space), [space]);
-
-  const initial = useMemo(
-    () => reconcileCamera(readCamera(), space.bodies.map((b) => b.object.id)),
-    [space],
-  );
+  const reducedMotion = useReducedMotion();
 
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(initial.zoom);
-  const [offset, setOffset] = useState({ x: initial.x, y: initial.y });
-  const [selectedId, setSelectedId] = useState<string | null>(initial.selectedId);
+  // Always render the default camera on the server and on first paint; the
+  // stored camera is applied after mount so hydration cannot mismatch.
+  const [zoom, setZoom] = useState(() => defaultCamera().zoom);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [layers, setLayers] = useState<SpatialLayers>(initial.layers);
+  const [layers, setLayers] = useState<SpatialLayers>(() => defaultCamera().layers);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(initial.selectedId !== null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [hintsOpen, setHintsOpen] = useState(false);
+  const [restored, setRestored] = useState(false);
 
   const zoomRef = useRef(zoom);
   const offsetRef = useRef(offset);
   zoomRef.current = zoom;
   offsetRef.current = offset;
 
-  // Camera continuity — pan, zoom, selection and layers all restore together.
+  const knownIds = useMemo(() => space.bodies.map((b) => b.object.id), [space]);
+
+  // Restore the camera this session left behind, discarding a stale selection
+  // while keeping the geometry it was viewed at.
   useEffect(() => {
+    const cam = reconcileCamera(readCamera(), knownIds);
+    setZoom(cam.zoom);
+    setOffset({ x: cam.x, y: cam.y });
+    setLayers(cam.layers);
+    setSelectedId(cam.selectedId);
+    setFocusId(cam.selectedId);
+    setDrawerOpen(cam.selectedId !== null);
+    setRestored(true);
+  }, [knownIds]);
+
+  // Camera continuity — pan, zoom, selection and layers all persist together.
+  // Never write before the restore has run, or it would erase the stored view.
+  useEffect(() => {
+    if (!restored) return;
     writeCamera({ zoom, x: offset.x, y: offset.y, selectedId, layers });
-  }, [zoom, offset, selectedId, layers]);
+  }, [restored, zoom, offset, selectedId, layers]);
 
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
 
@@ -190,6 +219,19 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
 
   const selected =
     space.bodies.find((b) => b.object.id === selectedId && visibleIds.has(b.object.id)) ?? null;
+
+  // A body hidden by a filter must not stay selected behind the scenes: drop
+  // the selection, close the inspector, and let the live region say so.
+  const [withdrawn, setWithdrawn] = useState<string | null>(null);
+  useEffect(() => {
+    if (selectedId && !visibleIds.has(selectedId)) {
+      const label = space.bodies.find((b) => b.object.id === selectedId)?.object.label ?? selectedId;
+      setWithdrawn(label);
+      setSelectedId(null);
+      setFocusId(null);
+      setDrawerOpen(false);
+    }
+  }, [selectedId, visibleIds, space]);
 
   const reset = useCallback(() => {
     const d = defaultCamera();
