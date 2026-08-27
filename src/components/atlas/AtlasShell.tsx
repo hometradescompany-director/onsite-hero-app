@@ -46,7 +46,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
       <ResearcherModeBanner />
       <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
         <div className="max-w-5xl mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
-          <div className="flex items-center gap-1.5 pr-1">
+          <div className="flex shrink-0 items-center gap-1.5 pr-1">
             <HubSwitcher />
           </div>
 
@@ -81,12 +81,12 @@ export function AtlasShell({ children }: { children: ReactNode }) {
 
           <button
             onClick={openPalette}
-            className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition"
+            className="flex-1 min-w-0 flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition"
             aria-label="Search Atlas"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="flex-1 text-left truncate">Search everything…</span>
-            <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/60 border border-border/60">⌘K</kbd>
+            <kbd className="hidden sm:inline text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/60 border border-border/60">⌘K</kbd>
           </button>
           <button
             onClick={() =>
@@ -94,7 +94,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
                 description: "Steward will surface priority events here.",
               })
             }
-            className="relative grid place-items-center h-9 w-9 rounded-xl glass text-muted-foreground hover:text-foreground transition"
+            className="relative grid shrink-0 place-items-center h-9 w-9 rounded-xl glass text-muted-foreground hover:text-foreground transition"
             aria-label="Notifications"
           >
             <Bell className="h-4 w-4" />
@@ -102,7 +102,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
           </button>
           <button
             onClick={openPalette}
-            className="grid place-items-center h-9 w-9 rounded-xl gradient-primary text-primary-foreground shadow-glow active:scale-95 transition"
+            className="grid shrink-0 place-items-center h-9 w-9 rounded-xl gradient-primary text-primary-foreground shadow-glow active:scale-95 transition"
             aria-label="Quick create"
           >
             <Plus className="h-4 w-4" />
