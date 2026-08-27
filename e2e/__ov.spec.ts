@@ -5,22 +5,17 @@ test("ov", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await gotoSettled(page, "/atlas?view=spatial");
   const out = await page.evaluate(() => {
-    const res: any = { before: document.documentElement.scrollWidth };
-    const box = document.querySelector('[role="listbox"]') as HTMLElement;
-    res.boxOverflow = getComputedStyle(box).overflow;
-    res.boxRect = box.getBoundingClientRect().toJSON();
-    box.style.display = "none";
-    res.withoutMap = document.documentElement.scrollWidth;
-    box.style.display = "";
-    // walk: widest scrollWidth offenders among block elements
-    const wide: any[] = [];
+    const w = document.documentElement.clientWidth;
+    const bad: any[] = [];
     document.querySelectorAll("body *").forEach((el) => {
       const h = el as HTMLElement;
-      if (h.scrollWidth > document.documentElement.clientWidth + 1 && getComputedStyle(h).overflow === "visible")
-        wide.push({ t: h.tagName, c: (h.className + "").slice(0, 60), sw: h.scrollWidth });
+      if (!(h instanceof HTMLElement)) return;
+      const r = h.getBoundingClientRect();
+      if (r.right > w + 1 || r.left < -1) {
+        bad.push({ t: h.tagName, c: (h.className + "").slice(0, 70), l: Math.round(r.left), r: Math.round(r.right), txt: (h.textContent || "").trim().slice(0, 40) });
+      }
     });
-    res.wide = wide.slice(0, 12);
-    return res;
+    return bad.slice(0, 20);
   });
   console.log(JSON.stringify(out, null, 1));
 });
