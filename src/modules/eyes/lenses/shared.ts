@@ -65,22 +65,17 @@ export function median(values: readonly number[]): number | null {
 export const MIN_SAMPLE = 3;
 
 export function insufficient(
-  input: LensInput,
   id: string,
   subjectLabel: string,
   seen: number,
   wouldEnable: string,
-): Omit<LensResultV1, "contract" | "lensId" | "lensVersion" | "computedAt" | "standing" | "synthetic"> & {
-  claimedStanding: "unknown";
-} {
+): LensDraft {
   return {
     id,
     statement: `Not enough ${subjectLabel} observed yet (${seen} of ${MIN_SAMPLE} needed) to say anything.`,
     claimedStanding: "unknown",
-    confidence: null,
     severity: "informational",
     evidence: [],
-    contradictions: [],
     coverageGaps: [
       {
         field: subjectLabel,
@@ -89,7 +84,5 @@ export function insufficient(
         wouldEnable,
       },
     ],
-    affects: [],
-    falsifiedBy: null,
   };
 }
