@@ -18,6 +18,7 @@ import {
   type SignalTone,
 } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
+import { AtlasSpatialStage } from "./AtlasSpatialStage";
 import { cn } from "@/lib/utils";
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {
@@ -135,6 +136,7 @@ export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
   const { hubs, domains, buildings } = spatialRings(model);
   return (
     <div className="space-y-5" data-atlas-view="spatial">
+      <AtlasSpatialStage model={model} />
       <Ring
         title="Hubs"
         hint="Deliberate descents. Atlas looks into a hub; it does not become one."
