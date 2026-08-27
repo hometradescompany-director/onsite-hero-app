@@ -377,7 +377,10 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
       <div
         ref={wrapRef}
         tabIndex={0}
-        role="application"
+        // One coherent model: the stage is a single-select listbox of bodies.
+        // It owns keyboard focus and points at the current body with
+        // aria-activedescendant; only decorative layers are hidden.
+        role="listbox"
         aria-roledescription="spatial map"
         aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, question mark lists shortcuts, Escape closes the inspector then resets the view."
         aria-describedby="atlas-map-status"
@@ -391,11 +394,6 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        {/*
-          One coherent model: the map is a single application widget owning
-          keyboard focus, and each body is an exposed option addressed by
-          aria-activedescendant. Only the decorative layers are hidden.
-        */}
         <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" role="presentation">
           <defs>
             <radialGradient id="atlas-core-glow">
