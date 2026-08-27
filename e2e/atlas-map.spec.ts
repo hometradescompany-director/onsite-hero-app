@@ -75,10 +75,12 @@ test.describe("Atlas Home spatial map", () => {
   });
 
   test("pointerleave during a drag ends the drag", async ({ page }) => {
-    const stage = await openMap(page);
-    const box = (await stage.boundingBox())!;
-    const startX = box.x + box.width / 2;
-    const startY = box.y + box.height / 2;
+    await openMap(page);
+    const c = await stageCentre(page);
+    const box = c.box;
+    const startX = c.x;
+    const startY = c.y;
+
 
     await page.mouse.move(startX, startY);
     await page.mouse.down();
