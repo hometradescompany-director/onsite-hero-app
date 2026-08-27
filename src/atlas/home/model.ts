@@ -253,21 +253,48 @@ export function buildAtlasHome(): AtlasHomeModel {
   }
 
   // Products declared in the software registry but with no Atlas surface here
-  // are reported rather than silently omitted.
+  // are reported rather than silently omitted. Products that already appear as
+  // a code building above are not duplicated — the building carries them.
+  const buildingNames = new Set(CODE_BUILDINGS.map((b) => b.name.trim().toLowerCase()));
+  const buildingIdByName = new Map(
+    CODE_BUILDINGS.map((b) => [b.name.trim().toLowerCase(), b.id] as const),
+  );
+
   for (const p of PRODUCTS) {
     if (p.id === "product.atlas") continue;
-    objects.push({
-      id: `product:${p.id}`,
-      kind: "building",
-      label: p.name,
-      blurb: p.purpose.kind === "known" ? p.purpose.value : "Purpose not yet declared.",
-      standing: "projected-or-derived",
-      absence: "cannot-locate",
-      source: `Software registry · ${p.id} (${p.lifecycle}); no in-repo surface`,
-      parentId: "atlas",
-      mass: 0.45,
-    });
+    const surfaced = buildingNames.has(p.name.trim().toLowerCase());
+    if (!surfaced) {
+      objects.push({
+        id: `product:${p.id}`,
+        kind: "building",
+        label: p.name,
+        blurb: p.purpose.kind === "known" ? p.purpose.value : "Purpose not yet declared.",
+        standing: "projected-or-derived",
+        absence: "cannot-locate",
+        source: `Software registry · ${p.id} (${p.lifecycle}); no in-repo surface`,
+        parentId: "atlas",
+        mass: 0.45,
+      });
+    }
+
+    const targetId = surfaced
+      ? buildingIdByName.get(p.name.trim().toLowerCase())!
+      : `product:${p.id}`;
+
+    for (const [dim, level] of Object.entries(p.health)) {
+      if (level === "strained" || level === "unknown") {
+        signals.push({
+          id: `sig:${p.id}:${dim}`,
+          objectId: targetId,
+          label: `${p.name}: ${dim} is ${level}`,
+          detail: `Declared health reading on product node ${p.id}.`,
+          tone: level === "strained" ? "attention" : "unresolved",
+          basis: "SoftwareNode.health · PRODUCTS",
+        });
+      }
+    }
   }
+
 
   // Declared module health that is strained or unknown is an operational fact.
   for (const m of MODULES) {
