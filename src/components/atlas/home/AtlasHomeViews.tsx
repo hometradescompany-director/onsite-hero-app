@@ -135,6 +135,7 @@ export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
   const { hubs, domains, buildings } = spatialRings(model);
   return (
     <div className="space-y-5" data-atlas-view="spatial">
+      <AtlasSpatialStage model={model} />
       <Ring
         title="Hubs"
         hint="Deliberate descents. Atlas looks into a hub; it does not become one."
