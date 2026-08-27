@@ -7,6 +7,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LayoutList, Orbit, RadioTower, RefreshCw } from "lucide-react";
 import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
+import { OVERLAY_LIVENESS } from "@/atlas/home/observation";
+
 import {
   AtlasAttentionQueue,
   AtlasHomeLegend,
