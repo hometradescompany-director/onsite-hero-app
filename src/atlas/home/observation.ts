@@ -183,7 +183,7 @@ export function observationsFingerprint(): string {
  */
 export function installAtlasObservationBridge(): void {
   if (typeof window === "undefined") return;
-  (window as unknown as { atlasObservation?: unknown }).atlasObservation = {
+  (window as unknown as { __atlasObservation?: unknown }).__atlasObservation = {
     record: recordAtlasObservation,
     clear: clearAtlasObservation,
     reset: resetAtlasObservations,
