@@ -381,8 +381,10 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         ref={wrapRef}
         tabIndex={0}
         role="application"
-        aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, Escape resets."
+        aria-roledescription="spatial map"
+        aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, question mark lists shortcuts, Escape closes the inspector then resets the view."
         aria-describedby="atlas-map-status"
+        aria-activedescendant={focusId ? `atlas-body-${focusId.replace(/[^\w-]/g, "-")}` : undefined}
         onKeyDown={onKeyDown}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
@@ -392,7 +394,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" aria-hidden="true">
+        {/*
+          One coherent model: the map is a single application widget owning
+          keyboard focus, and each body is an exposed option addressed by
+          aria-activedescendant. Only the decorative layers are hidden.
+        */}
+        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" role="presentation">
           <defs>
             <radialGradient id="atlas-core-glow">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.85" />
