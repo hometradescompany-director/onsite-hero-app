@@ -858,6 +858,9 @@ export const RELATIONS: SoftwareRelation[] = [
   rel("product.homeflow", "repo.onsite-hero", "contains", "inferred", "Attribution unverified — see obs.repo-ambiguity."),
   ...MODULES.map((m) => rel("repo.atlas", m.id, "contains", "declared")),
   rel("product.homeflow", "product.atlas", "consumes-from", "declared", "Via atlas-entity/v1, atlas-event/v1, atlas-knowledge/v1."),
+  rel("repo.atlas", "product.cropzero", "contains", "observed", "Incubated in-repo at src/cropzero; platform-neutral by design."),
+  rel("repo.atlas", "product.witness", "contains", "observed", "Incubated in-repo at src/witness; platform-neutral by design."),
+
   rel("repo.atlas", "dep.supabase", "depends-on", "observed"),
   rel("repo.atlas", "dep.tanstack-start", "depends-on", "observed"),
   rel("repo.atlas", "dep.google-maps", "depends-on", "observed"),
