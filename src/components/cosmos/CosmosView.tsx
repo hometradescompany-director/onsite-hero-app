@@ -341,7 +341,7 @@ export function CosmosView({
                     strokeWidth={16}
                     onPointerUp={(e) => {
                       e.stopPropagation();
-                      if (drag.current) return;
+                      if (!isTap()) return;
                       onSelectOrbit(orbit);
                     }}
                   />
@@ -384,7 +384,7 @@ export function CosmosView({
                       strokeWidth={12}
                       onPointerUp={(e) => {
                         e.stopPropagation();
-                        if (drag.current) return;
+                        if (!isTap()) return;
                         onSelectOrbit(orbit);
                       }}
                     />
@@ -430,10 +430,9 @@ export function CosmosView({
                 className="cursor-pointer"
                 onPointerUp={(e) => {
                   e.stopPropagation();
-                  if (drag.current) return;
+                  if (!isTap()) return;
                   onSelect(b.node);
                 }}
-                onDoubleClick={() => hasChildren && onDescend(b.node)}
               >
                 {/* overlay halo — intensity of the active layer */}
                 {health && halo > 0 && (
@@ -515,7 +514,8 @@ export function CosmosView({
       </svg>
 
       <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline · double-tap to descend
+        <span className="md:hidden">drag to pan · pinch to zoom · tap a body to inspect · tap an orbit for its timeline</span>
+        <span className="hidden md:inline">drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline</span>
       </p>
     </div>
   );
