@@ -184,6 +184,7 @@ test.describe("Atlas camera restore is a one-time mount hydration", () => {
     // not the poisoned storage, and nothing read the poisoned key.
     console.log('MARKER', await page.evaluate(() => (window as unknown as {__marker?:number}).__marker ?? 'GONE'));
     const after = await renderedView(page);
+    console.log('DBG reads', await cameraReads(page), 'before', JSON.stringify(before), 'after', JSON.stringify(after));
     expect(after.camera).toBe(before.camera);
     expect(after.transform).toBe(before.transform);
     expect(after.camera).not.toContain("-777");
