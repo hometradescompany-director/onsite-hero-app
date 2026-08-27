@@ -209,7 +209,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     writeCamera({ zoom, x: offset.x, y: offset.y, selectedId, layers });
   }, [restored, zoom, offset, selectedId, layers]);
 
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const drag = useRef<DragState | null>(null);
 
   const layered = useMemo(() => applyLayers(space, layers), [space, layers]);
   const visibleIds = useMemo(
@@ -271,20 +271,16 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y, moved: false };
   };
   const moveDrag = (e: React.PointerEvent) => {
-    const d = drag.current;
     const el = wrapRef.current;
-    if (!d || !el) return;
-    // Safety: if no button is held, the drag already ended (e.g. a body
-    // swallowed the pointerup). Drop the stale drag instead of panning.
-    if (e.buttons === 0) {
-      drag.current = null;
-      return;
-    }
+    if (!el) return;
     const scale = el.getBoundingClientRect().width / SPACE;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
-    setOffset({ x: d.ox + dx / scale, y: d.oy + dy / scale });
+    const out = reducePan(
+      drag.current,
+      { clientX: e.clientX, clientY: e.clientY, buttons: e.buttons },
+      scale,
+    );
+    drag.current = out.drag;
+    if (out.offset) setOffset(out.offset);
   };
   const endDrag = () => {
     drag.current = null;
