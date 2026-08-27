@@ -132,7 +132,9 @@ export function readSufficiency(
   for (let i = 0; i < ordered.length; i += 1) {
     const prefix = ordered.slice(0, i + 1);
     if (prefix.length < MIN_OBSERVATIONS_FOR_SUFFICIENCY) continue;
-    const weight = assessMaturity(toProposition(prefix, lensResults)).evidenceWeight;
+    // Prefix weight counts only the evidence that existed at that moment, so
+    // gaps discovered later cannot retroactively make Eyes look early-wise.
+    const weight = assessMaturity(toProposition(prefix, [])).evidenceWeight;
     if (weight >= MATURITY_THRESHOLDS.forming) {
       sufficiencyMs = Date.parse(ordered[i]!.observedAt);
       break;

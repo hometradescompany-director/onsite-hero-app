@@ -69,7 +69,7 @@ function buildObservations(profile: SyntheticProfile, endMs: number): EyesObserv
 
   for (let i = 0; i < profile.observationCount; i += 1) {
     const progress = i / profile.observationCount;
-    const curved = profile.earlySparse ? Math.pow(progress, 1 / 3) : progress;
+    const curved = profile.earlySparse ? Math.pow(progress, 1 / 5) : progress;
     const at = new Date(startMs + spanMs * curved).toISOString();
     const roll = rand();
     let subject: ObservationSubject;
