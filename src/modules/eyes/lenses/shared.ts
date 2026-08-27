@@ -84,7 +84,7 @@ export function insufficient(
     coverageGaps: [
       {
         field: subjectLabel,
-        absence: "not_yet_observed",
+        absence: "status-unknown",
         note: `Only ${seen} observation(s) available.`,
         wouldEnable,
       },
