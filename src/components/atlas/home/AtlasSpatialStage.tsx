@@ -544,6 +544,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   data-atlas-body={b.object.id}
                   data-tone={b.tone ?? "none"}
                   data-luminosity={lum}
+                  data-sources={sources.length > 0 ? sources.join(",") : "none"}
+
                   role="option"
                   aria-selected={isSelected}
                   aria-label={bodyAria(b, lum)}
