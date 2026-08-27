@@ -62,31 +62,57 @@ function ObservationPulse({
 
   return (
     <div
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground/80"
+      className="space-y-1 text-[10px] text-muted-foreground/80"
       data-testid="atlas-observation-pulse"
       data-revision={revision}
     >
-      <span className="inline-flex items-center gap-1.5">
-        <RadioTower className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
-        <span aria-live="polite">
-          Overlays re-observed {sinceLabel(observedAt, now)}
-          {changedAt !== null
-            ? ` · last change ${sinceLabel(changedAt, now)} (${revision})`
-            : " · unchanged since you arrived"}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <RadioTower className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+          <span aria-live="polite" className="min-w-0">
+            Overlays re-observed {sinceLabel(observedAt, now)}
+            {changedAt !== null
+              ? ` · last change ${sinceLabel(changedAt, now)} (${revision})`
+              : " · unchanged since you arrived"}
+          </span>
         </span>
-      </span>
-      <button
-        type="button"
-        onClick={onRefresh}
-        data-testid="atlas-observe-now"
-        className="inline-flex items-center gap-1 rounded-lg border border-border/60 px-2 py-0.5 font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-      >
-        <RefreshCw className="h-3 w-3" aria-hidden="true" />
-        Observe now
-      </button>
+        <button
+          type="button"
+          onClick={onRefresh}
+          data-testid="atlas-observe-now"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border/60 px-2 py-0.5 font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        >
+          <RefreshCw className="h-3 w-3" aria-hidden="true" />
+          Observe now
+        </button>
+      </div>
+      <details className="max-w-prose" data-testid="atlas-liveness">
+        <summary className="cursor-pointer text-muted-foreground/70 hover:text-foreground">
+          What updates by itself?
+        </summary>
+        <ul className="space-y-1 pt-1">
+          {OVERLAY_LIVENESS.map((l) => (
+            <li key={l.category} className="leading-snug">
+              <span className="font-semibold text-foreground/80">{l.category}</span>{" "}
+              <span
+                className={cn(
+                  "rounded border px-1 py-px text-[9px] uppercase tracking-[0.1em]",
+                  l.liveness === "event-driven"
+                    ? "border-primary/40 text-primary"
+                    : "border-border/60 text-muted-foreground",
+                )}
+              >
+                {l.liveness}
+              </span>
+              <span className="block text-muted-foreground/70">{l.explanation}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
+
 
 function AtlasHome() {
   const { view = "spatial" } = Route.useSearch();
