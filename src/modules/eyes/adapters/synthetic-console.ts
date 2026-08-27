@@ -42,6 +42,12 @@ export interface SyntheticProfile {
   spanDays: number;
   observationCount: number;
   seed: number;
+  /**
+   * When true, sightings are sparse at the start of the span and cluster near
+   * the present — the shape of a source Eyes has only just started watching
+   * properly. Sufficiency is therefore reached late, so 2T has not yet passed.
+   */
+  earlySparse?: boolean;
   /** Short line explaining what this fixture is meant to demonstrate. */
   demonstrates: string;
 }
@@ -62,7 +68,9 @@ function buildObservations(profile: SyntheticProfile, endMs: number): EyesObserv
   const out: EyesObservation[] = [];
 
   for (let i = 0; i < profile.observationCount; i += 1) {
-    const at = new Date(startMs + (spanMs * i) / profile.observationCount).toISOString();
+    const progress = i / profile.observationCount;
+    const curved = profile.earlySparse ? Math.pow(progress, 1 / 3) : progress;
+    const at = new Date(startMs + spanMs * curved).toISOString();
     const roll = rand();
     let subject: ObservationSubject;
     let facts: Record<string, FactValue>;
@@ -251,9 +259,10 @@ export const DEMO_PROFILES: readonly SyntheticProfile[] = [
     name: "Demo job console (just connected)",
     system: "demo-fresh-console",
     category: "job management",
-    spanDays: 1,
-    observationCount: 18,
+    spanDays: 3,
+    observationCount: 40,
     seed: 771,
+    earlySparse: true,
     demonstrates: "A source Eyes has only just met — recommendations stay locked.",
   },
 ] as const;
