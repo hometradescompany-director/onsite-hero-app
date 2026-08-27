@@ -5,6 +5,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
+import { Chippy } from "@/components/chippy/Chippy";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -83,6 +84,9 @@ export function AppShell() {
 
       <ThemeToggle />
       <CommandPalette />
+
+      {/* Chippy — the Eyes overlay. Observation only; it never writes. */}
+      <Chippy />
 
       {/* Aaron — the ambient AI presence. Quiet, always available. */}
       <button
