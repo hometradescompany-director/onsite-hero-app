@@ -101,6 +101,8 @@ function Ring({
   hint,
   icon: Icon,
   objects,
+  view,
+
 }: {
   title: string;
   hint: string;
