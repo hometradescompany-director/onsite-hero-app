@@ -339,3 +339,77 @@ export function operationalSignals(model: AtlasHomeModel): AtlasSignal[] {
   const order: Record<SignalTone, number> = { attention: 0, unresolved: 1, building: 2, steady: 3 };
   return [...model.signals].sort((a, b) => order[a.tone] - order[b.tone] || a.label.localeCompare(b.label));
 }
+
+// ── Needs attention ──────────────────────────────────────────────────────
+//
+// A triage view over signals that already exist. It classifies, orders and
+// routes them; it never creates a signal, escalates a tone or invents a
+// severity that the underlying declaration does not support.
+
+export type AttentionSource = "registry" | "heartbeat" | "provenance" | "declaration";
+
+export interface AttentionItem {
+  id: string;
+  objectId: string;
+  label: string;
+  detail: string;
+  tone: SignalTone;
+  basis: string;
+  /** Which declared family the basis came from. Derived from basis text only. */
+  source: AttentionSource;
+  /** Route to the object, when one exists. */
+  to?: string;
+  objectLabel: string;
+}
+
+/** Classify a signal basis into its declared family. No inference beyond text. */
+export function attentionSource(basis: string): AttentionSource {
+  if (/RegistryDefinition|REGISTRY_MANIFEST|IndustryHub/.test(basis)) return "registry";
+  if (/health/i.test(basis)) return "heartbeat";
+  if (/ALL_NODES|registry\.ts|provenance/i.test(basis)) return "provenance";
+  return "declaration";
+}
+
+/**
+ * Degraded or unresolved areas only. `building` and `steady` signals are
+ * progress, not problems, and are deliberately excluded.
+ */
+export function attentionQueue(model: AtlasHomeModel): AttentionItem[] {
+  const byId = new Map(model.objects.map((o) => [o.id, o]));
+  const order: Record<SignalTone, number> = { attention: 0, unresolved: 1, building: 2, steady: 3 };
+
+  return model.signals
+    .filter((s) => s.tone === "attention" || s.tone === "unresolved")
+    .map((s) => {
+      const obj = byId.get(s.objectId);
+      return {
+        id: s.id,
+        objectId: s.objectId,
+        label: s.label,
+        detail: s.detail,
+        tone: s.tone,
+        basis: s.basis,
+        source: attentionSource(s.basis),
+        to: obj?.to,
+        objectLabel: obj?.label ?? s.objectId,
+      } satisfies AttentionItem;
+    })
+    .sort(
+      (a, b) =>
+        order[a.tone] - order[b.tone] ||
+        a.source.localeCompare(b.source) ||
+        a.label.localeCompare(b.label),
+    );
+}
+
+/** Counts per source, for a compact header. */
+export function attentionSummary(items: AttentionItem[]): Record<AttentionSource, number> {
+  const base: Record<AttentionSource, number> = {
+    registry: 0,
+    heartbeat: 0,
+    provenance: 0,
+    declaration: 0,
+  };
+  for (const i of items) base[i.source] += 1;
+  return base;
+}
