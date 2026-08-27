@@ -243,11 +243,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   strokeDasharray="3 8"
                 />
                 <text
-                  x={SPACE_CENTER}
-                  y={SPACE_CENTER - ring.radius * 0.74 - 8}
-                  textAnchor="middle"
-                  className="fill-muted-foreground text-[11px] uppercase"
+                  x={SPACE_CENTER - ring.radius + 6}
+                  y={SPACE_CENTER - 8}
+                  textAnchor="start"
+                  className="fill-muted-foreground text-[10px] uppercase"
                   letterSpacing="2"
+                  opacity={0.6}
                 >
                   {ring.label}
                 </text>
