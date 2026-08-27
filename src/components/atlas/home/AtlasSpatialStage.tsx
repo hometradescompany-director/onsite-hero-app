@@ -92,6 +92,20 @@ const TONE_TEXT: Record<SignalTone, string> = {
   steady: "text-success",
 };
 
+/**
+ * Why a body offers no navigation. Phrased for a person, keyed to the typed
+ * absence already recorded on the object — never invented here.
+ */
+const NO_SURFACE_REASON: Record<AbsenceKind, string> = {
+  "never-existed": "This body is a declared idea, not a built surface. There is nothing to open.",
+  "cannot-locate": "A surface is believed to exist, but Atlas cannot locate a route to it.",
+  "not-yet-declared": "No route has been declared for this body yet, so Atlas will not guess one.",
+  superseded: "The surface this body pointed at was superseded and its replacement is not declared.",
+  "provenance-lost": "The route to this body was lost, and Atlas will not reconstruct it from memory.",
+  "status-unknown": "Atlas does not know whether a surface exists for this body.",
+};
+
+
 const SOURCE_LABEL: Record<AttentionSource, string> = {
   registry: "registry",
   heartbeat: "heartbeat",
