@@ -2,10 +2,22 @@
 //
 // A real map rather than a labelled list: declared objects are placed as
 // bodies in depth, containment is drawn, and every body is selectable,
-// inspectable and reachable. It renders only what the model declares.
+// inspectable, focusable and reachable. It renders only what the model
+// declares; layers can hide, never invent.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Compass, Crosshair, Maximize2, Minus, Plus } from "lucide-react";
+import {
+  Compass,
+  Crosshair,
+  Eye,
+  Keyboard,
+  Layers as LayersIcon,
+  Maximize2,
+  Minus,
+  Plus,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import {
   LIGHT_OPACITY,
   SPACE,
@@ -16,7 +28,24 @@ import {
   type SpatialBody,
   type SpatialLuminosity,
 } from "@/atlas/home/spatial";
-import type { AtlasHomeModel, SignalTone } from "@/atlas/home/model";
+import {
+  ATTENTION_SOURCES,
+  SIGNAL_TONES,
+  applyLayers,
+  bodySources,
+  effectiveLuminosity,
+  layersActive,
+  type SpatialLayers,
+} from "@/atlas/home/layers";
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  defaultCamera,
+  readCamera,
+  reconcileCamera,
+  writeCamera,
+} from "@/atlas/home/camera";
+import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
 import { STANDING_LABEL } from "@/atlas/home/model";
 import type { AtlasStanding } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
@@ -42,9 +71,6 @@ function Standing({ standing }: { standing: AtlasStanding }) {
   );
 }
 
-const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 5;
-
 const KIND_FILL: Record<string, string> = {
   hub: "fill-primary",
   domain: "fill-info",
@@ -58,6 +84,20 @@ const TONE_STROKE: Record<SignalTone, string> = {
   steady: "stroke-success",
 };
 
+const TONE_TEXT: Record<SignalTone, string> = {
+  attention: "text-warning",
+  unresolved: "text-muted-foreground",
+  building: "text-info",
+  steady: "text-success",
+};
+
+const SOURCE_LABEL: Record<AttentionSource, string> = {
+  registry: "registry",
+  heartbeat: "heartbeat",
+  provenance: "provenance",
+  declaration: "declaration",
+};
+
 const LIGHT_LABEL: Record<SpatialLuminosity, string> = {
   bright: "bright",
   lit: "lit",
@@ -65,28 +105,96 @@ const LIGHT_LABEL: Record<SpatialLuminosity, string> = {
   dark: "dark",
 };
 
+/** One-line status a screen reader can read without seeing the map. */
+function bodyAria(b: SpatialBody, lum: SpatialLuminosity): string {
+  const sources = bodySources(b);
+  return [
+    `${b.object.label}, ${b.ring.label.replace(/s$/, "")}`,
+    STANDING_LABEL[b.object.standing].toLowerCase(),
+    `${LIGHT_LABEL[lum]} on the map`,
+    b.tone ? `status ${b.tone}` : "no declared signal",
+    sources.length ? `sources ${sources.join(", ")}` : null,
+    b.object.to ? "has a reachable surface" : "no reachable surface",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function Toggle({
+  on,
+  onClick,
+  children,
+  tone,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  tone?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onClick}
+      className={cn(
+        "rounded-lg border px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] transition",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+        on
+          ? cn("border-primary/40 bg-primary/10 text-primary", tone)
+          : "border-border/60 text-muted-foreground/60 line-through",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   const space = useMemo(() => layoutAtlasSpace(model), [model]);
   const survey = useMemo(() => surveySpace(space), [space]);
 
+  const initial = useMemo(
+    () => reconcileCamera(readCamera(), space.bodies.map((b) => b.object.id)),
+    [space],
+  );
+
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(1);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(initial.zoom);
+  const [offset, setOffset] = useState({ x: initial.x, y: initial.y });
+  const [selectedId, setSelectedId] = useState<string | null>(initial.selectedId);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [layers, setLayers] = useState<SpatialLayers>(initial.layers);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(initial.selectedId !== null);
+  const [hintsOpen, setHintsOpen] = useState(false);
 
   const zoomRef = useRef(zoom);
   const offsetRef = useRef(offset);
   zoomRef.current = zoom;
   offsetRef.current = offset;
 
+  // Camera continuity — pan, zoom, selection and layers all restore together.
+  useEffect(() => {
+    writeCamera({ zoom, x: offset.x, y: offset.y, selectedId, layers });
+  }, [zoom, offset, selectedId, layers]);
+
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
 
-  const selected = space.bodies.find((b) => b.object.id === selectedId) ?? null;
+  const layered = useMemo(() => applyLayers(space, layers), [space, layers]);
+  const visibleIds = useMemo(
+    () => new Set(layered.bodies.map((b) => b.object.id)),
+    [layered],
+  );
+
+  const selected =
+    space.bodies.find((b) => b.object.id === selectedId && visibleIds.has(b.object.id)) ?? null;
 
   const reset = useCallback(() => {
-    setZoom(1);
-    setOffset({ x: 0, y: 0 });
+    const d = defaultCamera();
+    setZoom(d.zoom);
+    setOffset({ x: d.x, y: d.y });
   }, []);
 
   /** Zoom about a point in space coordinates, keeping it stationary. */
@@ -146,15 +254,27 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     setOffset({ x: SPACE_CENTER - body.x * z, y: SPACE_CENTER - body.y * z });
   }, []);
 
+  const open = useCallback((body: SpatialBody) => {
+    setSelectedId(body.object.id);
+    setFocusId(body.object.id);
+    setDrawerOpen(true);
+  }, []);
+
   const pick = (body: SpatialBody) => {
     if (drag.current?.moved) return;
-    setSelectedId(body.object.id);
+    open(body);
   };
 
   const step = (dir: "next" | "prev" | "in" | "out") => {
-    const nextId = neighbourOf(space, selectedId ?? "", dir);
-    if (!nextId) return;
+    const from = selectedId ?? focusId ?? "";
+    let nextId = neighbourOf(space, from, dir);
+    // Skip bodies the current layers withhold, without ever leaving the map.
+    for (let i = 0; i < space.bodies.length && nextId && !visibleIds.has(nextId); i += 1) {
+      nextId = neighbourOf(space, nextId, dir === "in" || dir === "out" ? "next" : dir);
+    }
+    if (!nextId || !visibleIds.has(nextId)) return;
     setSelectedId(nextId);
+    setFocusId(nextId);
     const body = space.bodies.find((b) => b.object.id === nextId);
     if (body) focusOn(body);
   };
@@ -172,14 +292,42 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
       step(dir);
       return;
     }
+    if (e.key === "Enter" || e.key === " ") {
+      const body = space.bodies.find((b) => b.object.id === (focusId ?? selectedId));
+      if (body) {
+        e.preventDefault();
+        open(body);
+      }
+      return;
+    }
+    if (e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      setPanelOpen((v) => !v);
+      return;
+    }
+    if (e.key === "?") {
+      e.preventDefault();
+      setHintsOpen((v) => !v);
+      return;
+    }
     if (e.key === "Escape") {
+      if (drawerOpen) {
+        setDrawerOpen(false);
+        return;
+      }
       setSelectedId(null);
       reset();
     }
   };
 
-  const hovered = space.bodies.find((b) => b.object.id === hoverId) ?? null;
+  const hovered = layered.bodies.find((b) => b.object.id === hoverId) ?? null;
   const spotlight = selected ?? hovered;
+  const selectedSources = selected ? bodySources(selected) : [];
+
+  const toggleSource = (s: AttentionSource) =>
+    setLayers((l) => ({ ...l, sources: { ...l.sources, [s]: !l.sources[s] } }));
+  const toggleTone = (t: SignalTone) =>
+    setLayers((l) => ({ ...l, tones: { ...l.tones, [t]: !l.tones[t] } }));
 
   return (
     <div className="space-y-3" data-testid="atlas-spatial-stage">
@@ -187,17 +335,18 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         ref={wrapRef}
         tabIndex={0}
         role="application"
-        aria-label="Atlas spatial map"
+        aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, Escape resets."
+        aria-describedby="atlas-map-status"
         onKeyDown={onKeyDown}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
         onPointerCancel={endDrag}
-        className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full">
+        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" aria-hidden="true">
           <defs>
             <radialGradient id="atlas-core-glow">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.85" />
@@ -222,14 +371,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                 {space.stars
                   .filter((s) => s.layer === layer)
                   .map((s, i) => (
-                    <circle
-                      key={i}
-                      cx={s.x}
-                      cy={s.y}
-                      r={s.r}
-                      className="fill-current"
-                      opacity={s.o}
-                    />
+                    <circle key={i} cx={s.x} cy={s.y} r={s.r} className="fill-current" opacity={s.o} />
                   ))}
               </g>
             );
@@ -261,25 +403,35 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               </g>
             ))}
 
-            {/* containment — every body is held by Atlas */}
-            {space.bodies.map((b) => {
+            {/* containment — status is carried on the edge, not only the node */}
+            {layered.edges.map((e) => {
+              const b = space.bodies.find((x) => x.object.id === e.toId);
+              if (!b) return null;
               const dim = spotlight ? spotlight.object.id !== b.object.id : false;
+              const lum = effectiveLuminosity(b, layers);
               return (
                 <line
-                  key={`edge-${b.object.id}`}
+                  key={e.id}
+                  data-atlas-edge={e.id}
+                  data-strained={e.strained ? "true" : "false"}
                   x1={SPACE_CENTER}
                   y1={SPACE_CENTER}
                   x2={b.x}
                   y2={b.y}
-                  className={cn(
-                    b.tone === "attention" || b.tone === "unresolved"
-                      ? "stroke-warning"
-                      : "stroke-primary",
+                  className={cn(e.strained ? "stroke-warning" : "stroke-primary")}
+                  strokeWidth={dim ? 0.5 : e.strained ? 1.8 : 1.2}
+                  strokeOpacity={dim ? 0.08 : e.strained ? 0.5 : 0.3}
+                  strokeDasharray={lum === "dim" || lum === "dark" ? "4 6" : undefined}
+                >
+                  {e.strained && !dim && (
+                    <animate
+                      attributeName="stroke-opacity"
+                      values="0.25;0.65;0.25"
+                      dur="2.6s"
+                      repeatCount="indefinite"
+                    />
                   )}
-                  strokeWidth={dim ? 0.5 : 1.2}
-                  strokeOpacity={dim ? 0.08 : 0.3}
-                  strokeDasharray={b.luminosity === "dim" || b.luminosity === "dark" ? "4 6" : undefined}
-                />
+                </line>
               );
             })}
 
@@ -298,15 +450,24 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             </text>
 
             {/* bodies */}
-            {space.bodies.map((b) => {
+            {layered.bodies.map((b) => {
               const isSelected = b.object.id === selectedId;
               const isHover = b.object.id === hoverId;
+              const isFocus = b.object.id === focusId;
               const dim = !!spotlight && !isSelected && !isHover;
-              const op = LIGHT_OPACITY[b.luminosity] * (dim ? 0.35 : 1);
+              const lum = effectiveLuminosity(b, layers);
+              const op = LIGHT_OPACITY[lum] * (dim ? 0.35 : 1);
+              const sources = bodySources(b);
               return (
                 <g
                   key={b.object.id}
-                  className="cursor-pointer"
+                  className="cursor-pointer outline-none"
+                  data-atlas-body={b.object.id}
+                  data-tone={b.tone ?? "none"}
+                  data-luminosity={lum}
+                  role="button"
+                  tabIndex={-1}
+                  aria-label={bodyAria(b, lum)}
                   onPointerEnter={() => setHoverId(b.object.id)}
                   onPointerLeave={() => setHoverId((h) => (h === b.object.id ? null : h))}
                   onPointerUp={(e) => {
@@ -331,6 +492,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     )}
                     opacity={isSelected ? 0.6 : dim ? 0.05 : 0.22}
                   />
+
+                  {/* status overlay — declared tone, drawn on the node itself */}
                   {b.tone && (
                     <circle
                       cx={b.x}
@@ -340,8 +503,39 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                       strokeWidth={1.4}
                       strokeDasharray="2 4"
                       opacity={dim ? 0.15 : 0.75}
-                    />
+                    >
+                      {(b.tone === "attention" || b.tone === "unresolved") && !dim && (
+                        <animate
+                          attributeName="r"
+                          values={`${b.r + 6};${b.r + 12};${b.r + 6}`}
+                          dur="2.6s"
+                          repeatCount="indefinite"
+                        />
+                      )}
+                    </circle>
                   )}
+
+                  {/* provenance overlay — one tick per declared source family */}
+                  {!dim &&
+                    sources.map((s, i) => (
+                      <circle
+                        key={s}
+                        cx={b.x + b.r + 6 + i * 5}
+                        cy={b.y - b.r - 6}
+                        r={1.9}
+                        className={cn(
+                          s === "registry"
+                            ? "fill-primary"
+                            : s === "heartbeat"
+                              ? "fill-warning"
+                              : s === "provenance"
+                                ? "fill-info"
+                                : "fill-muted-foreground",
+                        )}
+                        opacity={0.9}
+                      />
+                    ))}
+
                   <circle
                     cx={b.x}
                     cy={b.y}
@@ -351,6 +545,20 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     strokeWidth={isSelected ? 2 : 0}
                     stroke={isSelected ? "currentColor" : undefined}
                   />
+
+                  {/* visible focus ring — keyboard traversal must be seen */}
+                  {isFocus && (
+                    <circle
+                      cx={b.x}
+                      cy={b.y}
+                      r={b.r + 11}
+                      className="fill-none stroke-primary"
+                      strokeWidth={2}
+                      strokeDasharray="5 4"
+                      opacity={0.95}
+                    />
+                  )}
+
                   <text
                     x={b.x}
                     y={b.y + b.r + 15}
@@ -358,9 +566,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     className="fill-foreground text-[11px] font-medium"
                     opacity={dim ? 0.3 : 0.95}
                   >
-                    {b.object.label.length > 20
-                      ? `${b.object.label.slice(0, 19)}…`
-                      : b.object.label}
+                    {b.object.label.length > 20 ? `${b.object.label.slice(0, 19)}…` : b.object.label}
                   </text>
                 </g>
               );
@@ -371,9 +577,23 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         {/* camera controls */}
         <div className="absolute right-2 top-2 flex flex-col gap-1">
           {[
-            { icon: Plus, label: "Zoom in", act: () => zoomAbout(zoomRef.current * 1.3, SPACE_CENTER, SPACE_CENTER) },
-            { icon: Minus, label: "Zoom out", act: () => zoomAbout(zoomRef.current / 1.3, SPACE_CENTER, SPACE_CENTER) },
+            {
+              icon: Plus,
+              label: "Zoom in",
+              act: () => zoomAbout(zoomRef.current * 1.3, SPACE_CENTER, SPACE_CENTER),
+            },
+            {
+              icon: Minus,
+              label: "Zoom out",
+              act: () => zoomAbout(zoomRef.current / 1.3, SPACE_CENTER, SPACE_CENTER),
+            },
             { icon: Maximize2, label: "Reset view", act: reset },
+            {
+              icon: LayersIcon,
+              label: "Layers and filters",
+              act: () => setPanelOpen((v) => !v),
+            },
+            { icon: Keyboard, label: "Keyboard shortcuts", act: () => setHintsOpen((v) => !v) },
           ].map(({ icon: Icon, label, act }) => (
             <button
               key={label}
@@ -381,47 +601,161 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               aria-label={label}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={act}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-border/60 glass text-muted-foreground transition hover:text-foreground"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-border/60 glass text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <Icon className="h-3.5 w-3.5" />
             </button>
           ))}
         </div>
 
-        <p className="pointer-events-none absolute bottom-2 left-3 text-[9.5px] text-muted-foreground/70">
-          drag to pan · scroll to zoom · tap a body · arrows traverse · double-tap to close in
-        </p>
-      </div>
+        {/* layers and filters */}
+        {panelOpen && (
+          <div
+            role="group"
+            aria-label="Map layers and filters"
+            data-testid="atlas-map-layers"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute left-2 top-2 w-[220px] space-y-2 rounded-2xl border border-border/60 glass p-2.5"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Layers
+              </p>
+              <button
+                type="button"
+                aria-label="Close layers panel"
+                onClick={() => setPanelOpen(false)}
+                className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-      {/* luminosity readout — how much of the map is actually observed */}
-      <div className="grid grid-cols-4 gap-2">
-        {(Object.keys(survey) as SpatialLuminosity[]).map((k) => (
-          <div key={k} className="rounded-xl border border-border/60 glass px-2 py-1.5 text-center">
-            <p className="text-[15px] font-semibold">{survey[k]}</p>
-            <p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-              {LIGHT_LABEL[k]}
+            <div className="flex flex-wrap gap-1">
+              <Toggle
+                on={layers.declaredEdgesOnly}
+                onClick={() => setLayers((l) => ({ ...l, declaredEdgesOnly: !l.declaredEdgesOnly }))}
+              >
+                declared edges only
+              </Toggle>
+              <Toggle
+                on={layers.standingLuminosity}
+                onClick={() =>
+                  setLayers((l) => ({ ...l, standingLuminosity: !l.standingLuminosity }))
+                }
+              >
+                standing luminosity
+              </Toggle>
+              <Toggle
+                on={layers.showQuiet}
+                onClick={() => setLayers((l) => ({ ...l, showQuiet: !l.showQuiet }))}
+              >
+                quiet bodies
+              </Toggle>
+            </div>
+
+            <p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70">
+              Provenance
             </p>
-          </div>
-        ))}
-      </div>
+            <div className="flex flex-wrap gap-1">
+              {ATTENTION_SOURCES.map((s) => (
+                <Toggle key={s} on={layers.sources[s]} onClick={() => toggleSource(s)}>
+                  {SOURCE_LABEL[s]}
+                </Toggle>
+              ))}
+            </div>
 
-      {/* inspector */}
-      <section className="rounded-2xl border border-border/60 glass p-3 space-y-2" data-testid="atlas-spatial-inspector">
-        {selected ? (
-          <>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70">Status</p>
+            <div className="flex flex-wrap gap-1">
+              {SIGNAL_TONES.map((t) => (
+                <Toggle key={t} on={layers.tones[t]} onClick={() => toggleTone(t)} tone={TONE_TEXT[t]}>
+                  {t}
+                </Toggle>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-0.5">
+              <p className="text-[9.5px] text-muted-foreground">
+                {layered.hiddenBodies} hidden · {layered.hiddenEdges} edges withheld
+              </p>
+              {layersActive(layers) && (
+                <button
+                  type="button"
+                  onClick={() => setLayers(defaultCamera().layers)}
+                  className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                >
+                  <RotateCcw className="h-3 w-3" /> show all
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* right-side inspector drawer */}
+        {drawerOpen && selected && (
+          <aside
+            role="dialog"
+            aria-label={`Inspector: ${selected.object.label}`}
+            data-testid="atlas-spatial-drawer"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute inset-y-0 right-0 z-10 w-[min(300px,82%)] overflow-y-auto border-l border-border/60 glass p-3 space-y-2"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {selected.ring.label.replace(/s$/, "")} · {LIGHT_LABEL[selected.luminosity]}
+                  {selected.ring.label.replace(/s$/, "")} ·{" "}
+                  {LIGHT_LABEL[effectiveLuminosity(selected, layers)]}
                 </p>
-                <h2 className="text-[14px] font-semibold tracking-tight truncate">
+                <h2 className="truncate text-[14px] font-semibold tracking-tight">
                   {selected.object.label}
                 </h2>
               </div>
-              <Standing standing={selected.object.standing} />
+              <button
+                type="button"
+                aria-label="Close inspector"
+                onClick={() => setDrawerOpen(false)}
+                className="shrink-0 rounded-lg border border-border/60 p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              <Standing standing={selected.object.standing} />
+              {selected.tone && (
+                <span
+                  className={cn(
+                    "rounded border border-border/60 px-1.5 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em]",
+                    TONE_TEXT[selected.tone],
+                  )}
+                >
+                  {selected.tone}
+                </span>
+              )}
+              {selectedSources.map((s) => (
+                <span
+                  key={s}
+                  className="rounded border border-border/60 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-muted-foreground"
+                >
+                  {SOURCE_LABEL[s]}
+                </span>
+              ))}
+            </div>
+
             <p className="text-[11.5px] leading-snug text-muted-foreground">{selected.object.blurb}</p>
-            <p className="text-[9.5px] text-muted-foreground/70">{selected.object.source}</p>
+
+            {/* location context — where this body sits in Atlas */}
+            <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[9.5px] text-muted-foreground/80">
+              <dt className="uppercase tracking-[0.14em]">held by</dt>
+              <dd className="truncate">{selected.object.parentId ?? space.root.label}</dd>
+              <dt className="uppercase tracking-[0.14em]">ring</dt>
+              <dd>{selected.ring.label}</dd>
+              <dt className="uppercase tracking-[0.14em]">identity</dt>
+              <dd className="truncate font-mono">{selected.object.id}</dd>
+              <dt className="uppercase tracking-[0.14em]">source</dt>
+              <dd className="break-words">{selected.object.source}</dd>
+            </dl>
+
             {selected.object.absence && (
               <p className="text-[9.5px] text-warning/80">absence: {selected.object.absence}</p>
             )}
@@ -432,6 +766,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   <li
                     key={s.id}
                     className="rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5"
+                    data-tone={s.tone}
                   >
                     <p className="text-[11.5px] font-semibold">{s.label}</p>
                     <p className="text-[10.5px] leading-snug text-muted-foreground">{s.detail}</p>
@@ -449,7 +784,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               <button
                 type="button"
                 onClick={() => focusOn(selected, 2.4)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 px-3 py-1.5 text-[11px] font-semibold hover:bg-muted"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 px-3 py-1.5 text-[11px] font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               >
                 <Crosshair className="h-3.5 w-3.5" />
                 Centre
@@ -465,26 +800,77 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                       view: "spatial",
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl gradient-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-glow"
+                  className="inline-flex items-center gap-1.5 rounded-xl gradient-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   Open {selected.object.label}
                 </Link>
               ) : (
-                <span className="text-[10px] text-muted-foreground/80 self-center">
+                <span className="self-center text-[10px] text-muted-foreground/80">
                   No reachable surface in this build.
                 </span>
               )}
             </div>
-          </>
-        ) : (
-          <p className="text-[11.5px] text-muted-foreground">
-            Tap a body to inspect it. Every object here is a declared hub, domain or building —{" "}
-            {STANDING_LABEL["live-registered"].toLowerCase()} bodies burn bright, derived and
-            unregistered ones are deliberately faint.
-          </p>
+          </aside>
         )}
-      </section>
+
+        {/* shortcut hints */}
+        {hintsOpen && (
+          <div
+            role="group"
+            aria-label="Keyboard shortcuts"
+            data-testid="atlas-map-hints"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute bottom-8 left-2 rounded-2xl border border-border/60 glass p-2.5 text-[10px] text-muted-foreground"
+          >
+            <ul className="space-y-0.5">
+              <li>← → traverse the ring</li>
+              <li>↑ ↓ move between rings</li>
+              <li>Enter / Space open the inspector</li>
+              <li>L toggle layers · ? toggle this list</li>
+              <li>Esc close inspector, then reset the view</li>
+            </ul>
+          </div>
+        )}
+
+        <p className="pointer-events-none absolute bottom-2 left-3 text-[9.5px] text-muted-foreground/70">
+          drag to pan · scroll to zoom · tap a body · arrows traverse · L layers · ? shortcuts
+        </p>
+      </div>
+
+      {/* live status readout — the map's own state, for screen readers too */}
+      <p id="atlas-map-status" aria-live="polite" className="sr-only">
+        {selected
+          ? `${bodyAria(selected, effectiveLuminosity(selected, layers))}. Inspector ${
+              drawerOpen ? "open" : "closed"
+            }.`
+          : `${layered.bodies.length} of ${space.bodies.length} bodies shown. No body selected.`}
+      </p>
+
+      {/* luminosity readout — how much of the map is actually observed */}
+      <div className="grid grid-cols-4 gap-2">
+        {(Object.keys(survey) as SpatialLuminosity[]).map((k) => (
+          <div key={k} className="rounded-xl border border-border/60 glass px-2 py-1.5 text-center">
+            <p className="text-[15px] font-semibold">{survey[k]}</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+              {LIGHT_LABEL[k]}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {!selected && (
+        <section
+          className="rounded-2xl border border-border/60 glass p-3"
+          data-testid="atlas-spatial-inspector"
+        >
+          <p className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+            <Eye className="h-3.5 w-3.5 shrink-0" />
+            Tap a body — or traverse with the arrow keys and press Enter — to open the inspector.
+            Live-registered bodies burn bright; derived and unregistered ones are deliberately faint.
+          </p>
+        </section>
+      )}
     </div>
   );
 }
