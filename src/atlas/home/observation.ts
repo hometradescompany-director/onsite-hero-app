@@ -174,3 +174,19 @@ export function observationsFingerprint(): string {
     )
     .join("|");
 }
+
+/**
+ * Expose the observation channel on `window` so any part of the running app
+ * (including instrumentation and end-to-end tests) records observations
+ * through the exact same API the application uses. It adds no capability that
+ * module callers do not already have.
+ */
+export function installAtlasObservationBridge(): void {
+  if (typeof window === "undefined") return;
+  (window as unknown as { atlasObservation?: unknown }).atlasObservation = {
+    record: recordAtlasObservation,
+    clear: clearAtlasObservation,
+    reset: resetAtlasObservations,
+    list: listAtlasObservations,
+  };
+}
