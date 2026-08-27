@@ -333,19 +333,25 @@ test.describe("Atlas Home spatial map", () => {
 
   test("the inspector explains why an unreachable feature has no route", async ({ page }) => {
     await openMap(page);
-    const unreachable = page.locator("[data-atlas-body]");
+    // Bodies announce reachability in their label, so the test picks a genuinely
+    // unreachable one rather than clicking blindly through the map.
+    const unreachable = page.locator('[data-atlas-body][aria-label*="no reachable surface"]');
     const count = await unreachable.count();
-    for (let i = 0; i < count; i++) {
-      await unreachable.nth(i).click();
-      const empty = page.getByTestId("atlas-no-surface");
-      if ((await empty.count()) === 0) continue;
-      await expect(empty).toContainText(/No navigable surface declared/i);
-      await expect(empty).toContainText(/declared by/i);
-      // Never a dead link next to the explanation.
-      await expect(page.getByTestId("atlas-spatial-drawer").getByRole("link")).toHaveCount(0);
-      return;
-    }
+    expect(count, "the map declares no unreachable body to inspect").toBeGreaterThan(0);
+
+    await unreachable.first().click({ force: true });
+    const drawer = page.getByTestId("atlas-spatial-drawer");
+    await expect(drawer).toBeVisible();
+
+    const empty = page.getByTestId("atlas-no-surface");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText(/No navigable surface declared/i);
+    await expect(empty).toContainText(/will not invent a destination/i);
+    await expect(empty).toContainText(/declared by/i);
+    // Never a dead link beside the explanation.
+    await expect(drawer.getByRole("link")).toHaveCount(0);
   });
+
 });
 
 
