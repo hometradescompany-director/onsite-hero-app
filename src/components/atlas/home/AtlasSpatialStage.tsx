@@ -297,9 +297,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   }, []);
 
   const open = useCallback((body: SpatialBody) => {
+    setWithdrawn(null);
     setSelectedId(body.object.id);
     setFocusId(body.object.id);
     setDrawerOpen(true);
+    // Keyboard users stay on the map: the drawer is inspected, not entered.
+    wrapRef.current?.focus();
   }, []);
 
   const pick = (body: SpatialBody) => {
@@ -335,7 +338,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
       return;
     }
     if (e.key === "Enter" || e.key === " ") {
-      const body = space.bodies.find((b) => b.object.id === (focusId ?? selectedId));
+      const body =
+        layered.bodies.find((b) => b.object.id === (focusId ?? selectedId)) ?? layered.bodies[0];
       if (body) {
         e.preventDefault();
         open(body);
