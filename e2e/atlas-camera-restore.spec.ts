@@ -169,6 +169,7 @@ test.describe("Atlas camera restore is a one-time mount hydration", () => {
       },
     );
     await watchCameraReads(page, CAMERA_KEY);
+    await page.evaluate(() => ((window as unknown as {__marker:number}).__marker = 42));
 
     // ---- 5. Force a real model re-projection (knownIds/space recreated).
     await recordObservation(page, selectedId, "e2e:restore-race");
@@ -180,6 +181,7 @@ test.describe("Atlas camera restore is a one-time mount hydration", () => {
 
     // ---- 6b..6e. The rendered view is byte-identical to the pre-refresh view,
     // not the poisoned storage, and nothing read the poisoned key.
+    console.log('MARKER', await page.evaluate(() => (window as unknown as {__marker?:number}).__marker ?? 'GONE'));
     const after = await renderedView(page);
     expect(after.camera).toBe(before.camera);
     expect(after.transform).toBe(before.transform);
