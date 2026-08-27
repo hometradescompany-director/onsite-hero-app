@@ -374,12 +374,14 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
 
   return (
     <div className="space-y-3" data-testid="atlas-spatial-stage">
+      {/*
+        One coherent model: the stage is a single-select listbox of bodies. It
+        owns keyboard focus and points at the current body through
+        aria-activedescendant; only decorative layers are hidden.
+      */}
       <div
         ref={wrapRef}
         tabIndex={0}
-        /* One coherent model: the stage is a single-select listbox of bodies.
-           It owns keyboard focus and points at the current body through
-           aria-activedescendant; only decorative layers are hidden. */
         role="listbox"
         aria-roledescription="spatial map"
         aria-label="Atlas spatial map. Arrow keys traverse bodies, Enter inspects, L toggles layers, question mark lists shortcuts, Escape closes the inspector then resets the view."
