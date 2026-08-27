@@ -19,6 +19,11 @@
 //   - Clearing an observation returns the object to its declared standing.
 
 import type { AtlasStanding, SignalTone } from "./model";
+import {
+  beginOverlayRepaint,
+  OVERLAY_CATEGORIES,
+  type OverlayCategory,
+} from "./telemetry";
 
 /** A runtime observation of one already-declared Atlas object. */
 export interface AtlasObservation {
@@ -61,7 +66,7 @@ function crossTab(): BroadcastChannel | null {
       const data = event.data as { kind: "record" | "clear" | "reset"; observation?: AtlasObservation; id?: string };
       if (data?.kind === "record" && data.observation) {
         observations.set(data.observation.id, data.observation);
-        emit(`cross-tab:${data.observation.id}`);
+        emit(`cross-tab:${data.observation.id}`, observationOverlayCategories(data.observation));
       } else if (data?.kind === "clear" && data.id) {
         observations.delete(data.id);
         emit(`cross-tab:clear:${data.id}`);
@@ -74,7 +79,29 @@ function crossTab(): BroadcastChannel | null {
   return channel;
 }
 
-function emit(reason: string) {
+/**
+ * Which overlay families a given observation can repaint. Derived from the
+ * observation itself, never guessed: standing drives luminosity, a signal
+ * always carries a basis (provenance ticks), and a degraded tone is what
+ * draws attention rings and strains the edge back to the parent.
+ */
+export function observationOverlayCategories(observation: AtlasObservation): OverlayCategory[] {
+  const categories = new Set<OverlayCategory>();
+  if (observation.standing) categories.add("standing-luminosity");
+  if (observation.signal) {
+    categories.add("provenance-ticks");
+    if (observation.signal.tone === "attention" || observation.signal.tone === "unresolved") {
+      categories.add("attention");
+      categories.add("strained-edges");
+    }
+  }
+  return [...categories];
+}
+
+function emit(reason: string, categories: OverlayCategory[] = OVERLAY_CATEGORIES) {
+  // Start the clock before any observer runs, so the measurement covers the
+  // whole path from source change to painted overlay.
+  if (categories.length > 0) beginOverlayRepaint(categories, reason);
   for (const listener of [...listeners]) listener(reason);
 }
 
@@ -94,7 +121,7 @@ export function recordAtlasObservation(
   const observation: AtlasObservation = { ...input, at: input.at ?? Date.now() };
   observations.set(observation.id, observation);
   crossTab()?.postMessage({ kind: "record", observation });
-  emit(`record:${observation.id}`);
+  emit(`record:${observation.id}`, observationOverlayCategories(observation));
   return observation;
 }
 

@@ -45,7 +45,9 @@ import {
   reconcileCamera,
   writeCamera,
 } from "@/atlas/home/camera";
+import { completeOverlayRepaint } from "@/atlas/home/telemetry";
 import { reducePan, type DragState } from "@/atlas/home/pan";
+
 import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
 import type { AbsenceKind } from "@/modules/software/types";
 
@@ -182,6 +184,13 @@ function useReducedMotion(): boolean {
 
 export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   const space = useMemo(() => layoutAtlasSpace(model), [model]);
+  // Close any open repaint span on the frame after this projection is painted.
+  // This is the only place that can honestly say "the overlays are on screen".
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const id = window.requestAnimationFrame(() => completeOverlayRepaint());
+    return () => window.cancelAnimationFrame(id);
+  }, [space]);
   const survey = useMemo(() => surveySpace(space), [space]);
   const reducedMotion = useReducedMotion();
 
@@ -348,7 +357,11 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // Map shortcuts belong to the map itself. Keys typed on a nested control
+    // (a camera button, a layer switch, the inspector) stay with that control.
+    if (e.target !== e.currentTarget) return;
     const keys: Record<string, "next" | "prev" | "in" | "out"> = {
+
       ArrowRight: "next",
       ArrowLeft: "prev",
       ArrowUp: "in",
@@ -662,7 +675,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         </svg>
 
         {/* camera controls */}
-        <div className="absolute right-2 top-2 flex flex-col gap-1">
+        <div
+          className="absolute top-2 z-20 flex flex-col gap-1"
+          // The inspector occupies the right edge; the camera controls step
+          // aside so they stay visible and clickable while it is open.
+          style={{ right: drawerOpen && selected ? "calc(min(300px, 82%) + 0.5rem)" : "0.5rem" }}
+        >
           {[
             {
               icon: Plus,
@@ -712,7 +730,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                 type="button"
                 aria-label="Close layers panel"
                 onClick={() => setPanelOpen(false)}
-                className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -808,7 +826,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                 type="button"
                 aria-label="Close inspector"
                 onClick={() => setDrawerOpen(false)}
-                className="shrink-0 rounded-lg border border-border/60 p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border/60 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
