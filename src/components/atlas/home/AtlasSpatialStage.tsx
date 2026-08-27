@@ -418,6 +418,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             return (
               <g
                 key={layer}
+                aria-hidden="true"
                 transform={`translate(${offset.x * p} ${offset.y * p}) scale(${1 + (zoom - 1) * p})`}
                 className="text-foreground"
               >
@@ -433,7 +434,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
           <g transform={`translate(${offset.x} ${offset.y}) scale(${zoom})`}>
             {/* rings — the scale ladder */}
             {space.rings.map((ring) => (
-              <g key={ring.kind}>
+              <g key={ring.kind} aria-hidden="true">
                 <ellipse
                   cx={SPACE_CENTER}
                   cy={SPACE_CENTER}
@@ -465,6 +466,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               return (
                 <line
                   key={e.id}
+                  aria-hidden="true"
                   data-atlas-edge={e.id}
                   data-strained={e.strained ? "true" : "false"}
                   x1={SPACE_CENTER}
@@ -476,7 +478,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   strokeOpacity={dim ? 0.08 : e.strained ? 0.5 : 0.3}
                   strokeDasharray={lum === "dim" || lum === "dark" ? "4 6" : undefined}
                 >
-                  {e.strained && !dim && (
+                  {e.strained && !dim && !reducedMotion && (
                     <animate
                       attributeName="stroke-opacity"
                       values="0.25;0.65;0.25"
