@@ -227,7 +227,6 @@ export function CosmosView({
 
   const onPointerDown = (e: React.PointerEvent) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     if (pointers.current.size === 1) {
       moved.current = false;
       drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
@@ -295,6 +294,7 @@ export function CosmosView({
       onPointerMove={onPointerMove}
       onPointerUp={endGesture}
       onPointerCancel={endGesture}
+      onPointerLeave={endGesture}
     >
       <svg
         viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
