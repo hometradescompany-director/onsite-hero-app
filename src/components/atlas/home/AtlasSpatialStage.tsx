@@ -124,6 +124,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
     const d = drag.current;
     const el = wrapRef.current;
     if (!d || !el) return;
+    // Safety: if no button is held, the drag already ended (e.g. a body
+    // swallowed the pointerup). Drop the stale drag instead of panning.
+    if (e.buttons === 0) {
+      drag.current = null;
+      return;
+    }
     const scale = el.getBoundingClientRect().width / SPACE;
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
@@ -306,6 +312,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   onPointerUp={(e) => {
                     e.stopPropagation();
                     pick(b);
+                    // The wrapper never sees this event, so end the drag here.
+                    endDrag();
                   }}
                   onDoubleClick={() => focusOn(b, 2.4)}
                 >
