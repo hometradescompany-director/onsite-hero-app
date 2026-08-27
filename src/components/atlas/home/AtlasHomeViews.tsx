@@ -93,7 +93,7 @@ function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
   );
 
   return obj.to ? (
-    <Link to={obj.to} className="block h-full" onClick={() => descend(obj, view)}>
+    <Link to={obj.to} className="block h-full min-w-0" onClick={() => descend(obj, view)}>
       {body}
     </Link>
   ) : (
