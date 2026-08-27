@@ -216,6 +216,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
   // in-flight pan/zoom would be snapped back to the last persisted geometry.
   const didRestore = useRef(false);
   useEffect(() => {
+    (window as unknown as {__mounts?:number}).__mounts = ((window as unknown as {__mounts?:number}).__mounts ?? 0) + 1;
+    console.log('STAGE_MOUNT', (window as unknown as {__mounts?:number}).__mounts, didRestore.current);
     if (didRestore.current) return;
     didRestore.current = true;
     const cam = reconcileCamera(readCamera(), knownIdsRef.current);

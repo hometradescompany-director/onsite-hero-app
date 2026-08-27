@@ -91,7 +91,7 @@ async function recordObservation(page: Page, objectId: string, id: string) {
 
 test.describe("Atlas camera restore is a one-time mount hydration", () => {
   test.beforeEach(async ({ page }) => {
-    page.on("console", (m) => { if (/hmr|update|reload/i.test(m.text())) console.log("PAGECONSOLE", m.text()); });
+    page.on("console", (m) => { if (/hmr|STAGE_MOUNT/i.test(m.text())) console.log("PAGECONSOLE", m.text()); });
     await signInAs(page, ["admin"]);
   });
 
