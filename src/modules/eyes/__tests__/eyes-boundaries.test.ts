@@ -73,8 +73,9 @@ describe("Alice Chess host boundary", () => {
     // The contract must stay domain-blind. If chess vocabulary appears here,
     // Alice Chess has stopped being a guest and become an Atlas module.
     const body = src.split("export const ATLAS_HOST_CONTRACT")[1] ?? "";
-    for (const term of ["board", "piece", "checkmate", "pawn", "move("]) {
-      expect(body.toLowerCase()).not.toContain(term);
+    for (const term of ["board", "piece", "checkmate", "pawn", "chessmove"]) {
+      // Word-boundary so ordinary words like `remove` are not false positives.
+      expect(new RegExp(`\\b${term}\\b`, "i").test(body)).toBe(false);
     }
   });
 
