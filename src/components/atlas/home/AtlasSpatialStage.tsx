@@ -898,18 +898,22 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   data-testid="atlas-no-surface"
                   className="w-full rounded-xl border border-dashed border-border/70 bg-muted/20 px-2.5 py-2 text-[10px] leading-snug text-muted-foreground"
                 >
-                  <p className="font-semibold text-foreground/80">Nowhere to open yet</p>
+                  <p className="font-semibold text-foreground/80">No navigable surface declared</p>
+                  <p className="pt-0.5">
+                    The current Atlas registry declares no destination for this feature. You can
+                    inspect its identity and provenance here; Atlas will not invent a route to it.
+                  </p>
                   <p className="pt-0.5">
                     {NO_SURFACE_REASON[selected.object.absence ?? "status-unknown"]}
                   </p>
                   <p className="pt-0.5 text-muted-foreground/70">
-                    Atlas only offers a route when a surface is actually declared, so this shows no
-                    link rather than a dead one. Standing:{" "}
-                    {STANDING_LABEL[selected.object.standing].toLowerCase()} · declared by{" "}
-                    <span className="break-words">{selected.object.source}</span>.
+                    Standing: {STANDING_LABEL[selected.object.standing].toLowerCase()} · declared by{" "}
+                    <span className="break-words">{selected.object.source}</span>
+                    {selected.object.absence ? ` · absence: ${selected.object.absence}` : ""}.
                   </p>
                 </div>
               )}
+
 
             </div>
           </aside>
