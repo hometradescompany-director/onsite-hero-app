@@ -17,6 +17,8 @@ import { CONSOLE_MANIFEST, consolesForDomain } from "@/modules/consoles/manifest
 import { REGISTRY_MANIFEST } from "@/modules/registry";
 import { ALL_NODES, MODULES, PRODUCTS } from "@/modules/software/registry";
 import type { AbsenceKind } from "@/modules/software/types";
+import { listAtlasObservations } from "./observation";
+
 
 /**
  * Self-representation standing. Deliberately expressed in the project's
