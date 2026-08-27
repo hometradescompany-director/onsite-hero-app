@@ -13,6 +13,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildAtlasHome, type AtlasHomeModel } from "./model";
+import {
+  installAtlasObservationBridge,
+  subscribeAtlasObservations,
+} from "./observation";
+
 
 /** How often a mounted Atlas Home re-observes the declared sources. */
 export const OBSERVE_INTERVAL_MS = 15_000;
