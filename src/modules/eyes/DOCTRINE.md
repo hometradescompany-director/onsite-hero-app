@@ -103,3 +103,24 @@ keeping, and an empty `eyes_*` table family would be an orphan. When the first
 real adapter is authorised, observations, lens results and recommendations get
 their own registry — with event emission, provenance and RLS — rather than
 being appended to any existing operational table.
+
+## Developmental provenance
+
+### 2026-08-27/28 — Parallel floating-overlay provenance
+
+- **Established:** During the same broad implementation window that produced
+  Chippy as a floating/dockable Eyes overlay in `AppShell`
+  (`cc6589ac4ce68cfdc0a35396711587275d96fb9e`), the user's Samsung keyboard
+  unexpectedly entered a floating overlay presentation. A screenshot supplied
+  on 2026-08-28 showed the keyboard floating over the Facebook composer rather
+  than docking and resizing the app.
+- **User-reported:** The keyboard mode change was not deliberately selected. The
+  user reports a brief visible glitch (a rapid “dip dip dip”/flash) shortly
+  before the overlay appeared. The phone rebooted overnight for a software
+  update, and the keyboard remained in floating mode after reboot.
+- **Not established:** Any causal relationship between the phone behaviour and
+  Atlas development, or between the software update and the original mode
+  change. The parallel is recorded as contextual resonance, not technical
+  causation.
+- **Status:** Contextual developmental provenance only. Not architecture
+  doctrine, not a feature requirement, not evidence of anomalous causation.
