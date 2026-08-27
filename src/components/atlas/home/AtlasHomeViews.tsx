@@ -7,13 +7,17 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CircleDashed, Hammer, Layers, Boxes, Compass } from "lucide-react";
 import {
   STANDING_LABEL,
+  attentionQueue,
+  attentionSummary,
   operationalSignals,
   spatialRings,
   type AtlasHomeModel,
   type AtlasHomeObject,
   type AtlasStanding,
+  type AttentionSource,
   type SignalTone,
 } from "@/atlas/home/model";
+import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
 import { cn } from "@/lib/utils";
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {
@@ -30,6 +34,14 @@ const TONE_CLASS: Record<SignalTone, string> = {
   steady: "text-success border-success/30 bg-success/10",
 };
 
+const SOURCE_LABEL: Record<AttentionSource, string> = {
+  registry: "registry",
+  heartbeat: "heartbeat",
+  provenance: "provenance",
+  declaration: "declaration",
+};
+
+
 export function StandingBadge({ standing }: { standing: AtlasStanding }) {
   return (
     <span
@@ -43,7 +55,15 @@ export function StandingBadge({ standing }: { standing: AtlasStanding }) {
   );
 }
 
-function ObjectCard({ obj }: { obj: AtlasHomeObject }) {
+export type AtlasView = "spatial" | "operational";
+
+/** Persist the Atlas-level context this descent started from. */
+function descend(obj: AtlasHomeObject, view: AtlasView) {
+  if (!obj.to) return;
+  rememberAtlasReturnPath({ objectId: obj.id, label: obj.label, to: obj.to, view });
+}
+
+function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
   const body = (
     <div
       className={cn(
@@ -68,7 +88,7 @@ function ObjectCard({ obj }: { obj: AtlasHomeObject }) {
     </div>
   );
   return obj.to ? (
-    <Link to={obj.to} className="block h-full">
+    <Link to={obj.to} className="block h-full" onClick={() => descend(obj, view)}>
       {body}
     </Link>
   ) : (
@@ -81,11 +101,14 @@ function Ring({
   hint,
   icon: Icon,
   objects,
+  view,
+
 }: {
   title: string;
   hint: string;
   icon: typeof Layers;
   objects: AtlasHomeObject[];
+  view: AtlasView;
 }) {
   if (objects.length === 0) return null;
   return (
@@ -101,7 +124,7 @@ function Ring({
       </header>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {objects.map((o) => (
-          <ObjectCard key={o.id} obj={o} />
+          <ObjectCard key={o.id} obj={o} view={view} />
         ))}
       </div>
     </section>
@@ -117,18 +140,21 @@ export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
         hint="Deliberate descents. Atlas looks into a hub; it does not become one."
         icon={Hammer}
         objects={hubs}
+        view="spatial"
       />
       <Ring
         title="Domains"
         hint="Declared console domains and the registries beneath them."
         icon={Layers}
         objects={domains}
+        view="spatial"
       />
       <Ring
         title="Buildings"
         hint="Products and systems standing inside Atlas, registered or otherwise."
         icon={Boxes}
         objects={buildings}
+        view="spatial"
       />
     </div>
   );
@@ -173,6 +199,7 @@ export function AtlasOperationalView({ model }: { model: AtlasHomeModel }) {
               {obj?.to && (
                 <Link
                   to={obj.to}
+                  onClick={() => descend(obj, "operational")}
                   className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5"
                 >
                   <Compass className="h-3 w-3" /> Open {obj.label}
@@ -212,5 +239,101 @@ export function AtlasHomeLegend({ model }: { model: AtlasHomeModel }) {
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * Needs attention — triage over signals that already exist. Nothing here is
+ * measured or escalated; every row states the declaration it was read from.
+ */
+export function AtlasAttentionQueue({ model, view }: { model: AtlasHomeModel; view: AtlasView }) {
+  const items = attentionQueue(model);
+  const summary = attentionSummary(items);
+
+  if (items.length === 0) {
+    return (
+      <section className="rounded-2xl border border-border/60 glass p-3" data-testid="atlas-attention">
+        <p className="text-[12px] font-semibold tracking-tight">Nothing needs attention</p>
+        <p className="text-[10.5px] text-muted-foreground mt-0.5">
+          No degraded or unresolved signal is declared in the current state.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-2" data-testid="atlas-attention">
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="grid place-items-center h-7 w-7 rounded-lg glass text-warning">
+            <AlertTriangle className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <h2 className="text-[12px] font-semibold tracking-tight">
+              Needs attention · {items.length}
+            </h2>
+            <p className="text-[10px] text-muted-foreground">
+              Degraded or unresolved areas, read from declared state only.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1 justify-end">
+          {(Object.keys(summary) as AttentionSource[]).map((s) =>
+            summary[s] ? (
+              <span
+                key={s}
+                className="text-[8.5px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded border border-border/60 text-muted-foreground"
+              >
+                {SOURCE_LABEL[s]} {summary[s]}
+              </span>
+            ) : null,
+          )}
+        </div>
+      </header>
+
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className="rounded-2xl border border-border/60 glass p-3"
+            data-atlas-attention={item.objectId}
+            data-tone={item.tone}
+            data-source={item.source}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-[12.5px] font-semibold tracking-tight">{item.label}</p>
+              <span
+                className={cn(
+                  "text-[8.5px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded border font-semibold shrink-0",
+                  TONE_CLASS[item.tone],
+                )}
+              >
+                {item.tone}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-snug mt-1">{item.detail}</p>
+            <p className="text-[9.5px] text-muted-foreground/70 mt-1.5">
+              {SOURCE_LABEL[item.source]} · basis: {item.basis}
+            </p>
+            {item.to && (
+              <Link
+                to={item.to}
+                onClick={() =>
+                  rememberAtlasReturnPath({
+                    objectId: item.objectId,
+                    label: item.objectLabel,
+                    to: item.to!,
+                    view,
+                  })
+                }
+                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5"
+              >
+                <Compass className="h-3 w-3" /> Triage {item.objectLabel}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

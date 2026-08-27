@@ -216,7 +216,58 @@ export const PRODUCTS: Product[] = [
     openQuestionIds: ["q.repo-identity"],
     health: { "provenance-confidence": "strained", deployment: "unknown" },
   },
+  {
+    id: "product.cropzero",
+    kind: "product",
+    name: "CropZero",
+    domain: "cropzero",
+    lifecycle: "building",
+    purpose: k(
+      "Semantic reframing protocol and reference engine. Platform-neutral by design; incubated inside the Atlas repository but not dependent on it.",
+      repoSource("src/cropzero/README.md"),
+    ),
+    repositoryIds: ["repo.atlas"],
+    moduleIds: [],
+    interfaces: ["cropzero-protocol/v0.1", "CropZero SDK", "Conformance suite"],
+    environments: ["env.preview"],
+    responsibleParty: k("Endless Technologies", repoSource("scope note")),
+    risks: ["Host coupling could re-enter through the reference console"],
+    openQuestionIds: [],
+    health: {
+      correctness: "fair",
+      tests: "strong",
+      documentation: "fair",
+      deployment: "unknown",
+      "provenance-confidence": "fair",
+    },
+  },
+  {
+    id: "product.witness",
+    kind: "product",
+    name: "Witness",
+    domain: "witness",
+    lifecycle: "building",
+    purpose: k(
+      "Offline-first tamper-evident field observation protocol: immutable originals, separately provenanced derivatives, device-signed chain.",
+      repoSource("src/witness/README.md"),
+    ),
+    repositoryIds: ["repo.atlas"],
+    moduleIds: [],
+    interfaces: ["witness-protocol/v0.1", "Witness SDK", "Installable PWA console"],
+    environments: ["env.preview"],
+    responsibleParty: k("Endless Technologies", repoSource("scope note")),
+    risks: ["Device key custody is unresolved outside the browser origin"],
+    openQuestionIds: [],
+    health: {
+      correctness: "fair",
+      tests: "strong",
+      documentation: "fair",
+      deployment: "unknown",
+      security: "fair",
+    },
+  },
 ];
+
 
 // ── Modules ──────────────────────────────────────────────────────────────
 
@@ -807,6 +858,9 @@ export const RELATIONS: SoftwareRelation[] = [
   rel("product.homeflow", "repo.onsite-hero", "contains", "inferred", "Attribution unverified — see obs.repo-ambiguity."),
   ...MODULES.map((m) => rel("repo.atlas", m.id, "contains", "declared")),
   rel("product.homeflow", "product.atlas", "consumes-from", "declared", "Via atlas-entity/v1, atlas-event/v1, atlas-knowledge/v1."),
+  rel("repo.atlas", "product.cropzero", "contains", "observed", "Incubated in-repo at src/cropzero; platform-neutral by design."),
+  rel("repo.atlas", "product.witness", "contains", "observed", "Incubated in-repo at src/witness; platform-neutral by design."),
+
   rel("repo.atlas", "dep.supabase", "depends-on", "observed"),
   rel("repo.atlas", "dep.tanstack-start", "depends-on", "observed"),
   rel("repo.atlas", "dep.google-maps", "depends-on", "observed"),
