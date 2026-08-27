@@ -322,8 +322,51 @@ export function buildAtlasHome(): AtlasHomeModel {
     }
   }
 
+  return applyObservations({ root, objects, signals });
+}
+
+/**
+ * Overlay runtime observations onto the declared projection.
+ *
+ * An observation can only speak about an object the manifests already declare,
+ * it always carries its own source, and it replaces nothing silently: an
+ * observed standing is shown as observed, and an observed signal joins the
+ * declared ones rather than hiding them.
+ */
+function applyObservations(model: AtlasHomeModel): AtlasHomeModel {
+  const live = listAtlasObservations();
+  if (live.length === 0) return model;
+
+  const byId = new Map(model.objects.map((o) => [o.id, o]));
+  const objects = model.objects.map((o) => ({ ...o }));
+  const objectIndex = new Map(objects.map((o) => [o.id, o]));
+  const signals = [...model.signals];
+  let root = model.root;
+
+  for (const obs of live) {
+    if (!byId.has(obs.objectId)) continue; // never invent an object
+    const target = objectIndex.get(obs.objectId)!;
+    if (obs.standing) {
+      target.standing = obs.standing;
+      target.absence = obs.standing === "live-registered" ? undefined : target.absence;
+      target.source = `${obs.source} · observed ${new Date(obs.at).toISOString()}`;
+      if (target.id === model.root.id) root = target;
+    }
+    if (obs.signal) {
+      signals.push({
+        id: `obs:${obs.id}`,
+        objectId: obs.objectId,
+        label: obs.signal.label,
+        detail: obs.signal.detail,
+        tone: obs.signal.tone,
+        basis: obs.signal.basis,
+      });
+    }
+  }
+
   return { root, objects, signals };
 }
+
 
 /** Objects grouped for the spatial view. Same identities as the flat list. */
 export function spatialRings(model: AtlasHomeModel) {
