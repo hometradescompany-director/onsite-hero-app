@@ -240,6 +240,46 @@
         "mem://changes/ACR-2026-0001-baseline"
       ],
       "critical_unresolved": false
+    },
+    {
+      "id": "FIND-REG-DEVICE-UNBACKED",
+      "source": "Atlas architecture reconciliation pass, 2026 (registry truth verification)",
+      "original_severity": "Critical",
+      "title": "Registry 'device' is declared live but public.devices does not exist in the database",
+      "reproduction_state": "confirmed_by_query",
+      "disposition": "open",
+      "reason": "src/modules/registry/manifest.ts declares device with status=live and tableNames=['devices']. supabase/migrations/20260708071213_devices_registry_live.sql defines public.devices, but information_schema.tables shows no such table in the live project: the migration was never applied. The declaration was NOT reclassified, because reclassifying would erase the evidence that a migration exists and is unapplied. This is a typed absence of kind 'cannot-locate' (the definition exists; the backing object cannot be located), not 'never-existed'.",
+      "verification_evidence": [
+        "supabase--read_query against information_schema.tables returned no row for 'devices'",
+        "supabase/migrations/20260708071213_devices_registry_live.sql exists and creates public.devices",
+        "src/modules/registry/manifest.ts:328 declares live('device', ...)"
+      ],
+      "exact_commit_or_reference": "src/modules/registry/manifest.ts:328",
+      "residual_risk": "Any code path reading the device registry fails at runtime. validateManifest() only warns when tableNames is empty or a table is unknown, so this drift is visible only when KNOWN_TABLES has been populated.",
+      "governance_refs": [
+        "src/modules/eyes/DOCTRINE.md"
+      ],
+      "critical_unresolved": true
+    },
+    {
+      "id": "FIND-REG-IPITEM-UNBACKED",
+      "source": "Atlas architecture reconciliation pass, 2026 (registry truth verification)",
+      "original_severity": "Critical",
+      "title": "Registry 'ip_item' is declared live with no backing table and no migration",
+      "reproduction_state": "confirmed_by_query",
+      "disposition": "open",
+      "reason": "src/modules/registry/manifest.ts declares ip_item ('IP Archive') with status=live. No table exists in the database and no migration defines one. Typed absence kind: 'not-yet-declared' — the registry was declared in the manifest ahead of any schema. Left as a recorded finding rather than a silent status edit so the gap between declaration and reality stays auditable.",
+      "verification_evidence": [
+        "supabase--read_query against information_schema.tables returned no candidate table for the IP archive",
+        "No migration under supabase/migrations/ creates an ip_item/ip_archive table",
+        "src/modules/registry/manifest.ts:172 declares live('ip_item', ...)"
+      ],
+      "exact_commit_or_reference": "src/modules/registry/manifest.ts:172",
+      "residual_risk": "A 'live' claim with no substrate makes the manifest an unreliable map of the system. Either apply/author the schema or move the entry to status='planned' with an owner — but only as a deliberate, recorded decision.",
+      "governance_refs": [
+        "src/modules/eyes/DOCTRINE.md"
+      ],
+      "critical_unresolved": true
     }
   ]
 }

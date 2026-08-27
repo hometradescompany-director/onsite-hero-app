@@ -463,6 +463,38 @@ export const REGISTRY_MANIFEST: RegistryDefinition[] = [
       emits: ["knowledge.feng_shui.served","knowledge.feng_shui.observation_recorded"],
       subscribes: ["gateway.observation.recorded"],
       audit: "review_state + reviewed_by/reviewed_at; observations are never auto-promoted" }),
+
+  // ---------- Eyes — intelligence, provenance and learning overlay ----------
+  // Contract-only on purpose. Eyes V0 runs over synthetic adapters and persists
+  // nothing, so declaring it `live` would claim a substrate that does not exist.
+  // See src/modules/eyes/DOCTRINE.md.
+  contractOnly("eyes_observation", "Eyes Observations", "intelligence",
+    "Read-only observations of authorised foreign systems, with typed absence and epistemic standing. Eyes has no write authority over any source; ObservationAdapter/v1 contains no write verb. Storage arrives with the first real adapter, not before.",
+    "eyes", "eyes.",
+    { identity: "adapter-scoped observation id; pseudonymous SourceRef, never PII",
+      history: "append-only; a later observation supersedes, it never overwrites",
+      provenance: "every statement cites the observations beneath it; standing is capped by the weakest citation",
+      relationships: ["observes:external_entity_map","reuses:registry_provenance","gated_by:proposition_score"],
+      emits: ["eyes.observation.recorded","eyes.observation.refused","eyes.lens.completed",
+              "eyes.recommendation.locked","eyes.recommendation.eligible"],
+      subscribes: [],
+      audit: "refusals are retained as evidence; synthetic evidence is labelled end to end" }),
+
+  // ---------- Declared future systems (no runtime coupling) ----------
+  // Recorded so the map is honest about what is intended. `planned` means:
+  // no schema, no code, no owner yet. Declaration is not authorisation.
+  planned("traffic_hub", "Traffic Hub", "intelligence",
+    "Domain hub for movement and flow. Declared only. No live traffic control, no actuation, no runtime coupling — a Traffic Hub that can act is a different proposal requiring its own approval."),
+  planned("maps_observatory", "Maps Observatory", "intelligence",
+    "Spatial observation surface. Distinct from Traffic Hub: the Observatory watches and renders, the Hub would reason about flow. Kept separate so rendering never acquires authority over movement."),
+  planned("atlas_brisbane", "Atlas Brisbane", "intelligence",
+    "Composite projection over other registries for one city. Explicitly NOT a truth source: it may hold no fact that does not already exist upstream, or it becomes a laundering path for unattributed data."),
+  planned("threshold_guardian", "Threshold Guardian", "steward",
+    "Incubating governance seed. Would watch for thresholds being crossed. Deliberately not runtime-coupled: nothing calls it, and nothing may act on it until human governance exists to review what it says."),
+  planned("ethical_review_panel", "Ethical Review Panel", "steward",
+    "Human governance body. A register of people and decisions, not an algorithm. Recorded here so that automated governance can never quietly stand in for it."),
+  planned("alice_chess_host", "Alice Chess — Atlas Host Contract", "strategy",
+    "Boundary only. Alice Chess stays standalone; Atlas optionally supplies identity, storage and provenance through AtlasHostContract/v1. Atlas never consumes the systems it hosts, and the game never becomes an Atlas module."),
 ];
 
 
