@@ -37,3 +37,27 @@ reject-with-reason, activate, report-state — never through an open wall.
 Delivery does not imply activation.
 
 Modules: `src/modules/saint-nick/lib/{eligibility,package,chimney}.ts`.
+
+## Amendment — wisdom distribution to Holon templates (2026-08-28)
+
+Saint Nick may route an **accepted** development to Holon TEMPLATE identities as
+recipient-appropriate knowledge: projection, summary, question set or source
+bundle. This is knowledge routing and interpretive specialisation — never
+training, never silent belief mutation, never promotion.
+
+Invariants: knowledge gifts are `notification` only (never schema, decision
+rule or capability); a template that receives a gift stays a template with no
+evidence, advisory or agentic standing; an identity skin grants nothing; the
+package carries source refs, epistemic standing, uncertainties, contradictions
+and every withholding reason; recipients inspect / accept / defer /
+reject-with-reason through the chimney, and delivery is not activation.
+
+Modules: `src/modules/saint-nick/lib/wisdom.ts`,
+`src/modules/saint-nick/lib/synthetic-corpus.ts`.
+
+Typed absence: the three-business synthetic work-day corpus (solo painter;
+fencer with two employees; plumber with three utes / three tradespeople / three
+apprentices) is `NOT_LOCATED` — external and unrecovered. The ingestion
+interface and fixture schema exist so it can be attached later without an API
+change. The bundled fixture is labelled `demonstration` and is never the
+recovered corpus.

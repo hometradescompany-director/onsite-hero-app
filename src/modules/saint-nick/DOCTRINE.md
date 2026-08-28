@@ -106,3 +106,18 @@ wall: `inspect-manifest`, `validate-gift`, `accept`, `defer`,
 `reject-with-reason`, `activate`, `report-state`. Delivery never implies forced
 activation. Declining, within a lawful boundary and with a stated reason, is a
 valid outcome.
+
+## Wisdom distribution (2026-08-28)
+
+`lib/wisdom.ts` adapts the machinery to Holon template identities. A
+`WisdomPackage` is a set of facets, each with a form (projection / summary /
+question_set / source_bundle), an epistemic standing, source refs,
+uncertainties and contradictions. `holonRecipient` projects a template as a
+recipient whose capabilities are *relationship* facts (`receive:knowledge`,
+`sector:*`) — it refuses any capability matching advise/act/converse/delegate/
+authority. Every gift kind is `notification`. `planWisdomDistribution` refuses a
+package that is not `accepted`.
+
+`lib/synthetic-corpus.ts` holds the ingestion seam for the external
+three-business synthetic work-day corpus, which is declared `NOT_LOCATED` rather
+than reinvented.
