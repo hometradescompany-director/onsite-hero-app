@@ -17,7 +17,7 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const [outbox, inbound, stalled] = await Promise.all([
+    const results: any[] = await Promise.all([
       db
         .from("integration_outbox")
         .select("id,event_type,status,attempt_count,last_error_category,delivered_at,correlation_id,causation_id,updated_at")
@@ -28,7 +28,35 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
         .select("id,event_type,received_at,correlation_id,causation_id,processing_state")
         .order("received_at", { ascending: false })
         .limit(25),
+      db
+        .from("integration_outbox")
+        .select(
+          "id,event_type,status,attempt_count,max_attempts,next_attempt_at,correlation_id,causation_id,last_status_code,last_error_category,last_error_detail,updated_at",
+        )
+        .in("status", ["failed", "dead_letter"])
+        .order("updated_at", { ascending: false })
+        .limit(25),
     ]);
+    const [outbox, inbound, stalled] = results;
+
+    // Latest attempt headers for the stalled rows, so retry-after is explainable.
+    const stalledIds = (stalled.data ?? []).map((r: any) => r.id);
+    const attempts = stalledIds.length
+      ? await db
+          .from("integration_outbox_attempts")
+          .select("outbox_id,attempt_number,response_headers")
+          .in("outbox_id", stalledIds)
+          .order("attempt_number", { ascending: false })
+          .limit(200)
+      : { data: [] };
+    const latestHeaders = new Map<string, Record<string, string> | null>();
+    for (const attempt of (attempts.data ?? []) as any[]) {
+      if (!latestHeaders.has(attempt.outbox_id)) latestHeaders.set(attempt.outbox_id, attempt.response_headers ?? null);
+    }
+
+    const deadLetters = ((stalled.data ?? []) as any[]).map((row) =>
+      projectDeadLetter({ ...row, response_headers: latestHeaders.get(row.id) ?? null }),
+    );
 
     const rows = (outbox.data ?? []) as Array<{ status: string; delivered_at: string | null; last_error_category: string | null }>;
     const counts = rows.reduce<Record<string, number>>((acc, row) => {
