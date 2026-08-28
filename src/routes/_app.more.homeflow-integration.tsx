@@ -117,6 +117,42 @@ function IntegrationHealthConsole() {
           </HtcCard>
 
           <HtcCard variant="quiet" className="p-3">
+            <div className="mb-2 text-[11px] font-semibold">Failure thresholds</div>
+            <p className="mb-2 text-[10px] text-muted-foreground">
+              Rolling {health.data.failureThresholds?.config?.windowMinutes ?? 60}-minute window. Crossing a threshold
+              raises one SyncAlert per code per window; the alert carries counts only, never payload or credentials.
+            </p>
+            <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className="rounded-md border border-border/60 p-2">
+                <div className="text-muted-foreground">dead-lettered in window</div>
+                <div className="text-sm font-semibold">
+                  {health.data.failureThresholds?.counts?.deadLettered ?? 0} /{" "}
+                  {health.data.failureThresholds?.config?.deadLetterThreshold ?? "—"}
+                </div>
+              </div>
+              <div className="rounded-md border border-border/60 p-2">
+                <div className="text-muted-foreground">blocked in window</div>
+                <div className="text-sm font-semibold">
+                  {health.data.failureThresholds?.counts?.blocked ?? 0} /{" "}
+                  {health.data.failureThresholds?.config?.blockedThreshold ?? "—"}
+                </div>
+              </div>
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground">
+              {(health.data.failureThresholds?.triggered ?? []).length > 0
+                ? `Threshold exceeded: ${(health.data.failureThresholds?.triggered ?? [])
+                    .map((t: any) => `${t.code} (${t.count}/${t.threshold})`)
+                    .join(", ")}`
+                : "Within thresholds."}{" "}
+              Alert target {health.data.failureThresholds?.alertTargetConfigured ? "configured" : "not configured"} ·
+              thresholds {health.data.failureThresholds?.config?.configured ? "configured" : "default"} · top error{" "}
+              {health.data.failureThresholds?.counts?.topErrorCategory ?? "none"}
+            </p>
+          </HtcCard>
+
+
+
+          <HtcCard variant="quiet" className="p-3">
             <div className="mb-2 text-[11px] font-semibold">Tenant registry</div>
             <p className="mb-2 text-[10px] text-muted-foreground">
               Deny-by-default. An inbound event is accepted only when its tenant, purpose and required observation

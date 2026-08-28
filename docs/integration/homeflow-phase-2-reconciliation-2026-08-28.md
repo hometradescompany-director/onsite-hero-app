@@ -130,3 +130,19 @@ variable unset, every inbound event is refused (`registry_not_configured`, 503).
 Each event type maps to one least-privilege observation capability; a consumer
 declaring more permission than granted is refused
 (`permission_context_exceeded`, 403). No token was minted or rotated.
+
+## Addendum — delivery failure thresholds (2026-08-28)
+
+CURRENTLY VERIFIED: after each scheduled drain, the bridge evaluates a rolling
+window of outbox failures (`src/modules/integration/homeflow/failure-threshold.ts`,
+`failure-threshold.server.ts`). Configurable via
+`HOMEFLOW_FAILURE_ALERT_WINDOW_MINUTES` (default 60),
+`HOMEFLOW_DEAD_LETTER_ALERT_THRESHOLD` (default 3, critical) and
+`HOMEFLOW_BLOCKED_DELIVERY_ALERT_THRESHOLD` (default 10, warning; counts
+`failed` + `dead_letter`). Crossing a threshold delivers one SyncAlert per code
+per window, deduplicated durably through a `system_events` dedup key so
+stateless workers cannot double-notify. Alert bodies carry counts, threshold,
+window and top error category only — never envelope payloads, tenants or
+credentials. Delivery target remains `HOMEFLOW_ALERT_WEBHOOK_URL`, still
+unconfigured; with no target the check reports `no-target-configured`.
+The admin health surface shows the same window read-only (never notifies).
