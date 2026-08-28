@@ -80,6 +80,8 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
       lastInboundAt: (inbound.data?.[0]?.received_at as string | undefined) ?? null,
       recentOutbound: outbox.data ?? [],
       recentInbound: inbound.data ?? [],
+      tenantRegistry: summariseRegistry(parseTenantRegistry(readTenantRegistryRaw())),
+      deadLetters,
     };
   });
 
