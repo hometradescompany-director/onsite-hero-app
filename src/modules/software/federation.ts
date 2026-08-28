@@ -121,6 +121,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
         { source: "src/contracts/homeflow-boundary/__tests__/conformance.test.ts", kind: "test" },
         { source: "src/modules/integration/homeflow/__tests__/e2e-round-trip.test.ts", kind: "test" },
         { source: "docs/integration/homeflow-phase-2-reconciliation-2026-08-28.md", kind: "doc" },
+        { source: "src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts", kind: "test" },
       ],
       note: "Remote sync stays gated on conformance; a blocked or absent host is a valid state.",
     },
@@ -153,8 +154,8 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "Repository attribution between HomeFlow and onsite-hero-app remains unresolved.",
-      "Gateway token not issued, so the seam is proven host-side rather than end to end.",
+      "HomeFlow's own repository URL is undeclared. Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
+      "No production gateway token is issued. The seam is proven end to end with ephemeral scoped test credentials only (src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts).",
     ],
   },
   {
@@ -245,27 +246,46 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     standalone: {
       state: "implemented",
       entry: k("Lovable project 2429f7fa", decl("workspace topology")),
-      contract: u("not-yet-declared", "AtlasSnapshotAdapter/v1 is intended but not written."),
+      contract: u(
+        "not-yet-declared",
+        "Consumer-side adoption of AtlasSnapshotAdapter/v1 has not been evidenced inside project 2429f7fa.",
+      ),
       evidence: [{ source: "workspace topology (project exists)", kind: "human" }],
     },
     atlasMount: {
-      state: "declared",
-      entry: u("never-existed"),
-      contract: u("not-yet-declared", "AtlasSnapshotAdapter/v1 is a future bounded adapter."),
-      evidence: [],
-      note: "Bounded snapshot adapter is intended; intent is not implementation.",
+      // Host side only: the producer and its conformance suite exist here. No
+      // consumer has been observed reading a snapshot, so the edge stays below
+      // "tested".
+      state: "implemented",
+      entry: k("generateAtlasSnapshot() — host-side producer, no route, no mutation path", src("src/contracts/atlas-snapshot-adapter/v1/host.ts")),
+      contract: k("AtlasSnapshotAdapter/v1", src("src/contracts/atlas-snapshot-adapter/v1/index.ts")),
+      evidence: [
+        { source: "src/contracts/atlas-snapshot-adapter/v1/index.ts", kind: "code" },
+        { source: "src/contracts/atlas-snapshot-adapter/__tests__/conformance.test.ts", kind: "test" },
+      ],
+      note: "Read-only bounded projection: declared scopes only, fail-closed on undeclared scope, deterministic hash, expiry, grantsAuthority false.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [{ verb: "read", scope: "snapshot.bounded" }],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
-    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
+    provenance: {
+      attribution: k(
+        "Every snapshot section names its canonical truth owner and repo-path provenance; absences are typed.",
+        src("src/contracts/atlas-snapshot-adapter/v1/host.ts"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: ["Earlier record stated AtlasSnapshotAdapter/v1 was unwritten; the host side now exists."],
+    },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("cannot-locate"),
-    compatibility: u("not-yet-declared"),
+    compatibility: k("Snapshot scope vocabulary v1: federation.topology, federation.edge_health, federation.open_uncertainty.", src("src/contracts/atlas-snapshot-adapter/v1/index.ts")),
     releaseStatus: "unknown",
     lineage: [],
-    uncertainty: ["AtlasSnapshotAdapter/v1 is unwritten; scope of a snapshot is undefined."],
+    uncertainty: [
+      "No Founder's Compass consumer has been observed reading a snapshot; the edge is host-side implemented, not tested end to end.",
+      "Snapshot transport (how a snapshot reaches project 2429f7fa) is undeclared.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
@@ -308,10 +328,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     lovableProjectId: k("3bf0067a-15dc-4a8e-b246-935d307bcbc6", decl("workspace topology")),
     classification: "prototype_lineage",
     embodimentState: "prototype",
-    canonicalTruthOwner: "unresolved",
-    truthOwnerNote: u(
-      "not-yet-declared",
-      "Atlas now holds a substantial Holons/Companions implementation; which embodiment is canonical is an open review, not a silent choice.",
+    canonicalTruthOwner: "atlas",
+    truthOwnerNote: k(
+      "Review closed 2026-08-28 on in-repo evidence: the Mythic framework was transplanted into Atlas, which now owns the register, memory schema, adapter, portraits and route tree. The prototype remains the ancestor, not a competing truth. Atlas ownership covers the TRANSPLANTED implementation only; anything still living solely in project 3bf0067a is out of scope and typed unknown.",
+      src("src/modules/companions/integration.ts (MYTHIC_INTEGRATION_MANIFEST)"),
     ),
     standalone: {
       state: "degraded",
@@ -323,9 +343,12 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     atlasMount: {
       state: "declared",
       entry: k("/atlas/holons (Atlas-internal Holons implementation)", src("src/routes/atlas.holons.tsx")),
-      contract: u("not-yet-declared", "No federation contract binds the prototype to the Atlas implementation."),
-      evidence: [],
-      note: "Lineage relationship only. The Atlas implementation is not a mount of the prototype.",
+      contract: u("never-existed", "No federation contract binds the prototype to the Atlas implementation, and none is needed: nothing at runtime calls it."),
+      evidence: [
+        { source: "src/modules/companions/integration.ts", kind: "code" },
+        { source: "src/modules/software/__tests__/attribution-lineage.test.ts", kind: "test" },
+      ],
+      note: "Lineage relationship only. The Atlas implementation is a transplant, not a mount, and has no runtime dependency on project 3bf0067a.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -340,8 +363,13 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     health: u("cannot-locate"),
     compatibility: u("not-yet-declared"),
     releaseStatus: "frozen",
-    lineage: ["ancestor of the Atlas Holons/Companions implementation"],
-    uncertainty: ["Source-of-truth review between the prototype and Atlas Holons is unresolved."],
+    lineage: [
+      "predecessor: Mythic Companions prototype (Lovable project 3bf0067a)",
+      "successor: Atlas Holons/Companions implementation (src/modules/companions, /atlas/holons)",
+    ],
+    uncertainty: [
+      "Whether project 3bf0067a still holds unmigrated content beyond MYTHIC_INTEGRATION_MANIFEST has not been inspected; that residue stays typed unknown.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,

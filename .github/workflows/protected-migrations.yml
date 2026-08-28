@@ -1,0 +1,17 @@
+name: Protected migrations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # Fails if a security migration is deleted or edited by an unrelated rollback.
+      - run: node scripts/protected-migrations.mjs
+      - run: bunx vitest run src/modules/quotes/__tests__/quote-decision-security.test.ts

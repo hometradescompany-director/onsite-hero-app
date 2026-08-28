@@ -98,10 +98,16 @@ export const REPOSITORIES: Repository[] = [
     id: "repo.onsite-hero",
     kind: "repository",
     name: "Endless-Technologies/onsite-hero-app",
-    domain: "homeflow",
-    productId: "product.homeflow",
+    domain: "atlas",
+    productId: "product.atlas",
     lifecycle: "operating",
-    purpose: u("not-yet-declared", "Is onsite-hero-app the HomeFlow product repo or a separate surface?"),
+    // Attribution corrected 2026-08-28. The slug is the historical Atlas/HTC
+    // project name for THIS repository, not the Home Flow AI product repo.
+    // The superseded claim is preserved in obs.repo-ambiguity below.
+    purpose: k(
+      "Historical Atlas/HTC project slug for this repository. Retained as lineage; not a HomeFlow product repository.",
+      observed("this repository: Lovable project slug onsite-hero-app, Atlas route tree and migrations"),
+    ),
     provider: k("GitHub", observed("Lovable sync settings screenshot")),
     url: k("https://github.com/Endless-Technologies/onsite-hero-app", observed("sync settings screenshot")),
     languages: u("cannot-locate"),
@@ -173,7 +179,7 @@ export const PRODUCTS: Product[] = [
       "The living form of the holonarchy: identity, events, relationships, evidence and stewardship as one navigable substrate.",
       repoSource("src/routes/index.tsx"),
     ),
-    repositoryIds: ["repo.atlas"],
+    repositoryIds: ["repo.atlas", "repo.onsite-hero"],
     moduleIds: ["module.registry", "module.gateway", "module.auditability", "module.cosmos", "module.software", "module.diamond"],
     interfaces: ["atlas-entity/v1", "atlas-event/v1", "atlas-knowledge/v1", "MCP server", "/api/public/v1/*"],
     environments: ["env.preview", "env.production"],
@@ -207,12 +213,15 @@ export const PRODUCTS: Product[] = [
       "Product-layer construction and maintenance operations. Consumes Atlas services; separate repository, separate lifecycle.",
       repoSource("mem/features/deferred-atlas-scope.md"),
     ),
-    repositoryIds: ["repo.homeflow", "repo.onsite-hero"],
+    repositoryIds: ["repo.homeflow"],
     moduleIds: [],
     interfaces: ["Atlas gateway client (Phase 2B)"],
     environments: ["env.unknown"],
     responsibleParty: k("Endless Technologies", repoSource("scope note")),
-    risks: ["Repository identity ambiguity between HomeFlow and onsite-hero-app"],
+    risks: [
+      "HomeFlow's own repository URL is still undeclared (repo.homeflow.url is typed unknown)",
+      "Superseded claim: onsite-hero-app was once attributed to HomeFlow; corrected 2026-08-28",
+    ],
     openQuestionIds: ["q.repo-identity"],
     health: { "provenance-confidence": "strained", deployment: "unknown" },
   },
@@ -468,7 +477,21 @@ export const OBSERVATIONS: SoftwareObservation[] = [
       "The connected repository is onsite-hero-app while the frozen pull requests were discussed as Atlas. Repository identity is unresolved.",
     fromEventIds: ["evt.app-reinstall"],
     evidence: k("sync settings screenshot", observed("session log")),
-    status: "open",
+    // Superseded by obs.repo-attribution. Statement preserved verbatim.
+    status: "explained",
+  },
+  {
+    id: "obs.repo-attribution",
+    at: "2026-08-28T20:00:00Z",
+    subjectId: "repo.onsite-hero",
+    statement:
+      "onsite-hero-app is the historical Lovable slug of THIS Atlas/HTC repository, not the Home Flow AI product repository. Home Flow AI (project bf557339-512f-4d4a-bd60-035578465ed6) remains its own software identity and owns its own domain truth. HomeFlow's repository URL stays typed unknown until a concrete URL is evidenced.",
+    fromEventIds: ["evt.app-reinstall"],
+    evidence: k(
+      "this repository: Atlas route tree, supabase/migrations, src/modules/* — none of which model HomeFlow's domain",
+      observed("architecture federation pass 2026-08-28"),
+    ),
+    status: "explained",
   },
   {
     id: "obs.test-floor",
@@ -855,7 +878,13 @@ export const PRESSURE: PressureProbe[] = [
 export const RELATIONS: SoftwareRelation[] = [
   rel("product.atlas", "repo.atlas", "contains", "declared"),
   rel("product.homeflow", "repo.homeflow", "contains", "declared"),
-  rel("product.homeflow", "repo.onsite-hero", "contains", "inferred", "Attribution unverified — see obs.repo-ambiguity."),
+  rel(
+    "product.atlas",
+    "repo.onsite-hero",
+    "contains",
+    "observed",
+    "Corrected 2026-08-28: onsite-hero-app is this Atlas repository's historical slug. Supersedes the earlier product.homeflow attribution, preserved in obs.repo-ambiguity.",
+  ),
   ...MODULES.map((m) => rel("repo.atlas", m.id, "contains", "declared")),
   rel("product.homeflow", "product.atlas", "consumes-from", "declared", "Via atlas-entity/v1, atlas-event/v1, atlas-knowledge/v1."),
   rel("repo.atlas", "product.cropzero", "contains", "observed", "Incubated in-repo at src/cropzero; platform-neutral by design."),
