@@ -1,0 +1,47 @@
+name: Eyes doctrine gate
+
+# Two guards over src/modules/eyes/DOCTRINE.md:
+#   1. every provenance entry keeps evidence and interpretation separable and
+#      asserts no unestablished causation (lint)
+#   2. a provenance edit stays documentation-only unless the PR declares
+#      "doctrine+runtime: <reason>" (coupling check)
+
+on:
+  pull_request:
+    paths:
+      - "src/modules/eyes/**"
+      - "scripts/eyes-doctrine-coupling.mjs"
+      - ".github/workflows/eyes-doctrine-gate.yml"
+  push:
+    branches: [main]
+
+concurrency:
+  group: eyes-doctrine-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eyes-doctrine-gate:
+    name: Provenance lint and coupling check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint Eyes provenance entries
+        run: bun run test:eyes-provenance
+
+      - name: Doctrine/runtime coupling check
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/eyes-doctrine-coupling.mjs origin/${{ github.base_ref }} HEAD
