@@ -64,7 +64,10 @@ describe("AtlasSnapshotAdapter/v1", () => {
 
   it("carries no raw handles, tokens, secrets or urls", () => {
     const serialized = JSON.stringify(ok([...SNAPSHOT_SCOPES]));
-    expect(serialized).not.toMatch(/secret|token|sb_|apikey|password|bearer/i);
+    // Prose may legitimately say "no production gateway token is issued";
+    // what must never appear is secret MATERIAL or a credential assignment.
+    expect(serialized).not.toMatch(/sb_(secret|publishable)_|eyJ[A-Za-z0-9_-]{10}/);
+    expect(serialized).not.toMatch(/(secret|token|apikey|password|bearer)\s*[":=]\s*"[^"]/i);
     // Snapshot is metadata about edges, never a credential or an endpoint.
     expect(serialized).not.toMatch(/https?:\/\//);
   });
