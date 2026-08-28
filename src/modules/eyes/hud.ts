@@ -145,8 +145,8 @@ function buildFocus(projection: EyesProjection): HudFocus | null {
 
   const sources = top.basedOnLensResultIds
     .map((id) => projection.lensResults.find((r) => r.id === id)?.lensId)
-    .filter((lensId): lensId is string => Boolean(lensId))
-    .map((lensId) => sourceForLens(projection, lensId))
+    .filter((lensId) => Boolean(lensId))
+    .map((lensId) => sourceForLens(projection, String(lensId)))
     .filter((s): s is HudSourceRef => s !== null);
 
   const nextAction =
