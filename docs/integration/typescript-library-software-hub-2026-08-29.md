@@ -6,7 +6,21 @@ Phase 1 Webhook Registry work was not modified.
 
 ## Programme identity
 
-- Canonical name in code and UI: **The Jarrod Cobb TypeScript Library**.
+> **2026-08-28 naming amendment (binding successor):** the canonical
+> public-facing/library display title going forward is **A Dictionary for the
+> Holanaki of Computer Science**, credited **Compiled by Jared Cobb** (*compiled
+> by*, not *authored by*). **The Jarrod Cobb TypeScript Library** remains the
+> predecessor programme name / lineage alias; this document records what was
+> implemented under the prior identity and is not retroactively rewritten.
+> Programme lineage, provenance and the Scar Tissue corpus are unchanged, and
+> no historical files or evidence names were renamed. Future Software Hub
+> library overview/title surfaces use the canonical title + credit line.
+> See `docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md` § Binding
+> programme identity for the full amendment.
+
+- Canonical name in code and UI at implementation time: **The Jarrod Cobb
+  TypeScript Library** (superseded as display title by the amendment above;
+  retained as predecessor / lineage alias).
 - `Holonaki Library`, `Holonaki` and `Cobi Systems` are recorded as aliases with
   standing `unsettled_research_vocabulary`. They are not the programme's name and
   are not promoted into doctrine.
