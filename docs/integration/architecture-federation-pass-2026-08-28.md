@@ -30,7 +30,10 @@ Pre-state commit: `65c29c158eae8add763223b3819e6905da249673`
 ## What this pass changed
 
 Extended the Software Hub rather than creating a second software registry. No
-database table, no migration, no new event type, no new runtime authority.
+federation database table, no federation migration, no new event type, no new
+runtime authority. Two unrelated quote-acceptance security migrations were
+discovered and applied during verification; they are recorded separately below
+and are not part of the federation state.
 
 Files added:
 
