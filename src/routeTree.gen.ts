@@ -45,6 +45,7 @@ import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.devi
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreDiamondRouteImport } from './routes/_app.more.diamond'
 import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more.epistemic-maturity'
+import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
@@ -335,6 +336,11 @@ const AppMoreEpistemicMaturityRoute =
     path: '/more/epistemic-maturity',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreEyesHudRoute = AppMoreEyesHudRouteImport.update({
+  id: '/more/eyes-hud',
+  path: '/more/eyes-hud',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
   id: '/more/finance',
   path: '/more/finance',
@@ -925,6 +931,7 @@ export interface FileRoutesByFullPath {
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/diamond': typeof AppMoreDiamondRouteWithChildren
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
+  '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
@@ -1066,6 +1073,7 @@ export interface FileRoutesByTo {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
+  '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
@@ -1209,6 +1217,7 @@ export interface FileRoutesById {
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/diamond': typeof AppMoreDiamondRouteWithChildren
   '/_app/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
+  '/_app/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/hall': typeof AppMoreHallRoute
@@ -1354,6 +1363,7 @@ export interface FileRouteTypes {
     | '/more/devices'
     | '/more/diamond'
     | '/more/epistemic-maturity'
+    | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
@@ -1495,6 +1505,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/epistemic-maturity'
+    | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
@@ -1637,6 +1648,7 @@ export interface FileRouteTypes {
     | '/_app/more/devices'
     | '/_app/more/diamond'
     | '/_app/more/epistemic-maturity'
+    | '/_app/more/eyes-hud'
     | '/_app/more/finance'
     | '/_app/more/gateway'
     | '/_app/more/hall'
@@ -2038,6 +2050,13 @@ declare module '@tanstack/react-router' {
       path: '/more/epistemic-maturity'
       fullPath: '/more/epistemic-maturity'
       preLoaderRoute: typeof AppMoreEpistemicMaturityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/eyes-hud': {
+      id: '/_app/more/eyes-hud'
+      path: '/more/eyes-hud'
+      fullPath: '/more/eyes-hud'
+      preLoaderRoute: typeof AppMoreEyesHudRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/finance': {
@@ -2885,6 +2904,7 @@ interface AppRouteChildren {
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreDiamondRoute: typeof AppMoreDiamondRouteWithChildren
   AppMoreEpistemicMaturityRoute: typeof AppMoreEpistemicMaturityRoute
+  AppMoreEyesHudRoute: typeof AppMoreEyesHudRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
@@ -2955,6 +2975,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreDiamondRoute: AppMoreDiamondRouteWithChildren,
   AppMoreEpistemicMaturityRoute: AppMoreEpistemicMaturityRoute,
+  AppMoreEyesHudRoute: AppMoreEyesHudRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreHallRoute: AppMoreHallRoute,
