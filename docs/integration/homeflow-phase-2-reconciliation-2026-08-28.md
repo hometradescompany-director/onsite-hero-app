@@ -119,3 +119,14 @@ Rollback stays disabling, never dropping: disable the capability or the client.
 
 **Next safe action:** run the conformance suite against the target Atlas build, then complete the
 capability checks above before enabling remote sync.
+
+## Addendum — inbound tenant authorisation (2026-08-28)
+
+CURRENTLY VERIFIED: inbound `homeflow.*` events are authorised against a
+deny-by-default tenant registry (`src/modules/integration/homeflow/tenant-registry.ts`),
+configured through `HOMEFLOW_TENANT_REGISTRY` (JSON array of
+`{ tenant_ref, enabled, purposes, capabilities, event_types? }`). With the
+variable unset, every inbound event is refused (`registry_not_configured`, 503).
+Each event type maps to one least-privilege observation capability; a consumer
+declaring more permission than granted is refused
+(`permission_context_exceeded`, 403). No token was minted or rotated.

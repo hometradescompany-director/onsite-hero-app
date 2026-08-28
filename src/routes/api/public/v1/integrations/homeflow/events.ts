@@ -70,6 +70,25 @@ export const Route = createFileRoute("/api/public/v1/integrations/homeflow/event
           return json({ accepted: false, outcome: "refused", reason: "purpose_not_permitted" }, 403);
         }
 
+        // Tenant registry + capability authorisation. Also deny by default:
+        // an unregistered tenant cannot cross the boundary at all.
+        const { readTenantRegistryRaw } = await import("@/modules/integration/homeflow/config");
+        const { authorizeInboundEvent, parseTenantRegistry } = await import(
+          "@/modules/integration/homeflow/tenant-registry"
+        );
+        const authorization = authorizeInboundEvent(parseTenantRegistry(readTenantRegistryRaw()), {
+          tenant_ref: parsed.tenant_ref,
+          purpose: parsed.purpose,
+          event_type: parsed.event_type,
+          permission_context: parsed.permission_context,
+        });
+        if (!authorization.allowed) {
+          return json(
+            { accepted: false, outcome: "refused", reason: authorization.reason, detail: authorization.detail },
+            authorization.reason === "registry_not_configured" || authorization.reason === "registry_invalid" ? 503 : 403,
+          );
+        }
+
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { acceptInboundEnvelope } = await import("@/modules/integration/homeflow/inbound.server");
