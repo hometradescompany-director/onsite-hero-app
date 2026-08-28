@@ -31,7 +31,7 @@ export function GalleryBanter({ summonedSlug }: { summonedSlug?: string | null }
     let cancelled = false;
     void getGalleryMemory()
       .then((memory) => {
-        if (!cancelled) setFacts(memory.facts);
+        if (!cancelled) setFacts(memory?.facts ?? []);
       })
       .catch(() => {
         if (!cancelled) setFacts([]);

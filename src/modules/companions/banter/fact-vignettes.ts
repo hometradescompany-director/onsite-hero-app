@@ -112,10 +112,13 @@ function shortFact(fact: string) {
  * Turns remembered facts into scripted vignettes so the banter lands on
  * the person's actual goals and constraints rather than only antiquity.
  */
-export function buildFactVignettes(facts: MemoryFact[]): Vignette[] {
+export function buildFactVignettes(facts: MemoryFact[] | null | undefined): Vignette[] {
   const out: Vignette[] = [];
 
-  facts.forEach((entry, factIndex) => {
+  // The memory read can come back without a facts array (unauthorised or
+  // partial response). Absence is treated as "no remembered facts", never as
+  // a crash in the hall.
+  (facts ?? []).forEach((entry, factIndex) => {
     const templates =
       templatesByCategory[entry.category] ?? templatesByCategory["identity"] ?? [];
     const template = templates[factIndex % Math.max(templates.length, 1)];
