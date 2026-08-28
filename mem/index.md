@@ -57,6 +57,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 
 
 
+**A1-A1 remains active and unresolved (PR8 Alice–Atlas–A1-A1).** Perspective-dependent: macro = potentially millions of front-edge entity-interfacing agents; micro = the geometry inverts into a backend/denominator layer. Product/system topology never supersedes it. See mem://doctrine/a1-a1-perspective-lock.
+
 ## Memories
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
 - [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
@@ -112,3 +114,6 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 
 These are navigation links. They do not rewrite or outrank the doctrine articles they reference.
 - [Deferred wearable HUD](mem://features/deferred-wearable-hud) — AR/head-up overlay direction; 2D console only, spatial deferred, display-only hardware, no actuation without governance
+
+- [A1-A1 perspective lock](mem://doctrine/a1-a1-perspective-lock) — PR8 Alice/Atlas/A1-A1 entity-interface class held active and unresolved; topology may not supersede it.
+- [Saint Nick wisdom distribution](mem://doctrine/saint-nick-protocol) — recipient-directed knowledge routing to Holon templates (`src/modules/saint-nick/lib/wisdom.ts`); delivery never promotes a template.
