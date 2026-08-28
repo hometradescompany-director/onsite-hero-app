@@ -64,6 +64,12 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
       return acc;
     }, {});
 
+    // Read-only threshold view: evaluate, never notify from the health surface.
+    const { checkFailureThresholds } = await import("./failure-threshold.server");
+    const thresholdWatch = await checkFailureThresholds({ db, dryRun: true });
+
+
+
     return {
       config: readConfigState(),
       contract: "atlas-homeflow-integration/v1",
