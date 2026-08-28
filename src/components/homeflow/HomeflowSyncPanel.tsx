@@ -32,6 +32,11 @@ import {
   type AlertDeliveryOutcome,
 } from "@/modules/homeflow-sync/alert-dispatch";
 import {
+  buildAuditExport,
+  downloadAuditExport,
+  type AuditExportFormat,
+} from "@/modules/homeflow-sync/audit-export";
+import {
   DRIFT_SCENARIOS,
   applyDriftScenario,
   isDriftSimulatorAvailable,
@@ -54,6 +59,9 @@ const OBSERVED_SURFACE = {
   eventContract: EVENT_INGEST_CONTRACT,
   reviewStates: ["approved", "labelled"],
 };
+
+/** How often the runtime re-observes Atlas to see whether drift has resolved. */
+const RECHECK_INTERVAL_MS = 60_000;
 
 const MODE_META = {
   live: { label: "Live", icon: CheckCircle2, tone: "text-emerald-400" },
