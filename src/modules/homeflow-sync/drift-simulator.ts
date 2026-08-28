@@ -111,10 +111,10 @@ export function getDriftScenario(id: DriftScenarioId): DriftScenario {
 export function applyDriftScenario(runtime: HomeflowSyncRuntime, id: DriftScenarioId): void {
   const scenario = getDriftScenario(id);
   if (scenario.kind === "negotiation") {
-    runtime.clearRuntimeDrift();
+    runtime.clearRuntimeDrift("simulator");
     runtime.observeAtlasSurface(scenario.surface ?? HEALTHY);
     return;
   }
-  runtime.reportRuntimeDrift(scenario.operation ?? "knowledge", scenario.violations ?? []);
+  runtime.reportRuntimeDrift(scenario.operation ?? "knowledge", scenario.violations ?? [], "simulator");
   runtime.queueRequest(scenario.operation ?? "knowledge", "simulated runtime drift");
 }
