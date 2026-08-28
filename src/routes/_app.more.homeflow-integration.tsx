@@ -117,6 +117,8 @@ function IntegrationHealthConsole() {
             </p>
           </HtcCard>
 
+          <DeliveryMetricsPanel />
+
           <HtcCard variant="quiet" className="p-3">
             <div className="mb-2 text-[11px] font-semibold">Failure thresholds</div>
             <p className="mb-2 text-[10px] text-muted-foreground">
