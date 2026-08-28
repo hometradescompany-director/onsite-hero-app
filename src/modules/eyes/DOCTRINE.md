@@ -106,6 +106,14 @@ being appended to any existing operational table.
 
 ## Developmental provenance
 
+Entries use the fixed block in
+[`provenance-template.md`](./provenance-template.md) and are checked by
+`bun run test:eyes-provenance`.
+
+Index:
+
+- [2026-08-27/28 — Parallel floating-overlay provenance](#2026-082728--parallel-floating-overlay-provenance)
+
 ### 2026-08-27/28 — Parallel floating-overlay provenance
 
 - **Established:** During the same broad implementation window that produced
