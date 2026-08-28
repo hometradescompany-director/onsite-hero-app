@@ -58,13 +58,13 @@ export interface DrainSummary {
   skipped: string[];
 }
 
-async function claim(db: Db, row: OutboxRow, workerId: string, now: Date): Promise<boolean> {
+async function claim(db: Db, row: OutboxRow, workerId: string, now: Date, allowed: string[]): Promise<boolean> {
   const claimed = await (db as any)
     .from("integration_outbox")
     .update({ status: "delivering", claimed_at: now.toISOString(), claimed_by: workerId, updated_at: now.toISOString() })
     .eq("id", row.id)
     .eq("attempt_count", row.attempt_count)
-    .in("status", ["pending", "delivering"])
+    .in("status", allowed)
     .select("id")
     .maybeSingle();
   return Boolean(claimed?.data);
@@ -107,7 +107,10 @@ export async function drainOutbox(options: DrainOptions): Promise<DrainSummary> 
     if (options.replayIds?.length && !isReplayable(row.status as any) && row.status !== "pending") continue;
     // A live claim by another worker is left alone until its lease expires.
     if (row.status === "delivering" && !claimExpired(row.claimed_at, now)) continue;
-    if (!(await claim(db, row, workerId, now))) continue;
+    const claimable = options.replayIds?.length
+      ? ["pending", "delivering", "failed", "dead_letter"]
+      : ["pending", "delivering"];
+    if (!(await claim(db, row, workerId, now, claimable))) continue;
 
     summary.claimed += 1;
     const attemptNumber = row.attempt_count + 1;
