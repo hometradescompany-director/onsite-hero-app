@@ -5,8 +5,8 @@ import {
   assertNoAuthorityGranted,
   holonRecipient,
   planWisdomDistribution,
-  type Recipient,
 } from "../lib/wisdom";
+import type { Recipient } from "../types";
 import { DEMONSTRATION_PACKAGES } from "../lib/receipts-audit";
 
 function template(key: string) {
