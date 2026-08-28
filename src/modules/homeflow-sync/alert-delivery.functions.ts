@@ -43,31 +43,6 @@ function validate(input: unknown): AlertDeliveryInput {
 export const deliverSyncAlert = createServerFn({ method: "POST" })
   .inputValidator(validate)
   .handler(async ({ data }): Promise<AlertDeliveryResult> => {
-    const url = process.env["HOMEFLOW_ALERT_WEBHOOK_URL"];
-    if (!url) return { delivered: false, reason: "no-target-configured" };
-    if (!/^https:\/\//i.test(url)) return { delivered: false, reason: "invalid-target" };
-
-    const email = process.env["HOMEFLOW_ALERT_EMAIL"] ?? null;
-    const body = {
-      source: "homeflow-remote-sync",
-      code: data.code,
-      severity: data.severity,
-      at: data.at,
-      // Operator summary only; contains no claim content or subject data.
-      text: `[${data.severity}] ${data.code} — ${data.message}`,
-      route_to_email: email,
-    };
-
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      return res.ok
-        ? { delivered: true, reason: "delivered", status: res.status }
-        : { delivered: false, reason: "delivery-failed", status: res.status };
-    } catch {
-      return { delivered: false, reason: "delivery-failed" };
-    }
+    const { deliverAlertPayload } = await import("./alert-delivery.server");
+    return deliverAlertPayload(data);
   });
