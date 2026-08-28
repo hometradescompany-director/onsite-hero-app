@@ -67,7 +67,9 @@ describe("federation registry", () => {
 
   it("leaves the Mythic Companions source-of-truth review unresolved and visible", () => {
     const d = getFederationDeclaration("mythic-companions")!;
-    expect(d.canonicalTruthOwner).toBe("unresolved");
+    // Superseded 2026-08-28: closed on in-repo transplant evidence.
+    expect(d.canonicalTruthOwner).toBe("atlas");
+    expect(d.truthOwnerNote.kind).toBe("known");
     expect(d.uncertainty.length).toBeGreaterThan(0);
   });
 
