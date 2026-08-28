@@ -1,0 +1,163 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`role-appropriate projection snapshots > projects differently across relationship profiles within a sector 1`] = `
+{
+  "authorityViolations": [],
+  "recipients": [
+    {
+      "deliveryState": "ready",
+      "granted": [
+        {
+          "contradictions": [],
+          "facet": "callback-cost-questions",
+          "form": "question_set",
+          "payloadSummary": "[question_set] Which callbacks were re-invoiced, which were absorbed, and where ",
+          "sourceIds": [
+            "observation:obs-ledger-1",
+          ],
+          "standing": "unresolved",
+        },
+        {
+          "contradictions": [],
+          "facet": "customer-notice-summary",
+          "form": "summary",
+          "payloadSummary": "[summary] Customers told about the 10-day check at handover raise fewer complain",
+          "sourceIds": [
+            "message-thread:obs-msg-1",
+          ],
+          "standing": "testimony",
+        },
+      ],
+      "recipientId": "bookkeeper",
+      "withheld": [
+        {
+          "facet": "wet-area-callback-window",
+          "reason": "lacks_capability",
+        },
+      ],
+    },
+    {
+      "deliveryState": "deferred",
+      "granted": [
+        {
+          "contradictions": [],
+          "facet": "customer-notice-summary",
+          "form": "summary",
+          "payloadSummary": "[summary] Customers told about the 10-day check at handover raise fewer complain",
+          "sourceIds": [
+            "message-thread:obs-msg-1",
+          ],
+          "standing": "testimony",
+        },
+      ],
+      "recipientId": "bookkeeper",
+      "withheld": [
+        {
+          "facet": "wet-area-callback-window",
+          "reason": "lacks_capability",
+        },
+        {
+          "facet": "callback-cost-questions",
+          "reason": "unsafe_for_recipient",
+        },
+      ],
+    },
+  ],
+  "refused": false,
+  "standingAfterDelivery": "template",
+}
+`;
+
+exports[`role-appropriate projection snapshots > projects differently across sectors (plumber vs bookkeeper) 1`] = `
+{
+  "authorityViolations": [],
+  "recipients": [
+    {
+      "deliveryState": "ready",
+      "granted": [
+        {
+          "contradictions": [
+            "A second dataset shows no clustering in detached new builds.",
+          ],
+          "facet": "wet-area-callback-window",
+          "form": "projection",
+          "payloadSummary": "[projection] Callbacks cluster within 14 days of wet-area completion; a schedule",
+          "sourceIds": [
+            "observation:obs-wet-1",
+            "observation:obs-wet-2",
+          ],
+          "standing": "inference",
+        },
+      ],
+      "recipientId": "plumber",
+      "withheld": [
+        {
+          "facet": "callback-cost-questions",
+          "reason": "lacks_capability",
+        },
+        {
+          "facet": "customer-notice-summary",
+          "reason": "lacks_capability",
+        },
+      ],
+    },
+    {
+      "deliveryState": "ready",
+      "granted": [
+        {
+          "contradictions": [],
+          "facet": "callback-cost-questions",
+          "form": "question_set",
+          "payloadSummary": "[question_set] Which callbacks were re-invoiced, which were absorbed, and where ",
+          "sourceIds": [
+            "observation:obs-ledger-1",
+          ],
+          "standing": "unresolved",
+        },
+        {
+          "contradictions": [],
+          "facet": "customer-notice-summary",
+          "form": "summary",
+          "payloadSummary": "[summary] Customers told about the 10-day check at handover raise fewer complain",
+          "sourceIds": [
+            "message-thread:obs-msg-1",
+          ],
+          "standing": "testimony",
+        },
+      ],
+      "recipientId": "bookkeeper",
+      "withheld": [
+        {
+          "facet": "wet-area-callback-window",
+          "reason": "lacks_capability",
+        },
+      ],
+    },
+  ],
+  "refused": false,
+  "standingAfterDelivery": "template",
+}
+`;
+
+exports[`role-appropriate projection snapshots > snapshots a refused distribution caused by invalid provenance 1`] = `
+{
+  "refusal": "Facet "seasonal-demand-claim" carries no source refs. Accepted knowledge must name where it came from; it cannot be routed. Facet "seasonal-demand-claim" declares standing "fact" while carrying 1 unresolved contradiction(s). The declared standing cannot hold the conflict; it is refused rather than silently routed as accepted. Facet "unmounted-fixture-claim" rests on source "TBP-90D-2026-05-01", which is registered as recovered_external_not_mounted. A source whose payload is not mounted cannot become accepted evidence, and cannot generate a gift.",
+  "refusals": [
+    {
+      "code": "missing_source_refs",
+      "facet": "seasonal-demand-claim",
+      "reason": "Facet "seasonal-demand-claim" carries no source refs. Accepted knowledge must name where it came from; it cannot be routed.",
+    },
+    {
+      "code": "contradiction_exceeds_standing",
+      "facet": "seasonal-demand-claim",
+      "reason": "Facet "seasonal-demand-claim" declares standing "fact" while carrying 1 unresolved contradiction(s). The declared standing cannot hold the conflict; it is refused rather than silently routed as accepted.",
+    },
+    {
+      "code": "source_not_mounted",
+      "facet": "unmounted-fixture-claim",
+      "reason": "Facet "unmounted-fixture-claim" rests on source "TBP-90D-2026-05-01", which is registered as recovered_external_not_mounted. A source whose payload is not mounted cannot become accepted evidence, and cannot generate a gift.",
+    },
+  ],
+}
+`;
