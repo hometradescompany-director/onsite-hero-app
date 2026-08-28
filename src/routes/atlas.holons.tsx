@@ -107,7 +107,7 @@ function HolonsLens() {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`rounded-xl px-3 py-2 text-[12px] font-semibold transition ${
+              className={`min-h-11 rounded-xl px-3 py-2 text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 tab === id
                   ? "gradient-primary text-primary-foreground shadow-glow"
                   : "text-muted-foreground hover:text-foreground"
@@ -132,13 +132,13 @@ function HolonsLens() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search identities…"
                   aria-label="Search Holon templates"
-                  className="min-w-[180px] flex-1 rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-11 min-w-[180px] flex-1 rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <select
                   value={sector}
                   onChange={(e) => setSector(e.target.value as HolonSectorId | "all")}
                   aria-label="Filter by sector"
-                  className="rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px]"
+                  className="min-h-11 rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="all">All sectors</option>
                   {HOLON_SECTORS.map((s) => (
@@ -151,7 +151,7 @@ function HolonsLens() {
                   value={standing}
                   onChange={(e) => setStanding(e.target.value as HolonStage | "all")}
                   aria-label="Filter by standing"
-                  className="rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px]"
+                  className="min-h-11 rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="all">Any standing</option>
                   {(Object.keys(HOLON_STAGE_LABEL) as HolonStage[]).map((s) => (
@@ -163,7 +163,8 @@ function HolonsLens() {
                 <button
                   type="button"
                   onClick={() => setCohortOnly((v) => !v)}
-                  className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${
+                  aria-pressed={cohortOnly}
+                  className={`min-h-11 rounded-xl border px-3 py-2 text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     cohortOnly
                       ? "border-primary/50 bg-primary/10 text-primary"
                       : "border-border/60 text-muted-foreground hover:text-foreground"
@@ -187,7 +188,8 @@ function HolonsLens() {
                   <button
                     type="button"
                     onClick={() => setInspected(null)}
-                    className="rounded-xl border border-border/60 px-3 py-1.5 text-[11px]"
+                    aria-label="Close template details"
+                    className="min-h-11 min-w-11 rounded-xl border border-border/60 px-3 py-1.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Close
                   </button>

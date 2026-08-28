@@ -23,6 +23,8 @@
     "test:eyes-provenance": "vitest run src/modules/eyes/__tests__/doctrine-provenance-lint.test.ts",
     "test:homeflow-boundary": "vitest run src/contracts/homeflow-boundary src/modules/homeflow-sync",
     "test:e2e": "playwright test",
+    "test:holons": "vitest run src/modules/holons",
+    "test:e2e:holons": "playwright test --workers=2 e2e/atlas-holons.spec.ts e2e/atlas-holons-filters.spec.ts e2e/atlas-holons-a11y.spec.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts",
     "test:cohesion": "vitest run src/modules/cohesion",
