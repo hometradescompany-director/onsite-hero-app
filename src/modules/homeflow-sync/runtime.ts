@@ -421,7 +421,7 @@ export class HomeflowSyncRuntime {
     if (!this.conformance || this.conformance.failed > 0 || this.conformance.passed === 0) {
       refusals.push("conformance-not-passing");
     }
-    if (!this.state.negotiation.supported) refusals.push("contract-unsupported");
+    if (!this.state.negotiation.usable) refusals.push("contract-unsupported");
     if (!this.capabilityIssued) refusals.push("capability-missing");
     if (!this.operatorEnabled) refusals.push("operator-disabled");
 
