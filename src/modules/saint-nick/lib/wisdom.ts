@@ -27,6 +27,8 @@ import type {
   SystemSpeed,
 } from "../types";
 import { planDistribution } from "./distribution";
+import { validateWisdomEligibility, type EligibilityRefusal } from "./wisdom-eligibility";
+
 
 /** Nine epistemic standings (C16). Suspicion never silently becomes doctrine. */
 export type EpistemicStanding =
@@ -201,18 +203,22 @@ export interface WisdomDistributionPlan {
 /**
  * Plan a recipient-directed wisdom distribution.
  *
- * Refuses any package that is not accepted: non-accepted candidate knowledge
- * cannot board the sleigh, so it produces no manifest at all.
+ * Eligibility is validated first (`validateWisdomEligibility`): stage,
+ * provenance presence, source mount state, irreconcilable refs and
+ * contradictions beyond the declared standing. Any refusal means no manifest at
+ * all, and every refusal is returned so it can be inspected.
  */
 export function planWisdomDistribution(
   pkg: WisdomPackage,
   recipients: Recipient[],
-): { plan: WisdomDistributionPlan | null; refusal: string | null } {
-  if (pkg.stage !== "accepted") {
-    return {
-      plan: null,
-      refusal: `Package "${pkg.id}" is at stage "${pkg.stage}". Only accepted developments board the sleigh; candidate knowledge stays in incubation.`,
-    };
+): {
+  plan: WisdomDistributionPlan | null;
+  refusal: string | null;
+  refusals: EligibilityRefusal[];
+} {
+  const verdict = validateWisdomEligibility(pkg);
+  if (!verdict.eligible) {
+    return { plan: null, refusal: verdict.summary, refusals: verdict.refusals };
   }
 
   const manifest = planDistribution(toDevelopment(pkg), recipients);
@@ -230,6 +236,7 @@ export function planWisdomDistribution(
 
   return {
     refusal: null,
+    refusals: [],
     plan: {
       packageId: pkg.id,
       manifest,
@@ -243,6 +250,7 @@ export function planWisdomDistribution(
     },
   };
 }
+
 
 /**
  * Authority seam assertion. Given the gifts actually planned, confirm nothing

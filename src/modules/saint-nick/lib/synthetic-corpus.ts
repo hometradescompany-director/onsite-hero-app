@@ -5,17 +5,26 @@
 // Knows: the wisdom facet shape. Nothing about storage or delivery.
 // Emits: nothing. Nothing here promotes anything to accepted.
 //
-// TYPED ABSENCE: the previously created three-business corpus (approximately
-// three months of synthesised work days each: solo painter; fencer with two
-// employees; plumber with three utes / three tradespeople / three apprentices)
-// is NOT present in this repository. It was searched for and not located. It is
-// declared absent rather than reinvented — a fabricated replacement presented as
-// the original dump would destroy the provenance the corpus exists to carry.
+// SOURCE REGISTRATION: the three-business corpus was NOT located in this
+// repository on 2026-08-28, and was recovered OUTSIDE it on 2026-08-29 as three
+// 90-day synthetic fixture books. Its manifests are registered in
+// ./source-registry (fixture ids, periods, deterministic seeds, verified row
+// counts). The payloads are NOT mounted here, so the state is
+// `recovered_external_not_mounted` — known source, absent payload. Nothing has
+// been fabricated to stand in for the rows.
 
-import { absent, present, type Absence, type Known } from "@/witness/protocol/absence";
+import { present, type Presence } from "@/witness/protocol/absence";
 import type { HolonSectorId } from "@/modules/holons/taxonomy";
 import type { WisdomFacet, WisdomPackage } from "./wisdom";
 import { CAPABILITY_RECEIVE_KNOWLEDGE, sectorCapability } from "./wisdom";
+import {
+  THREE_BUSINESS_CORPUS_REGISTRATION,
+  type UnmountedPayloadAbsence,
+} from "./source-registry";
+
+/** Either a mounted corpus or a typed statement of why the payload is absent. */
+export type CorpusKnown<T> = Presence<T> | UnmountedPayloadAbsence;
+
 
 // ---------------------------------------------------------------------------
 // Fixture schema — stable, so the external corpus can be passed through later
@@ -61,25 +70,27 @@ export interface SyntheticCorpus {
 /** Anything that can supply the corpus. Implementations may be external. */
 export interface CorpusSource {
   id: string;
-  load(): Known<SyntheticCorpus>;
+  load(): CorpusKnown<SyntheticCorpus>;
 }
 
 // ---------------------------------------------------------------------------
-// The absence
+// The registered-but-unmounted payload
 // ---------------------------------------------------------------------------
 
-export const THREE_BUSINESS_CORPUS_ABSENCE: Absence = absent(
-  "NOT_LOCATED",
-  "The three-business synthetic work-day corpus (solo painter; fencer with two employees; plumber with three utes / three tradespeople / three apprentices) is not present in this repository. It is held externally and has not been recovered. No replacement has been fabricated.",
-  "2026-08-28T00:00:00.000Z",
-  "atlas-reconciliation-pass",
-);
+/**
+ * The typed state of the three-business corpus. Superseded the earlier
+ * NOT_LOCATED absence on 2026-08-29; the history of that earlier state is
+ * preserved in `THREE_BUSINESS_CORPUS_REGISTRATION.history`.
+ */
+export const THREE_BUSINESS_CORPUS_PAYLOAD: UnmountedPayloadAbsence =
+  THREE_BUSINESS_CORPUS_REGISTRATION.payload;
 
-/** Default source: reports the typed absence until the real corpus is attached. */
+/** Default source: reports the unmounted payload until the books are attached. */
 export const externalThreeBusinessCorpus: CorpusSource = {
-  id: "three-business-synthetic-work-log",
-  load: () => THREE_BUSINESS_CORPUS_ABSENCE,
+  id: THREE_BUSINESS_CORPUS_REGISTRATION.sourceId,
+  load: () => THREE_BUSINESS_CORPUS_PAYLOAD,
 };
+
 
 /** Wrap an attached corpus without changing any downstream call site. */
 export function corpusSourceFrom(corpus: SyntheticCorpus): CorpusSource {
@@ -210,8 +221,9 @@ export function candidateKnowledgeFrom(corpus: SyntheticCorpus): WisdomPackage {
   };
 }
 
-/** Ingest through a source; the absence flows through untouched when unrecovered. */
-export function ingestCorpus(source: CorpusSource): Known<WisdomPackage> {
+/** Ingest through a source; the unmounted state flows through untouched. */
+export function ingestCorpus(source: CorpusSource): CorpusKnown<WisdomPackage> {
+
   const loaded = source.load();
   return loaded.absent ? loaded : present(candidateKnowledgeFrom(loaded.value));
 }

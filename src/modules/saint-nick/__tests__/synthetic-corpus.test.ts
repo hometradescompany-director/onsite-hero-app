@@ -7,16 +7,16 @@ import {
   DEMONSTRATION_CORPUS,
   externalThreeBusinessCorpus,
   ingestCorpus,
-  THREE_BUSINESS_CORPUS_ABSENCE,
+  THREE_BUSINESS_CORPUS_PAYLOAD,
 } from "../lib/synthetic-corpus";
 import { holonRecipient, planWisdomDistribution } from "../lib/wisdom";
 
 describe("three-business synthetic corpus seam", () => {
-  it("represents the missing external corpus as a typed absence, not an invention", () => {
+  it("represents the recovered-but-unmounted corpus as a typed state, not an invention", () => {
     const loaded = externalThreeBusinessCorpus.load();
     expect(loaded.absent).toBe(true);
-    expect(THREE_BUSINESS_CORPUS_ABSENCE.type).toBe("NOT_LOCATED");
-    expect(THREE_BUSINESS_CORPUS_ABSENCE.reason).toMatch(/not been recovered/i);
+    expect(THREE_BUSINESS_CORPUS_PAYLOAD.type).toBe("RECOVERED_EXTERNAL_NOT_MOUNTED");
+    expect(THREE_BUSINESS_CORPUS_PAYLOAD.reason).toMatch(/not present in this repository/i);
 
     const ingested = ingestCorpus(externalThreeBusinessCorpus);
     expect(ingested.absent).toBe(true);

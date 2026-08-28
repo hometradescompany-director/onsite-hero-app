@@ -35,13 +35,34 @@ export {
   externalThreeBusinessCorpus,
   facetFromEvent,
   ingestCorpus,
-  THREE_BUSINESS_CORPUS_ABSENCE,
+  THREE_BUSINESS_CORPUS_PAYLOAD,
 } from "./lib/synthetic-corpus";
 export type {
   BusinessProfile,
   BusinessShape,
+  CorpusKnown,
   CorpusSource,
   SyntheticCorpus,
   WorkDayRecord,
   WorkEventRecord,
 } from "./lib/synthetic-corpus";
+export {
+  THREE_BUSINESS_CORPUS_REGISTRATION,
+  THREE_BUSINESS_FIXTURE_BOOKS,
+  isUnmountedSourceRef,
+  unmountedPayload,
+  unmountedSourceIds,
+} from "./lib/source-registry";
+export type {
+  FixtureBookCounts,
+  FixtureBookManifest,
+  SourceRegistration,
+  SourceRegistrationHistoryEntry,
+  SourceRegistrationState,
+  UnmountedPayloadAbsence,
+} from "./lib/source-registry";
+export { validateWisdomEligibility } from "./lib/wisdom-eligibility";
+export type {
+  EligibilityRefusal,
+  EligibilityRefusalCode,
+} from "./lib/wisdom-eligibility";
