@@ -41,8 +41,8 @@ const LENSES = [
   },
   {
     icon: Sparkles,
-    title: "Companions",
-    body: "The interpretive layer — how Atlas reasons, challenges and keeps knowledge from dying with the individual who earned it.",
+    title: "Holons",
+    body: "The occupational identity layer, formerly published as Companions — how Atlas reasons, challenges and keeps knowledge from dying with the individual who earned it.",
   },
 ];
 

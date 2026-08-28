@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   hubs: "Hubs",
   map: "Map",
   hub: "Hub",
+  holons: "Holons",
+  // Historical alias — the published name of this surface until 2026-08-29.
   companions: "Companions",
   jobs: "Jobs",
   quotes: "Quotes",

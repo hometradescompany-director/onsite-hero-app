@@ -1,7 +1,7 @@
 // Atlas shell — one persistent chrome for the three lenses.
 //
 // Desktop gets a restrained top rail; mobile keeps the compact bottom bar.
-// Both render the same lens set so nothing forks. Companions is an
+// Both render the same lens set so nothing forks. Holons (formerly Companions) is an
 // integration boundary: visible in development, hidden in production until
 // the real Mythic registry is transplanted.
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -22,7 +22,7 @@ export const ATLAS_LENSES: LensTab[] = [
   { to: "/atlas/map", label: "Map", icon: MapIcon },
   { to: "/atlas/hub", label: "Hub", icon: LayoutGrid },
   ...(COMPANIONS_ENABLED
-    ? [{ to: "/atlas/companions", label: "Companions", icon: Sparkles }]
+    ? [{ to: "/atlas/holons", label: "Holons", icon: Sparkles }]
     : []),
 ];
 
