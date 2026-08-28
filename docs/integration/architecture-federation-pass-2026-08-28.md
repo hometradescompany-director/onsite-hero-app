@@ -1,0 +1,112 @@
+# Architecture implementation record — Product Federation pass
+
+Date: 2026-08-28
+Pre-state commit: `65c29c158eae8add763223b3819e6905da249673`
+
+## Pre-write answers (system-architect gate)
+
+- **What does this own?** The account-level declaration of software identities,
+  embodiments and edges. Not product domain data.
+- **What does it know?** Lovable project identity, declared source of truth,
+  mounts and contracts, edge state, lineage and the evidence for each claim.
+- **What events does it emit?** None in v0. The pass is read-mostly and
+  declarative; no event type was added to the spine.
+- **What relationships does it maintain?** product/project identity →
+  standalone embodiment → Atlas mount → contract → truth owner → lineage /
+  provenance.
+
+## What already existed
+
+- Software Hub (`src/modules/software/*`): products, repositories, modules,
+  relations, ontology, health, typed absence (`Field<T>`, `k`, `u`).
+- `AtlasHostContract/v1`: narrow guest capability seam with a standalone
+  fallback; Alice Chess named as first guest. Referenced by Eyes boundary tests
+  only; no Atlas-side host implementation is wired.
+- HomeFlow boundary and integration: `src/contracts/homeflow-boundary/v1/*`
+  plus `src/modules/integration/homeflow/*`, with conformance, remote-sync,
+  round-trip and delivery-metric tests.
+- No federation-like concept, and no account-level project topology anywhere.
+
+## What this pass changed
+
+Extended the Software Hub rather than creating a second software registry. No
+database table, no migration, no new event type, no new runtime authority.
+
+Files added:
+
+- `src/contracts/product-federation/v0/index.ts` — `ProductFederationContract/v0`:
+  identity, classification, embodiment state, standalone/mount refs, truth
+  owner, narrow capability vocabulary (`read | observe | propose | host`),
+  authority boundary structurally pinned to `grantsAuthority: false`,
+  provenance, event handoff, health, compatibility, release, edge state,
+  lineage, uncertainty — plus `validateFederationDeclaration` /
+  `validateFederationSet` making the six required invariants executable.
+- `src/modules/software/federation.ts` — the canonical registry: 9 Lovable
+  projects with exact ids, plus HTC (`fused_pending_extraction`), Diamond
+  (nested with standalone `unavailable`) and Diamond Academia
+  (`declared_planned`) with absent, never fabricated project ids.
+- `src/routes/_app.more.software.federation.tsx` — inspectable topology surface.
+- `src/contracts/product-federation/__tests__/contract.test.ts` (14 tests).
+- `src/modules/software/__tests__/federation-registry.test.ts` (11 tests).
+- `src/contracts/product-federation/__tests__/homeflow-pair.test.ts` (6 tests).
+- This record.
+
+Files edited:
+
+- `src/routes/_app.more.software.tsx` — added the Federation lens.
+- `src/modules/ARCHITECTURE.md` — superseded the CRM-era map with the current
+  layered/federation guide; the old map is retained verbatim in substance under
+  a *Historical* heading because it still describes the fused HTC code.
+
+`AtlasHostContract/v1` was not modified or weakened. No external project
+(HomeFlow, Alice Chess) was touched.
+
+## Federation pair proven
+
+**HomeFlow ↔ Atlas**, host side only, because it is by far the most mature
+seam in this repository. The proof asserts: the declaration validates; HomeFlow
+remains the canonical truth owner with an independently implemented standalone
+embodiment; only `read`/`observe` verbs cross with explicit scopes; the edge
+grants no authority; event handoff stays attributable and idempotent under
+`atlas-event/v1`; and a blocked or absent host is a valid, non-fatal state.
+
+Alice Chess ↔ Atlas is declared, not implemented: the contract file exists with
+a standalone fallback, but no Atlas-side host is wired, so the mount edge is
+recorded as `declared` rather than `tested`.
+
+## Stale record handling
+
+Nothing was rewritten invisibly. Superseded claims are preserved in
+`provenance.supersedes`:
+
+- Atlas: the Lovable project description still frames Atlas as an HTC CRM —
+  recorded as stale metadata, not current truth. The `onsite-hero-app` slug is
+  recorded as historical lineage.
+- HomeFlow: the earlier Software Hub attribution of `onsite-hero-app` as the
+  HomeFlow product repository is preserved as an unresolved historical claim.
+- Mythic Companions: source-of-truth review versus the Atlas Holons
+  implementation is explicitly `unresolved`, not silently decided.
+
+## Residual gaps
+
+- Repository attribution between HomeFlow and `onsite-hero-app` is still
+  unresolved.
+- No gateway token issued, so the HomeFlow seam is proven host-side only.
+- Alice Chess host resolver has no runtime evidence.
+- Founder's Compass `AtlasSnapshotAdapter/v1` is unwritten.
+- World Weaver and Reaction Canvas have no declared seam.
+- HTC extraction boundary is undecided.
+
+## Rollback
+
+Delete `src/contracts/product-federation/`, `src/modules/software/federation.ts`,
+`src/routes/_app.more.software.federation.tsx` and the two federation test
+files; revert the one-line lens addition in `src/routes/_app.more.software.tsx`
+and restore the previous `src/modules/ARCHITECTURE.md`. Nothing else depends on
+this pass; there is no persisted state to unwind.
+
+## Next safe step
+
+Resolve the HomeFlow / `onsite-hero-app` repository attribution question, then
+decide whether Founder's Compass warrants `AtlasSnapshotAdapter/v1` before any
+further seam is declared.
