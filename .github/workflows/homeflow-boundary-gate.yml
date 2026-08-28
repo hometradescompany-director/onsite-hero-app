@@ -11,6 +11,7 @@ on:
     paths:
       - "src/contracts/atlas-knowledge/**"
       - "src/contracts/homeflow-boundary/**"
+      - "src/modules/homeflow-sync/**"
       - "src/modules/gateway/**"
       - "src/routes/api/public/v1/**"
       - ".github/workflows/homeflow-boundary-gate.yml"

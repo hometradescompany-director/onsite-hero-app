@@ -49,6 +49,7 @@ import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
+import { Route as AppMoreHomeflowSyncRouteImport } from './routes/_app.more.homeflow-sync'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
@@ -354,6 +355,11 @@ const AppMoreGatewayRoute = AppMoreGatewayRouteImport.update({
 const AppMoreHallRoute = AppMoreHallRouteImport.update({
   id: '/more/hall',
   path: '/more/hall',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreHomeflowSyncRoute = AppMoreHomeflowSyncRouteImport.update({
+  id: '/more/homeflow-sync',
+  path: '/more/homeflow-sync',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
@@ -935,6 +941,7 @@ export interface FileRoutesByFullPath {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
+  '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1077,6 +1084,7 @@ export interface FileRoutesByTo {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
+  '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1221,6 +1229,7 @@ export interface FileRoutesById {
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/hall': typeof AppMoreHallRoute
+  '/_app/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1367,6 +1376,7 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
+    | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -1509,6 +1519,7 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
+    | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -1652,6 +1663,7 @@ export interface FileRouteTypes {
     | '/_app/more/finance'
     | '/_app/more/gateway'
     | '/_app/more/hall'
+    | '/_app/more/homeflow-sync'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
@@ -2078,6 +2090,13 @@ declare module '@tanstack/react-router' {
       path: '/more/hall'
       fullPath: '/more/hall'
       preLoaderRoute: typeof AppMoreHallRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/homeflow-sync': {
+      id: '/_app/more/homeflow-sync'
+      path: '/more/homeflow-sync'
+      fullPath: '/more/homeflow-sync'
+      preLoaderRoute: typeof AppMoreHomeflowSyncRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/intelligence': {
@@ -2908,6 +2927,7 @@ interface AppRouteChildren {
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
+  AppMoreHomeflowSyncRoute: typeof AppMoreHomeflowSyncRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
@@ -2979,6 +2999,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreHallRoute: AppMoreHallRoute,
+  AppMoreHomeflowSyncRoute: AppMoreHomeflowSyncRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
