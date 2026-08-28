@@ -7,7 +7,7 @@ import { HomeflowSyncRuntime } from "../runtime";
 const PASSING = { suite: "homeflow-boundary/v1", passed: 35, failed: 0, ranAt: "2026-08-28T00:00:00.000Z" };
 
 function surface() {
-  return { knowledgeContract: "atlas-knowledge/v1", eventContract: "atlas-events/v1", reviewStates: ["approved", "labelled"] };
+  return { knowledgeContract: "atlas-knowledge/v1", eventContract: "atlas-event/v1", reviewStates: ["approved", "labelled"] };
 }
 
 function makeRuntime(storage = createMemoryStorage(), overrides = {}) {
