@@ -61,7 +61,7 @@ function fakeDb(rows: any[], captured: any = {}) {
     lte: () => builder,
     in: (_c: string, ids: string[]) => {
       captured.in = ids;
-      return builder;
+      return Object.assign(Promise.resolve({ data: rows, error: null }), builder);
     },
     order: () => builder,
     limit: () => builder,
