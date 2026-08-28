@@ -126,6 +126,9 @@ Nothing was rewritten invisibly. Superseded claims are preserved in
 - Founder's Compass `AtlasSnapshotAdapter/v1` is unwritten.
 - World Weaver and Reaction Canvas have no declared seam.
 - HTC extraction boundary is undecided.
+- Pre-existing security warning: six older SECURITY DEFINER functions remain
+  callable by signed-in users; this is unrelated to the federation pass and was
+  not addressed here.
 
 ## Rollback
 
