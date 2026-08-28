@@ -31,6 +31,17 @@ import {
   type UserSafeMessage,
 } from "@/contracts/homeflow-boundary/v1/remote-sync";
 import { consoleBoundaryLogger } from "@/contracts/homeflow-boundary/v1/remote-sync";
+import {
+  SYNC_STORAGE_KEY,
+  defaultStorage,
+  loadPersisted,
+  savePersisted,
+  type StoragePort,
+} from "./persistence";
+import type { AuditEntry, QueuedRequest, SyncAuditReasonCode } from "./types";
+
+export type { AuditEntry, QueuedRequest, SyncAuditReasonCode, StoragePort };
+export { SYNC_STORAGE_KEY };
 
 /* ----------------------------------------------------------------- metrics */
 
@@ -82,16 +93,6 @@ export type SyncMode =
   /** Drift appeared at runtime. Read from local cache only; retries queued. */
   | "offline-compatibility";
 
-export interface QueuedRequest {
-  id: string;
-  operation: "knowledge" | "event";
-  queuedAt: string;
-  attempts: number;
-  /** Epoch ms after which the next retry may run. */
-  nextAttemptAt: number;
-  lastError: string | null;
-}
-
 export interface SyncState {
   mode: SyncMode;
   decision: RemoteSyncDecision;
@@ -105,6 +106,10 @@ export interface SyncState {
   alerts: SyncAlert[];
   /** Most recent runtime drift detail, operator-facing. */
   lastDrift: string[];
+  /** Persisted audit trail of block/unblock transitions. */
+  audit: AuditEntry[];
+  /** Whether an admin override is currently in force. */
+  overrideActive: boolean;
   updatedAt: string;
 }
 
@@ -122,6 +127,27 @@ export interface SyncRuntimeOptions {
   now?: () => number;
   /** Keeps the in-memory metric/alert buffers bounded. */
   bufferLimit?: number;
+  /** Durable store for the retry queue and audit trail. */
+  storage?: StoragePort;
+  storageKey?: string;
+  /** Disable hydration/persistence entirely (tests, SSR). */
+  persist?: boolean;
+  auditLimit?: number;
+}
+
+/** An admin-only manual override request. Safety gates still apply. */
+export interface ManualOverrideRequest {
+  /** Operator identifier for the audit trail. No credentials. */
+  actor: string;
+  isAdmin: boolean;
+  reason: string;
+}
+
+export interface ManualOverrideResult {
+  applied: boolean;
+  /** Non-sensitive refusal codes when the override could not be honoured. */
+  refusals: string[];
+  state: SyncState;
 }
 
 const DEFAULTS = {
@@ -165,6 +191,10 @@ export class HomeflowSyncRuntime {
   private readonly now: () => number;
 
   private seq = 0;
+  private auditSeq = 0;
+  private readonly storage: StoragePort | null;
+  private readonly storageKey: string;
+  private readonly auditLimit: number;
 
   constructor(options: SyncRuntimeOptions = {}) {
     this.operatorEnabled = options.operatorEnabled ?? false;
@@ -178,6 +208,19 @@ export class HomeflowSyncRuntime {
     this.maxBackoffMs = options.maxBackoffMs ?? DEFAULTS.maxBackoffMs;
     this.bufferLimit = options.bufferLimit ?? DEFAULTS.bufferLimit;
     this.now = options.now ?? (() => Date.now());
+    this.storageKey = options.storageKey ?? SYNC_STORAGE_KEY;
+    this.auditLimit = options.auditLimit ?? 200;
+    this.storage =
+      options.persist === false ? null : (options.storage ?? defaultStorage());
+
+    const hydrated = this.storage
+      ? loadPersisted(this.storage, this.storageKey)
+      : { queue: [], audit: [] };
+    for (const item of hydrated.queue) {
+      const n = Number(item.id.replace(/^hf-/, ""));
+      if (Number.isFinite(n) && n > this.seq) this.seq = n;
+    }
+    this.auditSeq = hydrated.audit.length;
 
     const negotiation = negotiateAdapter(this.detected);
     const decision = this.decide(negotiation);
@@ -188,10 +231,12 @@ export class HomeflowSyncRuntime {
       conformance: this.conformance,
       adapterPath: negotiation.path,
       userMessage: this.messageFor(decision.enabled ? "live" : "blocked", negotiation),
-      queue: [],
+      queue: hydrated.queue,
       metrics: [],
       alerts: [],
       lastDrift: [],
+      audit: hydrated.audit,
+      overrideActive: false,
       updatedAt: this.iso(),
     };
   }
