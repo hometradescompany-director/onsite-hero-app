@@ -31,6 +31,17 @@ import {
   type UserSafeMessage,
 } from "@/contracts/homeflow-boundary/v1/remote-sync";
 import { consoleBoundaryLogger } from "@/contracts/homeflow-boundary/v1/remote-sync";
+import {
+  SYNC_STORAGE_KEY,
+  defaultStorage,
+  loadPersisted,
+  savePersisted,
+  type StoragePort,
+} from "./persistence";
+import type { AuditEntry, QueuedRequest, SyncAuditReasonCode } from "./types";
+
+export type { AuditEntry, QueuedRequest, SyncAuditReasonCode, StoragePort };
+export { SYNC_STORAGE_KEY };
 
 /* ----------------------------------------------------------------- metrics */
 
@@ -82,16 +93,6 @@ export type SyncMode =
   /** Drift appeared at runtime. Read from local cache only; retries queued. */
   | "offline-compatibility";
 
-export interface QueuedRequest {
-  id: string;
-  operation: "knowledge" | "event";
-  queuedAt: string;
-  attempts: number;
-  /** Epoch ms after which the next retry may run. */
-  nextAttemptAt: number;
-  lastError: string | null;
-}
-
 export interface SyncState {
   mode: SyncMode;
   decision: RemoteSyncDecision;
@@ -105,6 +106,10 @@ export interface SyncState {
   alerts: SyncAlert[];
   /** Most recent runtime drift detail, operator-facing. */
   lastDrift: string[];
+  /** Persisted audit trail of block/unblock transitions. */
+  audit: AuditEntry[];
+  /** Whether an admin override is currently in force. */
+  overrideActive: boolean;
   updatedAt: string;
 }
 
@@ -122,6 +127,27 @@ export interface SyncRuntimeOptions {
   now?: () => number;
   /** Keeps the in-memory metric/alert buffers bounded. */
   bufferLimit?: number;
+  /** Durable store for the retry queue and audit trail. */
+  storage?: StoragePort;
+  storageKey?: string;
+  /** Disable hydration/persistence entirely (tests, SSR). */
+  persist?: boolean;
+  auditLimit?: number;
+}
+
+/** An admin-only manual override request. Safety gates still apply. */
+export interface ManualOverrideRequest {
+  /** Operator identifier for the audit trail. No credentials. */
+  actor: string;
+  isAdmin: boolean;
+  reason: string;
+}
+
+export interface ManualOverrideResult {
+  applied: boolean;
+  /** Non-sensitive refusal codes when the override could not be honoured. */
+  refusals: string[];
+  state: SyncState;
 }
 
 const DEFAULTS = {
@@ -165,6 +191,10 @@ export class HomeflowSyncRuntime {
   private readonly now: () => number;
 
   private seq = 0;
+  private auditSeq = 0;
+  private readonly storage: StoragePort | null;
+  private readonly storageKey: string;
+  private readonly auditLimit: number;
 
   constructor(options: SyncRuntimeOptions = {}) {
     this.operatorEnabled = options.operatorEnabled ?? false;
@@ -178,6 +208,19 @@ export class HomeflowSyncRuntime {
     this.maxBackoffMs = options.maxBackoffMs ?? DEFAULTS.maxBackoffMs;
     this.bufferLimit = options.bufferLimit ?? DEFAULTS.bufferLimit;
     this.now = options.now ?? (() => Date.now());
+    this.storageKey = options.storageKey ?? SYNC_STORAGE_KEY;
+    this.auditLimit = options.auditLimit ?? 200;
+    this.storage =
+      options.persist === false ? null : (options.storage ?? defaultStorage());
+
+    const hydrated = this.storage
+      ? loadPersisted(this.storage, this.storageKey)
+      : { queue: [], audit: [] };
+    for (const item of hydrated.queue) {
+      const n = Number(item.id.replace(/^hf-/, ""));
+      if (Number.isFinite(n) && n > this.seq) this.seq = n;
+    }
+    this.auditSeq = hydrated.audit.length;
 
     const negotiation = negotiateAdapter(this.detected);
     const decision = this.decide(negotiation);
@@ -188,10 +231,12 @@ export class HomeflowSyncRuntime {
       conformance: this.conformance,
       adapterPath: negotiation.path,
       userMessage: this.messageFor(decision.enabled ? "live" : "blocked", negotiation),
-      queue: [],
+      queue: hydrated.queue,
       metrics: [],
       alerts: [],
       lastDrift: [],
+      audit: hydrated.audit,
+      overrideActive: false,
       updatedAt: this.iso(),
     };
   }
@@ -246,7 +291,11 @@ export class HomeflowSyncRuntime {
    * match the pinned v1 contract. Fall back immediately; never present the
    * mismatched data.
    */
-  reportRuntimeDrift(operation: "knowledge" | "event", violations: readonly string[]): SyncState {
+  reportRuntimeDrift(
+    operation: "knowledge" | "event",
+    violations: readonly string[],
+    source: AuditEntry["source"] = "runtime",
+  ): SyncState {
     if (violations.length === 0) return this.state;
     const record: BoundaryLogRecord = {
       boundary: this.state.negotiation.boundary,
@@ -268,17 +317,34 @@ export class HomeflowSyncRuntime {
       context: { operation, violations: [...violations] },
     });
 
+    this.audit({
+      source,
+      effect: "blocked",
+      reasonCode: operation === "knowledge" ? "runtime-drift.knowledge" : "runtime-drift.event",
+      detail: `Atlas ${operation} response diverged from the pinned v1 contract (${violations.length} violation(s)).`,
+      fromMode: this.state.mode,
+      toMode: "offline-compatibility",
+    });
+
     return this.patch({
       mode: "offline-compatibility",
       lastDrift: [...violations],
+      overrideActive: false,
       userMessage: toUserSafeMessage(record),
     });
   }
 
   /** Clear the fallback once Atlas is observed matching the pinned contract again. */
-  clearRuntimeDrift(): SyncState {
+  clearRuntimeDrift(source: AuditEntry["source"] = "runtime"): SyncState {
     if (this.state.mode !== "offline-compatibility") return this.state;
     this.metric("sync.fallback.exited", 1, {});
+    this.audit({
+      source,
+      effect: "unblocked",
+      reasonCode: "drift-cleared",
+      detail: "Atlas was re-observed matching the pinned v1 contract; fallback cleared.",
+      fromMode: "offline-compatibility",
+    });
     return this.reevaluate(undefined, { clearDrift: true });
   }
 
@@ -338,6 +404,69 @@ export class HomeflowSyncRuntime {
     return this.patch({ queue: this.state.queue.map((q) => (q.id === id ? next : q)) });
   }
 
+  /* ---------------------------------------------------------- admin override */
+
+  /**
+   * Admin-only manual override: clear the drift fallback and re-arm every
+   * queued retry for an immediate attempt, once drift is believed resolved.
+   *
+   * Safety is NOT bypassed. The override is refused unless the caller is an
+   * admin, boundary conformance passes, the negotiated adapter is supported and
+   * a capability token has been recorded. Every attempt is audited.
+   */
+  applyManualOverride(request: ManualOverrideRequest): ManualOverrideResult {
+    const refusals: string[] = [];
+    if (!request.isAdmin) refusals.push("not-admin");
+    if (!request.reason || request.reason.trim().length < 4) refusals.push("reason-required");
+    if (!this.conformance || this.conformance.failed > 0 || this.conformance.passed === 0) {
+      refusals.push("conformance-not-passing");
+    }
+    if (!this.state.negotiation.usable) refusals.push("contract-unsupported");
+    if (!this.capabilityIssued) refusals.push("capability-missing");
+    if (!this.operatorEnabled) refusals.push("operator-disabled");
+
+    if (refusals.length > 0) {
+      this.audit({
+        source: "admin",
+        effect: "refused",
+        reasonCode: "admin-override.refused",
+        detail: `Override refused for ${request.actor}: ${refusals.join(", ")}.`,
+        fromMode: this.state.mode,
+      });
+      return { applied: false, refusals, state: this.patch({}) };
+    }
+
+    const t = this.now();
+    this.audit({
+      source: "admin",
+      effect: "unblocked",
+      reasonCode: "admin-override.applied",
+      detail: `Override applied by ${request.actor}: ${request.reason.trim().slice(0, 160)}`,
+      fromMode: this.state.mode,
+      toMode: "live",
+    });
+    if (this.state.mode === "offline-compatibility") this.metric("sync.fallback.exited", 1, {});
+    this.patch({
+      overrideActive: true,
+      queue: this.state.queue.map((q) => ({ ...q, nextAttemptAt: t })),
+    });
+    const state = this.reevaluate(undefined, { clearDrift: true });
+    return { applied: true, refusals: [], state };
+  }
+
+  /**
+   * Append an audit entry. Timestamped, non-sensitive, persisted on the next
+   * patch. Buffered silently so a transition emits a single state notification.
+   */
+  audit(entry: Omit<AuditEntry, "id" | "at">): AuditEntry {
+    const full: AuditEntry = { id: `au-${++this.auditSeq}`, at: this.iso(), ...entry };
+    this.state = {
+      ...this.state,
+      audit: [...this.state.audit, full].slice(-this.auditLimit),
+    };
+    return full;
+  }
+
   /* ------------------------------------------------------------ internals */
 
   private decide(negotiation: NegotiationResult): RemoteSyncDecision {
@@ -375,6 +504,21 @@ export class HomeflowSyncRuntime {
       : decision.enabled
         ? "live"
         : "blocked";
+
+    if (mode !== this.state.mode) {
+      const reason = decision.reasons[0];
+      this.audit({
+        source: "runtime",
+        effect: mode === "live" ? "unblocked" : "blocked",
+        reasonCode: mode === "live" ? "gates-satisfied" : (`gate.${reason ?? "operator-disabled"}` as SyncAuditReasonCode),
+        detail:
+          mode === "live"
+            ? "All remote-sync gates satisfied."
+            : `Remote sync blocked: ${decision.reasons.join(", ") || "gate not satisfied"}.`,
+        fromMode: this.state.mode,
+        toMode: mode,
+      });
+    }
 
     return this.patch({
       mode,
@@ -426,6 +570,13 @@ export class HomeflowSyncRuntime {
 
   private patch(next: Partial<SyncState>): SyncState {
     this.state = { ...this.state, ...next, updatedAt: this.iso() };
+    if (this.storage) {
+      savePersisted(
+        this.storage,
+        { queue: this.state.queue, audit: this.state.audit, savedAt: this.state.updatedAt },
+        this.storageKey,
+      );
+    }
     for (const listener of this.listeners) listener(this.state);
     return this.state;
   }
