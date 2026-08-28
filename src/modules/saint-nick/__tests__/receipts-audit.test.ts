@@ -77,7 +77,8 @@ describe("receipts / reconciliation audit lens", () => {
 
   it("reconciles the demonstration ledger explicitly", () => {
     const ledger = demonstrationLedger();
-    expect(ledger.accepted).toEqual(["plumber"]);
+    // A deferred opening still counts as delivery proven by the recipient.
+    expect(ledger.accepted).toEqual(["plumber", "roof-plumber-guttering-specialist"]);
     expect(ledger.declined).toEqual(["bookkeeper"]);
     expect(ledger.outstanding).toEqual([]);
   });
