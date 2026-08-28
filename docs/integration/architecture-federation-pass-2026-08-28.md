@@ -77,6 +77,33 @@ Alice Chess ↔ Atlas is declared, not implemented: the contract file exists wit
 a standalone fallback, but no Atlas-side host is wired, so the mount edge is
 recorded as `declared` rather than `tested`.
 
+## Opportunistic security hardening discovered during verification
+
+During post-implementation verification a privilege-escalation path was found in
+the existing `quotes_customer_accept` RLS policy: customers could `UPDATE`
+arbitrary `public.quotes` columns, including pricing, totals, deposit and status.
+This was outside the requested federation scope, but it was hardened in-place
+because reversing it would weaken security.
+
+Two Supabase migrations were applied:
+
+- `supabase/migrations/20260828200434_ea297544-4069-40d6-86f0-a2193a56ca32.sql`
+- `supabase/migrations/20260828200504_b2457bf4-7189-450e-9769-64c545317002.sql`
+
+What they do:
+
+- Tighten `quotes_customer_accept` so a customer can only update the decision
+  columns on a still-open quote.
+- Add and enforce `enforce_quote_customer_decision` to pin `status`,
+  `accepted_at` and `declined_at` server-side, rejecting attempts to modify
+  pricing, totals, deposit or other metadata.
+- Revoke direct `EXECUTE` on the enforcement function from application roles;
+  access is via the policy trigger path only.
+
+These migrations are persisted database state. They must **not** be rolled back as
+part of any federation rollback, because doing so would reintroduce the
+privilege-escalation path.
+
 ## Stale record handling
 
 Nothing was rewritten invisibly. Superseded claims are preserved in
