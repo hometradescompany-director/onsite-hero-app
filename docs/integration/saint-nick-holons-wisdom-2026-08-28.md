@@ -36,7 +36,7 @@ Authority seam unchanged: gifts are `notification` only; recipient capabilities
 are relationship facts; advisory/agentic capabilities are refused at
 construction; `standingAfterDelivery` is constant `template`.
 
-## Three-business synthetic corpus
+## Three-business synthetic corpus (as observed 2026-08-28)
 
 Searched the repository (`painter`/`fencer`/`plumber`/`synthetic`/`work day`
 across `src`, `mem`, `docs`, `supabase`). The only matches are the Holons
@@ -61,3 +61,50 @@ as the original dump.
   Policy / Projection) is unresolved.
 - No Holon is evidence-bearing, advisory or agentic. Nothing was published,
   deployed, migrated or promoted.
+
+## Amendment — 2026-08-29 external recovery, payload not mounted
+
+The 2026-08-28 observation above stands as history: the repository search did
+not locate the corpus at that time. On **2026-08-29** the corpus was recovered
+**outside** this repository as three 90-day synthetic fixture books. The upload
+transport into the session is unavailable, so **no payload has been ingested**
+and no rows have been fabricated.
+
+The generic `THREE_BUSINESS_CORPUS_ABSENCE` / `NOT_LOCATED` claim is superseded
+by a typed source registration in
+`src/modules/saint-nick/lib/source-registry.ts`:
+`THREE_BUSINESS_CORPUS_REGISTRATION`, state
+`recovered_external_not_mounted`, with the prior `not_located` observation kept
+in its `history`.
+
+Registered manifest facts (fixture id · period · seed):
+
+- TestBuilt Property Maintenance — `TBM-90D-2026-05-01` · 2026-05-01→2026-07-31 · seed 260503
+- TestFlow Plumbing & Gas — `TFP-90D-2026-05-01` · 2026-05-01→2026-07-31 · seed 260502
+- TestBrush Painting & Decorating — `TBP-90D-2026-05-01` · 2026-05-01→2026-07-31 · seed 260501
+
+Row counts, scopes, operating doctrine and lifecycle/exception examples are
+registered per book. Because the payload is not mounted, an unmounted fixture
+reference **cannot become accepted evidence and cannot generate a gift**:
+`validateWisdomEligibility` refuses it with `source_not_mounted`.
+
+## Follow-up pass — receipts lens, eligibility seam, snapshots (2026-08-29)
+
+- Eligibility seam: `src/modules/saint-nick/lib/wisdom-eligibility.ts`.
+  `planWisdomDistribution` now validates first and produces **no manifest** on
+  refusal. Codes: `stage_not_accepted`, `missing_source_refs`,
+  `irreconcilable_source_refs`, `contradiction_exceeds_standing`,
+  `source_not_mounted`. Every refusal is reason-bearing and inspectable.
+- Audit lens: `src/modules/saint-nick/lib/receipts-audit.ts` (deterministic,
+  read-only, no persistence) and `src/components/saint-nick/WisdomReceiptsPanel.tsx`,
+  mounted as the third tab of `/atlas/holons` ("Saint Nick receipts"). It traces
+  accepted development → eligible facet → routing decision → payload → provenance
+  → withheld exclusions → chimney receipt → reconciliation, and distinguishes
+  `not_applicable` from `withheld` from `outstanding`.
+- Tests: `wisdom-eligibility.test.ts` (7), `receipts-audit.test.ts` (7),
+  `wisdom-projection.snapshot.test.ts` (3 snapshots: cross-sector, same-sector
+  differing relationship profiles, refused distribution),
+  `e2e/atlas-holons-receipts.spec.ts` (6).
+
+No-claims unchanged: no Holon is evidence-bearing, advisory or agentic; all 187
+remain `template`; nothing was published, deployed or promoted.

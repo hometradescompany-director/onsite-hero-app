@@ -55,9 +55,28 @@ reject-with-reason through the chimney, and delivery is not activation.
 Modules: `src/modules/saint-nick/lib/wisdom.ts`,
 `src/modules/saint-nick/lib/synthetic-corpus.ts`.
 
-Typed absence: the three-business synthetic work-day corpus (solo painter;
-fencer with two employees; plumber with three utes / three tradespeople / three
-apprentices) is `NOT_LOCATED` — external and unrecovered. The ingestion
+Typed absence (as at 2026-08-28): the three-business synthetic work-day corpus
+was `NOT_LOCATED` in this repository. The ingestion
 interface and fixture schema exist so it can be attached later without an API
 change. The bundled fixture is labelled `demonstration` and is never the
 recovered corpus.
+
+## Amendment — eligibility seam, source registration, receipts lens (2026-08-29)
+
+Eligibility is now a pure precondition, not a convention. `planWisdomDistribution`
+depends on `validateWisdomEligibility`: an accepted package with a facet carrying
+no source refs, irreconcilable source refs, contradictions its declared standing
+cannot hold, or a reference to an unmounted external source produces **no
+manifest at all**. Refusals are typed and reason-bearing.
+
+Source registration replaces the generic corpus absence. The three-business
+corpus is `recovered_external_not_mounted`: the fixture books are known by id,
+period, deterministic seed and verified counts, but their payloads are held
+outside the repository. Manifest knowledge is not evidence — an unmounted source
+cannot become accepted evidence and cannot generate a gift. The earlier
+`not_located` observation is preserved in the registration history.
+
+Receipts are inspectable at `/atlas/holons` → "Saint Nick receipts": a read-only
+demonstration audit lens (no receipt store is persisted) tracing routing,
+provenance, withholding reasons and chimney outcomes per recipient, and restating
+that delivery is not activation.
