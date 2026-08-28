@@ -18,7 +18,9 @@ import {
   HOLON_SECTORS,
   HOLON_TEMPLATES,
   searchTemplates,
+  HOLON_STAGE_LABEL,
   type HolonSectorId,
+  type HolonStage,
   type HolonTemplate,
 } from "@/modules/holons";
 
@@ -54,18 +56,20 @@ function HolonsLens() {
   const [query, setQuery] = useState("");
   const [inspected, setInspected] = useState<HolonTemplate | null>(null);
   const [cohortOnly, setCohortOnly] = useState(false);
+  const [standing, setStanding] = useState<HolonStage | "all">("all");
 
   const context = selection ? { kind: selection.kind, id: selection.id } : null;
 
   const templates = useMemo(() => {
     let rows = searchTemplates(query);
     if (sector !== "all") rows = rows.filter((t) => t.sector === sector);
+    if (standing !== "all") rows = rows.filter((t) => t.maturityState === standing);
     if (cohortOnly) {
       const keys = new Set<string>(FIRST_COMMERCIAL_COHORT_KEYS);
       rows = rows.filter((t) => keys.has(t.identityKey));
     }
     return rows;
-  }, [query, sector, cohortOnly]);
+  }, [query, sector, cohortOnly, standing]);
 
   // The evidence-bearing hall reads from the register a page at a time; held
   // and dormant identities never appear here.
@@ -140,6 +144,19 @@ function HolonsLens() {
                   {HOLON_SECTORS.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.number}. {s.title}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={standing}
+                  onChange={(e) => setStanding(e.target.value as HolonStage | "all")}
+                  aria-label="Filter by standing"
+                  className="rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px]"
+                >
+                  <option value="all">Any standing</option>
+                  {(Object.keys(HOLON_STAGE_LABEL) as HolonStage[]).map((s) => (
+                    <option key={s} value={s}>
+                      {HOLON_STAGE_LABEL[s]}
                     </option>
                   ))}
                 </select>
