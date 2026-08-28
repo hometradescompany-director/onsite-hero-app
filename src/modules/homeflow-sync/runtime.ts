@@ -1,0 +1,443 @@
+/**
+ * HomeFlow remote-sync runtime.
+ *
+ * Consumer-side only. It never mutates an Atlas v1 contract, never issues or
+ * rotates a capability token, and never rewrites an Atlas response.
+ *
+ * Responsibilities:
+ *  - hold the observable sync state the settings panel renders
+ *  - fall back to offline compatibility mode the moment runtime drift appears
+ *  - queue attempts made while offline and retry them with bounded backoff
+ *  - emit structured metrics and alerts so blocked sync is noticed
+ *
+ * Pure logic lives in exported functions; the store is a tiny subscribe/notify
+ * container with no framework dependency.
+ */
+
+import {
+  evaluateRemoteSync,
+  logNegotiation,
+  logRemoteSyncDecision,
+  negotiateAdapter,
+  toUserSafeMessage,
+  type AdapterPath,
+  type BoundaryLogRecord,
+  type BoundaryLogger,
+  type ConformanceReport,
+  type DetectedAtlasSurface,
+  type NegotiationResult,
+  type RemoteSyncBlockReason,
+  type RemoteSyncDecision,
+  type UserSafeMessage,
+} from "@/contracts/homeflow-boundary/v1/remote-sync";
+import { consoleBoundaryLogger } from "@/contracts/homeflow-boundary/v1/remote-sync";
+
+/* ----------------------------------------------------------------- metrics */
+
+export type SyncMetricName =
+  | "sync.enabled"
+  | "sync.blocked"
+  | "sync.negotiation.divergence"
+  | "sync.fallback.entered"
+  | "sync.fallback.exited"
+  | "sync.request.queued"
+  | "sync.request.retried"
+  | "sync.request.abandoned"
+  | "sync.conformance.failed";
+
+export interface SyncMetricSample {
+  name: SyncMetricName;
+  value: number;
+  at: string;
+  labels: Record<string, string>;
+}
+
+export type AlertSeverity = "warning" | "critical";
+
+export interface SyncAlert {
+  code:
+    | "remote-sync.blocked.conformance"
+    | "remote-sync.blocked.contract"
+    | "remote-sync.blocked.capability"
+    | "remote-sync.runtime-drift"
+    | "remote-sync.retries-exhausted";
+  severity: AlertSeverity;
+  /** Operator-facing summary. Never contains claim content or subject data. */
+  message: string;
+  at: string;
+  context: Record<string, unknown>;
+}
+
+export interface SyncAlertHook {
+  (alert: SyncAlert): void;
+}
+
+/* ------------------------------------------------------------------- state */
+
+export type SyncMode =
+  /** Conformance passed, contracts negotiated, sync may talk to Atlas. */
+  | "live"
+  /** Every gate not yet satisfied. No traffic; nothing queued is sent. */
+  | "blocked"
+  /** Drift appeared at runtime. Read from local cache only; retries queued. */
+  | "offline-compatibility";
+
+export interface QueuedRequest {
+  id: string;
+  operation: "knowledge" | "event";
+  queuedAt: string;
+  attempts: number;
+  /** Epoch ms after which the next retry may run. */
+  nextAttemptAt: number;
+  lastError: string | null;
+}
+
+export interface SyncState {
+  mode: SyncMode;
+  decision: RemoteSyncDecision;
+  negotiation: NegotiationResult;
+  conformance: ConformanceReport | null;
+  adapterPath: AdapterPath;
+  /** User-safe message for whatever the current state is. */
+  userMessage: UserSafeMessage;
+  queue: QueuedRequest[];
+  metrics: SyncMetricSample[];
+  alerts: SyncAlert[];
+  /** Most recent runtime drift detail, operator-facing. */
+  lastDrift: string[];
+  updatedAt: string;
+}
+
+export interface SyncRuntimeOptions {
+  operatorEnabled?: boolean;
+  capabilityIssued?: boolean;
+  conformance?: ConformanceReport | null;
+  detected?: DetectedAtlasSurface;
+  logger?: BoundaryLogger;
+  alertHook?: SyncAlertHook;
+  /** Bounded retry policy. */
+  maxAttempts?: number;
+  baseBackoffMs?: number;
+  maxBackoffMs?: number;
+  now?: () => number;
+  /** Keeps the in-memory metric/alert buffers bounded. */
+  bufferLimit?: number;
+}
+
+const DEFAULTS = {
+  maxAttempts: 5,
+  baseBackoffMs: 2_000,
+  maxBackoffMs: 5 * 60_000,
+  bufferLimit: 100,
+};
+
+/** Bounded exponential backoff. Pure. */
+export function backoffFor(attempt: number, base: number, max: number): number {
+  const raw = base * 2 ** Math.max(0, attempt - 1);
+  return Math.min(raw, max);
+}
+
+const BLOCK_ALERTS: Record<RemoteSyncBlockReason, SyncAlert["code"] | null> = {
+  "operator-disabled": null,
+  "conformance-missing": "remote-sync.blocked.conformance",
+  "conformance-failing": "remote-sync.blocked.conformance",
+  "contract-unsupported": "remote-sync.blocked.contract",
+  "capability-missing": "remote-sync.blocked.capability",
+};
+
+/* ----------------------------------------------------------------- runtime */
+
+export class HomeflowSyncRuntime {
+  private listeners = new Set<(s: SyncState) => void>();
+  private state: SyncState;
+
+  private operatorEnabled: boolean;
+  private capabilityIssued: boolean;
+  private conformance: ConformanceReport | null;
+  private detected: DetectedAtlasSurface;
+
+  private readonly logger: BoundaryLogger;
+  private readonly alertHook: SyncAlertHook | null;
+  private readonly maxAttempts: number;
+  private readonly baseBackoffMs: number;
+  private readonly maxBackoffMs: number;
+  private readonly bufferLimit: number;
+  private readonly now: () => number;
+
+  private seq = 0;
+
+  constructor(options: SyncRuntimeOptions = {}) {
+    this.operatorEnabled = options.operatorEnabled ?? false;
+    this.capabilityIssued = options.capabilityIssued ?? false;
+    this.conformance = options.conformance ?? null;
+    this.detected = options.detected ?? {};
+    this.logger = options.logger ?? consoleBoundaryLogger;
+    this.alertHook = options.alertHook ?? null;
+    this.maxAttempts = options.maxAttempts ?? DEFAULTS.maxAttempts;
+    this.baseBackoffMs = options.baseBackoffMs ?? DEFAULTS.baseBackoffMs;
+    this.maxBackoffMs = options.maxBackoffMs ?? DEFAULTS.maxBackoffMs;
+    this.bufferLimit = options.bufferLimit ?? DEFAULTS.bufferLimit;
+    this.now = options.now ?? (() => Date.now());
+
+    const negotiation = negotiateAdapter(this.detected);
+    const decision = this.decide(negotiation);
+    this.state = {
+      mode: decision.enabled ? "live" : "blocked",
+      decision,
+      negotiation,
+      conformance: this.conformance,
+      adapterPath: negotiation.path,
+      userMessage: this.messageFor(decision.enabled ? "live" : "blocked", negotiation),
+      queue: [],
+      metrics: [],
+      alerts: [],
+      lastDrift: [],
+      updatedAt: this.iso(),
+    };
+  }
+
+  /* ------------------------------------------------------------ observing */
+
+  getState(): SyncState {
+    return this.state;
+  }
+
+  subscribe(listener: (s: SyncState) => void): () => void {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  }
+
+  /* -------------------------------------------------------------- inputs */
+
+  /** Record a conformance run and re-evaluate the gate. */
+  setConformance(report: ConformanceReport | null): SyncState {
+    this.conformance = report;
+    if (report && (report.failed > 0 || report.passed === 0)) {
+      this.metric("sync.conformance.failed", 1, { suite: report.suite });
+    }
+    return this.reevaluate();
+  }
+
+  setOperatorEnabled(enabled: boolean): SyncState {
+    this.operatorEnabled = enabled;
+    return this.reevaluate();
+  }
+
+  setCapabilityIssued(issued: boolean): SyncState {
+    this.capabilityIssued = issued;
+    return this.reevaluate();
+  }
+
+  /** Re-run adapter negotiation against a freshly observed Atlas surface. */
+  observeAtlasSurface(detected: DetectedAtlasSurface): SyncState {
+    this.detected = detected;
+    const negotiation = negotiateAdapter(detected);
+    logNegotiation(negotiation, this.logger);
+    if (negotiation.divergences.length > 0) {
+      this.metric("sync.negotiation.divergence", negotiation.divergences.length, {
+        path: negotiation.path,
+      });
+    }
+    return this.reevaluate(negotiation);
+  }
+
+  /**
+   * Runtime drift: an Atlas request/response shape or review state did not
+   * match the pinned v1 contract. Fall back immediately; never present the
+   * mismatched data.
+   */
+  reportRuntimeDrift(operation: "knowledge" | "event", violations: readonly string[]): SyncState {
+    if (violations.length === 0) return this.state;
+    const record: BoundaryLogRecord = {
+      boundary: this.state.negotiation.boundary,
+      severity: "error",
+      code: `runtime-drift.${operation}`,
+      message: `Atlas ${operation} diverged from the pinned v1 contract: ${violations.join("; ")}`,
+      context: { operation, violations: [...violations] },
+    };
+    this.logger(record);
+
+    const wasOffline = this.state.mode === "offline-compatibility";
+    if (!wasOffline) this.metric("sync.fallback.entered", 1, { operation });
+
+    this.raise({
+      code: "remote-sync.runtime-drift",
+      severity: "critical",
+      message: record.message,
+      at: this.iso(),
+      context: { operation, violations: [...violations] },
+    });
+
+    return this.patch({
+      mode: "offline-compatibility",
+      lastDrift: [...violations],
+      userMessage: toUserSafeMessage(record),
+    });
+  }
+
+  /** Clear the fallback once Atlas is observed matching the pinned contract again. */
+  clearRuntimeDrift(): SyncState {
+    if (this.state.mode !== "offline-compatibility") return this.state;
+    this.metric("sync.fallback.exited", 1, {});
+    return this.reevaluate(undefined, { clearDrift: true });
+  }
+
+  /* --------------------------------------------------------- retry queue */
+
+  /** Queue an attempt made while sync is not live. Returns the queued item. */
+  queueRequest(operation: "knowledge" | "event", reason: string): QueuedRequest {
+    const item: QueuedRequest = {
+      id: `hf-${++this.seq}`,
+      operation,
+      queuedAt: this.iso(),
+      attempts: 0,
+      nextAttemptAt: this.now(),
+      lastError: reason,
+    };
+    this.metric("sync.request.queued", 1, { operation });
+    this.patch({ queue: [...this.state.queue, item] });
+    return item;
+  }
+
+  /** Items whose backoff has elapsed and which may be retried now. */
+  dueRequests(): QueuedRequest[] {
+    if (this.state.mode !== "live") return [];
+    const t = this.now();
+    return this.state.queue.filter((q) => q.nextAttemptAt <= t);
+  }
+
+  /** Record a retry outcome. A failure re-arms backoff; exhaustion alerts. */
+  recordRetry(id: string, outcome: "success" | "failure", error?: string): SyncState {
+    const item = this.state.queue.find((q) => q.id === id);
+    if (!item) return this.state;
+    this.metric("sync.request.retried", 1, { operation: item.operation, outcome });
+
+    if (outcome === "success") {
+      return this.patch({ queue: this.state.queue.filter((q) => q.id !== id) });
+    }
+
+    const attempts = item.attempts + 1;
+    if (attempts >= this.maxAttempts) {
+      this.metric("sync.request.abandoned", 1, { operation: item.operation });
+      this.raise({
+        code: "remote-sync.retries-exhausted",
+        severity: "warning",
+        message: `Queued ${item.operation} request abandoned after ${attempts} attempts.`,
+        at: this.iso(),
+        context: { id, operation: item.operation, attempts, lastError: error ?? null },
+      });
+      return this.patch({ queue: this.state.queue.filter((q) => q.id !== id) });
+    }
+
+    const next: QueuedRequest = {
+      ...item,
+      attempts,
+      lastError: error ?? item.lastError,
+      nextAttemptAt: this.now() + backoffFor(attempts, this.baseBackoffMs, this.maxBackoffMs),
+    };
+    return this.patch({ queue: this.state.queue.map((q) => (q.id === id ? next : q)) });
+  }
+
+  /* ------------------------------------------------------------ internals */
+
+  private decide(negotiation: NegotiationResult): RemoteSyncDecision {
+    return evaluateRemoteSync({
+      operatorEnabled: this.operatorEnabled,
+      conformance: this.conformance,
+      negotiation,
+      capabilityIssued: this.capabilityIssued,
+    });
+  }
+
+  private reevaluate(
+    negotiation = this.state.negotiation,
+    opts: { clearDrift?: boolean } = {},
+  ): SyncState {
+    const decision = this.decide(negotiation);
+    logRemoteSyncDecision(decision, this.logger);
+    this.metric(decision.enabled ? "sync.enabled" : "sync.blocked", 1, { path: decision.path });
+
+    for (const reason of decision.reasons) {
+      const code = BLOCK_ALERTS[reason];
+      if (!code) continue;
+      this.raise({
+        code,
+        severity: reason === "capability-missing" ? "warning" : "critical",
+        message: `Remote sync blocked: ${reason}.`,
+        at: this.iso(),
+        context: { reason, detail: decision.detail, path: decision.path },
+      });
+    }
+
+    const stayOffline = this.state.mode === "offline-compatibility" && !opts.clearDrift;
+    const mode: SyncMode = stayOffline
+      ? "offline-compatibility"
+      : decision.enabled
+        ? "live"
+        : "blocked";
+
+    return this.patch({
+      mode,
+      decision,
+      negotiation,
+      conformance: this.conformance,
+      adapterPath: negotiation.path,
+      lastDrift: opts.clearDrift ? [] : this.state.lastDrift,
+      userMessage: this.messageFor(mode, negotiation),
+    });
+  }
+
+  private messageFor(mode: SyncMode, negotiation: NegotiationResult): UserSafeMessage {
+    if (mode === "offline-compatibility") {
+      return {
+        title: "Showing saved information",
+        body: "HomeFlow is working from information it already had. New Atlas updates are paused and will be retried automatically. Nothing has been changed or sent.",
+        retryable: true,
+      };
+    }
+    if (mode === "blocked") {
+      return {
+        title: "Atlas sync is off",
+        body: "HomeFlow is not connected to Atlas right now, so some information may be out of date. Nothing has been changed or sent.",
+        retryable: false,
+      };
+    }
+    return negotiation.divergences.length > 0
+      ? {
+          title: "Showing limited information",
+          body: "Some Atlas information is being held back because it does not match what this version of HomeFlow can safely display.",
+          retryable: true,
+        }
+      : { title: "Connected", body: "HomeFlow is reading Atlas information normally.", retryable: false };
+  }
+
+  private metric(name: SyncMetricName, value: number, labels: Record<string, string>): void {
+    const sample: SyncMetricSample = { name, value, at: this.iso(), labels };
+    this.state = {
+      ...this.state,
+      metrics: [...this.state.metrics, sample].slice(-this.bufferLimit),
+    };
+  }
+
+  private raise(alert: SyncAlert): void {
+    this.state = { ...this.state, alerts: [...this.state.alerts, alert].slice(-this.bufferLimit) };
+    this.alertHook?.(alert);
+  }
+
+  private patch(next: Partial<SyncState>): SyncState {
+    this.state = { ...this.state, ...next, updatedAt: this.iso() };
+    for (const listener of this.listeners) listener(this.state);
+    return this.state;
+  }
+
+  private iso(): string {
+    return new Date(this.now()).toISOString();
+  }
+}
+
+/** Roll the metric buffer up into counters for a dashboard or exporter. */
+export function summariseMetrics(samples: readonly SyncMetricSample[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const s of samples) out[s.name] = (out[s.name] ?? 0) + s.value;
+  return out;
+}
