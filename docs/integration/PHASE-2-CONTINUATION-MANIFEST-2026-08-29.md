@@ -6,9 +6,30 @@ started** — nothing half-built exists for it. Resume exactly here.
 
 ## Binding programme identity
 
-- Name in code: **The Jarrod Cobb TypeScript Library**. Do **not** rename to
-  "Holonaki Library" or "Cobi Systems"; those are unsettled research-language
-  candidates, allowed only as glossary aliases if such a mechanism exists.
+**2026-08-28 naming amendment (binding successor, supersedes the identity bullets
+below wherever they conflict):**
+
+- Canonical public-facing/library display title: **A Dictionary for the
+  Holanaki of Computer Science**.
+- Credit line: **Compiled by Jared Cobb** — *compiled by*, not *authored by*.
+  Provenance-level authorship/maintainer metadata remains a separate concern
+  and may differ where a more specific context requires it.
+- **The Jarrod Cobb TypeScript Library** is preserved as predecessor / prior
+  programme name / lineage alias for continuity. This is a naming/presentation
+  successor, **not** an erasure of prior identity: underlying programme
+  lineage, provenance and the Scar Tissue evidence corpus are unchanged.
+- Historical files and the evidence corpus are **not** renamed; no provenance
+  links may be broken. Where continuity is needed, record an explicit
+  successor/alias relation rather than renaming.
+- Future Software Hub library overview/title surfaces display the canonical
+  title + "Compiled by Jared Cobb" credit. "Holonaki Library" and "Cobi
+  Systems" remain unsettled research-language candidates, allowed only as
+  glossary aliases if such a mechanism exists.
+
+Original identity record (superseded only in display naming; lineage stands):
+
+- Prior name in code: **The Jarrod Cobb TypeScript Library** (predecessor
+  programme name; retained as lineage alias — see amendment above).
 - Evidence corpus: `THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx`
   — a **versioned evidence projection**, never the truth owner.
 - Truth owner: the Software Hub library registry + Atlas shared provenance.
