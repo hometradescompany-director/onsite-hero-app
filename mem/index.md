@@ -111,3 +111,4 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [Pre-test checkpoint before Expedition Control generalisation (2026-08-26)](mem://changes/CHECKPOINT-2026-08-26-PRE-EXPEDITION-CONTROL) — commit boundary `7d08bfde`, what Atlas could express beforehand, known vs inferred, Diamond's later implemented state without correcting the 2026-08-07 deferral.
 
 These are navigation links. They do not rewrite or outrank the doctrine articles they reference.
+- [Deferred wearable HUD](mem://features/deferred-wearable-hud) — AR/head-up overlay direction; 2D console only, spatial deferred, display-only hardware, no actuation without governance

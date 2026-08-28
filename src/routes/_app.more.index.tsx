@@ -113,6 +113,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/researchers", label: "Researcher Access", desc: "Invite-only · read-only · revocable · audited", icon: Shield },
       { to: "/more/diamond", label: "Diamond", desc: "Governed security validation · attested targets · passive by default", icon: Shield },
       { to: "/more/witness", label: "Witness", desc: "Offline-first field evidence · immutable originals · signed hash chain · typed absence", icon: Shield },
+      { to: "/more/eyes-hud", label: "Eyes HUD", desc: "Deferred wearable target · 2D heads-up overlay · provenance & source handoff", icon: Activity },
       { to: "/more/cropzero", label: "CropZero", desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles", icon: Layers },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
