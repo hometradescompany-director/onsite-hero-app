@@ -1,7 +1,7 @@
 // Atlas ↔ HomeFlow webhook bridge — integration health surface.
 // Read-only inspection plus an authorised replay of an existing delivery.
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
@@ -73,6 +73,15 @@ function IntegrationHealthConsole() {
         title="HomeFlow webhook bridge"
         subtitle="atlas-homeflow-integration/v1 · signed both directions · durable outbox"
       />
+
+      <HtcCard variant="quiet" className="mb-3 p-3 text-[11px]">
+        <Link to="/more/homeflow-integration-registry" className="font-semibold text-primary underline">
+          Open the Webhook Registry
+        </Link>{" "}
+        <span className="text-muted-foreground">
+          — filter, sort and page canonical receipts, trace delivery lineage, and run bounded bulk replay.
+        </span>
+      </HtcCard>
 
       {health.isLoading && (
         <HtcCard variant="quiet" className="p-3 text-[11px] text-muted-foreground">Reading integration health…</HtcCard>
