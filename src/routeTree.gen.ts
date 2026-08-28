@@ -51,6 +51,7 @@ import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
 import { Route as AppMoreHomeflowIntegrationRouteImport } from './routes/_app.more.homeflow-integration'
+import { Route as AppMoreHomeflowIntegrationRegistryRouteImport } from './routes/_app.more.homeflow-integration-registry'
 import { Route as AppMoreHomeflowSyncRouteImport } from './routes/_app.more.homeflow-sync'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
@@ -371,6 +372,12 @@ const AppMoreHomeflowIntegrationRoute =
   AppMoreHomeflowIntegrationRouteImport.update({
     id: '/more/homeflow-integration',
     path: '/more/homeflow-integration',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMoreHomeflowIntegrationRegistryRoute =
+  AppMoreHomeflowIntegrationRegistryRouteImport.update({
+    id: '/more/homeflow-integration-registry',
+    path: '/more/homeflow-integration-registry',
     getParentRoute: () => AppRoute,
   } as any)
 const AppMoreHomeflowSyncRoute = AppMoreHomeflowSyncRouteImport.update({
@@ -977,6 +984,7 @@ export interface FileRoutesByFullPath {
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
+  '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -1125,6 +1133,7 @@ export interface FileRoutesByTo {
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
+  '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -1275,6 +1284,7 @@ export interface FileRoutesById {
   '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/hall': typeof AppMoreHallRoute
   '/_app/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
+  '/_app/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/_app/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -1427,6 +1437,7 @@ export interface FileRouteTypes {
     | '/more/gateway'
     | '/more/hall'
     | '/more/homeflow-integration'
+    | '/more/homeflow-integration-registry'
     | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
@@ -1575,6 +1586,7 @@ export interface FileRouteTypes {
     | '/more/gateway'
     | '/more/hall'
     | '/more/homeflow-integration'
+    | '/more/homeflow-integration-registry'
     | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
@@ -1724,6 +1736,7 @@ export interface FileRouteTypes {
     | '/_app/more/gateway'
     | '/_app/more/hall'
     | '/_app/more/homeflow-integration'
+    | '/_app/more/homeflow-integration-registry'
     | '/_app/more/homeflow-sync'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
@@ -2170,6 +2183,13 @@ declare module '@tanstack/react-router' {
       path: '/more/homeflow-integration'
       fullPath: '/more/homeflow-integration'
       preLoaderRoute: typeof AppMoreHomeflowIntegrationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/homeflow-integration-registry': {
+      id: '/_app/more/homeflow-integration-registry'
+      path: '/more/homeflow-integration-registry'
+      fullPath: '/more/homeflow-integration-registry'
+      preLoaderRoute: typeof AppMoreHomeflowIntegrationRegistryRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/homeflow-sync': {
@@ -3031,6 +3051,7 @@ interface AppRouteChildren {
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
   AppMoreHomeflowIntegrationRoute: typeof AppMoreHomeflowIntegrationRoute
+  AppMoreHomeflowIntegrationRegistryRoute: typeof AppMoreHomeflowIntegrationRegistryRoute
   AppMoreHomeflowSyncRoute: typeof AppMoreHomeflowSyncRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
@@ -3104,6 +3125,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreHallRoute: AppMoreHallRoute,
   AppMoreHomeflowIntegrationRoute: AppMoreHomeflowIntegrationRoute,
+  AppMoreHomeflowIntegrationRegistryRoute:
+    AppMoreHomeflowIntegrationRegistryRoute,
   AppMoreHomeflowSyncRoute: AppMoreHomeflowSyncRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
