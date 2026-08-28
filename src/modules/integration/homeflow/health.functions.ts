@@ -88,6 +88,13 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
       recentInbound: inbound.data ?? [],
       tenantRegistry: summariseRegistry(parseTenantRegistry(readTenantRegistryRaw())),
       deadLetters,
+      failureThresholds: {
+        config: thresholdWatch.config,
+        counts: thresholdWatch.counts,
+        triggered: thresholdWatch.triggered,
+        alertTargetConfigured: Boolean(process.env["HOMEFLOW_ALERT_WEBHOOK_URL"]),
+      },
+
     };
   });
 
