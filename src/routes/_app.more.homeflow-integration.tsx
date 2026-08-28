@@ -11,6 +11,7 @@ import {
   getHomeflowIntegrationHealth,
   replayHomeflowDelivery,
 } from "@/modules/integration/homeflow/health.functions";
+import { DeliveryMetricsPanel } from "@/components/homeflow/DeliveryMetricsPanel";
 
 export const Route = createFileRoute("/_app/more/homeflow-integration")({
   component: IntegrationHealthConsole,
