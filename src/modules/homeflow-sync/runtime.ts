@@ -433,7 +433,7 @@ export class HomeflowSyncRuntime {
         detail: `Override refused for ${request.actor}: ${refusals.join(", ")}.`,
         fromMode: this.state.mode,
       });
-      return { applied: false, refusals, state: this.state };
+      return { applied: false, refusals, state: this.patch({}) };
     }
 
     const t = this.now();
@@ -454,10 +454,16 @@ export class HomeflowSyncRuntime {
     return { applied: true, refusals: [], state };
   }
 
-  /** Append an audit entry. Timestamped, non-sensitive, persisted. */
+  /**
+   * Append an audit entry. Timestamped, non-sensitive, persisted on the next
+   * patch. Buffered silently so a transition emits a single state notification.
+   */
   audit(entry: Omit<AuditEntry, "id" | "at">): AuditEntry {
     const full: AuditEntry = { id: `au-${++this.auditSeq}`, at: this.iso(), ...entry };
-    this.patch({ audit: [...this.state.audit, full].slice(-this.auditLimit) });
+    this.state = {
+      ...this.state,
+      audit: [...this.state.audit, full].slice(-this.auditLimit),
+    };
     return full;
   }
 
@@ -564,7 +570,7 @@ export class HomeflowSyncRuntime {
 
   private patch(next: Partial<SyncState>): SyncState {
     this.state = { ...this.state, ...next, updatedAt: this.iso() };
-    if (this.storage && ("queue" in next || "audit" in next)) {
+    if (this.storage) {
       savePersisted(
         this.storage,
         { queue: this.state.queue, audit: this.state.audit, savedAt: this.state.updatedAt },
