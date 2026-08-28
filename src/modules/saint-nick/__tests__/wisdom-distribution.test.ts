@@ -136,17 +136,17 @@ describe("wisdom distribution over Saint Nick", () => {
     const manifest = plan!.manifest;
     const ledger = reconcileDelivery(manifest, [
       accept(plumber.identityKey, "2026-08-21T00:00:00.000Z"),
-      rejectWithReason(bookkeeper.identityKey, "2026-08-21T00:00:00.000Z", "Ledger questions need a human reviewer first."),
     ]);
     expect(ledger.accepted).toEqual([plumber.identityKey]);
-    expect(ledger.declined).toEqual([bookkeeper.identityKey]);
+    expect(ledger.outstanding).toEqual([bookkeeper.identityKey]);
     expect(ledger.complete).toBe(false);
 
     const full = reconcileDelivery(manifest, [
       accept(plumber.identityKey, "2026-08-21T00:00:00.000Z"),
-      rejectWithReason(bookkeeper.identityKey, "2026-08-21T00:00:00.000Z", "Deferred to human review."),
+      rejectWithReason(bookkeeper.identityKey, "2026-08-21T00:00:00.000Z", "Ledger questions need a human reviewer first."),
       defer(painter.identityKey, "2026-08-21T00:00:00.000Z", "Sector not applicable yet."),
     ]);
+    expect(full.declined).toEqual([bookkeeper.identityKey]);
     // Painter is not_applicable and owes nothing, so the ledger completes.
     expect(full.complete).toBe(true);
   });

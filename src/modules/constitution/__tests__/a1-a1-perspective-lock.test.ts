@@ -18,7 +18,7 @@ describe("A1-A1 perspective lock", () => {
   it("keeps A1-A1 declared active and unresolved, not ratified", () => {
     expect(doctrine).toMatch(/provisional/i);
     expect(doctrine).toMatch(/UNRESOLVED/);
-    expect(doctrine).toMatch(/does not ratify/i);
+    expect(doctrine).toMatch(/does\s+not ratify/i);
   });
 
   it("preserves both scales of the perspective model", () => {
@@ -30,7 +30,7 @@ describe("A1-A1 perspective lock", () => {
   });
 
   it("states that product/system topology does not supersede the model", () => {
-    expect(doctrine).toMatch(/topology does not supersede/i);
-    expect(doctrine).toMatch(/silent omission is not resolution/i);
+    expect(doctrine).toMatch(/topology does\s+not supersede/i);
+    expect(doctrine).toMatch(/silent omission is\s+not resolution/i);
   });
 });
