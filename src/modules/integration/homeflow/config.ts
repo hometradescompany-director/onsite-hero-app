@@ -10,6 +10,7 @@ export interface IntegrationConfigState {
   inboundSecretConfigured: boolean;
   outboundSecretConfigured: boolean;
   replayToleranceSeconds: number;
+  tenantRegistryConfigured: boolean;
 }
 
 /**
@@ -30,6 +31,10 @@ export function readInboundSecret(): string | undefined {
 
 export function readOutboundSecret(): string | undefined {
   return process.env["ATLAS_TO_HOMEFLOW_WEBHOOK_SECRET"] || undefined;
+}
+
+export function readTenantRegistryRaw(): string | undefined {
+  return process.env["HOMEFLOW_TENANT_REGISTRY"] || undefined;
 }
 
 export function readReplayToleranceSeconds(): number {
@@ -54,5 +59,6 @@ export function readConfigState(): IntegrationConfigState {
     inboundSecretConfigured: Boolean(readInboundSecret()),
     outboundSecretConfigured: Boolean(readOutboundSecret()),
     replayToleranceSeconds: readReplayToleranceSeconds(),
+    tenantRegistryConfigured: Boolean(readTenantRegistryRaw()),
   };
 }
