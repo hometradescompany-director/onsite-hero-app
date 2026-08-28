@@ -18,6 +18,7 @@ describe("receipts / reconciliation audit lens", () => {
     expect(accepted.recipients.map((r) => r.recipientId)).toEqual([
       "plumber",
       "bookkeeper",
+      "roof-plumber-guttering-specialist",
       "painter-and-decorator",
     ]);
     for (const recipient of accepted.recipients) expect(recipient.standing).toBe("template");
@@ -32,7 +33,8 @@ describe("receipts / reconciliation audit lens", () => {
     );
     expect(outcomes["plumber"]).toBe("accepted");
     expect(outcomes["bookkeeper"]).toBe("rejected");
-    expect(outcomes["painter-and-decorator"]).toBe("deferred");
+    expect(outcomes["roof-plumber-guttering-specialist"]).toBe("deferred");
+    expect(outcomes["painter-and-decorator"]).toBe("not_applicable");
     for (const recipient of accepted.recipients) {
       expect(recipient.outcomeReason.length).toBeGreaterThan(10);
       for (const withheld of recipient.withheld) expect(withheld.explanation.length).toBeGreaterThan(20);

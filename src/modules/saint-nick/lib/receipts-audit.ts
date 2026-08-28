@@ -199,14 +199,21 @@ const REFUSED_PACKAGE: WisdomPackage = {
   ],
 };
 
-const RECIPIENT_KEYS = ["plumber", "bookkeeper", "painter-and-decorator"] as const;
+const RECIPIENT_KEYS = [
+  "plumber",
+  "bookkeeper",
+  "roof-plumber-guttering-specialist",
+  "painter-and-decorator",
+] as const;
 
 function demonstrationRecipients(): Recipient[] {
   return [
     holonRecipient(templateOf("plumber")),
     holonRecipient(templateOf("bookkeeper")),
-    // Held pending jurisdiction mapping: a real, non-awake state.
-    holonRecipient(templateOf("painter-and-decorator"), { state: "sleeping" }),
+    // Same sector as the plumber, but asleep: the gift is held for later opening.
+    holonRecipient(templateOf("roof-plumber-guttering-specialist"), { state: "sleeping" }),
+    // A different sector entirely: nothing applies, and that is stated as such.
+    holonRecipient(templateOf("painter-and-decorator")),
   ];
 }
 
@@ -218,9 +225,9 @@ const DEMONSTRATION_RECEIPTS: DeliveryReceipt[] = [
     "The cost questions need a human reviewer before they enter the ledger vocabulary.",
   ),
   defer(
-    "painter-and-decorator",
+    "roof-plumber-guttering-specialist",
     "2026-08-21T11:15:00.000Z",
-    "Identity is held pending jurisdiction mapping; the gift is kept for deferred opening.",
+    "Identity is asleep pending jurisdiction mapping; the gift is kept for deferred opening.",
   ),
 ];
 
