@@ -60,7 +60,7 @@ export function generateAtlasSnapshot(request: SnapshotRequest): SnapshotResult 
     mutable.edgeHealth = FEDERATION_REGISTRY.map((d) => ({
       softwareId: d.softwareId,
       atlasMountState: d.atlasMount.state,
-      standaloneState: d.standaloneEntry.state,
+      standaloneState: d.standalone.state,
     }));
   }
 
