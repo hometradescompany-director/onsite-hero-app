@@ -7,6 +7,7 @@ import {
   BellRing,
   CheckCircle2,
   CircleSlash,
+  Download,
   FlaskConical,
   RefreshCw,
   ScrollText,
