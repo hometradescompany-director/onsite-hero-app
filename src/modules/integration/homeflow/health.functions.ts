@@ -11,11 +11,13 @@ export const getHomeflowIntegrationHealth = createServerFn({ method: "GET" })
     });
     if (!isAdmin) throw new Error("Forbidden");
 
-    const { readConfigState } = await import("./config");
+    const { readConfigState, readTenantRegistryRaw } = await import("./config");
+    const { parseTenantRegistry, summariseRegistry } = await import("./tenant-registry");
+    const { projectDeadLetter } = await import("./dead-letter");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const [outbox, inbound] = await Promise.all([
+    const [outbox, inbound, stalled] = await Promise.all([
       db
         .from("integration_outbox")
         .select("id,event_type,status,attempt_count,last_error_category,delivered_at,correlation_id,causation_id,updated_at")
