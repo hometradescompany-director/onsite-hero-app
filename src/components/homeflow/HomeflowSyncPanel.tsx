@@ -2,11 +2,22 @@
 // Consumer-side view only: it renders runtime state and never mutates an Atlas
 // contract, mints a token, or presents data Atlas would not stand behind.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, CircleSlash, FlaskConical, RefreshCw, WifiOff } from "lucide-react";
+import {
+  AlertTriangle,
+  BellRing,
+  CheckCircle2,
+  CircleSlash,
+  FlaskConical,
+  RefreshCw,
+  ScrollText,
+  ShieldCheck,
+  WifiOff,
+} from "lucide-react";
 
 import { HtcCard } from "@/components/htc/HtcCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ATLAS_KNOWLEDGE_CONTRACT } from "@/contracts/atlas-knowledge/v1";
 import { EVENT_INGEST_CONTRACT } from "@/modules/gateway/lib/event-ingest";
@@ -16,6 +27,10 @@ import {
   type SyncAlert,
   type SyncState,
 } from "@/modules/homeflow-sync/runtime";
+import {
+  createAlertDispatcher,
+  type AlertDeliveryOutcome,
+} from "@/modules/homeflow-sync/alert-dispatch";
 import {
   DRIFT_SCENARIOS,
   applyDriftScenario,
@@ -55,8 +70,16 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export function HomeflowSyncPanel() {
+export function HomeflowSyncPanel({ isAdmin = true }: { isAdmin?: boolean }) {
   const alertsRef = useRef<SyncAlert[]>([]);
+  const [deliveries, setDeliveries] = useState<AlertDeliveryOutcome[]>([]);
+  const dispatch = useMemo(
+    () =>
+      createAlertDispatcher({
+        onOutcome: (outcome) => setDeliveries((prev) => [...prev, outcome].slice(-5)),
+      }),
+    [],
+  );
   const runtime = useMemo(
     () =>
       new HomeflowSyncRuntime({
@@ -65,15 +88,20 @@ export function HomeflowSyncPanel() {
         conformance: { ...LAST_CONFORMANCE },
         detected: OBSERVED_SURFACE,
         logger: () => {},
-        alertHook: (alert) => void alertsRef.current.push(alert),
+        alertHook: (alert) => {
+          alertsRef.current.push(alert);
+          void dispatch(alert);
+        },
       }),
-    [],
+    [dispatch],
   );
 
   const [state, setState] = useState<SyncState>(() => runtime.getState());
   useEffect(() => runtime.subscribe(setState), [runtime]);
 
   const [scenario, setScenario] = useState<DriftScenarioId>("healthy");
+  const [overrideReason, setOverrideReason] = useState("");
+  const [overrideRefusals, setOverrideRefusals] = useState<string[]>([]);
   const simulatorAvailable = isDriftSimulatorAvailable();
 
   const runScenario = useCallback(
@@ -207,6 +235,114 @@ export function HomeflowSyncPanel() {
           </Button>
         </HtcCard>
       )}
+
+      {isAdmin && (
+        <HtcCard variant="quiet" className="p-4" data-testid="admin-override">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
+            <h3 className="text-xs font-semibold text-foreground">Admin override</h3>
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Clears the drift fallback and retries queued work immediately. Safety checks still
+            apply: boundary tests must pass, the adapter must be supported, and the capability
+            token and operator switch must both be recorded.
+          </p>
+          <Input
+            value={overrideReason}
+            onChange={(e) => setOverrideReason(e.target.value)}
+            placeholder="Reason (recorded in the audit trail)"
+            className="mt-2 h-9 text-xs"
+            data-testid="override-reason"
+          />
+          <Button
+            size="sm"
+            className="mt-2"
+            data-testid="override-apply"
+            onClick={() => {
+              const result = runtime.applyManualOverride({
+                actor: "signed-in admin",
+                isAdmin: true,
+                reason: overrideReason,
+              });
+              setOverrideRefusals(result.refusals);
+              if (result.applied) setOverrideReason("");
+            }}
+          >
+            Override block &amp; retry now
+          </Button>
+          {overrideRefusals.length > 0 && (
+            <p className="mt-2 text-[11px] text-destructive" data-testid="override-refusals">
+              Refused: {overrideRefusals.join(", ")}
+            </p>
+          )}
+          {state.overrideActive && (
+            <p className="mt-2 text-[11px] text-emerald-400">
+              Override in force — queued retries were re-armed.
+            </p>
+          )}
+        </HtcCard>
+      )}
+
+      <HtcCard variant="quiet" className="p-4" data-testid="sync-audit">
+        <div className="flex items-center gap-2">
+          <ScrollText className="h-4 w-4 text-primary" aria-hidden />
+          <h3 className="text-xs font-semibold text-foreground">Sync audit trail</h3>
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Timestamped block/unblock records with non-sensitive reason codes. Persisted with the
+          retry queue, so it survives reloads and restarts.
+        </p>
+        {state.audit.length === 0 ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">No transitions recorded yet.</p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {[...state.audit].slice(-8).reverse().map((entry) => (
+              <li key={entry.id} className="rounded-lg border border-border p-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {entry.reasonCode}
+                  </span>
+                  <Badge variant="secondary" className="text-[10px]">
+                    {entry.effect}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-[11px] text-foreground">{entry.detail}</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {entry.at} · {entry.source}
+                  {entry.toMode ? ` · → ${entry.toMode}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HtcCard>
+
+      <HtcCard variant="quiet" className="p-4" data-testid="alert-delivery">
+        <div className="flex items-center gap-2">
+          <BellRing className="h-4 w-4 text-primary" aria-hidden />
+          <h3 className="text-xs font-semibold text-foreground">Alert delivery</h3>
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Blocking alerts are posted to the configured operator webhook
+          (<span className="font-mono">HOMEFLOW_ALERT_WEBHOOK_URL</span>, optional
+          <span className="font-mono"> HOMEFLOW_ALERT_EMAIL</span> routing hint). Repeat alerts are
+          deduplicated for a minute. Only the code, severity and summary are sent.
+        </p>
+        {deliveries.length === 0 ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">No delivery attempts yet.</p>
+        ) : (
+          <ul className="mt-2 space-y-1">
+            {[...deliveries].reverse().map((d, i) => (
+              <li key={`${d.code}-${i}`} className="text-[11px] text-muted-foreground">
+                <span className={d.delivered ? "text-emerald-400" : "text-amber-400"}>
+                  {d.delivered ? "sent" : d.reason}
+                </span>{" "}
+                <span className="font-mono">{d.code}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HtcCard>
 
       <HtcCard variant="quiet" className="p-4">
         <h3 className="text-xs font-semibold text-foreground">Metrics &amp; alerts</h3>
