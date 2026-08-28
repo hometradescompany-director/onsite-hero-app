@@ -31,7 +31,21 @@ export const Route = createFileRoute("/api/public/hooks/homeflow-outbox-drain")(
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { drainOutbox } = await import("@/modules/integration/homeflow/drain.server");
           const summary = await drainOutbox({ db: supabaseAdmin as any, limit: 25 });
-          return Response.json({ ok: true, ...summary });
+          // Threshold watch runs after the drain so the window reflects this pass.
+          const { checkFailureThresholds } = await import(
+            "@/modules/integration/homeflow/failure-threshold.server"
+          );
+          const thresholds = await checkFailureThresholds({ db: supabaseAdmin as any });
+          return Response.json({
+            ok: true,
+            ...summary,
+            thresholds: {
+              counts: thresholds.counts,
+              triggered: thresholds.triggered,
+              notified: thresholds.notified,
+              suppressed: thresholds.suppressed,
+            },
+          });
         } catch (err) {
           console.error("[integration/homeflow] drain failed", err);
           return new Response(JSON.stringify({ error: "drain failed" }), {

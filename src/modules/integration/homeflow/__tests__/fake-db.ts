@@ -76,6 +76,10 @@ export function createFakeDb(): FakeDb {
         filters.push((row) => values.includes(row[col]));
         return builder;
       },
+      gte: (col: string, value: string) => {
+        filters.push((row) => String(row[col]) >= String(value));
+        return builder;
+      },
       lte: (col: string, value: string) => {
         filters.push((row) => String(row[col]) <= String(value));
         return builder;
