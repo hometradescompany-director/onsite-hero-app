@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_app")({
 // are therefore readable without a staff session.
 // CropZero qualifies: it reads no rows at all — every value is computed
 // deterministically in the browser from the portable package.
-const OPEN_SUBTREES = ["/more/software", "/more/cropzero", "/more/witness"];
+// Eyes HUD qualifies too: V0 runs entirely in the browser over synthetic
+// adapters, persists nothing and contacts no source system (see
+// src/modules/eyes/DOCTRINE.md, "Storage"), so it exposes no live registry row.
+const OPEN_SUBTREES = ["/more/software", "/more/cropzero", "/more/witness", "/more/eyes-hud"];
 
 function StaffArea() {
   const nav = useNavigate();
