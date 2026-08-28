@@ -1,0 +1,272 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState, LoadingState } from "@/components/htc-ui";
+import { useAtlasContext } from "@/atlas/shell/AtlasContext";
+import { BanterControls } from "@/modules/companions/components/BanterControls";
+import { GalleryBanter } from "@/modules/companions/components/GalleryBanter";
+import { PersonaChat } from "@/modules/companions/components/PersonaChat";
+import { PortraitFrame } from "@/modules/companions/components/PortraitFrame";
+import { getActiveEntityPage } from "@/modules/companions/registry/entities.functions";
+import { toPersona } from "@/modules/companions/registry/to-persona";
+import type { Persona } from "@/modules/companions/registry/personas";
+import { HolonTemplateCard } from "@/modules/holons/components/HolonTemplateCard";
+import {
+  FIRST_COMMERCIAL_COHORT_KEYS,
+  HOLON_SECTORS,
+  HOLON_TEMPLATES,
+  searchTemplates,
+  type HolonSectorId,
+  type HolonTemplate,
+} from "@/modules/holons";
+
+export const Route = createFileRoute("/atlas/holons")({
+  head: () => ({
+    meta: [
+      { title: "Holons — the occupational identity lens of Atlas" },
+      {
+        name: "description",
+        content:
+          "The founding registry of 187 template occupational identities across 12 sectors, alongside the evidence-bearing records Atlas already carries. Formerly published as Companions.",
+      },
+      { property: "og:title", content: "Holons — the occupational identity lens of Atlas" },
+      {
+        property: "og:description",
+        content: "Template identities, founding wisdom cohort, and visible maturity standing.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: HolonsLens,
+});
+
+type Tab = "registry" | "hall";
+
+function HolonsLens() {
+  const { selection } = useAtlasContext();
+  const [tab, setTab] = useState<Tab>("registry");
+  const [summoned, setSummoned] = useState<Persona | null>(null);
+  const [sector, setSector] = useState<HolonSectorId | "all">("all");
+  const [query, setQuery] = useState("");
+  const [inspected, setInspected] = useState<HolonTemplate | null>(null);
+  const [cohortOnly, setCohortOnly] = useState(false);
+
+  const context = selection ? { kind: selection.kind, id: selection.id } : null;
+
+  const templates = useMemo(() => {
+    let rows = searchTemplates(query);
+    if (sector !== "all") rows = rows.filter((t) => t.sector === sector);
+    if (cohortOnly) {
+      const keys = new Set<string>(FIRST_COMMERCIAL_COHORT_KEYS);
+      rows = rows.filter((t) => keys.has(t.identityKey));
+    }
+    return rows;
+  }, [query, sector, cohortOnly]);
+
+  // The evidence-bearing hall reads from the register a page at a time; held
+  // and dormant identities never appear here.
+  const fetchPage = useServerFn(getActiveEntityPage);
+  const hall = useInfiniteQuery({
+    queryKey: ["holons-hall"],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => fetchPage({ data: { page: pageParam as number, pageSize: 20 } }),
+    getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    enabled: tab === "hall",
+  });
+
+  const companions = useMemo(
+    () => (hall.data?.pages ?? []).flatMap((p) => p.rows.map(toPersona)),
+    [hall.data],
+  );
+  const total = hall.data?.pages[0]?.total ?? 0;
+
+  return (
+    <div>
+      <PageHeader
+        title="Holons"
+        subtitle="Occupational identities · formerly published as Companions · standing is always visible"
+      />
+
+      <div className="space-y-5 px-4 pb-16 pt-3">
+        <div className="glass flex flex-wrap items-center gap-2 rounded-2xl p-2">
+          {(
+            [
+              ["registry", `Founding registry (${HOLON_TEMPLATES.length})`],
+              ["hall", "Evidence-bearing records"],
+            ] as [Tab, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`rounded-xl px-3 py-2 text-[12px] font-semibold transition ${
+                tab === id
+                  ? "gradient-primary text-primary-foreground shadow-glow"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "registry" ? (
+          <>
+            <div className="glass space-y-3 rounded-2xl p-4">
+              <p className="text-[12px] leading-snug text-muted-foreground">
+                {HOLON_TEMPLATES.length} template identities across {HOLON_SECTORS.length} sectors.
+                These are inspectable scaffolds, not live agents: a template holds no memory, no
+                evidence and no authority, and cannot answer as a practitioner.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search identities…"
+                  aria-label="Search Holon templates"
+                  className="min-w-[180px] flex-1 rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <select
+                  value={sector}
+                  onChange={(e) => setSector(e.target.value as HolonSectorId | "all")}
+                  aria-label="Filter by sector"
+                  className="rounded-xl border border-border/60 bg-card/40 px-3 py-2 text-[12px]"
+                >
+                  <option value="all">All sectors</option>
+                  {HOLON_SECTORS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.number}. {s.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setCohortOnly((v) => !v)}
+                  className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${
+                    cohortOnly
+                      ? "border-primary/50 bg-primary/10 text-primary"
+                      : "border-border/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  First construction cohort (20)
+                </button>
+              </div>
+            </div>
+
+            {inspected ? (
+              <div className="glass space-y-2 rounded-2xl border border-border/60 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-semibold">{inspected.displayName}</h2>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                      No. {inspected.number} ·{" "}
+                      {HOLON_SECTORS.find((s) => s.id === inspected.sector)?.title}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInspected(null)}
+                    className="rounded-xl border border-border/60 px-3 py-1.5 text-[11px]"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p className="text-[12px] leading-snug text-muted-foreground">
+                  Template standing. Occupational knowledge, jurisdiction and licensing mappings,
+                  evidence and finished visual research are all recorded as known absences — no
+                  advisory or delegated capability is available from this record.
+                </p>
+              </div>
+            ) : null}
+
+            {templates.length === 0 ? (
+              <EmptyState
+                title="No template matches that search"
+                description="Try a sector, a trade name, or clear the first-cohort filter."
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {templates.map((t) => (
+                  <HolonTemplateCard
+                    key={t.identityKey}
+                    template={t}
+                    onSelect={setInspected}
+                    selected={inspected?.identityKey === t.identityKey}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+              <p className="text-[12px] text-muted-foreground">
+                {context ? (
+                  <>
+                    Consulting on{" "}
+                    <span className="font-semibold text-foreground">
+                      {selection?.label ?? context.id}
+                    </span>{" "}
+                    ({context.kind}). Each record keeps a separate thread per subject.
+                  </>
+                ) : (
+                  <>No Atlas subject selected — these records will speak generally.</>
+                )}
+              </p>
+              <BanterControls />
+            </div>
+
+            {hall.isLoading ? (
+              <LoadingState label="Waking the hall…" />
+            ) : hall.isError ? (
+              <EmptyState
+                title="The hall could not be read"
+                description={(hall.error as Error).message}
+              />
+            ) : companions.length === 0 ? (
+              <EmptyState
+                title="No records are awake"
+                description="Identities are held or dormant until a stewardship place opens."
+              />
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                  {companions.map((persona, index) => (
+                    <PortraitFrame
+                      key={persona.slug}
+                      persona={persona}
+                      eager={index < 5}
+                      onSummon={setSummoned}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {companions.length} of {total} awake
+                  </p>
+                  {hall.hasNextPage ? (
+                    <button
+                      type="button"
+                      onClick={() => hall.fetchNextPage()}
+                      disabled={hall.isFetchingNextPage}
+                      className="rounded-xl border border-border bg-secondary px-4 py-2 text-xs font-medium disabled:opacity-60"
+                    >
+                      {hall.isFetchingNextPage ? "Summoning…" : "Show more records"}
+                    </button>
+                  ) : null}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
+
+      <GalleryBanter summonedSlug={summoned?.slug ?? null} />
+      <PersonaChat persona={summoned} context={context} onClose={() => setSummoned(null)} />
+    </div>
+  );
+}

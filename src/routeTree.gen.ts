@@ -24,6 +24,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AtlasIndexRouteImport } from './routes/atlas.index'
 import { Route as AtlasCompanionsRouteImport } from './routes/atlas.companions'
+import { Route as AtlasHolonsRouteImport } from './routes/atlas.holons'
 import { Route as AtlasHubRouteImport } from './routes/atlas.hub'
 import { Route as AtlasMapRouteImport } from './routes/atlas.map'
 import { Route as ExploreTreeRouteImport } from './routes/explore.tree'
@@ -231,6 +232,11 @@ const AtlasIndexRoute = AtlasIndexRouteImport.update({
 const AtlasCompanionsRoute = AtlasCompanionsRouteImport.update({
   id: '/companions',
   path: '/companions',
+  getParentRoute: () => AtlasRoute,
+} as any)
+const AtlasHolonsRoute = AtlasHolonsRouteImport.update({
+  id: '/holons',
+  path: '/holons',
   getParentRoute: () => AtlasRoute,
 } as any)
 const AtlasHubRoute = AtlasHubRouteImport.update({
@@ -939,6 +945,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
+  '/atlas/holons': typeof AtlasHolonsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
@@ -1086,6 +1093,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
+  '/atlas/holons': typeof AtlasHolonsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
@@ -1233,6 +1241,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/atlas/companions': typeof AtlasCompanionsRoute
+  '/atlas/holons': typeof AtlasHolonsRoute
   '/atlas/hub': typeof AtlasHubRoute
   '/atlas/map': typeof AtlasMapRoute
   '/explore/tree': typeof ExploreTreeRoute
@@ -1383,6 +1392,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/api/chat'
     | '/atlas/companions'
+    | '/atlas/holons'
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
@@ -1530,6 +1540,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/api/chat'
     | '/atlas/companions'
+    | '/atlas/holons'
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
@@ -1676,6 +1687,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/api/chat'
     | '/atlas/companions'
+    | '/atlas/holons'
     | '/atlas/hub'
     | '/atlas/map'
     | '/explore/tree'
@@ -1956,6 +1968,13 @@ declare module '@tanstack/react-router' {
       path: '/companions'
       fullPath: '/atlas/companions'
       preLoaderRoute: typeof AtlasCompanionsRouteImport
+      parentRoute: typeof AtlasRoute
+    }
+    '/atlas/holons': {
+      id: '/atlas/holons'
+      path: '/holons'
+      fullPath: '/atlas/holons'
+      preLoaderRoute: typeof AtlasHolonsRouteImport
       parentRoute: typeof AtlasRoute
     }
     '/atlas/hub': {
@@ -3121,6 +3140,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AtlasRouteChildren {
   AtlasCompanionsRoute: typeof AtlasCompanionsRoute
+  AtlasHolonsRoute: typeof AtlasHolonsRoute
   AtlasHubRoute: typeof AtlasHubRoute
   AtlasMapRoute: typeof AtlasMapRoute
   AtlasIndexRoute: typeof AtlasIndexRoute
@@ -3128,6 +3148,7 @@ interface AtlasRouteChildren {
 
 const AtlasRouteChildren: AtlasRouteChildren = {
   AtlasCompanionsRoute: AtlasCompanionsRoute,
+  AtlasHolonsRoute: AtlasHolonsRoute,
   AtlasHubRoute: AtlasHubRoute,
   AtlasMapRoute: AtlasMapRoute,
   AtlasIndexRoute: AtlasIndexRoute,
