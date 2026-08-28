@@ -130,10 +130,15 @@ Nothing was rewritten invisibly. Superseded claims are preserved in
 ## Rollback
 
 Delete `src/contracts/product-federation/`, `src/modules/software/federation.ts`,
-`src/routes/_app.more.software.federation.tsx` and the two federation test
+`src/routes/_app.more.software.federation.tsx` and the three federation test
 files; revert the one-line lens addition in `src/routes/_app.more.software.tsx`
-and restore the previous `src/modules/ARCHITECTURE.md`. Nothing else depends on
-this pass; there is no persisted state to unwind.
+and restore the previous `src/modules/ARCHITECTURE.md`. The federation pass
+itself has no persisted state to unwind.
+
+The two Supabase security migrations listed under *Opportunistic security
+hardening* are persisted database state and must **not** be rolled back as part
+of this rollback; doing so would reintroduce the customer quote-acceptance
+privilege-escalation path.
 
 ## Next safe step
 
