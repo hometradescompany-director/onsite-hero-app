@@ -569,6 +569,63 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     lineage: ["Diamond"],
     uncertainty: ["Curriculum convergence with Holons is unexplored."],
   },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "jarrod-cobb-typescript-library",
+    displayName: "The Jarrod Cobb TypeScript Library",
+    lovableProjectId: u("never-existed", "No standalone Lovable project exists; the library is nested in Software Hub."),
+    classification: "research_programme",
+    embodimentState: "nested_only",
+    canonicalTruthOwner: "atlas",
+    truthOwnerNote: k(
+      "Pattern standing is owned by the Software Hub library registry (src/modules/software/library.ts); Atlas owns the shared identity, provenance and audit substrate. The doctoral corpus is a versioned evidence projection, not the truth owner.",
+      decl("src/modules/software/library.ts"),
+    ),
+    standalone: {
+      state: "unavailable",
+      entry: u("never-existed", "No public package or repository has been created."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "Publication intent is public; nothing is published, exported or exposed.",
+    },
+    atlasMount: {
+      state: "implemented",
+      entry: k("/more/software/library", src("src/routes/_app.more.software.library.tsx")),
+      contract: k("JarrodCobbTypeScriptLibrary/v0", src("src/modules/software/library.ts")),
+      evidence: [
+        { source: "src/modules/software/library.ts", kind: "code" },
+        { source: "src/modules/software/__tests__/library.test.ts", kind: "test" },
+        { source: "docs/integration/typescript-library-software-hub-2026-08-29.md", kind: "doc" },
+      ],
+      note: "Developer-facing, authenticated Software Hub lens.",
+    },
+    capabilitiesOffered: [
+      { verb: "read", scope: "library.patterns", note: "Promoted pattern standing, read-only." },
+      { verb: "read", scope: "library.scar_tissue", note: "Source evidence entries, read-only." },
+    ],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: ["atlas.provenance", "atlas.identity"],
+    authority: NO_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Every pattern cites repository provenance at declared or observed confidence; implementation links grant no authority.",
+        src("src/modules/software/library.ts"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    health: k("v0 registry validates with zero invariant violations under test.", src("src/modules/software/__tests__/library.test.ts")),
+    compatibility: k("JarrodCobbTypeScriptLibrary/v0", decl("src/modules/software/library.ts")),
+    releaseStatus: "internal",
+    lineage: [],
+    uncertainty: [
+      "The doctoral provenance corpus DOCX is not present in this repository and has not been parsed.",
+      "Daodecimal equivalence has no in-repo mapping; it is typed cannot-locate.",
+      "Whether durable contribution state (and therefore a table) is required is undecided.",
+      "Alias vocabulary (Holonaki Library, Holonaki, Cobi Systems) remains unsettled research language.",
+    ],
+  },
 ];
 
 export function federationViolations(): FederationViolation[] {
