@@ -67,6 +67,10 @@ export interface HudFrame {
   focus: HudFocus | null;
   /** Systems the HUD is projecting from. Canonical data stays in them. */
   handoffs: readonly HudHandoff[];
+  /** What is currently being projected, and how fresh that projection is. */
+  projected: HudProjectionState;
+  /** Observation history for the selected source. Empty when none selected. */
+  timeline: readonly HudTimelineEntry[];
   /** Rendered verbatim so the HUD can never imply it owns the record. */
   ownershipNotice: string;
 }
