@@ -102,7 +102,19 @@ export function HomeflowSyncPanel({ isAdmin = true }: { isAdmin?: boolean }) {
   const [scenario, setScenario] = useState<DriftScenarioId>("healthy");
   const [overrideReason, setOverrideReason] = useState("");
   const [overrideRefusals, setOverrideRefusals] = useState<string[]>([]);
+  const [retryRefusals, setRetryRefusals] = useState<Record<string, string[]>>({});
   const simulatorAvailable = isDriftSimulatorAvailable();
+
+  // Periodic drift re-check: the fallback clears itself once Atlas is observed
+  // matching the pinned contract again, without an admin override.
+  useEffect(
+    () =>
+      runtime.startDriftRecheck({
+        intervalMs: RECHECK_INTERVAL_MS,
+        probe: () => OBSERVED_SURFACE,
+      }),
+    [runtime],
+  );
 
   const runScenario = useCallback(
     (id: DriftScenarioId) => {
