@@ -1,0 +1,54 @@
+name: Holons gate
+
+# Blocks a merge when either half of the Holons succession regresses:
+#   • the authority-seam / permission-breadth unit suites, which hold templates
+#     inert regardless of caller permissions, and
+#   • the browser suites, which guard the canonical route, the historical
+#     Companions alias, filter arithmetic and the mobile accessibility budget.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: holons-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  holons:
+    name: Authority seam + browser suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Authority seam and reconciliation unit suites
+        env:
+          CI: "true"
+        run: bun run test:holons
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Holons and Companions browser suites
+        env:
+          CI: "true"
+        run: bun run test:e2e:holons
+
+      - name: Upload browser artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: holons-browser-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
