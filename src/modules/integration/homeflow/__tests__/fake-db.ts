@@ -41,7 +41,7 @@ export function createFakeDb(): FakeDb {
 
     const apply = () => {
       if (pendingInsert) {
-        const row = {
+        const row: Record<string, any> = {
           id: nextId(),
           delivery_id: nextId(),
           status: "pending",
