@@ -4,39 +4,39 @@
  * relationship must never be upgraded into a runtime dependency.
  */
 import { describe, expect, it } from "vitest";
-import { SOFTWARE_NODES, SOFTWARE_RELATIONS, SOFTWARE_OBSERVATIONS } from "../registry";
+import { ALL_NODES, OBSERVATIONS, RELATIONS } from "../registry";
 import { getFederationDeclaration } from "../federation";
 
 function node(id: string) {
-  return SOFTWARE_NODES.find((n) => n.id === id);
+  return ALL_NODES.find((n) => n.id === id)!;
 }
 
 describe("repository attribution", () => {
   it("attributes onsite-hero-app to Atlas, not HomeFlow", () => {
-    const repo = node("repo.onsite-hero")!;
+    const repo = node("repo.onsite-hero");
     expect(repo.domain).toBe("atlas");
     expect(repo.productId).toBe("product.atlas");
     expect(repo.purpose.kind).toBe("known");
   });
 
   it("does not list onsite-hero-app as a HomeFlow repository", () => {
-    expect(node("product.homeflow")!.repositoryIds).not.toContain("repo.onsite-hero");
-    expect(node("product.atlas")!.repositoryIds).toContain("repo.onsite-hero");
+    expect(node("product.homeflow").repositoryIds).not.toContain("repo.onsite-hero");
+    expect(node("product.atlas").repositoryIds).toContain("repo.onsite-hero");
   });
 
   it("leaves HomeFlow's own repository URL typed unknown rather than guessed", () => {
-    expect(node("repo.homeflow")!.url.kind).not.toBe("known");
+    expect(node("repo.homeflow").url.kind).not.toBe("known");
   });
 
   it("preserves the superseded claim instead of deleting history", () => {
-    const ids = SOFTWARE_OBSERVATIONS.map((o) => o.id);
+    const ids = OBSERVATIONS.map((o) => o.id);
     expect(ids).toContain("obs.repo-ambiguity");
     expect(ids).toContain("obs.repo-attribution");
   });
 
   it("records the corrected containment as observed, not inferred", () => {
-    const rel = SOFTWARE_RELATIONS.find((r) => r.toId === "repo.onsite-hero" && r.kind === "contains");
-    expect(rel?.fromId).toBe("product.atlas");
+    const rel = RELATIONS.find((r) => r.to === "repo.onsite-hero" && r.kind === "contains");
+    expect(rel?.from).toBe("product.atlas");
     expect(rel?.confidence).toBe("observed");
   });
 });
