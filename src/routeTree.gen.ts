@@ -49,6 +49,7 @@ import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
+import { Route as AppMoreHomeflowIntegrationRouteImport } from './routes/_app.more.homeflow-integration'
 import { Route as AppMoreHomeflowSyncRouteImport } from './routes/_app.more.homeflow-sync'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
@@ -125,6 +126,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
@@ -153,6 +155,7 @@ import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.mor
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 import { Route as AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport } from './routes/_app.more.diamond.diff.$baselineRunId.$retestRunId'
+import { Route as ApiPublicV1IntegrationsHomeflowEventsRouteImport } from './routes/api/public/v1/integrations/homeflow/events'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -357,6 +360,12 @@ const AppMoreHallRoute = AppMoreHallRouteImport.update({
   path: '/more/hall',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreHomeflowIntegrationRoute =
+  AppMoreHomeflowIntegrationRouteImport.update({
+    id: '/more/homeflow-integration',
+    path: '/more/homeflow-integration',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMoreHomeflowSyncRoute = AppMoreHomeflowSyncRouteImport.update({
   id: '/more/homeflow-sync',
   path: '/more/homeflow-sync',
@@ -752,6 +761,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicHooksHomeflowOutboxDrainRoute =
+  ApiPublicHooksHomeflowOutboxDrainRouteImport.update({
+    id: '/api/public/hooks/homeflow-outbox-drain',
+    path: '/api/public/hooks/homeflow-outbox-drain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksReleaseWavesRoute =
   ApiPublicHooksReleaseWavesRouteImport.update({
     id: '/api/public/hooks/release-waves',
@@ -903,6 +918,12 @@ const AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute =
     path: '/diff/$baselineRunId/$retestRunId',
     getParentRoute: () => AppMoreDiamondRoute,
   } as any)
+const ApiPublicV1IntegrationsHomeflowEventsRoute =
+  ApiPublicV1IntegrationsHomeflowEventsRouteImport.update({
+    id: '/api/public/v1/integrations/homeflow/events',
+    path: '/api/public/v1/integrations/homeflow/events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -941,6 +962,7 @@ export interface FileRoutesByFullPath {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
+  '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -1014,6 +1036,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1048,6 +1071,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1084,6 +1108,7 @@ export interface FileRoutesByTo {
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
   '/more/hall': typeof AppMoreHallRoute
+  '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
@@ -1155,6 +1180,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1189,6 +1215,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1229,6 +1256,7 @@ export interface FileRoutesById {
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
   '/_app/more/hall': typeof AppMoreHallRoute
+  '/_app/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/_app/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
@@ -1302,6 +1330,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1336,6 +1365,7 @@ export interface FileRoutesById {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/_app/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1376,6 +1406,7 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
+    | '/more/homeflow-integration'
     | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
@@ -1449,6 +1480,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1483,6 +1515,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1519,6 +1552,7 @@ export interface FileRouteTypes {
     | '/more/finance'
     | '/more/gateway'
     | '/more/hall'
+    | '/more/homeflow-integration'
     | '/more/homeflow-sync'
     | '/more/intelligence'
     | '/more/invoices'
@@ -1590,6 +1624,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1624,6 +1659,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   id:
     | '__root__'
     | '/'
@@ -1663,6 +1699,7 @@ export interface FileRouteTypes {
     | '/_app/more/finance'
     | '/_app/more/gateway'
     | '/_app/more/hall'
+    | '/_app/more/homeflow-integration'
     | '/_app/more/homeflow-sync'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
@@ -1736,6 +1773,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1770,6 +1808,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
     | '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1793,6 +1832,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
@@ -1808,6 +1848,7 @@ export interface RootRouteChildren {
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
   ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
+  ApiPublicV1IntegrationsHomeflowEventsRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2090,6 +2131,13 @@ declare module '@tanstack/react-router' {
       path: '/more/hall'
       fullPath: '/more/hall'
       preLoaderRoute: typeof AppMoreHallRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/homeflow-integration': {
+      id: '/_app/more/homeflow-integration'
+      path: '/more/homeflow-integration'
+      fullPath: '/more/homeflow-integration'
+      preLoaderRoute: typeof AppMoreHomeflowIntegrationRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/homeflow-sync': {
@@ -2624,6 +2672,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/hooks/homeflow-outbox-drain': {
+      id: '/api/public/hooks/homeflow-outbox-drain'
+      path: '/api/public/hooks/homeflow-outbox-drain'
+      fullPath: '/api/public/hooks/homeflow-outbox-drain'
+      preLoaderRoute: typeof ApiPublicHooksHomeflowOutboxDrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/release-waves': {
       id: '/api/public/hooks/release-waves'
       path: '/api/public/hooks/release-waves'
@@ -2820,6 +2875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/api/public/v1/integrations/homeflow/events': {
+      id: '/api/public/v1/integrations/homeflow/events'
+      path: '/api/public/v1/integrations/homeflow/events'
+      fullPath: '/api/public/v1/integrations/homeflow/events'
+      preLoaderRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2927,6 +2989,7 @@ interface AppRouteChildren {
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
+  AppMoreHomeflowIntegrationRoute: typeof AppMoreHomeflowIntegrationRoute
   AppMoreHomeflowSyncRoute: typeof AppMoreHomeflowSyncRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
@@ -2999,6 +3062,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
   AppMoreHallRoute: AppMoreHallRoute,
+  AppMoreHomeflowIntegrationRoute: AppMoreHomeflowIntegrationRoute,
   AppMoreHomeflowSyncRoute: AppMoreHomeflowSyncRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
@@ -3119,6 +3183,8 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicHooksHomeflowOutboxDrainRoute:
+    ApiPublicHooksHomeflowOutboxDrainRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
@@ -3134,6 +3200,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
   ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
+  ApiPublicV1IntegrationsHomeflowEventsRoute:
+    ApiPublicV1IntegrationsHomeflowEventsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
