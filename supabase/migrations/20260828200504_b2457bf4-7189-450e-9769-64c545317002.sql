@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.enforce_quote_customer_decision() FROM PUBLIC, anon, authenticated;

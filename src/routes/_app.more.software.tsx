@@ -46,6 +46,7 @@ function SoftwareRouteError({ error, reset }: { error: Error; reset: () => void 
 const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software", label: "Overview", exact: true },
   { to: "/more/software/map", label: "Map" },
+  { to: "/more/software/federation", label: "Federation" },
   { to: "/more/software/products", label: "Products" },
   { to: "/more/software/repositories", label: "Repositories" },
   { to: "/more/software/modules", label: "Modules" },
