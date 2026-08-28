@@ -7,6 +7,7 @@ import {
   BellRing,
   CheckCircle2,
   CircleSlash,
+  Download,
   FlaskConical,
   RefreshCw,
   ScrollText,
@@ -32,6 +33,11 @@ import {
   type AlertDeliveryOutcome,
 } from "@/modules/homeflow-sync/alert-dispatch";
 import {
+  buildAuditExport,
+  downloadAuditExport,
+  type AuditExportFormat,
+} from "@/modules/homeflow-sync/audit-export";
+import {
   DRIFT_SCENARIOS,
   applyDriftScenario,
   isDriftSimulatorAvailable,
@@ -54,6 +60,9 @@ const OBSERVED_SURFACE = {
   eventContract: EVENT_INGEST_CONTRACT,
   reviewStates: ["approved", "labelled"],
 };
+
+/** How often the runtime re-observes Atlas to see whether drift has resolved. */
+const RECHECK_INTERVAL_MS = 60_000;
 
 const MODE_META = {
   live: { label: "Live", icon: CheckCircle2, tone: "text-emerald-400" },
@@ -102,7 +111,19 @@ export function HomeflowSyncPanel({ isAdmin = true }: { isAdmin?: boolean }) {
   const [scenario, setScenario] = useState<DriftScenarioId>("healthy");
   const [overrideReason, setOverrideReason] = useState("");
   const [overrideRefusals, setOverrideRefusals] = useState<string[]>([]);
+  const [retryRefusals, setRetryRefusals] = useState<Record<string, string[]>>({});
   const simulatorAvailable = isDriftSimulatorAvailable();
+
+  // Periodic drift re-check: the fallback clears itself once Atlas is observed
+  // matching the pinned contract again, without an admin override.
+  useEffect(
+    () =>
+      runtime.startDriftRecheck({
+        intervalMs: RECHECK_INTERVAL_MS,
+        probe: () => OBSERVED_SURFACE,
+      }),
+    [runtime],
+  );
 
   const runScenario = useCallback(
     (id: DriftScenarioId) => {
@@ -283,6 +304,53 @@ export function HomeflowSyncPanel({ isAdmin = true }: { isAdmin?: boolean }) {
         </HtcCard>
       )}
 
+      <HtcCard variant="quiet" className="p-4" data-testid="sync-queue">
+        <h3 className="text-xs font-semibold text-foreground">Queued retries</h3>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Retry now re-arms a single item. It is refused while drift is active or a gate is
+          unsatisfied — safety checks are never bypassed. Automatic re-check runs every{" "}
+          {RECHECK_INTERVAL_MS / 1000}s.
+        </p>
+        {state.queue.length === 0 ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">Nothing queued.</p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {state.queue.map((q) => (
+              <li
+                key={q.id}
+                className="flex items-center justify-between gap-2 rounded-lg border border-border p-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-foreground">
+                    {q.operation} · <span className="font-mono">{q.id}</span>
+                  </p>
+                  <p className="truncate text-[10px] text-muted-foreground">
+                    {q.attempts} attempt(s){q.lastError ? ` · ${q.lastError}` : ""}
+                  </p>
+                  {retryRefusals[q.id]?.length ? (
+                    <p className="text-[10px] text-destructive">
+                      Refused: {retryRefusals[q.id]?.join(", ")}
+                    </p>
+                  ) : null}
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  data-testid={`retry-now-${q.id}`}
+                  onClick={() => {
+                    const r = runtime.retryNow(q.id);
+                    setRetryRefusals((prev) => ({ ...prev, [q.id]: r.refusals }));
+                  }}
+                >
+                  <RefreshCw className="mr-1.5 h-3 w-3" aria-hidden />
+                  Retry now
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HtcCard>
+
       <HtcCard variant="quiet" className="p-4" data-testid="sync-audit">
         <div className="flex items-center gap-2">
           <ScrollText className="h-4 w-4 text-primary" aria-hidden />
@@ -292,6 +360,21 @@ export function HomeflowSyncPanel({ isAdmin = true }: { isAdmin?: boolean }) {
           Timestamped block/unblock records with non-sensitive reason codes. Persisted with the
           retry queue, so it survives reloads and restarts.
         </p>
+        <div className="mt-2 flex gap-2">
+          {(["json", "csv"] as AuditExportFormat[]).map((fmt) => (
+            <Button
+              key={fmt}
+              size="sm"
+              variant="outline"
+              disabled={state.audit.length === 0}
+              data-testid={`export-audit-${fmt}`}
+              onClick={() => downloadAuditExport(buildAuditExport(state.audit, fmt))}
+            >
+              <Download className="mr-1.5 h-3 w-3" aria-hidden />
+              Export {fmt.toUpperCase()}
+            </Button>
+          ))}
+        </div>
         {state.audit.length === 0 ? (
           <p className="mt-2 text-[11px] text-muted-foreground">No transitions recorded yet.</p>
         ) : (

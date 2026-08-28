@@ -404,6 +404,70 @@ export class HomeflowSyncRuntime {
     return this.patch({ queue: this.state.queue.map((q) => (q.id === id ? next : q)) });
   }
 
+  /**
+   * Re-arm a single queued item so its backoff elapses now.
+   *
+   * Safety is not bypassed: the item is only re-armed while every gate is
+   * satisfied and no drift fallback is in force, so a "retry now" can never
+   * push traffic at an Atlas surface that failed the pinned v1 contract.
+   */
+  retryNow(id: string): { armed: boolean; refusals: string[] } {
+    const refusals: string[] = [];
+    if (this.state.mode === "offline-compatibility") refusals.push("runtime-drift-active");
+    if (this.state.mode === "blocked") {
+      refusals.push(...(this.state.decision.reasons.length ? this.state.decision.reasons : ["gate-not-satisfied"]));
+    }
+    const item = this.state.queue.find((q) => q.id === id);
+    if (!item) refusals.push("not-queued");
+    if (refusals.length > 0 || !item) return { armed: false, refusals };
+
+    this.patch({
+      queue: this.state.queue.map((q) => (q.id === id ? { ...q, nextAttemptAt: this.now() } : q)),
+    });
+    return { armed: true, refusals: [] };
+  }
+
+  /**
+   * Periodic drift re-check. Every interval the supplied probe reports the
+   * Atlas surface it currently observes; when that surface matches the pinned
+   * contract again the fallback clears on its own — no admin override needed.
+   *
+   * The probe is consumer-side and read-only; nothing here mints a token or
+   * mutates an Atlas contract. Returns a stop function.
+   */
+  startDriftRecheck(options: {
+    intervalMs?: number;
+    probe: () => DetectedAtlasSurface | null;
+    setIntervalFn?: (fn: () => void, ms: number) => unknown;
+    clearIntervalFn?: (handle: unknown) => void;
+  }): () => void {
+    const ms = Math.max(1_000, options.intervalMs ?? 60_000);
+    const set = options.setIntervalFn ?? ((fn, t) => setInterval(fn, t));
+    const clear = options.clearIntervalFn ?? ((h) => clearInterval(h as ReturnType<typeof setInterval>));
+    const handle = set(() => void this.runDriftRecheck(options.probe), ms);
+    return () => clear(handle);
+  }
+
+  /** One re-check pass. Exposed so the panel (and tests) can trigger it directly. */
+  runDriftRecheck(probe: () => DetectedAtlasSurface | null): SyncState {
+    const surface = probe();
+    if (!surface) return this.state;
+    const negotiation = negotiateAdapter(surface);
+    this.detected = surface;
+    if (this.state.mode === "offline-compatibility" && negotiation.usable) {
+      this.metric("sync.fallback.exited", 1, { via: "auto-recheck" });
+      this.audit({
+        source: "runtime",
+        effect: "unblocked",
+        reasonCode: "drift-cleared",
+        detail: "Scheduled re-check observed Atlas matching the pinned v1 contract; fallback cleared automatically.",
+        fromMode: "offline-compatibility",
+      });
+      return this.reevaluate(negotiation, { clearDrift: true });
+    }
+    return this.reevaluate(negotiation);
+  }
+
   /* ---------------------------------------------------------- admin override */
 
   /**
