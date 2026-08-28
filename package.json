@@ -21,6 +21,7 @@
     "test:security": "vitest run src/modules/security",
     "test:provenance-docs": "vitest run src/modules/provenance-docs",
     "test:eyes-provenance": "vitest run src/modules/eyes/__tests__/doctrine-provenance-lint.test.ts",
+    "test:homeflow-boundary": "vitest run src/contracts/homeflow-boundary",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts",
