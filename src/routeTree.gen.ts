@@ -125,6 +125,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
@@ -753,6 +754,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicHooksHomeflowOutboxDrainRoute =
+  ApiPublicHooksHomeflowOutboxDrainRouteImport.update({
+    id: '/api/public/hooks/homeflow-outbox-drain',
+    path: '/api/public/hooks/homeflow-outbox-drain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksReleaseWavesRoute =
   ApiPublicHooksReleaseWavesRouteImport.update({
     id: '/api/public/hooks/release-waves',
@@ -1021,6 +1028,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1163,6 +1171,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1311,6 +1320,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
@@ -1459,6 +1469,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1601,6 +1612,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1748,6 +1760,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
@@ -1806,6 +1819,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
@@ -2638,6 +2652,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/hooks/homeflow-outbox-drain': {
+      id: '/api/public/hooks/homeflow-outbox-drain'
+      path: '/api/public/hooks/homeflow-outbox-drain'
+      fullPath: '/api/public/hooks/homeflow-outbox-drain'
+      preLoaderRoute: typeof ApiPublicHooksHomeflowOutboxDrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/release-waves': {
       id: '/api/public/hooks/release-waves'
       path: '/api/public/hooks/release-waves'
@@ -3140,6 +3161,8 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicHooksHomeflowOutboxDrainRoute:
+    ApiPublicHooksHomeflowOutboxDrainRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
