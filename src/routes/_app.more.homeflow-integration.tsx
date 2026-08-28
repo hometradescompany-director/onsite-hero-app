@@ -117,6 +117,69 @@ function IntegrationHealthConsole() {
           </HtcCard>
 
           <HtcCard variant="quiet" className="p-3">
+            <div className="mb-2 text-[11px] font-semibold">Tenant registry</div>
+            <p className="mb-2 text-[10px] text-muted-foreground">
+              Deny-by-default. An inbound event is accepted only when its tenant, purpose and required observation
+              capability are all registered here.
+            </p>
+            <ul className="space-y-1.5">
+              {(health.data.tenantRegistry?.tenants ?? []).map((tenant: any) => (
+                <li key={tenant.tenant_ref} className="rounded-md border border-border/60 p-2 text-[10px]">
+                  <div className="font-medium">
+                    {tenant.tenant_ref} · {tenant.enabled ? "enabled" : "disabled"}
+                  </div>
+                  <div className="text-muted-foreground">
+                    purposes {tenant.purposes.join(", ") || "—"} · capabilities {tenant.capabilities.join(", ") || "—"}
+                  </div>
+                </li>
+              ))}
+              {(health.data.tenantRegistry?.tenants ?? []).length === 0 && (
+                <li className="text-[10px] text-muted-foreground">
+                  {health.data.tenantRegistry?.configured
+                    ? "Registry configured but unreadable — inbound events are refused."
+                    : "No tenant registered — all inbound HomeFlow events are refused."}
+                </li>
+              )}
+            </ul>
+          </HtcCard>
+
+          <HtcCard variant="quiet" className="p-3">
+            <div className="mb-2 text-[11px] font-semibold">Dead-letter &amp; failed deliveries</div>
+            <ul className="space-y-1.5">
+              {(health.data.deadLetters ?? []).map((row: any) => (
+                <li key={row.id} className="rounded-md border border-border/60 p-2 text-[10px]">
+                  <div className="font-medium">
+                    {row.eventType} · {row.status}
+                  </div>
+                  <div className="text-muted-foreground">
+                    classification {row.retryClassification} · attempts {row.attemptCount}/{row.maxAttempts} (
+                    {row.attemptsRemaining} left) · next attempt {row.nextAttemptAt ?? "none scheduled"} · retry-after{" "}
+                    {row.retryAfterSeconds === null ? "—" : `${row.retryAfterSeconds}s`}
+                  </div>
+                  <div className="text-muted-foreground">
+                    status {row.lastStatusCode ?? "—"} · category {row.lastErrorCategory ?? "—"} ·{" "}
+                    {row.diagnostic ?? "no diagnostic recorded"}
+                  </div>
+                  {row.replayable && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-1.5 h-7 text-[10px]"
+                      disabled={replayMutation.isPending}
+                      onClick={() => replayMutation.mutate(row.id)}
+                    >
+                      Replay without minting a new event
+                    </Button>
+                  )}
+                </li>
+              ))}
+              {(health.data.deadLetters ?? []).length === 0 && (
+                <li className="text-[10px] text-muted-foreground">No failed or dead-lettered deliveries.</li>
+              )}
+            </ul>
+          </HtcCard>
+
+          <HtcCard variant="quiet" className="p-3">
             <div className="mb-2 text-[11px] font-semibold">Outbound ledger</div>
             {note && <p className="mb-2 text-[10px] text-primary">{note}</p>}
             <ul className="space-y-1.5">
