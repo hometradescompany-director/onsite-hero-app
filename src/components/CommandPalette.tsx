@@ -44,6 +44,9 @@ const ENTRIES: Entry[] = [
   { label: "Intelligence", to: "/more/intelligence", icon: Radio, group: "Intelligence" },
   { label: "System Map", to: "/more/system-map", icon: GitBranch, group: "Intelligence" },
 
+  // "Companions" is kept in the search value so the historical name still finds the successor.
+  { label: "Holons", hint: "formerly Companions · occupational identities", to: "/atlas/holons", icon: Users, group: "Intelligence" },
+
   { label: "Communications", to: "/more/communications", icon: MessageSquare, group: "Comms" },
   { label: "Messages", to: "/more/messages", icon: MessageSquare, group: "Comms" },
 ];
