@@ -70,3 +70,52 @@ architecture system.
 
 **Next safe action:** reconcile HomeFlow's vendored boundary contracts and tests against the
 current Atlas contracts cited above before enabling remote sync.
+
+---
+
+## Amendment 2026-08-28 — consumer reconciliation and capability prerequisites
+
+### Consumer-side compatibility path
+
+`src/contracts/homeflow-boundary/v1/index.ts` (`homeflow-boundary/v1`) is the versioned
+consumer-side adapter. It renames historical HomeFlow field names onto the current Atlas shapes
+(`entity`/`space`/`room` → `query.spatial_entity`, `facing` → `orientation`, `context` →
+`environment`, `goal` → `intended_outcome`, `min_state` → `min_review_state`, `schools` →
+`traditions`, `ref` → `subject_ref`; `id`/`uuid` → `event_id`, `event_name`/`type` → `name`,
+`timestamp`/`occurred` → `occurred_at`, `seq`/`sequence` → `source_sequence`, `data` → `payload`,
+`entity_id` → `atlas_entity_id`), plus the flat-root knowledge shape. It also accepts the current
+shape unchanged. Every translation is returned as a `DriftNote` so drift stays visible.
+
+Rules the adapter keeps: validation is delegated to the Atlas parsers, so privacy refusals are
+unchanged and never laundered; nothing is invented; `checkKnowledgeResponse` reports (never
+rewrites) an unexposed review state, an unstated absence, or any aggregate score. A breaking
+consumer change becomes `homeflow-boundary/v2` — never an edit to an Atlas v1 contract.
+
+### Contract tests
+
+`src/contracts/homeflow-boundary/__tests__/conformance.test.ts` — 16 tests pinning the current
+`atlas-knowledge/v1` and `atlas-event/v1` request shapes, single supported contract tokens, the
+exposed review states (`approved`, `labelled` only), 409 on an unsupported token, 422 privacy
+refusals at the root, inside `query`, and inside `payload`, the consumer-owned UUID/clock and
+`gateway.event:<slug>:<uuid>` dedup key, and the adapter behaviour above. Run before any sync.
+
+### Operational prerequisites for capability/token issuance — NOT PERFORMED HERE
+
+No token was minted, rotated, widened or revoked in this work. Before remote sync a human operator
+must, in order:
+
+1. Confirm the `homeflow` gateway client row exists and is enabled.
+2. Confirm its capabilities are exactly the least-privilege set recorded in
+   `mem/features/atlas-homeflow-integration.md`: `read:knowledge.feng_shui`, `observe:entity_map`,
+   `observe:event`, `observe:knowledge.feng_shui`. No `propose` capability.
+3. Confirm each capability carries an expiry (`expires_at`), checked by `isCapabilityActive` in
+   `src/modules/gateway/lib/capability.ts`.
+4. Issue the client credential out of band, store it only on the HomeFlow side, and never commit it.
+5. Verify with `GET /api/public/v1/capabilities`, which returns the client's active capabilities and
+   the endpoint list — a read that changes nothing.
+6. Confirm the conformance suite above passes against the Atlas build being pointed at.
+
+Rollback stays disabling, never dropping: disable the capability or the client.
+
+**Next safe action:** run the conformance suite against the target Atlas build, then complete the
+capability checks above before enabling remote sync.
