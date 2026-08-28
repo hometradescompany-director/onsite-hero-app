@@ -2767,6 +2767,212 @@ export type Database = {
           },
         ]
       }
+      integration_inbound_events: {
+        Row: {
+          actor_ref: string | null
+          causation_id: string | null
+          correlation_id: string
+          dedup_key: string
+          delivery_id: string
+          envelope: Json
+          event_id: string
+          event_type: string
+          event_version: number
+          id: string
+          occurred_at: string
+          peer: string
+          permission_context: Json
+          processing_note: string | null
+          processing_state: string
+          provenance: Json
+          purpose: string
+          received_at: string
+          subject_id: string
+          subject_type: string
+          tenant_ref: string | null
+          verification: Json
+        }
+        Insert: {
+          actor_ref?: string | null
+          causation_id?: string | null
+          correlation_id: string
+          dedup_key: string
+          delivery_id: string
+          envelope: Json
+          event_id: string
+          event_type: string
+          event_version: number
+          id?: string
+          occurred_at: string
+          peer?: string
+          permission_context?: Json
+          processing_note?: string | null
+          processing_state?: string
+          provenance?: Json
+          purpose: string
+          received_at?: string
+          subject_id: string
+          subject_type: string
+          tenant_ref?: string | null
+          verification?: Json
+        }
+        Update: {
+          actor_ref?: string | null
+          causation_id?: string | null
+          correlation_id?: string
+          dedup_key?: string
+          delivery_id?: string
+          envelope?: Json
+          event_id?: string
+          event_type?: string
+          event_version?: number
+          id?: string
+          occurred_at?: string
+          peer?: string
+          permission_context?: Json
+          processing_note?: string | null
+          processing_state?: string
+          provenance?: Json
+          purpose?: string
+          received_at?: string
+          subject_id?: string
+          subject_type?: string
+          tenant_ref?: string | null
+          verification?: Json
+        }
+        Relationships: []
+      }
+      integration_outbox: {
+        Row: {
+          attempt_count: number
+          causation_id: string | null
+          claimed_at: string | null
+          claimed_by: string | null
+          correlation_id: string
+          created_at: string
+          delivered_at: string | null
+          delivery_id: string
+          envelope: Json
+          event_id: string
+          event_type: string
+          id: string
+          last_error_category: string | null
+          last_error_detail: string | null
+          last_status_code: number | null
+          max_attempts: number
+          next_attempt_at: string
+          peer: string
+          status: string
+          subject_id: string
+          subject_type: string
+          tenant_ref: string | null
+          updated_at: string
+        }
+        Insert: {
+          attempt_count?: number
+          causation_id?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          correlation_id: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_id?: string
+          envelope: Json
+          event_id: string
+          event_type: string
+          id?: string
+          last_error_category?: string | null
+          last_error_detail?: string | null
+          last_status_code?: number | null
+          max_attempts?: number
+          next_attempt_at?: string
+          peer?: string
+          status?: string
+          subject_id: string
+          subject_type: string
+          tenant_ref?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          causation_id?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          correlation_id?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_id?: string
+          envelope?: Json
+          event_id?: string
+          event_type?: string
+          id?: string
+          last_error_category?: string | null
+          last_error_detail?: string | null
+          last_status_code?: number | null
+          max_attempts?: number
+          next_attempt_at?: string
+          peer?: string
+          status?: string
+          subject_id?: string
+          subject_type?: string
+          tenant_ref?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      integration_outbox_attempts: {
+        Row: {
+          attempt_number: number
+          attempted_at: string
+          duration_ms: number | null
+          error_category: string | null
+          error_detail: string | null
+          id: string
+          outbox_id: string
+          outcome: string
+          replay_of: string | null
+          response_headers: Json
+          status_code: number | null
+          triggered_by: string
+        }
+        Insert: {
+          attempt_number: number
+          attempted_at?: string
+          duration_ms?: number | null
+          error_category?: string | null
+          error_detail?: string | null
+          id?: string
+          outbox_id: string
+          outcome: string
+          replay_of?: string | null
+          response_headers?: Json
+          status_code?: number | null
+          triggered_by?: string
+        }
+        Update: {
+          attempt_number?: number
+          attempted_at?: string
+          duration_ms?: number | null
+          error_category?: string | null
+          error_detail?: string | null
+          id?: string
+          outbox_id?: string
+          outcome?: string
+          replay_of?: string | null
+          response_headers?: Json
+          status_code?: number | null
+          triggered_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_outbox_attempts_outbox_id_fkey"
+            columns: ["outbox_id"]
+            isOneToOne: false
+            referencedRelation: "integration_outbox"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_payments: {
         Row: {
           amount: number
