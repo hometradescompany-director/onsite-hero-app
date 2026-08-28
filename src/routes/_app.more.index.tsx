@@ -115,6 +115,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/witness", label: "Witness", desc: "Offline-first field evidence · immutable originals · signed hash chain · typed absence", icon: Shield },
       { to: "/more/eyes-hud", label: "Eyes HUD", desc: "Deferred wearable target · 2D heads-up overlay · provenance & source handoff", icon: Activity },
       { to: "/more/homeflow-sync", label: "HomeFlow Sync", desc: "Atlas v1 boundary · conformance-gated remote sync · adapter negotiation · drift alerts", icon: Activity },
+      { to: "/more/homeflow-integration", label: "HomeFlow Bridge", desc: "Signed webhook bridge · inbound ledger · durable outbox · authorised replay", icon: Activity },
       { to: "/more/cropzero", label: "CropZero", desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles", icon: Layers },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
