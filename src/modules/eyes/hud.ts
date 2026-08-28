@@ -67,8 +67,37 @@ export interface HudFrame {
   focus: HudFocus | null;
   /** Systems the HUD is projecting from. Canonical data stays in them. */
   handoffs: readonly HudHandoff[];
+  /** What is currently being projected, and how fresh that projection is. */
+  projected: HudProjectionState;
+  /** Observation history for the selected source. Empty when none selected. */
+  timeline: readonly HudTimelineEntry[];
   /** Rendered verbatim so the HUD can never imply it owns the record. */
   ownershipNotice: string;
+}
+
+/** The entity the HUD is currently projecting, plus projection freshness. */
+export interface HudProjectionState {
+  /** Selected source system, or null when projecting across all of them. */
+  selectedSystem: string | null;
+  /** Human label for what is on screen. */
+  entityLabel: string;
+  /** Where that entity actually lives. Null when projecting across systems. */
+  entityRef: HudSourceRef | null;
+  /** ISO timestamp of the most recent observation in scope, or null. */
+  lastObservedAt: string | null;
+  observationCount: number;
+  systemCount: number;
+}
+
+/** One observation, rendered as a timeline tick for the selected source. */
+export interface HudTimelineEntry {
+  id: string;
+  observedAt: string;
+  subject: string;
+  standing: string;
+  summary: string;
+  synthetic: boolean;
+  source: HudSourceRef | null;
 }
 
 export interface HudHandoff {
@@ -182,15 +211,21 @@ function dedupeSources(sources: readonly HudSourceRef[]): HudSourceRef[] {
 /**
  * Derive a HUD frame. Pure: same projection and density in, same frame out.
  */
-export function buildHudFrame(projection: EyesProjection, density: HudDensity): HudFrame {
+export function buildHudFrame(
+  projection: EyesProjection,
+  density: HudDensity,
+  options: { selectedSystem?: string | null } = {},
+): HudFrame {
   const limit = density === "compact" ? COMPACT_LINES : FULL_LINES;
+  const selectedSystem = options.selectedSystem ?? null;
+  const inScope = (source: HudSourceRef | null) =>
+    selectedSystem === null || source?.system === selectedSystem;
 
   const context: HudLine[] = [...projection.knows]
     .sort((a, b) => {
       const s = (STANDING_ORDER[b.standing] ?? 0) - (STANDING_ORDER[a.standing] ?? 0);
       return s !== 0 ? s : b.evidenceCount - a.evidenceCount;
     })
-    .slice(0, limit)
     .map((k, index) => ({
       id: `${k.lens}-${index}`,
       text: k.statement,
@@ -199,7 +234,9 @@ export function buildHudFrame(projection: EyesProjection, density: HudDensity): 
       source: sourceForLens(projection, k.lens),
       evidenceCount: k.evidenceCount,
       synthetic: k.synthetic,
-    }));
+    }))
+    .filter((line) => inScope(line.source))
+    .slice(0, limit);
 
   const blindSpots: HudLine[] = projection.doesNotKnow
     .slice(0, density === "compact" ? 1 : FULL_LINES)
@@ -226,6 +263,42 @@ export function buildHudFrame(projection: EyesProjection, density: HudDensity): 
     };
   });
 
+  const scopedObservations = projection.observations
+    .filter((o) => selectedSystem === null || o.sourceRef.system === selectedSystem)
+    .slice()
+    .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt));
+
+  const lastObservedAt = scopedObservations[0]?.observedAt ?? null;
+  const systems = new Set(projection.observations.map((o) => o.sourceRef.system));
+
+  const projected: HudProjectionState = {
+    selectedSystem,
+    entityLabel:
+      selectedSystem === null
+        ? `All sources (${systems.size})`
+        : (handoffs.find((h) => h.system === selectedSystem)?.label ?? selectedSystem),
+    entityRef: selectedSystem === null ? null : toHudSource(scopedObservations[0]?.sourceRef),
+    lastObservedAt,
+    observationCount: scopedObservations.length,
+    systemCount: systems.size,
+  };
+
+  const timeline: HudTimelineEntry[] =
+    selectedSystem === null
+      ? []
+      : scopedObservations.slice(0, density === "compact" ? 3 : 8).map((o) => ({
+          id: o.id,
+          observedAt: o.observedAt,
+          subject: o.subject,
+          standing: o.standing,
+          summary: Object.entries(o.facts)
+            .slice(0, 3)
+            .map(([k, v]) => `${k}: ${String(v)}`)
+            .join(" · "),
+          synthetic: o.synthetic,
+          source: toHudSource(o.sourceRef),
+        }));
+
   return {
     density,
     status: buildStatus(projection),
@@ -233,6 +306,8 @@ export function buildHudFrame(projection: EyesProjection, density: HudDensity): 
     blindSpots,
     focus: buildFocus(projection),
     handoffs,
+    projected,
+    timeline,
     ownershipNotice: HUD_OWNERSHIP_NOTICE,
   };
 }

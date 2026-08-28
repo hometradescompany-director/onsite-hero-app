@@ -49,3 +49,31 @@ describe("Eyes HUD frame", () => {
     expect(frame.blindSpots.length).toBe(Math.min(6, p.doesNotKnow.length));
   });
 });
+
+describe("Eyes HUD selection", () => {
+  it("projects across all sources by default and reports freshness", async () => {
+    const frame = buildHudFrame(await projection(), "full");
+    expect(frame.projected.selectedSystem).toBeNull();
+    expect(frame.projected.systemCount).toBeGreaterThan(0);
+    expect(frame.timeline).toHaveLength(0);
+    expect(frame.projected.lastObservedAt).not.toBeNull();
+  });
+
+  it("selecting a source narrows context and opens its timeline", async () => {
+    const p = await projection();
+    const system = buildHudFrame(p, "full").handoffs[0]!.system;
+    const frame = buildHudFrame(p, "full", { selectedSystem: system });
+    expect(frame.projected.selectedSystem).toBe(system);
+    expect(frame.timeline.length).toBeGreaterThan(0);
+    for (const t of frame.timeline) expect(t.source?.system).toBe(system);
+    for (const line of frame.context) expect(line.source?.system).toBe(system);
+  });
+
+  it("selection never invents an owner for the record", async () => {
+    const p = await projection();
+    const system = buildHudFrame(p, "full").handoffs[0]!.system;
+    const frame = buildHudFrame(p, "full", { selectedSystem: system });
+    expect(frame.ownershipNotice).toBe(HUD_OWNERSHIP_NOTICE);
+    expect(frame.projected.entityRef?.system).toBe(system);
+  });
+});
