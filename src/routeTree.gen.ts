@@ -122,6 +122,7 @@ import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.
 import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
 import { Route as AppMoreSoftwareFederationRouteImport } from './routes/_app.more.software.federation'
 import { Route as AppMoreSoftwareGithubRouteImport } from './routes/_app.more.software.github'
+import { Route as AppMoreSoftwareLibraryRouteImport } from './routes/_app.more.software.library'
 import { Route as AppMoreSoftwareMapRouteImport } from './routes/_app.more.software.map'
 import { Route as AppMoreSoftwareModulesRouteImport } from './routes/_app.more.software.modules'
 import { Route as AppMoreSoftwareObservationsRouteImport } from './routes/_app.more.software.observations'
@@ -742,6 +743,11 @@ const AppMoreSoftwareGithubRoute = AppMoreSoftwareGithubRouteImport.update({
   path: '/github',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareLibraryRoute = AppMoreSoftwareLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareMapRoute = AppMoreSoftwareMapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -1052,6 +1058,7 @@ export interface FileRoutesByFullPath {
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
+  '/more/software/library': typeof AppMoreSoftwareLibraryRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
@@ -1199,6 +1206,7 @@ export interface FileRoutesByTo {
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
+  '/more/software/library': typeof AppMoreSoftwareLibraryRoute
   '/more/software/map': typeof AppMoreSoftwareMapRoute
   '/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/more/software/observations': typeof AppMoreSoftwareObservationsRoute
@@ -1352,6 +1360,7 @@ export interface FileRoutesById {
   '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
   '/_app/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/_app/more/software/github': typeof AppMoreSoftwareGithubRoute
+  '/_app/more/software/library': typeof AppMoreSoftwareLibraryRoute
   '/_app/more/software/map': typeof AppMoreSoftwareMapRoute
   '/_app/more/software/modules': typeof AppMoreSoftwareModulesRoute
   '/_app/more/software/observations': typeof AppMoreSoftwareObservationsRoute
@@ -1505,6 +1514,7 @@ export interface FileRouteTypes {
     | '/more/software/events'
     | '/more/software/federation'
     | '/more/software/github'
+    | '/more/software/library'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/observations'
@@ -1652,6 +1662,7 @@ export interface FileRouteTypes {
     | '/more/software/events'
     | '/more/software/federation'
     | '/more/software/github'
+    | '/more/software/library'
     | '/more/software/map'
     | '/more/software/modules'
     | '/more/software/observations'
@@ -1804,6 +1815,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/events'
     | '/_app/more/software/federation'
     | '/_app/more/software/github'
+    | '/_app/more/software/library'
     | '/_app/more/software/map'
     | '/_app/more/software/modules'
     | '/_app/more/software/observations'
@@ -2682,6 +2694,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareGithubRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/library': {
+      id: '/_app/more/software/library'
+      path: '/library'
+      fullPath: '/more/software/library'
+      preLoaderRoute: typeof AppMoreSoftwareLibraryRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/map': {
       id: '/_app/more/software/map'
       path: '/map'
@@ -2992,6 +3011,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
   AppMoreSoftwareFederationRoute: typeof AppMoreSoftwareFederationRoute
   AppMoreSoftwareGithubRoute: typeof AppMoreSoftwareGithubRoute
+  AppMoreSoftwareLibraryRoute: typeof AppMoreSoftwareLibraryRoute
   AppMoreSoftwareMapRoute: typeof AppMoreSoftwareMapRoute
   AppMoreSoftwareModulesRoute: typeof AppMoreSoftwareModulesRoute
   AppMoreSoftwareObservationsRoute: typeof AppMoreSoftwareObservationsRoute
@@ -3017,6 +3037,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
   AppMoreSoftwareFederationRoute: AppMoreSoftwareFederationRoute,
   AppMoreSoftwareGithubRoute: AppMoreSoftwareGithubRoute,
+  AppMoreSoftwareLibraryRoute: AppMoreSoftwareLibraryRoute,
   AppMoreSoftwareMapRoute: AppMoreSoftwareMapRoute,
   AppMoreSoftwareModulesRoute: AppMoreSoftwareModulesRoute,
   AppMoreSoftwareObservationsRoute: AppMoreSoftwareObservationsRoute,

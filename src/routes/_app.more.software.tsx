@@ -50,6 +50,7 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software/products", label: "Products" },
   { to: "/more/software/repositories", label: "Repositories" },
   { to: "/more/software/modules", label: "Modules" },
+  { to: "/more/software/library", label: "Library" },
   { to: "/more/software/changes", label: "Changes" },
   { to: "/more/software/deployments", label: "Deployments" },
   { to: "/more/software/dependencies", label: "Dependencies" },

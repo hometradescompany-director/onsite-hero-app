@@ -74,7 +74,13 @@ export type FederationClassification =
   | "operator_tool"
   | "prototype_lineage"
   | "historical_artifact"
-  | "tooling";
+  | "tooling"
+  /**
+   * A library or research programme: reusable knowledge with its own standing
+   * vocabulary. Not a deep product — it ships no user-facing domain — and not
+   * tooling, because its output is doctrine-grade patterns rather than scripts.
+   */
+  | "research_programme";
 
 /** Classifications that must never present as a live deep product. */
 export const NON_PRODUCT_CLASSIFICATIONS: readonly FederationClassification[] = [
