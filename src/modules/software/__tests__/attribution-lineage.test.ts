@@ -4,28 +4,36 @@
  * relationship must never be upgraded into a runtime dependency.
  */
 import { describe, expect, it } from "vitest";
-import { ALL_NODES, OBSERVATIONS, RELATIONS } from "../registry";
+import { ALL_NODES, OBSERVATIONS, PRODUCTS, RELATIONS, REPOSITORIES } from "../registry";
 import { getFederationDeclaration } from "../federation";
 
 function node(id: string) {
   return ALL_NODES.find((n) => n.id === id)!;
 }
 
+function repo(id: string) {
+  return REPOSITORIES.find((r) => r.id === id)!;
+}
+
+function product(id: string) {
+  return PRODUCTS.find((p) => p.id === id)!;
+}
+
 describe("repository attribution", () => {
   it("attributes onsite-hero-app to Atlas, not HomeFlow", () => {
-    const repo = node("repo.onsite-hero");
-    expect(repo.domain).toBe("atlas");
-    expect(repo.productId).toBe("product.atlas");
-    expect(repo.purpose.kind).toBe("known");
+    const target = repo("repo.onsite-hero");
+    expect(target.domain).toBe("atlas");
+    expect(target.productId).toBe("product.atlas");
+    expect(target.purpose.kind).toBe("known");
   });
 
   it("does not list onsite-hero-app as a HomeFlow repository", () => {
-    expect(node("product.homeflow").repositoryIds).not.toContain("repo.onsite-hero");
-    expect(node("product.atlas").repositoryIds).toContain("repo.onsite-hero");
+    expect(product("product.homeflow").repositoryIds).not.toContain("repo.onsite-hero");
+    expect(product("product.atlas").repositoryIds).toContain("repo.onsite-hero");
   });
 
   it("leaves HomeFlow's own repository URL typed unknown rather than guessed", () => {
-    expect(node("repo.homeflow").url.kind).not.toBe("known");
+    expect(repo("repo.homeflow").url.kind).not.toBe("known");
   });
 
   it("preserves the superseded claim instead of deleting history", () => {
