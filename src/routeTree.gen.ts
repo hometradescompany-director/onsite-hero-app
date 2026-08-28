@@ -153,6 +153,7 @@ import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.mor
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 import { Route as AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport } from './routes/_app.more.diamond.diff.$baselineRunId.$retestRunId'
+import { Route as ApiPublicV1IntegrationsHomeflowEventsRouteImport } from './routes/api/public/v1/integrations/homeflow/events'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -903,6 +904,12 @@ const AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute =
     path: '/diff/$baselineRunId/$retestRunId',
     getParentRoute: () => AppMoreDiamondRoute,
   } as any)
+const ApiPublicV1IntegrationsHomeflowEventsRoute =
+  ApiPublicV1IntegrationsHomeflowEventsRouteImport.update({
+    id: '/api/public/v1/integrations/homeflow/events',
+    path: '/api/public/v1/integrations/homeflow/events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1048,6 +1055,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1189,6 +1197,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1336,6 +1345,7 @@ export interface FileRoutesById {
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/_app/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
+  '/api/public/v1/integrations/homeflow/events': typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1483,6 +1493,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1624,6 +1635,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   id:
     | '__root__'
     | '/'
@@ -1770,6 +1782,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
     | '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
+    | '/api/public/v1/integrations/homeflow/events'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1808,6 +1821,7 @@ export interface RootRouteChildren {
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
   ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
+  ApiPublicV1IntegrationsHomeflowEventsRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2820,6 +2834,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/api/public/v1/integrations/homeflow/events': {
+      id: '/api/public/v1/integrations/homeflow/events'
+      path: '/api/public/v1/integrations/homeflow/events'
+      fullPath: '/api/public/v1/integrations/homeflow/events'
+      preLoaderRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -3134,6 +3155,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
   ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
+  ApiPublicV1IntegrationsHomeflowEventsRoute:
+    ApiPublicV1IntegrationsHomeflowEventsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
