@@ -65,7 +65,7 @@ test.describe("Saint Nick wisdom receipts lens", () => {
     await openReceipts(page);
     await page.getByRole("button", { name: /^Bookkeeper · Rejected with reason$/ }).click();
     await expect(page.getByTestId("receipt-detail-bookkeeper")).toContainText(
-      /needs a human reviewer/i,
+      /need a human reviewer/i,
     );
     await page
       .getByRole("button", { name: /Guttering Specialist · Deferred$/i })
@@ -81,7 +81,9 @@ test.describe("Saint Nick wisdom receipts lens", () => {
     await expect(source).toContainText("recovered_external_not_mounted");
     await expect(source).toContainText("payload not mounted");
     await expect(source).toContainText("TBP-90D-2026-05-01");
-    await expect(source).not.toContainText("NOT_LOCATED");
+    // The prior in-repo absence stays in the history, but it is no longer the state.
+    await expect(source).toContainText("2026-08-28 · not_located");
+    await expect(source).toContainText("2026-08-29 · recovered_external_not_mounted");
   });
 
   test("receipt buttons are keyboard operable", async ({ page }) => {
