@@ -11,6 +11,7 @@ import {
   getHomeflowIntegrationHealth,
   replayHomeflowDelivery,
 } from "@/modules/integration/homeflow/health.functions";
+import { DeliveryMetricsPanel } from "@/components/homeflow/DeliveryMetricsPanel";
 
 export const Route = createFileRoute("/_app/more/homeflow-integration")({
   component: IntegrationHealthConsole,
@@ -115,6 +116,8 @@ function IntegrationHealthConsole() {
               {health.data.lastErrorCategory ?? "none"}
             </p>
           </HtcCard>
+
+          <DeliveryMetricsPanel />
 
           <HtcCard variant="quiet" className="p-3">
             <div className="mb-2 text-[11px] font-semibold">Failure thresholds</div>

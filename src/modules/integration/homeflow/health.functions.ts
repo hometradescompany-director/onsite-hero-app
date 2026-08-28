@@ -121,3 +121,26 @@ export const replayHomeflowDelivery = createServerFn({ method: "POST" })
     });
     return summary;
   });
+
+/** Admin-only delivery metrics: per-tenant / per-event success, failure buckets, latency percentiles. */
+export const getHomeflowDeliveryMetrics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input?: { windowMinutes?: number; bucketMinutes?: number }) => ({
+    windowMinutes: Math.min(Math.max(Number(input?.windowMinutes ?? 1440), 60), 43200),
+    bucketMinutes: Math.min(Math.max(Number(input?.bucketMinutes ?? 60), 5), 1440),
+  }))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await (context as any).supabase.rpc("has_role", {
+      _user_id: (context as any).userId,
+      _role: "admin",
+    });
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { readDeliveryMetrics } = await import("./delivery-metrics.server");
+    return readDeliveryMetrics({
+      db: supabaseAdmin as any,
+      windowMinutes: data.windowMinutes,
+      bucketMinutes: data.bucketMinutes,
+    });
+  });
