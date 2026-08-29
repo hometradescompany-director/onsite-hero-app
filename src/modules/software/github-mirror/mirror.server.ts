@@ -123,6 +123,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
     `repos/${target.owner}/${target.repo}/branches/${encodeURIComponent(target.branch)}`,
     credentials.connectionKey,
   );
+  apiAttempts.push(apiAttempt("branch", branch.status, branch.ok));
   if (!branch.ok) {
     return evaluateRedundancy({
       observedAt,
@@ -132,6 +133,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       head: null,
       lastSuccessfulBackupAt,
       blockers: [blocker(branch.status === 404 ? "branch-missing" : "provider-error")],
+      apiAttempts,
     });
   }
 
