@@ -21,18 +21,24 @@ import {
   validateLibrary,
   type LibraryMaturity,
 } from "@/modules/software/library";
+import {
+  LIBRARY_PRESENTATION,
+  lineageAliasNames,
+} from "@/modules/software/library-presentation";
 import { cn } from "@/lib/utils";
+
+const TITLE = `${LIBRARY_PRESENTATION.displayTitle} — Atlas Software Hub`;
 
 export const Route = createFileRoute("/_app/more/software/library")({
   head: () => ({
     meta: [
-      { title: "The Jarrod Cobb TypeScript Library — Atlas Software Hub" },
+      { title: TITLE },
       {
         name: "description",
         content:
           "Reusable architectural patterns with scar-tissue evidence, provenance, maturity, reversibility, verification receipts and implementation links inside the Atlas Software Hub.",
       },
-      { property: "og:title", content: "The Jarrod Cobb TypeScript Library — Atlas Software Hub" },
+      { property: "og:title", content: TITLE },
       {
         property: "og:description",
         content: "Evidence is not doctrine. A pattern earns standing through provenance, verification and a reversibility path.",
