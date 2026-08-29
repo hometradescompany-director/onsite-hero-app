@@ -9,7 +9,7 @@ import {
   lineageAliasNames,
   parseLibraryPresentationManifest,
   predecessorAlias,
-  researchVocabularyNames,
+  unsettledResearchVocabulary,
   validateLibraryPresentation,
   type ProgrammeName,
 } from "@/modules/software/library-presentation";
@@ -192,10 +192,10 @@ describe("standings stay separate", () => {
   });
 
   it("keeps unsettled research vocabulary out of lineage", () => {
-    const vocab = researchVocabularyNames().map((n) => n.term);
+    const vocab = unsettledResearchVocabulary().map((n) => n.term);
     expect(vocab).toEqual(expect.arrayContaining(["Holonaki Library", "Holonaki", "Cobi Systems"]));
     expect(vocab).not.toContain("The Jarrod Cobb TypeScript Library");
-    expect(researchVocabularyNames().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
+    expect(unsettledResearchVocabulary().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
   });
 });
 
@@ -219,7 +219,7 @@ describe("scar tissue provenance survives the rename", () => {
   it("keeps scar.silent-overwrite linked to its canonical source doc", () => {
     const scar = SCAR_TISSUE.find((e) => e.id === "scar.silent-overwrite");
     expect(scar).toBeDefined();
-    expect(JSON.stringify(scar!.provenance)).toContain(
+    expect(scar!.provenance.map((p) => p.source)).toContain(
       "docs/integration/companions-to-holons-reconciliation-2026-08-29.md",
     );
   });
@@ -231,10 +231,17 @@ describe("pure parser fixtures", () => {
     expect(parseLibraryPresentationManifest(raw).canonicalDisplayTitle).toBe(
       "A Dictionary for the Holanaki of Computer Science",
     );
-    const dup = raw.replace(
+    const differing = raw.replace(
       /Credit line:\s*\*\*[^*]+\*\*/,
       (m) => `${m}\n- Credit line: **Compiled by Someone Else**`,
     );
-    expect(() => parseLibraryPresentationManifest(dup)).toThrow(/ambiguous|credit/i);
+    expect(() => parseLibraryPresentationManifest(differing)).toThrow(/ambiguous/i);
+
+    // Identical duplicate is still ambiguous: two declarations, not one fact.
+    const identical = raw.replace(
+      /Credit line:\s*\*\*[^*]+\*\*/,
+      (m) => `${m}\n- ${m}`,
+    );
+    expect(() => parseLibraryPresentationManifest(identical)).toThrow(/ambiguous/i);
   });
 });

@@ -148,9 +148,12 @@ export function lineageAliasNames(): readonly ProgrammeName[] {
 }
 
 /** Unsettled research vocabulary. Recorded, rendered separately, not lineage. */
-export function researchVocabularyNames(): readonly ProgrammeName[] {
+export function unsettledResearchVocabulary(): readonly ProgrammeName[] {
   return LIBRARY_NAMES.filter((n) => n.standing === "unsettled_research_vocabulary");
 }
+
+/** @deprecated alias of {@link unsettledResearchVocabulary} */
+export const researchVocabularyNames = unsettledResearchVocabulary;
 
 /** Manifest-derived page/meta title. The route must not build its own. */
 export function libraryPageTitle(suffix = "Atlas Software Hub"): string {
