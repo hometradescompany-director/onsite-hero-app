@@ -130,6 +130,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
@@ -787,6 +788,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicHooksGithubMirrorRoute =
+  ApiPublicHooksGithubMirrorRouteImport.update({
+    id: '/api/public/hooks/github-mirror',
+    path: '/api/public/hooks/github-mirror',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksHomeflowOutboxDrainRoute =
   ApiPublicHooksHomeflowOutboxDrainRouteImport.update({
     id: '/api/public/hooks/homeflow-outbox-drain',
@@ -1066,6 +1073,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1214,6 +1222,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1368,6 +1377,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1522,6 +1532,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1670,6 +1681,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1823,6 +1835,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1882,6 +1895,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
@@ -2750,6 +2764,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/hooks/github-mirror': {
+      id: '/api/public/hooks/github-mirror'
+      path: '/api/public/hooks/github-mirror'
+      fullPath: '/api/public/hooks/github-mirror'
+      preLoaderRoute: typeof ApiPublicHooksGithubMirrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/homeflow-outbox-drain': {
       id: '/api/public/hooks/homeflow-outbox-drain'
       path: '/api/public/hooks/homeflow-outbox-drain'
@@ -3270,6 +3291,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:
     ApiPublicHooksHomeflowOutboxDrainRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
