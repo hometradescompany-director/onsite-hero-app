@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CUSTODY_SNAPSHOT, operationalSnapshot } from "../custody";
 import {
+  MIRROR_OBSERVED_EVENT,
+  apiAttempt,
   blocker,
+  buildObservationPayload,
   canAttemptWrite,
+  containsSecretMaterial,
   evaluateRedundancy,
   extractRecordedSourceCommit,
   resolveTarget,
