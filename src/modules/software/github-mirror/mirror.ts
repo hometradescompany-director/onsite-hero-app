@@ -144,6 +144,7 @@ export function evaluateRedundancy(input: {
   lastSuccessfulBackupAt: string | null;
   blockers: Blocker[];
   custodySnapshot?: CustodySnapshot;
+  apiAttempts?: ApiAttempt[];
 }): RedundancyReport {
   const custody = input.custodySnapshot ?? CUSTODY_SNAPSHOT;
   const base = {
@@ -155,12 +156,14 @@ export function evaluateRedundancy(input: {
     head: input.head,
     lastSuccessfulBackupAt: input.lastSuccessfulBackupAt,
     blockers: input.blockers,
+    apiAttempts: input.apiAttempts ?? [],
     readOnly: true as const,
   };
 
   if (input.blockers.length > 0 || !input.target || !input.repositoryExists || !input.head) {
     return {
       ...base,
+      treeMatch: null,
       state: "unknown",
       statement:
         input.blockers[0]?.statement ??
@@ -171,6 +174,7 @@ export function evaluateRedundancy(input: {
   if (input.head.treeSha && input.head.treeSha === custody.tree) {
     return {
       ...base,
+      treeMatch: true,
       state: "verified",
       statement: `The mirror head carries tree ${custody.tree}, identical to the custody tree of commit ${custody.commit} (${custody.fileCount} tracked files).`,
     };
@@ -178,7 +182,91 @@ export function evaluateRedundancy(input: {
 
   return {
     ...base,
+    treeMatch: input.head.treeSha ? false : null,
     state: "diverged",
     statement: `The mirror head tree ${input.head.treeSha ?? "unknown"} does not match the custody tree ${custody.tree}. Nothing was changed.`,
   };
+}
+
+/** Event name for every observation, whatever its outcome. */
+export const MIRROR_OBSERVED_EVENT = "github.mirror.observed";
+
+/**
+ * Keys that must never appear in an observational payload. The guard is applied
+ * to the built payload itself, so it cannot be bypassed by a future caller
+ * adding a field.
+ */
+const FORBIDDEN_PAYLOAD_KEYS = [
+  "token", "secret", "authorization", "auth", "apikey", "api_key",
+  "key", "credential", "password", "bearer", "cookie", "header", "headers",
+];
+
+export function containsSecretMaterial(value: unknown, path: string[] = []): string | null {
+  if (Array.isArray(value)) {
+    for (const [i, item] of value.entries()) {
+      const hit = containsSecretMaterial(item, [...path, String(i)]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      const lower = k.toLowerCase();
+      if (FORBIDDEN_PAYLOAD_KEYS.some((f) => lower.includes(f))) return [...path, k].join(".");
+      const hit = containsSecretMaterial(v, [...path, k]);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+/**
+ * The observational record for one verification attempt — successful, diverged
+ * or blocked alike. Only safe metadata: no provider bodies, no headers, no
+ * credentials. Atlas remains the source of truth for these records; they live
+ * on the existing event spine, not in a parallel log store.
+ */
+export interface MirrorObservationPayload {
+  observed_at: string;
+  outcome: RedundancyState;
+  blocker_codes: BlockerCode[];
+  statement: string;
+  target_owner: string | null;
+  target_repo: string | null;
+  target_branch: string | null;
+  custody_commit: string;
+  custody_tree: string;
+  custody_file_count: number;
+  observed_commit: string | null;
+  observed_tree: string | null;
+  tree_match: boolean | null;
+  repository_visible: boolean;
+  repository_private: boolean | null;
+  api_attempts: ApiAttempt[];
+  read_only: true;
+}
+
+export function buildObservationPayload(report: RedundancyReport): MirrorObservationPayload {
+  const payload: MirrorObservationPayload = {
+    observed_at: report.observedAt,
+    outcome: report.state,
+    blocker_codes: report.blockers.map((b) => b.code),
+    statement: report.statement,
+    target_owner: report.target?.owner ?? null,
+    target_repo: report.target?.repo ?? null,
+    target_branch: report.target?.branch ?? null,
+    custody_commit: report.custody.commit,
+    custody_tree: report.custody.tree,
+    custody_file_count: report.custody.fileCount,
+    observed_commit: report.head?.commitSha ?? null,
+    observed_tree: report.head?.treeSha ?? null,
+    tree_match: report.treeMatch,
+    repository_visible: report.repositoryExists,
+    repository_private: report.repositoryPrivate,
+    api_attempts: report.apiAttempts,
+    read_only: true,
+  };
+  const leak = containsSecretMaterial(payload);
+  if (leak) throw new Error(`refusing to record observation: forbidden field "${leak}"`);
+  return payload;
 }
