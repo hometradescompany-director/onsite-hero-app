@@ -49,6 +49,7 @@ import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more
 import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
+import { Route as AppMoreGithubMirrorRouteImport } from './routes/_app.more.github-mirror'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
 import { Route as AppMoreHomeflowIntegrationRouteImport } from './routes/_app.more.homeflow-integration'
 import { Route as AppMoreHomeflowIntegrationRegistryRouteImport } from './routes/_app.more.homeflow-integration-registry'
@@ -130,6 +131,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
@@ -362,6 +364,11 @@ const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
 const AppMoreGatewayRoute = AppMoreGatewayRouteImport.update({
   id: '/more/gateway',
   path: '/more/gateway',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreGithubMirrorRoute = AppMoreGithubMirrorRouteImport.update({
+  id: '/more/github-mirror',
+  path: '/more/github-mirror',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreHallRoute = AppMoreHallRouteImport.update({
@@ -787,6 +794,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicHooksGithubMirrorRoute =
+  ApiPublicHooksGithubMirrorRouteImport.update({
+    id: '/api/public/hooks/github-mirror',
+    path: '/api/public/hooks/github-mirror',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksHomeflowOutboxDrainRoute =
   ApiPublicHooksHomeflowOutboxDrainRouteImport.update({
     id: '/api/public/hooks/homeflow-outbox-drain',
@@ -988,6 +1001,7 @@ export interface FileRoutesByFullPath {
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
+  '/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1066,6 +1080,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1138,6 +1153,7 @@ export interface FileRoutesByTo {
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
+  '/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1214,6 +1230,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1290,6 +1307,7 @@ export interface FileRoutesById {
   '/_app/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
+  '/_app/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/_app/more/hall': typeof AppMoreHallRoute
   '/_app/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/_app/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1368,6 +1386,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
@@ -1444,6 +1463,7 @@ export interface FileRouteTypes {
     | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
+    | '/more/github-mirror'
     | '/more/hall'
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
@@ -1522,6 +1542,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1594,6 +1615,7 @@ export interface FileRouteTypes {
     | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
+    | '/more/github-mirror'
     | '/more/hall'
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
@@ -1670,6 +1692,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1745,6 +1768,7 @@ export interface FileRouteTypes {
     | '/_app/more/eyes-hud'
     | '/_app/more/finance'
     | '/_app/more/gateway'
+    | '/_app/more/github-mirror'
     | '/_app/more/hall'
     | '/_app/more/homeflow-integration'
     | '/_app/more/homeflow-integration-registry'
@@ -1823,6 +1847,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
     | '/api/public/v1/capabilities'
@@ -1882,6 +1907,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
@@ -2181,6 +2207,13 @@ declare module '@tanstack/react-router' {
       path: '/more/gateway'
       fullPath: '/more/gateway'
       preLoaderRoute: typeof AppMoreGatewayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/github-mirror': {
+      id: '/_app/more/github-mirror'
+      path: '/more/github-mirror'
+      fullPath: '/more/github-mirror'
+      preLoaderRoute: typeof AppMoreGithubMirrorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/hall': {
@@ -2750,6 +2783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/hooks/github-mirror': {
+      id: '/api/public/hooks/github-mirror'
+      path: '/api/public/hooks/github-mirror'
+      fullPath: '/api/public/hooks/github-mirror'
+      preLoaderRoute: typeof ApiPublicHooksGithubMirrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/homeflow-outbox-drain': {
       id: '/api/public/hooks/homeflow-outbox-drain'
       path: '/api/public/hooks/homeflow-outbox-drain'
@@ -3070,6 +3110,7 @@ interface AppRouteChildren {
   AppMoreEyesHudRoute: typeof AppMoreEyesHudRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
+  AppMoreGithubMirrorRoute: typeof AppMoreGithubMirrorRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
   AppMoreHomeflowIntegrationRoute: typeof AppMoreHomeflowIntegrationRoute
   AppMoreHomeflowIntegrationRegistryRoute: typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -3144,6 +3185,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreEyesHudRoute: AppMoreEyesHudRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
+  AppMoreGithubMirrorRoute: AppMoreGithubMirrorRoute,
   AppMoreHallRoute: AppMoreHallRoute,
   AppMoreHomeflowIntegrationRoute: AppMoreHomeflowIntegrationRoute,
   AppMoreHomeflowIntegrationRegistryRoute:
@@ -3270,6 +3312,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:
     ApiPublicHooksHomeflowOutboxDrainRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,

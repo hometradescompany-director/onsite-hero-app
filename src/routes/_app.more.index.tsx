@@ -116,6 +116,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/eyes-hud", label: "Eyes HUD", desc: "Deferred wearable target · 2D heads-up overlay · provenance & source handoff", icon: Activity },
       { to: "/more/homeflow-sync", label: "HomeFlow Sync", desc: "Atlas v1 boundary · conformance-gated remote sync · adapter negotiation · drift alerts", icon: Activity },
       { to: "/more/homeflow-integration", label: "HomeFlow Bridge", desc: "Signed webhook bridge · inbound ledger · durable outbox · authorised replay", icon: Activity },
+      { to: "/more/github-mirror", label: "GitHub Redundancy", desc: "Private mirror status · pinned source commit · scheduled backup · typed blockers", icon: Shield },
       { to: "/more/cropzero", label: "CropZero", desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles", icon: Layers },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
