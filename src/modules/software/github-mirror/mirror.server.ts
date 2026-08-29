@@ -87,6 +87,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       ? options.target
       : resolveTarget(process.env as Record<string, string | undefined>);
   const lastSuccessfulBackupAt = options.db ? await readLastSuccessfulBackupAt(options.db) : null;
+  const apiAttempts: ApiAttempt[] = [];
 
   const unknown = (blockers: Blocker[], extra?: Partial<Parameters<typeof evaluateRedundancy>[0]>) =>
     evaluateRedundancy({
@@ -97,6 +98,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       head: null,
       lastSuccessfulBackupAt,
       blockers,
+      apiAttempts,
       ...extra,
     });
 
@@ -106,6 +108,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
   if (!credentials) return unknown([credBlocker as Blocker]);
 
   const repo = await gatewayGet(`repos/${target.owner}/${target.repo}`, credentials.connectionKey);
+  apiAttempts.push(apiAttempt("repository", repo.status, repo.ok));
   if (!repo.ok) {
     const code =
       repo.status === 404
