@@ -75,7 +75,7 @@ function GithubMirrorPage() {
     <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="GitHub redundancy"
-        description="Private mirror of the pinned Atlas tree. Read-only verification; the only write is creating the private repository when it is missing."
+        subtitle="Private mirror of the pinned Atlas tree. Read-only verification; the only write is creating the private repository when it is missing."
       />
 
       <HtcCard className="p-4">
