@@ -205,6 +205,7 @@ export async function verifyRedundancy(
   return {
     report: finalReport,
     recorded,
+    observationRecorded,
     repositoryCreated: false,
     statement:
       finalReport.state === "verified"
