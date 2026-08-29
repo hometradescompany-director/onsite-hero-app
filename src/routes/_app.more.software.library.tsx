@@ -1,4 +1,5 @@
-// Software Hub — The Jarrod Cobb TypeScript Library (v0).
+// Software Hub — A Dictionary for the Holanaki of Computer Science (v0).
+// Titles/credit come from the manifest-driven presentation layer, never inline.
 //
 // Inspectable, read-only. Nothing here promotes, publishes or mutates standing.
 // Evidence and promoted patterns are rendered as separate things on purpose.
@@ -20,18 +21,24 @@ import {
   validateLibrary,
   type LibraryMaturity,
 } from "@/modules/software/library";
+import {
+  LIBRARY_PRESENTATION,
+  lineageAliasNames,
+} from "@/modules/software/library-presentation";
 import { cn } from "@/lib/utils";
+
+const TITLE = `${LIBRARY_PRESENTATION.displayTitle} — Atlas Software Hub`;
 
 export const Route = createFileRoute("/_app/more/software/library")({
   head: () => ({
     meta: [
-      { title: "The Jarrod Cobb TypeScript Library — Atlas Software Hub" },
+      { title: TITLE },
       {
         name: "description",
         content:
           "Reusable architectural patterns with scar-tissue evidence, provenance, maturity, reversibility, verification receipts and implementation links inside the Atlas Software Hub.",
       },
-      { property: "og:title", content: "The Jarrod Cobb TypeScript Library — Atlas Software Hub" },
+      { property: "og:title", content: TITLE },
       {
         property: "og:description",
         content: "Evidence is not doctrine. A pattern earns standing through provenance, verification and a reversibility path.",
@@ -69,9 +76,10 @@ function LibraryPage() {
 
   return (
     <div className="space-y-5 pb-6">
-      <SectionHeader eyebrow="Library" title={LIBRARY_IDENTITY.canonicalName} />
+      <SectionHeader eyebrow="Library" title={LIBRARY_PRESENTATION.displayTitle} />
 
       <HtcCard variant="glass" className="p-4 space-y-2">
+        <p className="text-[12px] font-semibold">{LIBRARY_PRESENTATION.creditLine}</p>
         <p className="text-[12px] leading-snug text-muted-foreground">{LIBRARY_IDENTITY.proposition}</p>
         <p className="text-[11px] font-mono text-muted-foreground">
           JarrodCobbTypeScriptLibrary/{LIBRARY_IDENTITY.version} · {counts.patterns} patterns ·{" "}
@@ -113,16 +121,19 @@ function LibraryPage() {
       {section === "Overview" && (
         <div className="space-y-3">
           <HtcCard variant="quiet" className="p-3.5 space-y-2.5">
-            <KV label="Canonical name">
-              <p className="text-[12.5px]">{LIBRARY_IDENTITY.canonicalName}</p>
+            <KV label="Canonical display title">
+              <p className="text-[12.5px]">{LIBRARY_PRESENTATION.displayTitle}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {LIBRARY_PRESENTATION.creditLine} · sourced from {LIBRARY_PRESENTATION.source.manifestPath}
+              </p>
             </KV>
             <KV label="Truth owner">
               <p className="text-[12px] text-muted-foreground leading-snug">{LIBRARY_IDENTITY.truthOwner}</p>
             </KV>
-            <KV label="Unsettled research vocabulary (aliases, not the name)">
+            <KV label="Lineage aliases (preserved, never rendered as the title)">
               <div className="flex flex-wrap gap-1">
-                {LIBRARY_IDENTITY.aliases.map((a) => (
-                  <Chip key={a.term} title={a.standing}>
+                {lineageAliasNames().map((a) => (
+                  <Chip key={a.term} title={`${a.standing} — ${a.note}`}>
                     {a.term}
                   </Chip>
                 ))}
