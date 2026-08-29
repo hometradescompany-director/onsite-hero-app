@@ -23,6 +23,7 @@ import {
   type FederationViolation,
   type ProductFederationDeclaration,
 } from "@/contracts/product-federation/v0";
+import { LIBRARY_MANIFEST_IDENTITY } from "./library-manifest";
 import { k, u } from "./types";
 
 const NO_AUTHORITY = {
