@@ -153,6 +153,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
     head,
     lastSuccessfulBackupAt,
     blockers: [],
+    apiAttempts,
   });
 }
 
@@ -162,6 +163,8 @@ export interface VerificationOutcome {
   statement: string;
   /** True when a verified observation was recorded to the Atlas event spine. */
   recorded: boolean;
+  /** True when the observational record was appended, whatever the outcome. */
+  observationRecorded: boolean;
   /** Always false: this pass has no repository-creation authority. */
   readonly repositoryCreated: false;
 }
@@ -175,6 +178,15 @@ export async function verifyRedundancy(
   options: { db?: any; actorUserId?: string | null } = {},
 ): Promise<VerificationOutcome> {
   const report = await observeMirror({ db: options.db });
+
+  // Every attempt is observed — blocked and diverged outcomes are as auditable
+  // as successful ones. The payload builder refuses credential material.
+  const observationRecorded = await emit(
+    options.db,
+    MIRROR_OBSERVED_EVENT,
+    options.actorUserId,
+    buildObservationPayload(report) as unknown as Record<string, unknown>,
+  );
 
   let recorded = false;
   let finalReport = report;
