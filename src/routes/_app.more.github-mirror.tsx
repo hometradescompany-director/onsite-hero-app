@@ -121,21 +121,57 @@ function GithubMirrorPage() {
                 )}
               </Row>
               <Row label="Branch">{report.target?.branch ?? <Absent label="not configured" />}</Row>
+              <Row label="Repository visible">
+                {report.target ? (report.repositoryExists ? "yes" : "no") : <Absent label="not observed" />}
+              </Row>
+              <Row label="Repository private">
+                {report.repositoryPrivate === null ? (
+                  <Absent label="not observed" />
+                ) : report.repositoryPrivate ? (
+                  "yes"
+                ) : (
+                  "no — a public mirror is refused"
+                )}
+              </Row>
               <Row label="Custody source commit (immutable)">{report.custody.commit}</Row>
               <Row label="Custody tree (immutable)">{report.custody.tree}</Row>
               <Row label="Custody tracked files">{report.custody.fileCount}</Row>
-              <Row label="Known custody copy">
-                {report.custody.custodyCopy.owner}/{report.custody.custodyCopy.repo} @{" "}
-                {report.custody.custodyCopy.rootCommit}
-              </Row>
               <Row label="Mirror head commit">{report.head?.commitSha ?? <Absent />}</Row>
               <Row label="Mirror head tree">{report.head?.treeSha ?? <Absent />}</Row>
+              <Row label="Exact tree match">
+                {report.treeMatch === null ? (
+                  <Absent label="not comparable" />
+                ) : report.treeMatch ? (
+                  "match"
+                ) : (
+                  "mismatch"
+                )}
+              </Row>
               <Row label="Mirror head committed at">{report.head?.committedAt ?? <Absent />}</Row>
               <Row label="Source commit recorded in mirror">
                 {report.head?.recordedSourceCommit ?? <Absent label="not recorded" />}
               </Row>
+              <Row label="Read-only calls attempted">
+                {report.apiAttempts?.length ? (
+                  report.apiAttempts
+                    .map((a: any) => `${a.method} ${a.category} → ${a.status ?? "no response"}`)
+                    .join(" · ")
+                ) : (
+                  <Absent label="none — blocked before any request" />
+                )}
+              </Row>
               <Row label="Observed at">{report.observedAt}</Row>
             </dl>
+
+            <div className="mt-4 rounded-md border border-border/60 bg-muted/30 p-3">
+              <p className="text-sm font-medium">Historical custody artefact</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {report.custody.custodyCopy.owner}/{report.custody.custodyCopy.repo} @{" "}
+                <span className="font-mono text-xs">{report.custody.custodyCopy.rootCommit}</span> — the
+                2026-08-29 preservation copy, recorded as provenance only. It is not the canonical
+                operational target, and canonical ownership remains unresolved.
+              </p>
+            </div>
           </>
         ) : null}
       </HtcCard>
