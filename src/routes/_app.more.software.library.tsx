@@ -76,9 +76,10 @@ function LibraryPage() {
 
   return (
     <div className="space-y-5 pb-6">
-      <SectionHeader eyebrow="Library" title={LIBRARY_IDENTITY.canonicalName} />
+      <SectionHeader eyebrow="Library" title={LIBRARY_PRESENTATION.displayTitle} />
 
       <HtcCard variant="glass" className="p-4 space-y-2">
+        <p className="text-[12px] font-semibold">{LIBRARY_PRESENTATION.creditLine}</p>
         <p className="text-[12px] leading-snug text-muted-foreground">{LIBRARY_IDENTITY.proposition}</p>
         <p className="text-[11px] font-mono text-muted-foreground">
           JarrodCobbTypeScriptLibrary/{LIBRARY_IDENTITY.version} · {counts.patterns} patterns ·{" "}
