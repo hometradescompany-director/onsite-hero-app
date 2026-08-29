@@ -572,7 +572,9 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "jarrod-cobb-typescript-library",
-    displayName: "The Jarrod Cobb TypeScript Library",
+    // Manifest-derived canonical display title; predecessor name is retained
+    // as a lineage alias in src/modules/software/library-presentation.ts.
+    displayName: LIBRARY_MANIFEST_IDENTITY.canonicalDisplayTitle,
     lovableProjectId: u("never-existed", "No standalone Lovable project exists; the library is nested in Software Hub."),
     classification: "research_programme",
     embodimentState: "nested_only",
