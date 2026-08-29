@@ -221,3 +221,10 @@ Append-only. Nothing above is rewritten.
 - **Preserved unchanged:** software id `jarrod-cobb-typescript-library`, contract `JarrodCobbTypeScriptLibrary/v0`, evidence projection filename `THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx`, all Scar Tissue ids and provenance links including `scar.silent-overwrite` → `docs/integration/companions-to-holons-reconciliation-2026-08-29.md`.
 - **Files changed:** `src/modules/software/library-manifest.ts`, `src/modules/software/library-presentation.ts`, `src/modules/software/federation.ts` (`displayName` derived from the parsed title), `src/routes/_app.more.software.library.tsx` (heading, credit, meta/OG title via `libraryPageTitle()`, no title literals in source or comments), `src/modules/software/__tests__/library-presentation.test.ts`.
 - **Test evidence:** `src/modules/software` 13 files / 169 tests passing, including 23 presentation tests covering parser exactness, fail-closed fixtures, succession semantics, standing separation, federation displayName, corpus filename, evidenceRef resolution and Scar Tissue provenance.
+
+### Correctness pass — 2026-08-29 (final)
+
+- `extractOne` now fails on `matches.length !== 1`; identical duplicate bullets are ambiguous too (regression test duplicates the exact `Credit line` bullet).
+- Lineage selector returns `predecessor_programme_name` only; `unsettledResearchVocabulary()` supplies Holonaki Library / Holonaki / Cobi Systems under their own Overview KV.
+- `scar.silent-overwrite` regression asserts provenance `source` includes exactly `docs/integration/companions-to-holons-reconciliation-2026-08-29.md`.
+- Verified: 19 files / 242 tests passing; unfiltered `tsgo --noEmit -p tsconfig.json` exit 0; `/more/software/library` HTTP 200.
