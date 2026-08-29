@@ -1,6 +1,6 @@
 // Immutable custody snapshot — hand-recorded historical fact.
 //
-// This is NOT generated, NOT derived from `git rev-parse HEAD`, and must never
+// This is NOT generated, NOT derived from the current git HEAD, and must never
 // be advanced by a build step, workflow, or later Atlas development. It records
 // one preservation event: the exact source state that was exported to an
 // external redundancy copy on 2026-08-29.
