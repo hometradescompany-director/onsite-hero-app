@@ -4,7 +4,7 @@
 // GitHub is redundancy, never a truth store: this module only compares what
 // GitHub reports against the pinned manifest and names blockers explicitly.
 // Absence of authority is typed, never inferred as "no backup exists".
-import pinned from "./pinned.json";
+import { PINNED } from "./pinned";
 
 export interface PinnedSnapshot {
   commit: string;
