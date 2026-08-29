@@ -1,14 +1,11 @@
-// GitHub mirror — server-only gateway access.
+// GitHub redundancy — server-only gateway access.
 //
-// Read paths are strictly observational. The only write this module can make
-// is creating the configured private repository when it is missing; it never
-// deletes, renames, merges into, or force-updates an existing repository, and
-// it never makes a repository public.
-//
-// Note on scope: the Atlas runtime has no access to the project source tree,
-// so content upload of the pinned tree is performed by the mirror workflow
-// (scripts/github-mirror-push.mjs). This module verifies the result.
+// Strictly observational. This module issues GET requests only: it never
+// creates, deletes, renames, merges into, force-updates, or publishes a
+// repository. Repository creation is a separate authority that does not exist
+// in this corrective pass; a 404 is reported as a typed blocker.
 import {
+  CUSTODY_SNAPSHOT,
   blocker,
   evaluateRedundancy,
   extractRecordedSourceCommit,
@@ -21,9 +18,8 @@ import {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/github";
 
-/** Event name used for the durable last-successful-backup record. */
+/** Event name used for the durable last-successful-verification record. */
 export const MIRROR_VERIFIED_EVENT = "github.mirror.verified";
-export const MIRROR_REPO_CREATED_EVENT = "github.mirror.repository_created";
 
 function authHeaders(connectionKey: string): Record<string, string> {
   return {
@@ -44,15 +40,12 @@ export function readCredentials(): { credentials: Credentials | null; blocker: B
   return { credentials: { connectionKey }, blocker: null };
 }
 
-async function gatewayFetch(
+/** GET-only gateway read. No other method is reachable from this module. */
+async function gatewayGet(
   path: string,
   connectionKey: string,
-  init?: RequestInit,
 ): Promise<{ status: number; ok: boolean; body: any; text: string }> {
-  const res = await fetch(`${GATEWAY_URL}/${path}`, {
-    ...init,
-    headers: { ...authHeaders(connectionKey), ...(init?.headers ?? {}) },
-  });
+  const res = await fetch(`${GATEWAY_URL}/${path}`, { method: "GET", headers: authHeaders(connectionKey) });
   const text = await res.text();
   let body: any = null;
   try {
@@ -79,43 +72,47 @@ async function readLastSuccessfulBackupAt(db: any): Promise<string | null> {
 
 export interface ObserveOptions {
   db?: any;
-  target?: MirrorTarget;
+  target?: MirrorTarget | null;
 }
 
 /** Read-only redundancy observation. Creates nothing, changes nothing. */
 export async function observeMirror(options: ObserveOptions = {}): Promise<RedundancyReport> {
   const observedAt = new Date().toISOString();
-  const target = options.target ?? resolveTarget(process.env as Record<string, string | undefined>);
+  const target =
+    options.target !== undefined
+      ? options.target
+      : resolveTarget(process.env as Record<string, string | undefined>);
   const lastSuccessfulBackupAt = options.db ? await readLastSuccessfulBackupAt(options.db) : null;
 
+  const unknown = (blockers: Blocker[], extra?: Partial<Parameters<typeof evaluateRedundancy>[0]>) =>
+    evaluateRedundancy({
+      observedAt,
+      target,
+      repositoryExists: false,
+      repositoryPrivate: null,
+      head: null,
+      lastSuccessfulBackupAt,
+      blockers,
+      ...extra,
+    });
+
+  if (!target) return unknown([blocker("target-unconfigured")]);
+
   const { credentials, blocker: credBlocker } = readCredentials();
-  if (!credentials) {
-    return evaluateRedundancy({
-      observedAt,
-      target,
-      repositoryExists: false,
-      repositoryPrivate: null,
-      head: null,
-      lastSuccessfulBackupAt,
-      blockers: [credBlocker as Blocker],
-    });
-  }
+  if (!credentials) return unknown([credBlocker as Blocker]);
 
-  const repo = await gatewayFetch(`repos/${target.owner}/${target.repo}`, credentials.connectionKey);
+  const repo = await gatewayGet(`repos/${target.owner}/${target.repo}`, credentials.connectionKey);
   if (!repo.ok) {
-    const code = repo.status === 404 ? "repository-missing" : repo.status === 401 || repo.status === 403 ? "unauthorised" : "provider-error";
-    return evaluateRedundancy({
-      observedAt,
-      target,
-      repositoryExists: false,
-      repositoryPrivate: null,
-      head: null,
-      lastSuccessfulBackupAt,
-      blockers: [blocker(code)],
-    });
+    const code =
+      repo.status === 404
+        ? "repository-missing"
+        : repo.status === 401 || repo.status === 403
+          ? "unauthorised"
+          : "provider-error";
+    return unknown([blocker(code)]);
   }
 
-  const branch = await gatewayFetch(
+  const branch = await gatewayGet(
     `repos/${target.owner}/${target.repo}/branches/${encodeURIComponent(target.branch)}`,
     credentials.connectionKey,
   );
@@ -150,78 +147,48 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
   });
 }
 
-export interface SyncOutcome {
+export interface VerificationOutcome {
   report: RedundancyReport;
-  /** True when this run created the private repository. */
-  repositoryCreated: boolean;
   /** Plain-language outcome of the run. */
   statement: string;
-  /** True when a verified backup was recorded to the Atlas event spine. */
+  /** True when a verified observation was recorded to the Atlas event spine. */
   recorded: boolean;
+  /** Always false: this pass has no repository-creation authority. */
+  readonly repositoryCreated: false;
 }
 
 /**
- * One-click sync: create the private repository when missing, then verify the
- * mirror against the pinned commit and record the result. Never mutates the
- * Atlas project tree and never publishes.
+ * Verification pass: read GitHub, compare against the immutable custody
+ * snapshot, and record an observational result in Atlas. It performs no GitHub
+ * mutation of any kind and never creates a repository.
  */
-export async function runMirrorSync(options: { db?: any; actorUserId?: string | null } = {}): Promise<SyncOutcome> {
-  const target = resolveTarget(process.env as Record<string, string | undefined>);
-  let repositoryCreated = false;
-
-  let report = await observeMirror({ db: options.db, target });
-
-  if (report.blockers.some((b) => b.code === "repository-missing")) {
-    const { credentials } = readCredentials();
-    if (credentials) {
-      const created = await gatewayFetch("user/repos", credentials.connectionKey, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: target.repo,
-          private: true,
-          auto_init: false,
-          description: `Atlas redundancy mirror — pinned source commit ${report.pinned.commit}`,
-        }),
-      });
-      if (created.ok) {
-        repositoryCreated = true;
-        await emit(options.db, MIRROR_REPO_CREATED_EVENT, options.actorUserId, {
-          owner: target.owner,
-          repo: target.repo,
-          private: true,
-        });
-        report = await observeMirror({ db: options.db, target });
-      } else {
-        report = {
-          ...report,
-          statement: `Repository creation was refused by GitHub (${created.status}): ${created.text.slice(0, 300)}`,
-        };
-      }
-    }
-  }
+export async function verifyRedundancy(
+  options: { db?: any; actorUserId?: string | null } = {},
+): Promise<VerificationOutcome> {
+  const report = await observeMirror({ db: options.db });
 
   let recorded = false;
-  if (report.state === "verified") {
+  let finalReport = report;
+  if (report.state === "verified" && report.target) {
     recorded = await emit(options.db, MIRROR_VERIFIED_EVENT, options.actorUserId, {
-      owner: target.owner,
-      repo: target.repo,
-      branch: target.branch,
-      pinned_commit: report.pinned.commit,
-      pinned_tree: report.pinned.tree,
+      owner: report.target.owner,
+      repo: report.target.repo,
+      branch: report.target.branch,
+      custody_commit: CUSTODY_SNAPSHOT.commit,
+      custody_tree: CUSTODY_SNAPSHOT.tree,
       mirror_commit: report.head?.commitSha ?? null,
     });
-    report = { ...report, lastSuccessfulBackupAt: report.observedAt };
+    finalReport = { ...report, lastSuccessfulBackupAt: report.observedAt };
   }
 
   return {
-    report,
-    repositoryCreated,
+    report: finalReport,
     recorded,
+    repositoryCreated: false,
     statement:
-      report.state === "verified"
-        ? "Mirror verified against the pinned commit; no repository content was rewritten."
-        : report.statement,
+      finalReport.state === "verified"
+        ? "Redundancy verified against the immutable custody commit. No GitHub state was created or modified."
+        : finalReport.statement,
   };
 }
 

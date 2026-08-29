@@ -1,9 +1,10 @@
-// Scheduled GitHub redundancy pass.
+// Scheduled GitHub redundancy verification.
 //
 // Authenticated with the existing server-only CRON_SECRET convention; there is
-// no unauthenticated trigger. The pass creates the configured private mirror
-// repository when missing, verifies it against the pinned commit, and records
-// the result on the Atlas event spine. It never edits project files.
+// no unauthenticated trigger. The pass is read-only against GitHub: it observes
+// the configured mirror, compares it with the immutable custody snapshot, and
+// records the result on the Atlas event spine. It never creates a repository
+// and never edits project files.
 import { createFileRoute } from "@tanstack/react-router";
 
 function safeEqual(a: string, b: string): boolean {
@@ -31,21 +32,22 @@ export const Route = createFileRoute("/api/public/hooks/github-mirror")({
 
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { runMirrorSync } = await import("@/modules/software/github-mirror/mirror.server");
-          const outcome = await runMirrorSync({ db: supabaseAdmin as any, actorUserId: null });
+          const { verifyRedundancy } = await import("@/modules/software/github-mirror/mirror.server");
+          const outcome = await verifyRedundancy({ db: supabaseAdmin as any, actorUserId: null });
           return Response.json({
             ok: true,
+            readOnly: true,
             state: outcome.report.state,
             statement: outcome.statement,
             repositoryCreated: outcome.repositoryCreated,
             recorded: outcome.recorded,
             target: outcome.report.target,
-            pinned: outcome.report.pinned,
+            custody: outcome.report.custody,
             blockers: outcome.report.blockers,
           });
         } catch (err) {
-          console.error("[github-mirror] scheduled pass failed", err);
-          return new Response(JSON.stringify({ error: "mirror pass failed" }), {
+          console.error("[github-mirror] scheduled verification failed", err);
+          return new Response(JSON.stringify({ error: "verification pass failed" }), {
             status: 500,
             headers: { "Content-Type": "application/json" },
           });
