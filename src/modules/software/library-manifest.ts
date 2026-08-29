@@ -39,13 +39,17 @@ export function bindingIdentitySection(raw: string): string {
 }
 
 function extractOne(section: string, pattern: RegExp, field: string): string {
-  const matches = [...section.matchAll(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`))];
+  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  const matches = [...section.matchAll(new RegExp(pattern.source, flags))];
   if (matches.length === 0) throw new LibraryManifestError(`missing binding field: ${field}`);
-  const values = [...new Set(matches.map((m) => (m[1] ?? "").replace(/\s+/g, " ").trim()))];
-  if (values.length > 1) {
-    throw new LibraryManifestError(`ambiguous binding field ${field}: ${values.join(" | ")}`);
+  // Ambiguity is "more than one declaration", even when the values are identical:
+  // a duplicated bullet means the manifest no longer states one binding fact.
+  if (matches.length !== 1) {
+    throw new LibraryManifestError(
+      `ambiguous binding field ${field}: ${matches.length} declarations found`,
+    );
   }
-  const value = values[0]!;
+  const value = (matches[0]![1] ?? "").replace(/\s+/g, " ").trim();
   if (!value) throw new LibraryManifestError(`empty binding field: ${field}`);
   return value;
 }
