@@ -6,10 +6,14 @@
 // in this corrective pass; a 404 is reported as a typed blocker.
 import {
   CUSTODY_SNAPSHOT,
+  MIRROR_OBSERVED_EVENT,
+  apiAttempt,
   blocker,
+  buildObservationPayload,
   evaluateRedundancy,
   extractRecordedSourceCommit,
   resolveTarget,
+  type ApiAttempt,
   type Blocker,
   type MirrorTarget,
   type RedundancyReport,
@@ -83,6 +87,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       ? options.target
       : resolveTarget(process.env as Record<string, string | undefined>);
   const lastSuccessfulBackupAt = options.db ? await readLastSuccessfulBackupAt(options.db) : null;
+  const apiAttempts: ApiAttempt[] = [];
 
   const unknown = (blockers: Blocker[], extra?: Partial<Parameters<typeof evaluateRedundancy>[0]>) =>
     evaluateRedundancy({
@@ -93,6 +98,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       head: null,
       lastSuccessfulBackupAt,
       blockers,
+      apiAttempts,
       ...extra,
     });
 
@@ -102,6 +108,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
   if (!credentials) return unknown([credBlocker as Blocker]);
 
   const repo = await gatewayGet(`repos/${target.owner}/${target.repo}`, credentials.connectionKey);
+  apiAttempts.push(apiAttempt("repository", repo.status, repo.ok));
   if (!repo.ok) {
     const code =
       repo.status === 404
@@ -116,6 +123,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
     `repos/${target.owner}/${target.repo}/branches/${encodeURIComponent(target.branch)}`,
     credentials.connectionKey,
   );
+  apiAttempts.push(apiAttempt("branch", branch.status, branch.ok));
   if (!branch.ok) {
     return evaluateRedundancy({
       observedAt,
@@ -125,6 +133,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
       head: null,
       lastSuccessfulBackupAt,
       blockers: [blocker(branch.status === 404 ? "branch-missing" : "provider-error")],
+      apiAttempts,
     });
   }
 
@@ -144,6 +153,7 @@ export async function observeMirror(options: ObserveOptions = {}): Promise<Redun
     head,
     lastSuccessfulBackupAt,
     blockers: [],
+    apiAttempts,
   });
 }
 
@@ -153,6 +163,8 @@ export interface VerificationOutcome {
   statement: string;
   /** True when a verified observation was recorded to the Atlas event spine. */
   recorded: boolean;
+  /** True when the observational record was appended, whatever the outcome. */
+  observationRecorded: boolean;
   /** Always false: this pass has no repository-creation authority. */
   readonly repositoryCreated: false;
 }
@@ -166,6 +178,15 @@ export async function verifyRedundancy(
   options: { db?: any; actorUserId?: string | null } = {},
 ): Promise<VerificationOutcome> {
   const report = await observeMirror({ db: options.db });
+
+  // Every attempt is observed — blocked and diverged outcomes are as auditable
+  // as successful ones. The payload builder refuses credential material.
+  const observationRecorded = await emit(
+    options.db,
+    MIRROR_OBSERVED_EVENT,
+    options.actorUserId,
+    buildObservationPayload(report) as unknown as Record<string, unknown>,
+  );
 
   let recorded = false;
   let finalReport = report;
@@ -184,6 +205,7 @@ export async function verifyRedundancy(
   return {
     report: finalReport,
     recorded,
+    observationRecorded,
     repositoryCreated: false,
     statement:
       finalReport.state === "verified"
