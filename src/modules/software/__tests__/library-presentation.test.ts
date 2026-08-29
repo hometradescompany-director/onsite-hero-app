@@ -9,7 +9,7 @@ import {
   lineageAliasNames,
   parseLibraryPresentationManifest,
   predecessorAlias,
-  researchVocabularyNames,
+  unsettledResearchVocabulary,
   validateLibraryPresentation,
   type ProgrammeName,
 } from "@/modules/software/library-presentation";
@@ -192,10 +192,10 @@ describe("standings stay separate", () => {
   });
 
   it("keeps unsettled research vocabulary out of lineage", () => {
-    const vocab = researchVocabularyNames().map((n) => n.term);
+    const vocab = unsettledResearchVocabulary().map((n) => n.term);
     expect(vocab).toEqual(expect.arrayContaining(["Holonaki Library", "Holonaki", "Cobi Systems"]));
     expect(vocab).not.toContain("The Jarrod Cobb TypeScript Library");
-    expect(researchVocabularyNames().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
+    expect(unsettledResearchVocabulary().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
   });
 });
 

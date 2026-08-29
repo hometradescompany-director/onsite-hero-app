@@ -27,7 +27,7 @@ import {
   LIBRARY_PRESENTATION,
   libraryPageTitle,
   lineageAliasNames,
-  researchVocabularyNames,
+  unsettledResearchVocabulary,
 } from "@/modules/software/library-presentation";
 import { cn } from "@/lib/utils";
 
@@ -148,7 +148,7 @@ function LibraryPage() {
             </KV>
             <KV label="Unsettled research vocabulary (not lineage, not a title)">
               <div className="flex flex-wrap gap-1">
-                {researchVocabularyNames().map((a) => (
+                {unsettledResearchVocabulary().map((a) => (
                   <Chip key={a.term} title={`${a.standing} — ${a.note}`}>
                     {a.term}
                   </Chip>
