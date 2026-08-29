@@ -160,3 +160,77 @@ describe("provenance links survive the display rename", () => {
     expect(LIBRARY_PATTERNS.some((p) => p.evidenceRefs.includes("scar.silent-overwrite"))).toBe(true);
   });
 });
+
+describe("succession relation", () => {
+  it("maps predecessor to parsed successor with preservation semantics", () => {
+    expect(LIBRARY_NAME_SUCCESSION).toMatchObject({
+      programmeId: "jarrod-cobb-typescript-library",
+      predecessor: "The Jarrod Cobb TypeScript Library",
+      successor: "A Dictionary for the Holanaki of Computer Science",
+      relation: "naming_presentation_successor",
+      preservesProgrammeIdentity: true,
+      erasesHistoricalIdentity: false,
+    });
+    expect(LIBRARY_NAME_SUCCESSION.successor).toBe(LIBRARY_PRESENTATION.displayTitle);
+  });
+
+  it("ties the parsed predecessor to the retained internal programme name", () => {
+    expect(LIBRARY_NAME_SUCCESSION.predecessor).toBe(LIBRARY_IDENTITY.canonicalName);
+  });
+});
+
+describe("standings stay separate", () => {
+  it("returns only the predecessor as a lineage alias", () => {
+    expect(lineageAliasNames().map((n) => n.term)).toEqual([
+      "The Jarrod Cobb TypeScript Library",
+    ]);
+    expect(lineageAliasNames().every((n) => n.standing === "predecessor_programme_name")).toBe(true);
+  });
+
+  it("keeps unsettled research vocabulary out of lineage", () => {
+    const vocab = researchVocabularyNames().map((n) => n.term);
+    expect(vocab).toEqual(expect.arrayContaining(["Holonaki Library", "Holonaki", "Cobi Systems"]));
+    expect(vocab).not.toContain("The Jarrod Cobb TypeScript Library");
+    expect(researchVocabularyNames().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
+  });
+});
+
+describe("page title helper", () => {
+  it("carries the successor and never the predecessor", () => {
+    const t = libraryPageTitle();
+    expect(t).toContain("A Dictionary for the Holanaki of Computer Science");
+    expect(t).not.toContain("The Jarrod Cobb TypeScript Library");
+  });
+});
+
+describe("scar tissue provenance survives the rename", () => {
+  it("keeps nonempty provenance on every evidence entry", () => {
+    expect(SCAR_TISSUE.length).toBeGreaterThan(0);
+    for (const e of SCAR_TISSUE) {
+      expect(e.provenance.length).toBeGreaterThan(0);
+      for (const p of e.provenance) expect(String(p.ref ?? p).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps scar.silent-overwrite linked to its canonical source doc", () => {
+    const scar = SCAR_TISSUE.find((e) => e.id === "scar.silent-overwrite");
+    expect(scar).toBeDefined();
+    expect(JSON.stringify(scar!.provenance)).toContain(
+      "docs/integration/companions-to-holons-reconciliation-2026-08-29.md",
+    );
+  });
+});
+
+describe("pure parser fixtures", () => {
+  it("is exported from the presentation module and fails closed on duplicates", () => {
+    const raw = readLibraryManifestRaw();
+    expect(parseLibraryPresentationManifest(raw).canonicalDisplayTitle).toBe(
+      "A Dictionary for the Holanaki of Computer Science",
+    );
+    const dup = raw.replace(
+      /Credit line:\s*\*\*[^*]+\*\*/,
+      (m) => `${m}\n- Credit line: **Compiled by Someone Else**`,
+    );
+    expect(() => parseLibraryPresentationManifest(dup)).toThrow(/ambiguous|credit/i);
+  });
+});
