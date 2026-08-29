@@ -49,6 +49,7 @@ import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more
 import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
 import { Route as AppMoreGatewayRouteImport } from './routes/_app.more.gateway'
+import { Route as AppMoreGithubMirrorRouteImport } from './routes/_app.more.github-mirror'
 import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
 import { Route as AppMoreHomeflowIntegrationRouteImport } from './routes/_app.more.homeflow-integration'
 import { Route as AppMoreHomeflowIntegrationRegistryRouteImport } from './routes/_app.more.homeflow-integration-registry'
@@ -363,6 +364,11 @@ const AppMoreFinanceRoute = AppMoreFinanceRouteImport.update({
 const AppMoreGatewayRoute = AppMoreGatewayRouteImport.update({
   id: '/more/gateway',
   path: '/more/gateway',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreGithubMirrorRoute = AppMoreGithubMirrorRouteImport.update({
+  id: '/more/github-mirror',
+  path: '/more/github-mirror',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreHallRoute = AppMoreHallRouteImport.update({
@@ -995,6 +1001,7 @@ export interface FileRoutesByFullPath {
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
+  '/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1146,6 +1153,7 @@ export interface FileRoutesByTo {
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
   '/more/gateway': typeof AppMoreGatewayRoute
+  '/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/more/hall': typeof AppMoreHallRoute
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1299,6 +1307,7 @@ export interface FileRoutesById {
   '/_app/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
   '/_app/more/gateway': typeof AppMoreGatewayRoute
+  '/_app/more/github-mirror': typeof AppMoreGithubMirrorRoute
   '/_app/more/hall': typeof AppMoreHallRoute
   '/_app/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/_app/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -1454,6 +1463,7 @@ export interface FileRouteTypes {
     | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
+    | '/more/github-mirror'
     | '/more/hall'
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
@@ -1605,6 +1615,7 @@ export interface FileRouteTypes {
     | '/more/eyes-hud'
     | '/more/finance'
     | '/more/gateway'
+    | '/more/github-mirror'
     | '/more/hall'
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
@@ -1757,6 +1768,7 @@ export interface FileRouteTypes {
     | '/_app/more/eyes-hud'
     | '/_app/more/finance'
     | '/_app/more/gateway'
+    | '/_app/more/github-mirror'
     | '/_app/more/hall'
     | '/_app/more/homeflow-integration'
     | '/_app/more/homeflow-integration-registry'
@@ -2195,6 +2207,13 @@ declare module '@tanstack/react-router' {
       path: '/more/gateway'
       fullPath: '/more/gateway'
       preLoaderRoute: typeof AppMoreGatewayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/github-mirror': {
+      id: '/_app/more/github-mirror'
+      path: '/more/github-mirror'
+      fullPath: '/more/github-mirror'
+      preLoaderRoute: typeof AppMoreGithubMirrorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/hall': {
@@ -3091,6 +3110,7 @@ interface AppRouteChildren {
   AppMoreEyesHudRoute: typeof AppMoreEyesHudRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
   AppMoreGatewayRoute: typeof AppMoreGatewayRoute
+  AppMoreGithubMirrorRoute: typeof AppMoreGithubMirrorRoute
   AppMoreHallRoute: typeof AppMoreHallRoute
   AppMoreHomeflowIntegrationRoute: typeof AppMoreHomeflowIntegrationRoute
   AppMoreHomeflowIntegrationRegistryRoute: typeof AppMoreHomeflowIntegrationRegistryRoute
@@ -3165,6 +3185,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreEyesHudRoute: AppMoreEyesHudRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
   AppMoreGatewayRoute: AppMoreGatewayRoute,
+  AppMoreGithubMirrorRoute: AppMoreGithubMirrorRoute,
   AppMoreHallRoute: AppMoreHallRoute,
   AppMoreHomeflowIntegrationRoute: AppMoreHomeflowIntegrationRoute,
   AppMoreHomeflowIntegrationRegistryRoute:
