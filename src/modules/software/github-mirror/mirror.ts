@@ -97,8 +97,34 @@ export interface RedundancyReport {
   /** Last successful verification, from the Atlas event spine (not GitHub). */
   lastSuccessfulBackupAt: string | null;
   blockers: Blocker[];
+  /** Read-only GitHub operations attempted during this observation. */
+  apiAttempts: ApiAttempt[];
+  /**
+   * True/false only when a remote tree was actually observed; null when the
+   * comparison could not be made at all (typed absence, not a mismatch).
+   */
+  treeMatch: boolean | null;
   /** This subsystem never creates or updates GitHub state. */
   readonly readOnly: true;
+}
+
+/**
+ * Provenance of one read-only GitHub call. Deliberately metadata only: a
+ * method, a logical category and a status. No URL query, no headers, no body.
+ */
+export interface ApiAttempt {
+  method: "GET";
+  category: "repository" | "branch";
+  status: number | null;
+  ok: boolean;
+}
+
+export function apiAttempt(
+  category: ApiAttempt["category"],
+  status: number | null,
+  ok: boolean,
+): ApiAttempt {
+  return { method: "GET", category, status, ok };
 }
 
 const SOURCE_COMMIT_RE = /source commit ([0-9a-f]{7,40})/i;
