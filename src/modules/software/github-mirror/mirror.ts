@@ -13,7 +13,7 @@ export interface PinnedSnapshot {
   generatedAt: string;
 }
 
-export const PINNED_SNAPSHOT: PinnedSnapshot = pinned as PinnedSnapshot;
+export const PINNED_SNAPSHOT: PinnedSnapshot = PINNED as PinnedSnapshot;
 
 export interface MirrorTarget {
   owner: string;
