@@ -1,5 +1,6 @@
-// Software Hub — A Dictionary for the Holanaki of Computer Science (v0).
-// Titles/credit come from the manifest-driven presentation layer, never inline.
+// Software Hub — library domain (v0).
+// Every display title and credit string comes from the manifest-driven
+// presentation layer. Never inline a programme title or credit here.
 //
 // Inspectable, read-only. Nothing here promotes, publishes or mutates standing.
 // Evidence and promoted patterns are rendered as separate things on purpose.
@@ -22,12 +23,15 @@ import {
   type LibraryMaturity,
 } from "@/modules/software/library";
 import {
+  LIBRARY_NAME_SUCCESSION,
   LIBRARY_PRESENTATION,
+  libraryPageTitle,
   lineageAliasNames,
+  researchVocabularyNames,
 } from "@/modules/software/library-presentation";
 import { cn } from "@/lib/utils";
 
-const TITLE = `${LIBRARY_PRESENTATION.displayTitle} — Atlas Software Hub`;
+const TITLE = libraryPageTitle();
 
 export const Route = createFileRoute("/_app/more/software/library")({
   head: () => ({
@@ -130,9 +134,21 @@ function LibraryPage() {
             <KV label="Truth owner">
               <p className="text-[12px] text-muted-foreground leading-snug">{LIBRARY_IDENTITY.truthOwner}</p>
             </KV>
-            <KV label="Lineage aliases (preserved, never rendered as the title)">
+            <KV label="Lineage alias (predecessor programme name, preserved)">
               <div className="flex flex-wrap gap-1">
                 {lineageAliasNames().map((a) => (
+                  <Chip key={a.term} title={`${a.standing} — ${a.note}`}>
+                    {a.term}
+                  </Chip>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                {LIBRARY_NAME_SUCCESSION.relation} · programme identity preserved, historical identity not erased.
+              </p>
+            </KV>
+            <KV label="Unsettled research vocabulary (not lineage, not a title)">
+              <div className="flex flex-wrap gap-1">
+                {researchVocabularyNames().map((a) => (
                   <Chip key={a.term} title={`${a.standing} — ${a.note}`}>
                     {a.term}
                   </Chip>

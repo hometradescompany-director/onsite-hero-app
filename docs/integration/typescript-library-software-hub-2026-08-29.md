@@ -210,3 +210,14 @@ of `scar.silent-overwrite` with its provenance — the evidence that motivates
 append/supersede over silent overwrite.
 
 Nothing was published or deployed.
+
+## Amendment — 2026-08-29 (later): manifest-driven successor rendering landed
+
+Append-only. Nothing above is rewritten.
+
+- **Machine source of naming:** `docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md`, section `## Binding programme identity`, imported as raw markdown and parsed at build/test time. Canonical display title, credit line, amendment date and predecessor name are extracted from that text; there are no fallback literals in production metadata or UI.
+- **Fail-closed parsing:** missing, empty, duplicated or ambiguous binding fields, a credit line not of the form `Compiled by …`, a missing successor-relation statement, or a successor equal to the predecessor all throw `LibraryManifestError`. A load-time drift guard also requires the parsed predecessor to equal `LIBRARY_IDENTITY.canonicalName`.
+- **Alias relation:** `LIBRARY_NAME_SUCCESSION` = `{ programmeId: jarrod-cobb-typescript-library, predecessor: The Jarrod Cobb TypeScript Library, successor: <parsed>, relation: naming_presentation_successor, preservesProgrammeIdentity: true, erasesHistoricalIdentity: false }`. `lineageAliasNames()` now returns the predecessor only; `Holonaki Library`, `Holonaki` and `Cobi Systems` are returned separately by `researchVocabularyNames()` as unsettled research vocabulary and rendered in their own block.
+- **Preserved unchanged:** software id `jarrod-cobb-typescript-library`, contract `JarrodCobbTypeScriptLibrary/v0`, evidence projection filename `THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx`, all Scar Tissue ids and provenance links including `scar.silent-overwrite` → `docs/integration/companions-to-holons-reconciliation-2026-08-29.md`.
+- **Files changed:** `src/modules/software/library-manifest.ts`, `src/modules/software/library-presentation.ts`, `src/modules/software/federation.ts` (`displayName` derived from the parsed title), `src/routes/_app.more.software.library.tsx` (heading, credit, meta/OG title via `libraryPageTitle()`, no title literals in source or comments), `src/modules/software/__tests__/library-presentation.test.ts`.
+- **Test evidence:** `src/modules/software` 13 files / 169 tests passing, including 23 presentation tests covering parser exactness, fail-closed fixtures, succession semantics, standing separation, federation displayName, corpus filename, evidenceRef resolution and Scar Tissue provenance.

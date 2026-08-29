@@ -13,7 +13,23 @@
 // evidence, corpus filename, id or provenance link is renamed to match it.
 
 import { LIBRARY_IDENTITY } from "./library";
-import { LIBRARY_MANIFEST_IDENTITY } from "./library-manifest";
+import {
+  LIBRARY_MANIFEST_IDENTITY,
+  LibraryManifestError,
+  parseLibraryManifest,
+  readLibraryManifestRaw,
+  type ManifestIdentity,
+} from "./library-manifest";
+
+/**
+ * Pure parser over the Phase-2 continuation manifest markdown. Exported so
+ * tests can mutate fixture strings without touching the real manifest.
+ */
+export function parseLibraryPresentationManifest(raw: string): ManifestIdentity {
+  return parseLibraryManifest(raw);
+}
+
+export { LibraryManifestError, readLibraryManifestRaw, type ManifestIdentity };
 
 export type NameStanding =
   | "canonical_display_title"
@@ -32,6 +48,42 @@ export interface ProgrammeName {
 }
 
 const M = LIBRARY_MANIFEST_IDENTITY;
+
+// Drift guard: the parsed predecessor must be the legacy internal programme
+// name still carried by the registry. If either side moves, this throws at
+// module load and every Software Hub test fails loudly.
+if (M.predecessorName !== LIBRARY_IDENTITY.canonicalName) {
+  throw new LibraryManifestError(
+    `parsed predecessor "${M.predecessorName}" does not match the registry programme name "${LIBRARY_IDENTITY.canonicalName}"`,
+  );
+}
+
+export type NameSuccessorRelation = "naming_presentation_successor";
+
+export interface ProgrammeNameSuccession {
+  programmeId: string;
+  predecessor: string;
+  successor: string;
+  relation: NameSuccessorRelation;
+  /** The programme is the same programme; only its presentation changed. */
+  preservesProgrammeIdentity: true;
+  erasesHistoricalIdentity: false;
+  source: { manifestPath: string; section: string; amendmentDate: string };
+}
+
+export const LIBRARY_NAME_SUCCESSION: ProgrammeNameSuccession = {
+  programmeId: LIBRARY_IDENTITY.libraryId,
+  predecessor: M.predecessorName,
+  successor: M.canonicalDisplayTitle,
+  relation: "naming_presentation_successor",
+  preservesProgrammeIdentity: true,
+  erasesHistoricalIdentity: false,
+  source: {
+    manifestPath: M.manifestPath,
+    section: "Binding programme identity",
+    amendmentDate: M.amendmentDate,
+  },
+};
 
 /**
  * Successor/alias mapping, derived from the manifest. Exactly one canonical
@@ -87,9 +139,22 @@ export function canonicalDisplayTitle(): string {
   return LIBRARY_PRESENTATION.displayTitle;
 }
 
-/** Names preserved for lineage/search but never rendered as the title. */
+/**
+ * Lineage aliases ONLY: prior programme names. Research vocabulary is a
+ * different standing and is never returned here.
+ */
 export function lineageAliasNames(): readonly ProgrammeName[] {
-  return LIBRARY_NAMES.filter((n) => n.standing !== "canonical_display_title");
+  return LIBRARY_NAMES.filter((n) => n.standing === "predecessor_programme_name");
+}
+
+/** Unsettled research vocabulary. Recorded, rendered separately, not lineage. */
+export function researchVocabularyNames(): readonly ProgrammeName[] {
+  return LIBRARY_NAMES.filter((n) => n.standing === "unsettled_research_vocabulary");
+}
+
+/** Manifest-derived page/meta title. The route must not build its own. */
+export function libraryPageTitle(suffix = "Atlas Software Hub"): string {
+  return `${M.canonicalDisplayTitle} — ${suffix}`;
 }
 
 export function predecessorAlias(): ProgrammeName {
