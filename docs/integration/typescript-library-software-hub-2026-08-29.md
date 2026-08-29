@@ -160,3 +160,53 @@ whether promotion events need durable state before adding any table.
 These exist only as deferred open questions (`q.founders-hub`, `q.founders-compass`,
 `q.founder-mode-hub`) in the library registry and in this document. No founder
 screens, permissions or routes were created.
+
+## Amendment — 2026-08-29: naming successor landed, manifest-driven rendering
+
+Additive record. Nothing above is retracted or retroactively renamed; this
+section supersedes earlier wording on **display naming only**.
+
+- Provenance: `docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md`,
+  section `Binding programme identity` (2026-08-28 naming amendment).
+- Canonical public-facing/library display title: **A Dictionary for the
+  Holanaki of Computer Science**. Credit line: **Compiled by Jared Cobb**
+  (*compiled by*, never *authored by*).
+- **The Jarrod Cobb TypeScript Library** is preserved as the predecessor /
+  lineage alias with an explicit `naming_presentation_successor` relation. This
+  is a presentation successor, not a new programme and not an erasure.
+- `Holonaki Library`, `Holonaki` and `Cobi Systems` remain unsettled research
+  vocabulary — recorded, not lineage and not titles.
+
+### Manifest-driven metadata layer
+
+`src/modules/software/library-manifest.ts` imports the manifest markdown as raw
+text and parses the binding identity fields. It fails closed: a missing, empty
+or ambiguous field throws `LibraryManifestError` at module load, so the build
+breaks rather than rendering a stale literal. There is no fallback title or
+credit string in the UI. `src/modules/software/library-presentation.ts`
+projects that identity into the typed naming set consumed by Software Hub.
+
+### Unchanged by design
+
+Software id `jarrod-cobb-typescript-library`; contract tag
+`JarrodCobbTypeScriptLibrary/v0`; evidence projection filename
+`THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx`;
+all Scar Tissue ids, evidence refs and provenance links; historical document
+names, including this one.
+
+### Surfaces updated
+
+`/more/software/library` heading, page/OG title, overview canonical-title field
+and visible credit line; Product Federation Registry `displayName` for
+`jarrod-cobb-typescript-library` now reads from the manifest-derived title.
+
+### Tests
+
+`src/modules/software/__tests__/library-presentation.test.ts` enforces exact
+title/credit parsing, fail-closed behaviour, the successor/alias relation,
+stable id and contract, federation `displayName`, the unchanged corpus
+filename, resolution of every pattern `evidenceRef`, and the continued presence
+of `scar.silent-overwrite` with its provenance — the evidence that motivates
+append/supersede over silent overwrite.
+
+Nothing was published or deployed.
