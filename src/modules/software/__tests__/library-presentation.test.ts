@@ -212,7 +212,7 @@ describe("scar tissue provenance survives the rename", () => {
     expect(SCAR_TISSUE.length).toBeGreaterThan(0);
     for (const e of SCAR_TISSUE) {
       expect(e.provenance.length).toBeGreaterThan(0);
-      for (const p of e.provenance) expect(String(p.ref ?? p).length).toBeGreaterThan(0);
+      for (const p of e.provenance) expect(JSON.stringify(p).length).toBeGreaterThan(2);
     }
   });
 
