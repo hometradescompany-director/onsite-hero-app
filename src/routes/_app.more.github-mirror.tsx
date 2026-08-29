@@ -1,7 +1,8 @@
-// GitHub redundancy — admin-gated status surface.
+// GitHub redundancy — admin-gated, verification-only status surface.
 //
-// Projection only: Atlas owns the pinned commit facts, GitHub is redundancy.
-// Nothing here is a truth store, and every absence is typed rather than
+// Projection only: Atlas owns the immutable custody facts, GitHub is a copy.
+// This surface reads GitHub and records observations in Atlas. It has no
+// repository-creation or push authority. Every absence is typed rather than
 // rendered as an empty success.
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,23 +12,23 @@ import { HtcCard } from "@/components/htc/HtcCard";
 import { Button } from "@/components/ui/button";
 import {
   getGithubMirrorStatus,
-  runGithubMirrorSync,
+  verifyGithubRedundancy,
 } from "@/modules/software/github-mirror/mirror.functions";
 
 export const Route = createFileRoute("/_app/more/github-mirror")({
   component: GithubMirrorPage,
   head: () => ({
     meta: [
-      { title: "GitHub redundancy — Atlas mirror status" },
+      { title: "GitHub redundancy — Atlas custody verification" },
       {
         name: "description",
         content:
-          "Last successful backup, mirror owner and branch, preserved source commit and explicit blockers for the Atlas private GitHub mirror.",
+          "Verify Atlas GitHub redundancy against the immutable custody commit: target owner and branch, last verification, and explicit typed blockers.",
       },
-      { property: "og:title", content: "GitHub redundancy — Atlas mirror status" },
+      { property: "og:title", content: "GitHub redundancy — Atlas custody verification" },
       {
         property: "og:description",
-        content: "Inspect Atlas GitHub redundancy against the pinned source commit, with typed blockers.",
+        content: "Read-only verification of Atlas GitHub redundancy against the immutable custody commit.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -49,14 +50,14 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 const STATE_LABEL: Record<string, string> = {
-  verified: "Verified against pinned commit",
-  diverged: "Diverged from pinned commit",
+  verified: "Verified against the custody commit",
+  diverged: "Diverged from the custody commit",
   unknown: "Unknown — redundancy could not be observed",
 };
 
 function GithubMirrorPage() {
   const statusFn = useServerFn(getGithubMirrorStatus);
-  const syncFn = useServerFn(runGithubMirrorSync);
+  const verifyFn = useServerFn(verifyGithubRedundancy);
   const queryClient = useQueryClient();
 
   const status = useQuery({
@@ -64,8 +65,8 @@ function GithubMirrorPage() {
     queryFn: () => statusFn(),
   });
 
-  const sync = useMutation({
-    mutationFn: () => syncFn(),
+  const verify = useMutation({
+    mutationFn: () => verifyFn(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["github-mirror-status"] }),
   });
 
@@ -75,48 +76,58 @@ function GithubMirrorPage() {
     <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="GitHub redundancy"
-        subtitle="Private mirror of the pinned Atlas tree. Read-only verification; the only write is creating the private repository when it is missing."
+        subtitle="Read-only verification of an external copy against the immutable Atlas custody commit. No repository is created, pushed to, or published from this surface."
       />
 
       <HtcCard className="p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={() => sync.mutate()} disabled={sync.isPending || status.isLoading}>
-            {sync.isPending ? "Syncing…" : "Sync now"}
+          <Button onClick={() => verify.mutate()} disabled={verify.isPending || status.isLoading}>
+            {verify.isPending ? "Verifying…" : "Verify now"}
           </Button>
           <span className="text-sm text-muted-foreground">
-            Creates the private repository if missing, then verifies the mirror head against the pinned commit.
+            Reads the configured mirror and compares its head tree with the custody tree. GitHub is never modified.
           </span>
         </div>
-        {sync.data ? (
-          <p className="mt-3 text-sm">{(sync.data as any).statement}</p>
+        {verify.data ? (
+          <p className="mt-3 text-sm text-muted-foreground">{(verify.data as any).statement}</p>
         ) : null}
-        {sync.error ? (
-          <p className="mt-3 text-sm text-destructive">{(sync.error as Error).message}</p>
+        {verify.error ? (
+          <p className="mt-3 text-sm text-destructive">{(verify.error as Error).message}</p>
         ) : null}
       </HtcCard>
 
       <HtcCard className="p-4">
-        <h2 className="mb-2 text-lg font-semibold">Status</h2>
         {status.isLoading ? (
           <p className="text-sm text-muted-foreground">Observing…</p>
         ) : status.error ? (
           <p className="text-sm text-destructive">{(status.error as Error).message}</p>
         ) : report ? (
           <>
-            <p className="mb-4 text-sm">{STATE_LABEL[report.state] ?? report.state} — {report.statement}</p>
+            <p className="mb-4 text-sm">
+              {STATE_LABEL[report.state] ?? report.state} — {report.statement}
+            </p>
             <dl>
-              <Row label="Last successful backup">
+              <Row label="Last successful verification">
                 {report.lastSuccessfulBackupAt ?? <Absent label="none recorded" />}
               </Row>
               <Row label="Target owner / repository">
-                {report.target.owner}/{report.target.repo}
-                {report.repositoryPrivate === false ? " (public — refuse)" : ""}
+                {report.target ? (
+                  <>
+                    {report.target.owner}/{report.target.repo}
+                    {report.repositoryPrivate === false ? " (public — refuse)" : ""}
+                  </>
+                ) : (
+                  <Absent label="not configured" />
+                )}
               </Row>
-              <Row label="Branch">{report.target.branch}</Row>
-              <Row label="Target configured explicitly">{report.target.configured ? "yes" : "no (default)"}</Row>
-              <Row label="Preserved source commit">{report.pinned.commit}</Row>
-              <Row label="Pinned tree">{report.pinned.tree}</Row>
-              <Row label="Pinned file count">{report.pinned.fileCount}</Row>
+              <Row label="Branch">{report.target?.branch ?? <Absent label="not configured" />}</Row>
+              <Row label="Custody source commit (immutable)">{report.custody.commit}</Row>
+              <Row label="Custody tree (immutable)">{report.custody.tree}</Row>
+              <Row label="Custody tracked files">{report.custody.fileCount}</Row>
+              <Row label="Known custody copy">
+                {report.custody.custodyCopy.owner}/{report.custody.custodyCopy.repo} @{" "}
+                {report.custody.custodyCopy.rootCommit}
+              </Row>
               <Row label="Mirror head commit">{report.head?.commitSha ?? <Absent />}</Row>
               <Row label="Mirror head tree">{report.head?.treeSha ?? <Absent />}</Row>
               <Row label="Mirror head committed at">{report.head?.committedAt ?? <Absent />}</Row>

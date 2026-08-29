@@ -1,8 +1,15 @@
-name: GitHub mirror
+name: Operational source mirror
 
-# Scheduled redundancy mirror of the exact project tree to a private
-# repository. Additive only: creates the private repo when missing and pushes a
-# snapshot commit. It never edits project files and never publishes.
+# Optional, inert-by-default operational mirror of the CURRENT source snapshot
+# to an explicitly configured private repository.
+#
+# This workflow does NOT touch the immutable custody snapshot recorded in
+# src/modules/software/github-mirror/custody.ts. That snapshot is a historical
+# fact and is never regenerated from HEAD by any automation.
+#
+# It requires explicit owner, repo and credentials, defaults to no owner, and
+# never creates a repository. Without configuration every run exits without
+# contacting GitHub.
 
 on:
   schedule:
@@ -13,18 +20,32 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
+      - name: Require explicit configuration
+        id: gate
+        env:
+          GITHUB_MIRROR_OWNER: ${{ vars.GITHUB_MIRROR_OWNER }}
+          GITHUB_MIRROR_REPO: ${{ vars.GITHUB_MIRROR_REPO }}
+          GITHUB_MIRROR_TOKEN: ${{ secrets.GITHUB_MIRROR_TOKEN }}
+        run: |
+          if [ -z "$GITHUB_MIRROR_OWNER" ] || [ -z "$GITHUB_MIRROR_REPO" ] || [ -z "$GITHUB_MIRROR_TOKEN" ]; then
+            echo "inert: GITHUB_MIRROR_OWNER, GITHUB_MIRROR_REPO and GITHUB_MIRROR_TOKEN are all required. Nothing contacted."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.configured == 'true'
         with:
           fetch-depth: 1
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.configured == 'true'
         with:
           node-version: "20"
 
-      - name: Refresh pinned manifest
-        run: node scripts/github-mirror-manifest.mjs
-
-      - name: Mirror tree to private repository
+      - name: Push current operational source snapshot
+        if: steps.gate.outputs.configured == 'true'
         env:
           GITHUB_MIRROR_TOKEN: ${{ secrets.GITHUB_MIRROR_TOKEN }}
           GITHUB_MIRROR_OWNER: ${{ vars.GITHUB_MIRROR_OWNER }}
