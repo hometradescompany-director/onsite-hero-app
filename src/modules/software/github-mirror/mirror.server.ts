@@ -6,10 +6,14 @@
 // in this corrective pass; a 404 is reported as a typed blocker.
 import {
   CUSTODY_SNAPSHOT,
+  MIRROR_OBSERVED_EVENT,
+  apiAttempt,
   blocker,
+  buildObservationPayload,
   evaluateRedundancy,
   extractRecordedSourceCommit,
   resolveTarget,
+  type ApiAttempt,
   type Blocker,
   type MirrorTarget,
   type RedundancyReport,
