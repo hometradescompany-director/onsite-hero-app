@@ -1,4 +1,5 @@
-// Software Hub — The Jarrod Cobb TypeScript Library (v0).
+// Software Hub — A Dictionary for the Holanaki of Computer Science (v0).
+// Titles/credit come from the manifest-driven presentation layer, never inline.
 //
 // Inspectable, read-only. Nothing here promotes, publishes or mutates standing.
 // Evidence and promoted patterns are rendered as separate things on purpose.
