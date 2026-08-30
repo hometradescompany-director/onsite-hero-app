@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
 import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPanel";
+import { TokenCalculatorCard } from "@/components/cloud/TokenCalculatorCard";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -155,6 +156,14 @@ function CloudConsole() {
         onEnable={(serviceKey) => toggleMutation.mutate({ serviceKey, enabled: true })}
         onTest={(serviceKey) => testMutation.mutate(serviceKey)}
       />
+
+      <TokenCalculatorCard
+        settings={settings}
+        spentTodayAud={spend.spentTodayAud}
+        spentThisMonthAud={spend.spentThisMonthAud}
+      />
+
+
 
 
 
