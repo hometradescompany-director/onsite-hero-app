@@ -156,6 +156,14 @@ function CloudConsole() {
         onTest={(serviceKey) => testMutation.mutate(serviceKey)}
       />
 
+      <TokenCalculatorCard
+        settings={settings}
+        spentTodayAud={spend.spentTodayAud}
+        spentThisMonthAud={spend.spentThisMonthAud}
+      />
+
+
+
 
 
       <SectionHeader className="px-4 mt-6" title="Integrations" eyebrow="Posture, configuration presence and connection tests" />
