@@ -108,12 +108,14 @@ describe("self-provenance guardian fails closed", () => {
     const conflicted = evaluateDevelopmentStep({
       step: step({ declaredTier: "external_reach" }),
       reviews: [
-        approve("steward-b"),
+        approve("steward-b", false),
         { reviewerId: "steward-c", position: "approve", independent: true, declaredConflicts: ["vendor relationship"] },
       ],
     });
     expect(conflicted.permitted).toBe(false);
     expect(conflicted.refusals.some((r) => r.includes("Independence not met"))).toBe(true);
+    expect(conflicted.tally.approvals).toBe(2);
+    expect(conflicted.tally.independentApprovals).toBe(0);
     expect(conflicted.tally.declaredConflicts).toBe(1);
   });
 });
