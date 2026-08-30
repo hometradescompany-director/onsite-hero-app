@@ -5,6 +5,11 @@ export * from "./errors";
 export * from "./redaction";
 export * from "./budgets";
 export {
+  buildTokenEstimate, fingerprintCells, TOKEN_ESTIMATE_MODELS,
+  FINGERPRINT_GRID, FINGERPRINT_PALETTE_SIZE,
+} from "./token-estimate";
+export type { TokenEstimate, TokenEstimateInput } from "./token-estimate";
+export {
   CLOUD_INTEGRATIONS, getCloudIntegration, allRequiredApis, setupProgress,
 } from "./manifest";
 export {
