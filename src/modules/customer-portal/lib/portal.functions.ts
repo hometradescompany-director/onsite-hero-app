@@ -57,7 +57,26 @@ export const getCustomerPortalInvoices = createServerFn({ method: "POST" })
 export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => {
-    const rows = ((await callRpc("portal_customer_photos", data.token)) as PortalPhoto[] | null) ?? [];
+    const { recordPortalAudit } = await import("./portal-audit.server");
+    const { PORTAL_AUDIT_EVENTS } = await import("./portal-audit");
+    let rows: PortalPhoto[];
+    try {
+      rows = ((await callRpc("portal_customer_photos", data.token)) as PortalPhoto[] | null) ?? [];
+    } catch (e) {
+      await recordPortalAudit({
+        event: PORTAL_AUDIT_EVENTS.photosAccessed,
+        token: data.token,
+        outcome: "failure",
+        detail: { reason: "rpc_rejected" },
+      });
+      throw e;
+    }
+    await recordPortalAudit({
+      event: PORTAL_AUDIT_EVENTS.photosAccessed,
+      token: data.token,
+      outcome: "success",
+      detail: { photo_count: rows.length },
+    });
     if (!rows.length) return rows;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const paths = rows.map((r) => r.storage_path).filter(Boolean);

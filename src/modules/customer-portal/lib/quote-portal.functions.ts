@@ -77,9 +77,18 @@ export const issuePortalOtp = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const sb = await portalClient();
+    const { recordPortalAudit } = await import("./portal-audit.server");
+    const { PORTAL_AUDIT_EVENTS, classifyOtpFailure } = await import("./portal-audit");
     const { error } = await sb.rpc("portal_issue_otp" as never, {
       _token: data.token, _email: data.email,
     } as never);
+    await recordPortalAudit({
+      event: PORTAL_AUDIT_EVENTS.otpIssued,
+      token: data.token,
+      email: data.email,
+      outcome: error ? "failure" : "success",
+      ...(error ? { detail: { reason: classifyOtpFailure(error.message) } } : {}),
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -107,6 +116,15 @@ export const getPendingPortalOtp = createServerFn({ method: "POST" })
     const { data: res, error } = await sb.rpc("portal_pending_otp" as never, {
       _quote_id: data.quoteId,
     } as never);
+    const { recordPortalAudit } = await import("./portal-audit.server");
+    const { PORTAL_AUDIT_EVENTS } = await import("./portal-audit");
+    await recordPortalAudit({
+      event: PORTAL_AUDIT_EVENTS.otpPendingViewed,
+      cellKind: "quote",
+      cellId: data.quoteId,
+      outcome: error ? "failure" : "success",
+      detail: { actor_user_id: context.userId },
+    });
     if (error) throw new Error(error.message);
     return (res ?? { pending: false }) as unknown as PendingPortalOtp;
   });
@@ -127,10 +145,21 @@ export const acceptPortalQuote = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const sb = await portalClient();
+    const { recordPortalAudit } = await import("./portal-audit.server");
+    const { PORTAL_AUDIT_EVENTS, classifyOtpFailure } = await import("./portal-audit");
     const { data: res, error } = await sb.rpc("portal_accept_quote" as never, {
       _token: data.token, _name: data.name, _email: data.email, _otp: data.otp,
       _ip: data.ip, _ua: data.userAgent,
     } as never);
+    await recordPortalAudit({
+      event: error
+        ? PORTAL_AUDIT_EVENTS.otpAcceptFailed
+        : PORTAL_AUDIT_EVENTS.otpAcceptSucceeded,
+      token: data.token,
+      email: data.email,
+      outcome: error ? "failure" : "success",
+      ...(error ? { detail: { reason: classifyOtpFailure(error.message) } } : {}),
+    });
     if (error) throw new Error(error.message);
     return res as { ok: boolean; snapshot_id: string };
   });
