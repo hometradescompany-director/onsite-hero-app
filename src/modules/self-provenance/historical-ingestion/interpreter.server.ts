@@ -35,10 +35,7 @@ export const vertexImageInterpreter: ImageInterpreter = {
         temperature: 0,
         maxOutputTokens: 512,
         responseSchema: INTERPRETATION_SCHEMA,
-        attribution: {
-          purpose: "classify_evidence",
-          module: "self-provenance/historical-ingestion",
-        } as never,
+        attribution: { purpose: "classify_evidence" },
         costCeilingAud: 0.05,
         timeoutMs: 30_000,
         retry: { attempts: 1, backoffMs: 500 },
