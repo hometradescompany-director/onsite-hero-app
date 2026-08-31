@@ -71,7 +71,7 @@ export function TokenCalculatorCard({ settings, spentTodayAud, spentThisMonthAud
   };
 
   return (
-    <>
+    <section id="token-calculator">
       <SectionHeader
         className="px-4 mt-6"
         title="Token calculator"
@@ -168,7 +168,7 @@ export function TokenCalculatorCard({ settings, spentTodayAud, spentThisMonthAud
           </div>
         </HtcCard>
       </div>
-    </>
+    </section>
   );
 }
 
