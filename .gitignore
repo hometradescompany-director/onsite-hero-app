@@ -33,3 +33,14 @@ dist-ssr
 coverage/
 test-results/
 coverage-cloud/
+
+# Secrets — never commit values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*-service-account*.json
+credentials*.json
+.atlas/secrets-cache.json
+.atlas/secrets-cache/

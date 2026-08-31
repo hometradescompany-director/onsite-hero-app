@@ -31,7 +31,9 @@
     "cohesion:validate": "node scripts/cohesion/validate.mjs",
     "cohesion:dashboard": "node scripts/cohesion/dashboard.mjs",
     "check:protected-migrations": "node scripts/protected-migrations.mjs",
-    "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__"
+    "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
+    "secrets:census": "node scripts/secret-census.mjs",
+    "test:secrets": "vitest run src/modules/secrets"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
