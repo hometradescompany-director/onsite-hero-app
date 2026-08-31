@@ -58,7 +58,8 @@ export interface HistoricalEventRow {
   /** The historical occurrence — never the recording instant. */
   occurredAt: string;
   dedupKey: string;
-  payload: Record<string, unknown>;
+  /** JSON-safe by construction: primitives, arrays and plain objects only. */
+  payload: Record<string, any>;
 }
 
 /** Payload carries no bytes, no base64, no OCR dump, no prompt. */
