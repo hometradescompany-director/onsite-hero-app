@@ -29,8 +29,10 @@ export function bucketName(): string {
 export async function uploadObject(
   intent: UploadIntent,
   body: ArrayBuffer | Uint8Array | string,
+  /** Deterministic day anchor, so a rerun of the same source lands on the same path. */
+  at: Date = new Date(),
 ): Promise<{ objectPath: string; sizeBytes: number }> {
-  const decision = validateUpload(intent);
+  const decision = validateUpload(intent, at);
   if (!decision.ok || !decision.objectPath) {
     throw cloudError("upload_rejected", "policy", SERVICE, { providerMessage: decision.errors.join("; ") });
   }
