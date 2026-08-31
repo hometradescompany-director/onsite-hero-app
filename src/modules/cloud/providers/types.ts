@@ -13,6 +13,11 @@ export interface StructuredModelRequest {
   maxOutputTokens: number;
   /** JSON schema the response must satisfy. Omit for free text. */
   responseSchema?: Record<string, unknown>;
+  /**
+   * Minimal multimodal seam: inline evidence parts sent alongside the text.
+   * Base64 is transport only — it is never persisted by callers.
+   */
+  inlineData?: { mimeType: string; dataBase64: string }[];
   attribution: CloudSpendAttribution;
   /** Hard AUD ceiling for this single request. */
   costCeilingAud: number;
