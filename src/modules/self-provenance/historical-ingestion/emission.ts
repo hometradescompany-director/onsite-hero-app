@@ -15,7 +15,7 @@ import {
 
 export const HISTORICAL_TRANSITION_EVENT = "self_provenance.historical_transition_recorded";
 export const HISTORICAL_INGESTION_RUN_EVENT = "self_provenance.historical_ingestion_run";
-export const HISTORICAL_EVENT_PILLAR = "steward";
+export const HISTORICAL_EVENT_PILLAR = "steward" as const;
 
 export type EmissionDecision =
   | { emit: true; dedupKey: string }
@@ -54,7 +54,7 @@ export function decideEmission(c: HistoricalTransitionCandidate): EmissionDecisi
 
 export interface HistoricalEventRow {
   name: string;
-  pillar: string;
+  pillar: typeof HISTORICAL_EVENT_PILLAR;
   /** The historical occurrence — never the recording instant. */
   occurredAt: string;
   dedupKey: string;
