@@ -123,7 +123,7 @@ export function objectPath(intent: UploadIntent, at = new Date()): string {
   return `${intent.zone}/${mission}/${day}/${intent.filename}`;
 }
 
-export function validateUpload(intent: UploadIntent): UploadDecision {
+export function validateUpload(intent: UploadIntent, at = new Date()): UploadDecision {
   const errors: string[] = [];
   let policy: ZonePolicy | null = null;
   try {
@@ -158,7 +158,7 @@ export function validateUpload(intent: UploadIntent): UploadDecision {
 
   return errors.length > 0
     ? { ok: false, errors }
-    : { ok: true, objectPath: objectPath(intent), errors: [] };
+    : { ok: true, objectPath: objectPath(intent, at), errors: [] };
 }
 
 /** Lifecycle rules in the shape Cloud Storage expects — for the setup checklist. */
