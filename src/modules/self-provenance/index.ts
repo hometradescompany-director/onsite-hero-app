@@ -19,3 +19,6 @@ export type {
   ReviewRequirement,
   ReviewTally,
 } from "./lib/guardian";
+
+// Historical ingestion seam (pure surface only; server adapters not re-exported).
+export * from "./historical-ingestion";

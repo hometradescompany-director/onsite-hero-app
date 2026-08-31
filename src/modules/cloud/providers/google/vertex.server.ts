@@ -101,7 +101,17 @@ export const vertexProvider: ModelProvider = {
 
     const body: Record<string, unknown> = {
       systemInstruction: { parts: [{ text: req.systemInstruction }] },
-      contents: [{ role: "user", parts: [{ text: req.userContent }] }],
+      contents: [
+        {
+          role: "user",
+          parts: [
+            ...(req.inlineData ?? []).map((d) => ({
+              inlineData: { mimeType: d.mimeType, data: d.dataBase64 },
+            })),
+            { text: req.userContent },
+          ],
+        },
+      ],
       generationConfig: {
         temperature: req.temperature,
         maxOutputTokens: req.maxOutputTokens,

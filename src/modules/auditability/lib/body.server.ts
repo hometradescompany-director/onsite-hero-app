@@ -1,5 +1,6 @@
 // Recursive Auditability — storage reads. Composes existing sources only.
 import { standing } from "../types";
+import { standingForEvent } from "./event-standing";
 import type {
   AuditEdgeEntry,
   AuditEventEntry,
@@ -24,7 +25,7 @@ export async function readEventTimeline(
 ): Promise<AuditEventEntry[]> {
   let q = db
     .from("system_events")
-    .select("id, name, pillar, occurred_at, actor_user_id, cell_kind, cell_id")
+    .select("id, name, pillar, occurred_at, actor_user_id, cell_kind, cell_id, payload")
     .order("occurred_at", { ascending: false })
     .limit(input.limit);
 
@@ -46,7 +47,7 @@ export async function readEventTimeline(
     pillar: r.pillar,
     occurredAt: r.occurred_at,
     actorUserId: r.actor_user_id ?? null,
-    standing: standing("observed", "system_events", 1),
+    standing: standingForEvent(r.payload),
   }));
 }
 
