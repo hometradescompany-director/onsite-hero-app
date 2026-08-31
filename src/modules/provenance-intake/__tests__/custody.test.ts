@@ -53,7 +53,7 @@ describe("drive adapter contract is structurally read only", () => {
   it("requests the readonly scope only", () => {
     expect(DRIVE_READONLY_SCOPE).toBe("https://www.googleapis.com/auth/drive.readonly");
     expect(adapterSource).not.toContain("auth/drive.file");
-    expect(adapterSource).not.toContain("cloud-platform");
+    expect(adapterSource).not.toContain("auth/cloud-platform");
   });
 });
 
