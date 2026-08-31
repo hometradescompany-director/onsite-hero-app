@@ -78,8 +78,9 @@ export function resetTokenCache(): void {
 }
 
 
-async function metadataToken(): Promise<{ token: string; expiresInSeconds: number }> {
-  const res = await fetch(METADATA_TOKEN_URL, { headers: { "Metadata-Flavor": "Google" } });
+async function metadataToken(scope: string): Promise<{ token: string; expiresInSeconds: number }> {
+  const url = `${METADATA_TOKEN_URL}?scopes=${encodeURIComponent(scope)}`;
+  const res = await fetch(url, { headers: { "Metadata-Flavor": "Google" } });
   if (!res.ok) {
     throw cloudError("invalid_credentials", "auth", "google_cloud", {
       httpStatus: res.status,
@@ -98,8 +99,8 @@ interface ServiceAccountKey {
   project_id?: string;
 }
 
-function parseKey(): ServiceAccountKey {
-  const raw = process.env["GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON"];
+function parseKey(keyEnvVar: string): ServiceAccountKey {
+  const raw = process.env[keyEnvVar];
   if (!raw) throw cloudError("missing_credentials", "config", "google_cloud");
   let parsed: ServiceAccountKey;
   try {
@@ -108,7 +109,7 @@ function parseKey(): ServiceAccountKey {
     parsed = JSON.parse(text) as ServiceAccountKey;
   } catch {
     throw cloudError("invalid_credentials", "config", "google_cloud", {
-      providerMessage: "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON is not valid JSON or base64 JSON",
+      providerMessage: `${keyEnvVar} is not valid JSON or base64 JSON`,
     });
   }
   if (!parsed.client_email || !parsed.private_key) {
@@ -120,13 +121,13 @@ function parseKey(): ServiceAccountKey {
 }
 
 /** Signed-JWT grant. Uses WebCrypto so it runs in the Worker runtime. */
-async function serviceAccountToken(): Promise<{ token: string; expiresInSeconds: number }> {
-  const key = parseKey();
+async function serviceAccountToken(scope: string, keyEnvVar: string): Promise<{ token: string; expiresInSeconds: number }> {
+  const key = parseKey(keyEnvVar);
   const tokenUri = key.token_uri ?? "https://oauth2.googleapis.com/token";
   const iat = Math.floor(Date.now() / 1000);
   const claim = {
     iss: key.client_email,
-    scope: "https://www.googleapis.com/auth/cloud-platform",
+    scope,
     aud: tokenUri,
     iat,
     exp: iat + 3600,
