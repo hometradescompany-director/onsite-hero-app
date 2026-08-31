@@ -1,5 +1,7 @@
 /**
- * Witness — HKDF-SHA-256 key derivation. SERVER ONLY.
+ * Atlas secret derivation — HKDF-SHA-256 over Witness canonical primitives.
+ * SERVER ONLY. Lives outside src/witness so the Witness protocol stays
+ * host-neutral and portable; it reuses Witness canonicalisation and digests.
  *
  * A content digest is not a KDF: it is unsalted, uncontexted and fast. Atlas
  * derives internal secret material with HKDF-SHA-256 (RFC 5869) over an
@@ -10,7 +12,7 @@
  * leave the server, never enter an event payload and never enter a receipt.
  */
 
-import { canonicalJson, digestBytes, toHex, utf8 } from "./hash";
+import { canonicalJson, digestBytes, toHex, utf8 } from "../../witness/protocol/hash";
 
 /** Non-secret, stable protocol salt. Changing it invalidates every derivation. */
 export const ATLAS_HKDF_SALT = "atlas/witness/hkdf/v1";

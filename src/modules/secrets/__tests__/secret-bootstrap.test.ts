@@ -7,7 +7,7 @@ import {
   encodeBase64Url,
   hkdfSha256,
   secretFingerprint,
-} from "../../../witness/protocol/key-derivation.server";
+} from "../key-derivation.server";
 import { SECRET_DESCRIPTORS, descriptor, isDerivable } from "../registry";
 import { buildSecretReceipt, containsSecretValue, verifySecretReceipt } from "../receipts";
 import { resolveRoot, rootBytesFromString, deployment } from "../root.server";

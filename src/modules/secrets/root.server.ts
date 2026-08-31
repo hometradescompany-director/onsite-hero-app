@@ -14,7 +14,7 @@
 import { cloudError } from "../cloud/errors";
 import { redactedExcerpt } from "../cloud/redaction";
 import { accessToken, authMethodInUse, projectId } from "../cloud/providers/google/auth.server";
-import { secretFingerprint } from "../../witness/protocol/key-derivation.server";
+import { secretFingerprint } from "./key-derivation.server";
 import { utf8 } from "../../witness/protocol/hash";
 
 export const ROOT_SECRET_NAME = "atlas-root-v1";

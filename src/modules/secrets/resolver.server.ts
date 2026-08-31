@@ -9,7 +9,7 @@ import {
   encodeHex,
   hkdfSha256,
   secretFingerprint,
-} from "../../witness/protocol/key-derivation.server";
+} from "./key-derivation.server";
 import { SECRET_DESCRIPTORS, descriptor, isDerivable } from "./registry";
 import { buildSecretReceipt } from "./receipts";
 import { deployment, resolveRoot } from "./root.server";
