@@ -81,7 +81,7 @@ export interface DriveIdentityProvision {
   serviceAccountEmail: string | null;
   /** Scope is fixed read-only by contract. */
   scope: "https://www.googleapis.com/auth/drive.readonly";
-  projectRolesGranted: never[];
+  projectRolesGranted: readonly never[];
 }
 
 export function driveServiceAccountEmail(project: string): string {
