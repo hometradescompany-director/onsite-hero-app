@@ -143,6 +143,10 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "entity.continuity_prepopulated",
 
 
+  // ---- Self-provenance (historical reconstruction, never native witness)
+  "self_provenance.historical_transition_recorded",
+  "self_provenance.historical_ingestion_run",
+
   // ---- System
   "system.boot",
 
