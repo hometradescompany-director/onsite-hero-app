@@ -117,9 +117,11 @@ describe("resolver policy", () => {
   it("never derives provider_external descriptors", async () => {
     for (const id of ["RESEND_API_KEY", "HOMEFLOW_TO_ATLAS_WEBHOOK_SECRET", "SUPABASE_SERVICE_ROLE_KEY"]) {
       const r = await resolveSecret(id);
-      expect(r.value).toBeNull();
+      // Either the issuing authority already supplied it, or Atlas refuses.
       expect(r.receipt.source).not.toBe("derived_internal");
-      expect(r.receipt.state).toBe("external_required");
+      expect(["external_env", "absent"]).toContain(r.receipt.source);
+      expect(["ready", "external_required"]).toContain(r.receipt.state);
+      if (r.receipt.state === "external_required") expect(r.value).toBeNull();
     }
     await expect(rotateDerivedSecret("RESEND_API_KEY", 2)).rejects.toThrow();
   });
