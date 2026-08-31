@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Boxes, Compass, LayoutGrid, Sparkles } from "lucide-react";
+import { ArrowRight, Boxes, Calculator, Compass, ExternalLink, FileText, LayoutGrid, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { SpiralCore } from "@/components/atlas/SpiralCore";
 import { atlasSelfBody } from "@/modules/auditability/contract";
@@ -157,6 +157,43 @@ function IndexPage() {
               </article>
             );
           })}
+        </section>
+
+        <section className="mt-16 grid gap-4 md:grid-cols-2">
+          <a
+            href="https://docs.google.com/document/d/1a2blSGAEQRt52kK2mmoVkO5UpeNot1JWT_C9oi-Wx20/edit?usp=drivesdk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+              <FileText className="h-5 w-5" />
+            </span>
+            <h2 className="mt-4 flex items-center gap-1.5 text-base font-semibold">
+              Endless Technologies — Full Business Plan v2.0
+              <ExternalLink className="h-3.5 w-3.5 text-muted-foreground transition group-hover:text-foreground" />
+            </h2>
+            <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
+              31 August 2026 · current master plan. External document — opens in a new tab.
+            </p>
+          </a>
+          <Link
+            to="/more/cloud"
+            hash="token-calculator"
+            className="group glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+              <Calculator className="h-5 w-5" />
+            </span>
+            <h2 className="mt-4 flex items-center gap-1.5 text-base font-semibold">
+              Token Calculator
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+            </h2>
+            <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
+              Local token, cost and budget-verdict estimate with a deterministic input fingerprint —
+              the same calculator that lives on the Cloud page.
+            </p>
+          </Link>
         </section>
 
         <section className="mt-16 rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-xl md:mt-24">
