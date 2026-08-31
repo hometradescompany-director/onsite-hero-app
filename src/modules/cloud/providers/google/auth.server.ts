@@ -16,7 +16,10 @@ interface CachedToken {
   expiresAt: number;
 }
 
-let cache: CachedToken | null = null;
+export const CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform";
+
+/** One cache slot per (scope, key env var) pair — scopes are never mixed. */
+const cache = new Map<string, CachedToken>();
 
 export function projectId(): string {
   const id = process.env["GOOGLE_CLOUD_PROJECT"];
@@ -28,32 +31,52 @@ export function region(): string {
   return process.env["GOOGLE_CLOUD_REGION"] ?? "australia-southeast1";
 }
 
-export function authMethodInUse(): "workload_identity" | "service_account_key" | "none" {
+export function authMethodInUse(
+  keyEnvVar = "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON",
+): "workload_identity" | "service_account_key" | "none" {
   if (process.env["K_SERVICE"]) return "workload_identity";
-  if (process.env["GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON"]) return "service_account_key";
+  if (process.env[keyEnvVar]) return "service_account_key";
   return "none";
 }
 
 /** Access token for the cloud-platform scope. Cached until 60s before expiry. */
 export async function accessToken(now = Date.now()): Promise<string> {
-  if (cache && cache.expiresAt - 60_000 > now) return cache.token;
+  return scopedAccessToken(CLOUD_PLATFORM_SCOPE, "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON", now);
+}
 
-  const method = authMethodInUse();
+/**
+ * Access token for an explicit, least-privilege scope, optionally minted from a
+ * dedicated key. Never widens the default cloud-platform credential.
+ */
+export async function scopedAccessToken(
+  scope: string,
+  keyEnvVar = "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON",
+  now = Date.now(),
+): Promise<string> {
+  const slot = `${scope}::${keyEnvVar}`;
+  const hit = cache.get(slot);
+  if (hit && hit.expiresAt - 60_000 > now) return hit.token;
+
+  const method = authMethodInUse(keyEnvVar);
   if (method === "none") {
     throw cloudError("missing_credentials", "config", "google_cloud", {
-      providerMessage: "No Google Cloud credentials configured (workload identity absent, GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON unset)",
+      providerMessage: `No Google credentials configured (workload identity absent, ${keyEnvVar} unset)`,
     });
   }
 
-  const result = method === "workload_identity" ? await metadataToken() : await serviceAccountToken();
-  cache = { token: result.token, expiresAt: now + result.expiresInSeconds * 1000 };
+  const result =
+    method === "workload_identity"
+      ? await metadataToken(scope)
+      : await serviceAccountToken(scope, keyEnvVar);
+  cache.set(slot, { token: result.token, expiresAt: now + result.expiresInSeconds * 1000 });
   return result.token;
 }
 
-/** Test seam: drop the cached token. */
+/** Test seam: drop every cached token. */
 export function resetTokenCache(): void {
-  cache = null;
+  cache.clear();
 }
+
 
 async function metadataToken(): Promise<{ token: string; expiresInSeconds: number }> {
   const res = await fetch(METADATA_TOKEN_URL, { headers: { "Metadata-Flavor": "Google" } });
