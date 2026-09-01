@@ -1,0 +1,148 @@
+// Proposed migration DAG. Nothing here executes. Nothing here is scheduled.
+//
+// Every item carries `implementationAuthority: "inspection_only"` in v0.1.
+
+import { ev } from "./subjects";
+import { absent, declared, type MigrationItem } from "./types";
+
+const src = (source: string) => ({ source, confidence: "observed" as const });
+
+function item(m: Omit<MigrationItem, "implementationAuthority"> & Partial<MigrationItem>): MigrationItem {
+  return { implementationAuthority: "inspection_only", ...m } as MigrationItem;
+}
+
+export const MIGRATION: MigrationItem[] = [
+  item({
+    id: "mig.hub.generalise",
+    classification: "GENERALISE",
+    subjects: ["hub-core"],
+    whatChanges: "State what bounded identity requires without reference to Hub; keep Hub as one embodiment that satisfies it.",
+    why: "Witness and CropZero already hold identity without a Hub. Either the definition generalises or those two are malformed.",
+    evidence: [ev("e.hubcore", "src/atlas/core.ts", "'Every Hub owns exactly one Core'.")],
+    architecturalLayerAffected: "policy",
+    truthOwnerBefore: declared("atlas", src("src/atlas/core.ts")),
+    truthOwnerAfter: declared("atlas", src("src/atlas/core.ts")),
+    backwardsCompatibility: "Additive. Existing Hubs continue to satisfy the generalised definition unchanged.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Documentation-only change; revert the doctrine file.",
+    unresolvedQuestions: ["Does the generalised definition still forbid identity without stewardship?"],
+  }),
+  item({
+    id: "mig.primitives.reconcile",
+    classification: "RECONCILE",
+    subjects: ["primitive-set"],
+    whatChanges: "Publish a term-by-term mapping across the three primitive vocabularies, marking genuine absences.",
+    why: "Three sets currently coexist with no stated relationship.",
+    evidence: [ev("e.prim.core", "src/atlas/core.ts", "Eight primitives."), ev("e.prim.spine", "src/modules/ARCHITECTURE.md", "Five spine layers.", "declared")],
+    architecturalLayerAffected: "policy",
+    truthOwnerBefore: declared("atlas", src("src/atlas/core.ts")),
+    truthOwnerAfter: declared("atlas", src("src/atlas/core.ts")),
+    backwardsCompatibility: "No runtime effect; mapping only.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Delete the mapping document.",
+    unresolvedQuestions: ["Apply the regeneration test before removing any term from any set."],
+  }),
+  item({
+    id: "mig.htc.contract",
+    classification: "FEDERATE",
+    subjects: ["htc", "atlas"],
+    whatChanges: "Write an HTC boundary contract mirroring homeflow-boundary/v1 while the runtime stays fused.",
+    why: "A contract makes truth ownership explicit before extraction, so containment can never be read as ownership.",
+    evidence: [ev("e.hf.contract", "src/contracts/homeflow-boundary/v1/index.ts", "Working precedent.")],
+    architecturalLayerAffected: "policy",
+    truthOwnerBefore: declared("htc", src("src/modules/software/federation.ts")),
+    truthOwnerAfter: declared("htc", src("src/modules/software/federation.ts")),
+    backwardsCompatibility: "Declarative addition; no HTC runtime change.",
+    dependencies: ["mig.hub.generalise"],
+    runtimeRisk: "low",
+    rollbackStrategy: "Remove the contract module; nothing consumes it until wired.",
+    unresolvedQuestions: ["Extraction remains unauthorised; this item must not be read as preparation for it."],
+  }),
+  item({
+    id: "mig.cropzero.declare",
+    classification: "RECONCILE",
+    subjects: ["cropzero"],
+    whatChanges: "Add a federation entry classifying CropZero and naming a steward, or explicitly type the stewardship absence.",
+    why: "A complete capability with no accountable steward.",
+    evidence: [ev("e.cz.protocol", "src/cropzero/protocol", "Versioned protocol, no declared owner.")],
+    architecturalLayerAffected: "implementation",
+    truthOwnerBefore: absent("not-yet-declared", "No steward declared."),
+    truthOwnerAfter: absent("not-yet-declared", "Resolved only by an explicit declaration."),
+    backwardsCompatibility: "Declaration only.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Remove the entry.",
+    unresolvedQuestions: ["Is CropZero a product, a protocol, or a capability of some other holon?"],
+  }),
+  item({
+    id: "mig.absence.map",
+    classification: "RECONCILE",
+    subjects: ["witness", "software-hub"],
+    whatChanges: "Publish an equivalence mapping between Witness absence types and Software Hub AbsenceKind.",
+    why: "Two vocabularies, no stated relationship.",
+    evidence: [ev("e.witness.absence", "src/witness/protocol/absence.ts", "Eight typed absences.")],
+    architecturalLayerAffected: "policy",
+    truthOwnerBefore: absent("not-yet-declared", "Neither module owns the mapping today."),
+    truthOwnerAfter: absent("not-yet-declared", "Owner to be named with the mapping."),
+    backwardsCompatibility: "Mapping only; Witness must not gain an Atlas dependency.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Delete the mapping.",
+    unresolvedQuestions: [],
+  }),
+  item({
+    id: "mig.eyes.keep",
+    classification: "KEEP",
+    subjects: ["eyes"],
+    whatChanges: "Nothing.",
+    why: "Observation-first boundaries and the 2T gate are holding; no evidence of drift.",
+    evidence: [ev("e.eyes.doctrine", "src/modules/eyes/DOCTRINE.md", "Read-only doctrine with coupling gate in CI.", "declared")],
+    architecturalLayerAffected: "projection",
+    truthOwnerBefore: declared("atlas", src("src/modules/eyes")),
+    truthOwnerAfter: declared("atlas", src("src/modules/eyes")),
+    backwardsCompatibility: "Unchanged.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Not applicable.",
+    unresolvedQuestions: [],
+  }),
+  item({
+    id: "mig.alice.defer",
+    classification: "DEFER",
+    subjects: ["alice", "a1-a1", "endless-technologies"],
+    whatChanges: "Nothing. The unresolved standing is recorded and left unresolved.",
+    why: "No repository evidence establishes these as architectural subjects. Inventing standing would be worse than leaving the question open.",
+    evidence: [ev("e.alice.name", "src/modules/software/federation.ts", "Only alice-chess is declared.", "declared")],
+    architecturalLayerAffected: "unresolved",
+    truthOwnerBefore: absent("not-yet-declared", "Undeclared."),
+    truthOwnerAfter: absent("not-yet-declared", "Still undeclared after this item."),
+    backwardsCompatibility: "No change.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Not applicable.",
+    unresolvedQuestions: ["What evidence, other than conversation, would establish these?"],
+  }),
+  item({
+    id: "mig.production.donottouch",
+    classification: "DO_NOT_TOUCH",
+    subjects: ["htc", "homeflow", "atlas"],
+    whatChanges: "No production runtime, schema, route or registry changes arise from this reconciliation pass.",
+    why: "The artefact is inspection-only by construction. Reading the graph is not authority to act on it.",
+    evidence: [ev("e.mig.scope", "src/modules/holonarchy/DOCTRINE.md", "v0.1 scope statement.", "declared")],
+    architecturalLayerAffected: "implementation",
+    truthOwnerBefore: declared("atlas", src("src/modules/holonarchy")),
+    truthOwnerAfter: declared("atlas", src("src/modules/holonarchy")),
+    backwardsCompatibility: "Total.",
+    dependencies: [],
+    runtimeRisk: "none",
+    rollbackStrategy: "Delete the holonarchy module; nothing depends on it.",
+    unresolvedQuestions: [],
+  }),
+];
+
+/** v0.1 invariant: no migration item may authorise execution. */
+export function executableMigrationItems(): MigrationItem[] {
+  return MIGRATION.filter((m) => m.implementationAuthority !== "inspection_only");
+}
