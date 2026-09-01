@@ -95,6 +95,7 @@ import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twil
 import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
 import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
 import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accept.$token'
+import { Route as AppMoreArchitectureReconciliationRouteImport } from './routes/_app.more.architecture.reconciliation'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
@@ -599,6 +600,12 @@ const ResearchAcceptTokenRoute = ResearchAcceptTokenRouteImport.update({
   path: '/research/accept/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppMoreArchitectureReconciliationRoute =
+  AppMoreArchitectureReconciliationRouteImport.update({
+    id: '/more/architecture/reconciliation',
+    path: '/more/architecture/reconciliation',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
   id: '/more/consoles/',
   path: '/more/consoles/',
@@ -1050,6 +1057,7 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
+  '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
@@ -1200,6 +1208,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
+  '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
@@ -1356,6 +1365,7 @@ export interface FileRoutesById {
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/_app/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/_app/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/_app/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
@@ -1512,6 +1522,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/more/'
     | '/quotes/'
+    | '/more/architecture/reconciliation'
     | '/more/consoles/$consoleId'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
@@ -1662,6 +1673,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/more'
     | '/quotes'
+    | '/more/architecture/reconciliation'
     | '/more/consoles/$consoleId'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
@@ -1817,6 +1829,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/'
     | '/_app/more/'
     | '/_app/quotes/'
+    | '/_app/more/architecture/reconciliation'
     | '/_app/more/consoles/$consoleId'
     | '/_app/more/diamond/notifications'
     | '/_app/more/diamond/operator'
@@ -2531,6 +2544,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchAcceptTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/more/architecture/reconciliation': {
+      id: '/_app/more/architecture/reconciliation'
+      path: '/more/architecture/reconciliation'
+      fullPath: '/more/architecture/reconciliation'
+      preLoaderRoute: typeof AppMoreArchitectureReconciliationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/consoles/': {
       id: '/_app/more/consoles/'
       path: '/more/consoles'
@@ -3155,6 +3175,7 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppMoreArchitectureReconciliationRoute: typeof AppMoreArchitectureReconciliationRoute
   AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
@@ -3231,6 +3252,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppMoreArchitectureReconciliationRoute:
+    AppMoreArchitectureReconciliationRoute,
   AppMoreConsolesConsoleIdRoute: AppMoreConsolesConsoleIdRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
