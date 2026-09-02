@@ -121,8 +121,11 @@ function HolonsLens() {
           ))}
         </div>
 
-        {tab === "receipts" ? (
+        {tab === "reconciliation" ? (
+          <ReconciliationClaimsPanel />
+        ) : tab === "receipts" ? (
           <WisdomReceiptsPanel />
+
         ) : tab === "registry" ? (
           <>
             <div className="glass space-y-3 rounded-2xl p-4">
