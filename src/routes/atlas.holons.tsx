@@ -14,6 +14,7 @@ import { toPersona } from "@/modules/companions/registry/to-persona";
 import type { Persona } from "@/modules/companions/registry/personas";
 import { HolonTemplateCard } from "@/modules/holons/components/HolonTemplateCard";
 import { WisdomReceiptsPanel } from "@/components/saint-nick/WisdomReceiptsPanel";
+import { ReconciliationClaimsPanel } from "@/components/holonarchy/ReconciliationClaimsPanel";
 import {
   FIRST_COMMERCIAL_COHORT_KEYS,
   HOLON_SECTORS,
