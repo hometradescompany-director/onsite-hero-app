@@ -75,6 +75,20 @@ export interface WisdomFacet {
   continuityDimensions?: string[];
 }
 
+/**
+ * An explicit declaration of the acceptance decision itself, kept apart from
+ * the package's own `stage` field so the two can be cross-checked. A missing,
+ * contradictory or provenance-lost declaration fails closed.
+ */
+export interface EligibilityDeclaration {
+  /** What the acceptance authority says the stage is. */
+  declaredStage: string;
+  declaredBy: string;
+  declaredAt: string;
+  /** Provenance of the acceptance decision. An empty list is lost provenance. */
+  acceptanceProvenance?: SourceRef[];
+}
+
 export interface WisdomPackage {
   id: string;
   title: string;
@@ -82,8 +96,11 @@ export interface WisdomPackage {
   acceptedAt: string;
   /** Only "accepted" may board the sleigh. Candidates stay in incubation. */
   stage: Development["stage"];
+  /** Optional cross-check of the acceptance decision. Never widens eligibility. */
+  eligibility?: EligibilityDeclaration;
   facets: WisdomFacet[];
 }
+
 
 /**
  * Knowledge gifts are always the least intrusive kind. A wisdom distribution
