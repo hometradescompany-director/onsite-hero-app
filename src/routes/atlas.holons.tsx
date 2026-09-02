@@ -14,6 +14,7 @@ import { toPersona } from "@/modules/companions/registry/to-persona";
 import type { Persona } from "@/modules/companions/registry/personas";
 import { HolonTemplateCard } from "@/modules/holons/components/HolonTemplateCard";
 import { WisdomReceiptsPanel } from "@/components/saint-nick/WisdomReceiptsPanel";
+import { ReconciliationClaimsPanel } from "@/components/holonarchy/ReconciliationClaimsPanel";
 import {
   FIRST_COMMERCIAL_COHORT_KEYS,
   HOLON_SECTORS,
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/atlas/holons")({
   component: HolonsLens,
 });
 
-type Tab = "registry" | "hall" | "receipts";
+type Tab = "registry" | "hall" | "receipts" | "reconciliation";
 
 function HolonsLens() {
   const { selection } = useAtlasContext();
@@ -103,6 +104,7 @@ function HolonsLens() {
               ["registry", `Founding registry (${HOLON_TEMPLATES.length})`],
               ["hall", "Evidence-bearing records"],
               ["receipts", "Saint Nick receipts"],
+              ["reconciliation", "Reconciliation ledger"],
             ] as [Tab, string][]
           ).map(([id, label]) => (
             <button
@@ -120,8 +122,11 @@ function HolonsLens() {
           ))}
         </div>
 
-        {tab === "receipts" ? (
+        {tab === "reconciliation" ? (
+          <ReconciliationClaimsPanel />
+        ) : tab === "receipts" ? (
           <WisdomReceiptsPanel />
+
         ) : tab === "registry" ? (
           <>
             <div className="glass space-y-3 rounded-2xl p-4">

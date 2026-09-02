@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`projections differ by envelope without granting capability > differs by sector, calibration identity, role and permission envelope 1`] = `
+[
+  {
+    "envelope": "sector:building-services",
+    "giftKinds": [
+      "notification",
+    ],
+    "granted": [
+      "wet-area-callback-window",
+    ],
+    "state": "ready",
+    "withheld": [
+      {
+        "facet": "callback-cost-questions",
+        "reason": "lacks_capability",
+      },
+      {
+        "facet": "customer-notice-summary",
+        "reason": "lacks_capability",
+      },
+    ],
+  },
+  {
+    "envelope": "sector:trade-business-operations",
+    "giftKinds": [
+      "notification",
+    ],
+    "granted": [
+      "callback-cost-questions",
+      "customer-notice-summary",
+    ],
+    "state": "ready",
+    "withheld": [
+      {
+        "facet": "wet-area-callback-window",
+        "reason": "lacks_capability",
+      },
+    ],
+  },
+  {
+    "envelope": "calibration-identity-variant",
+    "giftKinds": [
+      "notification",
+    ],
+    "granted": [
+      "wet-area-callback-window",
+    ],
+    "state": "ready",
+    "withheld": [
+      {
+        "facet": "callback-cost-questions",
+        "reason": "lacks_capability",
+      },
+      {
+        "facet": "customer-notice-summary",
+        "reason": "lacks_capability",
+      },
+    ],
+  },
+  {
+    "envelope": "role-scoped",
+    "giftKinds": [
+      "notification",
+    ],
+    "granted": [
+      "callback-cost-questions",
+      "customer-notice-summary",
+    ],
+    "state": "ready",
+    "withheld": [
+      {
+        "facet": "wet-area-callback-window",
+        "reason": "lacks_capability",
+      },
+    ],
+  },
+  {
+    "envelope": "permission-envelope-restricted",
+    "giftKinds": [
+      "notification",
+    ],
+    "granted": [
+      "customer-notice-summary",
+    ],
+    "state": "ready",
+    "withheld": [
+      {
+        "facet": "wet-area-callback-window",
+        "reason": "lacks_capability",
+      },
+      {
+        "facet": "callback-cost-questions",
+        "reason": "unsafe_for_recipient",
+      },
+    ],
+  },
+]
+`;
