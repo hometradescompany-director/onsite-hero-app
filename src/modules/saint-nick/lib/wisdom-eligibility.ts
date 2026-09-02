@@ -14,11 +14,31 @@ import { isUnmountedSourceRef } from "./source-registry";
 
 export type EligibilityRefusalCode =
   | "stage_not_accepted"
+  | "eligibility_missing"
+  | "eligibility_unknown"
+  | "eligibility_contradictory"
+  | "eligibility_provenance_lost"
   | "no_facets"
   | "missing_source_refs"
   | "contradiction_exceeds_standing"
   | "irreconcilable_source_refs"
   | "source_not_mounted";
+
+/**
+ * The stage vocabulary Saint Nick recognises. Anything outside it is not
+ * interpreted charitably — it is refused as unknown eligibility.
+ */
+const KNOWN_STAGES = new Set([
+  "discovery",
+  "candidate",
+  "tested",
+  "accepted",
+  "saint_nick_eligible",
+  "packaged",
+  "distributed",
+  "reconciled",
+]);
+
 
 export interface EligibilityRefusal {
   code: EligibilityRefusalCode;
