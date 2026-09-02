@@ -47,7 +47,7 @@ export const Route = createFileRoute("/atlas/holons")({
   component: HolonsLens,
 });
 
-type Tab = "registry" | "hall" | "receipts";
+type Tab = "registry" | "hall" | "receipts" | "reconciliation";
 
 function HolonsLens() {
   const { selection } = useAtlasContext();
