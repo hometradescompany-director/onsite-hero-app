@@ -103,6 +103,7 @@ function HolonsLens() {
               ["registry", `Founding registry (${HOLON_TEMPLATES.length})`],
               ["hall", "Evidence-bearing records"],
               ["receipts", "Saint Nick receipts"],
+              ["reconciliation", "Reconciliation ledger"],
             ] as [Tab, string][]
           ).map(([id, label]) => (
             <button
