@@ -114,12 +114,42 @@ function facetRefusals(facet: WisdomFacet): EligibilityRefusal[] {
 export function validateWisdomEligibility(pkg: WisdomPackage): EligibilityVerdict {
   const refusals: EligibilityRefusal[] = [];
 
-  if (pkg.stage !== "accepted") {
+  const stage = pkg.stage as string | undefined;
+
+  if (stage === undefined || stage === null || stage === "") {
+    refusals.push({
+      code: "eligibility_missing",
+      reason: `Package "${pkg.id}" declares no eligibility stage at all. Absent eligibility is not permission; nothing boards.`,
+    });
+  } else if (!KNOWN_STAGES.has(stage)) {
+    refusals.push({
+      code: "eligibility_unknown",
+      reason: `Package "${pkg.id}" declares stage "${stage}", which is outside the recognised promotion vocabulary. Unknown eligibility fails closed and is never read as accepted.`,
+    });
+  } else if (stage !== "accepted") {
     refusals.push({
       code: "stage_not_accepted",
-      reason: `Package "${pkg.id}" is at stage "${pkg.stage}". Only accepted developments board the sleigh; candidate knowledge stays in incubation.`,
+      reason: `Package "${pkg.id}" is at stage "${stage}". Only accepted developments board the sleigh; candidate knowledge stays in incubation.`,
     });
   }
+
+  const declaration = pkg.eligibility;
+  if (declaration) {
+    if (declaration.declaredStage !== stage) {
+      refusals.push({
+        code: "eligibility_contradictory",
+        reason: `Package "${pkg.id}" declares stage "${stage}" while its acceptance record (by ${declaration.declaredBy}, ${declaration.declaredAt}) says "${declaration.declaredStage}". Contradictory eligibility is refused rather than resolved in favour of the more permissive reading.`,
+      });
+    }
+    if (declaration.acceptanceProvenance && declaration.acceptanceProvenance.length === 0) {
+      refusals.push({
+        code: "eligibility_provenance_lost",
+        reason: `Package "${pkg.id}" carries an acceptance record whose provenance is lost. An acceptance that cannot be traced to its decision cannot authorise a distribution.`,
+      });
+    }
+  }
+
+
 
   if (pkg.facets.length === 0) {
     refusals.push({
