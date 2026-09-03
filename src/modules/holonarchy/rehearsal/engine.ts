@@ -50,9 +50,11 @@ function runIdFor(at: string): string {
 
 function worstOutcome(findings: HardStopFinding[], item: MigrationItem): RehearsalOutcome {
   if (findings.some((f) => f.disposition === "reject")) return "rejected_with_reason";
+  // An explicit DEFER decision outranks an unresolved absence: the item has
+  // already been decided, and the absence is part of why.
+  if (item.classification === "DEFER") return "deferred";
   if (findings.some((f) => f.disposition === "unresolved")) return "unresolved";
   if (findings.some((f) => f.disposition === "defer")) return "deferred";
-  if (item.classification === "DEFER") return "deferred";
   if (item.classification === "DO_NOT_TOUCH") {
     return "rejected_with_reason";
   }
