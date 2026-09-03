@@ -114,3 +114,5 @@ export function snapshotSummary() {
     unresolvedSubjects: s.subjects.filter((x) => x.currentClassification === "unresolved").length,
   };
 }
+
+export * as rehearsal from "./rehearsal";

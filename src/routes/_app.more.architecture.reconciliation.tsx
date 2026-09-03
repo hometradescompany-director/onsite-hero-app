@@ -20,6 +20,7 @@ import {
   rankedContradictions,
   snapshotSummary,
 } from "@/modules/holonarchy";
+import { RehearsalPanel } from "@/components/holonarchy/RehearsalPanel";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/architecture/reconciliation")({
@@ -414,6 +415,8 @@ function ReconciliationPage() {
           </HtcCard>
         ))}
       </section>
+
+      <RehearsalPanel />
     </div>
   );
 }

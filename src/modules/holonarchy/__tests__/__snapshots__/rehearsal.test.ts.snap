@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots > captures one receipt per outcome class and the key preservation cases 1`] = `
+{
+  "a1a1": [
+    {
+      "code": "A1A1_WOULD_BE_LOST",
+      "disposition": "reject",
+      "evidence": [
+        "mem/doctrine/a1-a1-perspective-lock.md",
+      ],
+      "reason": "A1-A1 remains an active, unresolved, perspective-dependent agent class. It may not be removed, absorbed or silently renamed by a migration.",
+    },
+  ],
+  "calibration": [
+    {
+      "code": "CALIBRATION_IDENTITY_WOULD_GAIN_AUTHORITY",
+      "disposition": "reject",
+      "evidence": [
+        "src/modules/holons/taxonomy.ts",
+      ],
+      "reason": "The 187 professional identities are calibration/reference identities and may not gain advisory, autonomous or agentic capability.",
+    },
+  ],
+  "contradictoryOwnership": [
+    {
+      "code": "TRUTH_OWNERSHIP_DUPLICATED",
+      "disposition": "reject",
+      "evidence": [
+        "mig.snap.dup",
+      ],
+      "reason": "Truth ownership would move from "atlas" to "htc" with no transfer contract in evidence. A rehearsal may not relocate canonical ownership.",
+    },
+  ],
+  "deferred": "mig.alice.defer",
+  "missingFixture": {
+    "absence": "cannot-locate",
+    "statement": "No registered fixture book matches "Fencing business" (Owner plus two employees.). It has not been merged into another fixture and no substitute business history has been generated.",
+    "subject": "fixture.fencing.unregistered",
+  },
+  "outcomeCounts": {
+    "deferred": 1,
+    "rejected_with_reason": 1,
+    "safe_for_later_review": 4,
+    "unresolved": 2,
+  },
+  "rejected": "mig.production.donottouch",
+  "safe": "mig.hub.generalise",
+  "unresolved": "mig.cropzero.declare",
+}
+`;
