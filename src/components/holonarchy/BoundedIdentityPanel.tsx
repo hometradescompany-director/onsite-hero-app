@@ -27,8 +27,8 @@ export function BoundedIdentityPanel() {
   return (
     <section className="space-y-4">
       <SectionHeader
+        eyebrow={`${HOLON_CORE_NAME} ${HOLON_CORE_VERSION} · ${NOT_IMPLEMENTED_LABEL}`}
         title="Bounded identity — RC-HUB-001"
-        subtitle={`${HOLON_CORE_NAME} ${HOLON_CORE_VERSION} · ${NOT_IMPLEMENTED_LABEL}`}
       />
 
       <div className="glass rounded-2xl p-4">
@@ -147,7 +147,7 @@ export function BoundedIdentityPanel() {
                     {c.passed ? "passed" : "failed"}
                   </Chip>
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{c.evidence}</p>
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{c.detail}</p>
               </li>
             ))}
           </ul>
@@ -186,7 +186,9 @@ export function BoundedIdentityPanel() {
             </div>
             <ul className="list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-muted-foreground">
               {receipt.typedAbsences.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={`${a.subject}:${a.kind}`}>
+                  <span className="text-foreground/80">{a.subject}</span> — {a.kind}: {a.note}
+                </li>
               ))}
             </ul>
           </HtcCard>
