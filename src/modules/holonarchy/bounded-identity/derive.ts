@@ -25,7 +25,7 @@ function relIdsFor(id: string): string[] {
   return RELATIONSHIPS.filter((r) => r.from === id || r.to === id).map((r) => r.id);
 }
 
-function authorityFor(capabilityRefs: string[]) {
+export function authorityFromGraph(capabilityRefs: string[]) {
   const classes = capabilityRefs
     .map((c) => CAPABILITIES.find((x) => x.id === c)?.authorityClass)
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
@@ -104,7 +104,7 @@ export function holonCoreFromHolonRecord(record: HolonRecord, kind: BoundedIdent
       record.stewardshipRelations.length > 0
         ? declared(record.stewardshipRelations.join(" · "), P("src/modules/holonarchy/holons.ts"))
         : absent("not-yet-declared", "No stewardship relation declared for this identity."),
-    authority: authorityFor(record.capabilitiesOffered),
+    authority: authorityFromGraph(record.capabilitiesOffered),
     relationshipRefs: [...record.relationships],
     provenanceRefs: [...record.provenanceRefs],
     standing: record.epistemicStanding,

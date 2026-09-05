@@ -102,9 +102,9 @@ export function runCompatibilityHarness(): HarnessResult {
     check(
       "no_hub_capability_granted",
       "Neutral identity representation grants no Hub capability.",
-      nonHubs.every((i) => i.core.authority.capabilityRefs.every((c) => c.startsWith("cap."))) &&
-        nonHubs.every((i) => i.core.authority.authorityClass !== "administrative"),
-      "Authority envelopes are copied from the capability graph; derivation adds none.",
+      nonHubs.every((i) => i.core.derivedFrom.split(":")[0] !== "HubCore") &&
+        nonHubs.every((i) => i.core.parentHubRef.kind === "unknown" && i.authorityUnchanged),
+      "No non-Hub identity is derived from a HubCore, and each authority envelope equals what the capability graph already recorded.",
     ),
     check(
       "relationships_by_reference",

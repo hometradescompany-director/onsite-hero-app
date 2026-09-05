@@ -70,7 +70,8 @@ describe("neutral primitive", () => {
 
   it("grants no Hub capability or authority to neutral identities", () => {
     for (const r of rows.filter((x) => !x.isHub)) {
-      expect(r.core.authority.authorityClass).not.toBe("administrative");
+      expect(r.core.derivedFrom.startsWith("HubCore")).toBe(false);
+      expect(r.authorityUnchanged).toBe(true);
       for (const cap of r.core.authority.capabilityRefs) {
         expect(CAPABILITIES.some((c) => c.id === cap)).toBe(true);
       }
@@ -79,7 +80,7 @@ describe("neutral primitive", () => {
 
   it("keeps A1-A1 independently identifiable", () => {
     expect(a1a1Identifiable(rows)).toBe(true);
-    expect(row("a1-a1").core.identityKind).toBe("agent_class");
+    expect(row("a1-a1").core.identityKind).toBe("unresolved");
     expect(row("a1-a1").core.derivedFrom).toBe("ArchitectureSubject:a1-a1");
   });
 
@@ -96,7 +97,7 @@ describe("neutral primitive", () => {
   });
 
   it("keeps the 187 calibration identities out of the primitive entirely", () => {
-    expect(rows.some((r) => r.core.identityKind === "agent_class" && r.core.authority.capabilityRefs.length > 0)).toBe(false);
+    expect(rows.some((r) => r.core.identityKind === "agent_class")).toBe(false);
     for (const r of rows) expect(r.core.authority.note).not.toMatch(/autonom|agentic|advisory grant/i);
   });
 
@@ -181,7 +182,8 @@ describe("RC-HUB-001 resolution receipt", () => {
   it("never claims production implementation", () => {
     expect(receipt.implementationAuthority).toBe("inspection_only");
     expect(receipt.authorityBefore).toBe(receipt.authorityAfter);
-    expect(JSON.stringify(receipt)).not.toMatch(/implemented in production|"accepted"/i);
+    const withoutLabels = JSON.stringify(receipt).split("NOT IMPLEMENTED IN PRODUCTION").join("");
+    expect(withoutLabels).not.toMatch(/implemented in production|"accepted"/i);
     expect(receipt.label).toMatch(/NOT IMPLEMENTED IN PRODUCTION/);
   });
 

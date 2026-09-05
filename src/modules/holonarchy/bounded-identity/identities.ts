@@ -9,7 +9,8 @@ import { getCore } from "@/atlas/core";
 import { HOLONS } from "../holons";
 import { SUBJECTS } from "../subjects";
 import { PRODUCT_BOUNDARIES } from "../rehearsal/hard-stops";
-import { claimsHubAncestry, holonCoreFromHolonRecord, holonCoreFromHubCore, holonCoreFromSubject, usesOnlySupportedFields } from "./derive";
+import { authorityFromGraph, claimsHubAncestry, holonCoreFromHolonRecord, holonCoreFromHubCore, holonCoreFromSubject, usesOnlySupportedFields } from "./derive";
+import { digest } from "./digest";
 import type { HolonCore, IdentityValidation } from "./types";
 
 /** Canonical identity truth stays where it already lives. Nothing is moved. */
@@ -48,7 +49,12 @@ function validate(core: HolonCore): IdentityValidation {
     isHub: core.identityKind === "hub",
     boundaryStated: core.boundary.inside.length + core.boundary.outside.length + core.boundary.unresolved.length > 0,
     continuityPreserved: core.continuity.horizon.kind === "known" || core.continuity.lineage.length > 0 || core.continuity.horizon.kind === "unknown",
-    authorityUnchanged: core.authority.capabilityRefs.length === 0 || core.authority.authorityClass !== "administrative",
+    // Unchanged = exactly what the capability graph already records for these
+    // capability ids. Derivation copies; it never widens or narrows.
+    authorityUnchanged:
+      core.authority.capabilityRefs.length === 0
+        ? core.authority.authorityClass === "observational"
+        : digest(core.authority) === digest(authorityFromGraph(core.authority.capabilityRefs)),
     relationshipsPreserved: core.relationshipRefs.every((r) => typeof r === "string" && r.startsWith("r.")),
     provenancePreserved: core.provenanceRefs.length > 0,
     productBoundaryPreserved:
