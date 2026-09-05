@@ -116,3 +116,4 @@ export function snapshotSummary() {
 }
 
 export * as rehearsal from "./rehearsal";
+export * as boundedIdentity from "./bounded-identity";
