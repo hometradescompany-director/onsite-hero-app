@@ -21,6 +21,7 @@ import {
   snapshotSummary,
 } from "@/modules/holonarchy";
 import { RehearsalPanel } from "@/components/holonarchy/RehearsalPanel";
+import { BoundedIdentityPanel } from "@/components/holonarchy/BoundedIdentityPanel";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/architecture/reconciliation")({
@@ -417,6 +418,8 @@ function ReconciliationPage() {
       </section>
 
       <RehearsalPanel />
+
+      <BoundedIdentityPanel />
     </div>
   );
 }
