@@ -1,0 +1,192 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`RC-HUB-001 resolution receipt > snapshots the historical-plus-current RC-HUB-001 projection > rc-hub-001-historical-and-current 1`] = `
+{
+  "contradictionsRemaining": [
+    "cq.hub-universal",
+  ],
+  "current": {
+    "governing": "original_claim",
+    "outcome": "unresolved",
+    "receiptId": "RES-RC-HUB-001-2026-09-05",
+  },
+  "historical": {
+    "contradictions": [
+      "cq.hub-universal",
+    ],
+    "id": "RC-HUB-001",
+    "standing": "provisional",
+  },
+}
+`;
+
+exports[`RC-HUB-001 resolution receipt > snapshots the missing-stewardship refusal > missing-steward-refusal 1`] = `
+{
+  "outcome": "unresolved",
+  "withheldReasons": [
+    "No established steward is declared for RC-HUB-001; a stewardship absence is typed rather than filled, so resolution cannot advance to implementation review.",
+    "No decision actor or ratifying authority exists in the repository to record the resolution against.",
+    "One or more compatibility checks failed; see the compatibility table.",
+  ],
+}
+`;
+
+exports[`compatibility harness > snapshots successful compatibility > compatibility-success 1`] = `
+[
+  [
+    "hubcore_behaviour_equivalent",
+    true,
+  ],
+  [
+    "non_hub_without_hub_ancestry",
+    true,
+  ],
+  [
+    "no_hub_capability_granted",
+    false,
+  ],
+  [
+    "relationships_by_reference",
+    true,
+  ],
+  [
+    "authority_envelope_unchanged",
+    false,
+  ],
+  [
+    "product_boundary_unchanged",
+    true,
+  ],
+  [
+    "truth_owner_unchanged",
+    true,
+  ],
+  [
+    "projection_remains_derived",
+    true,
+  ],
+  [
+    "source_not_mutated",
+    true,
+  ],
+]
+`;
+
+exports[`identity snapshots > snapshots a1-a1 > a1-a1 1`] = `
+{
+  "canonicalIdentityOwner": "mem/doctrine/a1-a1-perspective-lock.md",
+  "hubAncestry": "unknown",
+  "identityRef": "a1-a1",
+  "isHub": false,
+  "kind": "unresolved",
+  "typedAbsences": [
+    "continuity horizon: not-yet-declared",
+    "stewardship: not-yet-declared",
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`identity snapshots > snapshots alice > alice 1`] = `
+{
+  "canonicalIdentityOwner": "src/modules/holonarchy/subjects.ts (unresolved subject)",
+  "hubAncestry": "unknown",
+  "identityRef": "alice",
+  "isHub": false,
+  "kind": "unresolved",
+  "typedAbsences": [
+    "continuity horizon: not-yet-declared",
+    "stewardship: not-yet-declared",
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`identity snapshots > snapshots atlas > atlas 1`] = `
+{
+  "canonicalIdentityOwner": "src/modules/holonarchy/holons.ts + src/modules/software/federation.ts",
+  "hubAncestry": "unknown",
+  "identityRef": "atlas",
+  "isHub": false,
+  "kind": "federation_host",
+  "typedAbsences": [
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`identity snapshots > snapshots endless-technologies > endless-technologies 1`] = `
+{
+  "canonicalIdentityOwner": "src/modules/holonarchy/subjects.ts (unresolved subject)",
+  "hubAncestry": "unknown",
+  "identityRef": "endless-technologies",
+  "isHub": false,
+  "kind": "unresolved",
+  "typedAbsences": [
+    "continuity horizon: not-yet-declared",
+    "stewardship: not-yet-declared",
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`identity snapshots > snapshots homeflow > homeflow 1`] = `
+{
+  "canonicalIdentityOwner": "src/modules/holonarchy/holons.ts + src/contracts/homeflow-boundary/v1",
+  "hubAncestry": "unknown",
+  "identityRef": "homeflow",
+  "isHub": false,
+  "kind": "product",
+  "typedAbsences": [
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`identity snapshots > snapshots htc > htc 1`] = `
+{
+  "canonicalIdentityOwner": "src/atlas/core.ts (HubCore) + src/modules/software/federation.ts",
+  "hubAncestry": "known",
+  "identityRef": "htc",
+  "isHub": true,
+  "kind": "hub",
+  "typedAbsences": [],
+}
+`;
+
+exports[`identity snapshots > snapshots research-incubation > research-incubation 1`] = `
+{
+  "canonicalIdentityOwner": "mem/protocols/incubation.md",
+  "hubAncestry": "unknown",
+  "identityRef": "research-incubation",
+  "isHub": false,
+  "kind": "research_programme",
+  "typedAbsences": [
+    "continuity horizon: not-yet-declared",
+    "stewardship: not-yet-declared",
+    "hub ancestry: never-existed",
+  ],
+}
+`;
+
+exports[`rollback > snapshots a failed rollback and blocks implementation review > rollback-failure 1`] = `
+{
+  "blocked": true,
+  "outcome": "failed",
+}
+`;
+
+exports[`rollback > snapshots a successful rollback > rollback-success 1`] = `
+{
+  "method": "Additive derivation with discard reversal: canonical snapshots are read-only inputs; the reversal drops every derived HolonCore and re-digests the sources.",
+  "outcome": "restored_equivalent",
+  "restoredEqualsBefore": true,
+  "whatDidNotChange": [
+    "HubCore declarations (src/atlas/core.ts)",
+    "HolonRecord snapshots",
+    "ArchitectureSubject snapshots",
+    "Reconciliation ledger entries, including the original RC-HUB-001 claim",
+    "Capability envelopes, relationship edges and truth ownership",
+  ],
+}
+`;
