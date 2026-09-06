@@ -80,7 +80,7 @@ describe("neutral primitive", () => {
     }
     // Regression: a positive class with zero capability refs must be rejected.
     const leaked = { ...row("alice").core.authority, authorityClass: "observational" as const };
-    expect(digest(leaked)).not.toBe(digest(authorityFromGraph(leaked.capabilityRefs)));
+    expect(leaked.authorityClass).not.toBe(authorityFromGraph(leaked.capabilityRefs).authorityClass);
   });
 
   it("detects a changed product boundary in the derived projection", () => {

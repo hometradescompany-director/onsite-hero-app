@@ -26,7 +26,6 @@ exports[`RC-HUB-001 resolution receipt > snapshots the missing-stewardship refus
   "withheldReasons": [
     "No established steward is declared for RC-HUB-001; a stewardship absence is typed rather than filled, so resolution cannot advance to implementation review.",
     "No decision actor or ratifying authority exists in the repository to record the resolution against.",
-    "One or more compatibility checks failed; see the compatibility table.",
   ],
 }
 `;
@@ -43,7 +42,7 @@ exports[`compatibility harness > snapshots successful compatibility > compatibil
   ],
   [
     "no_hub_capability_granted",
-    false,
+    true,
   ],
   [
     "relationships_by_reference",
@@ -51,7 +50,7 @@ exports[`compatibility harness > snapshots successful compatibility > compatibil
   ],
   [
     "authority_envelope_unchanged",
-    false,
+    true,
   ],
   [
     "product_boundary_unchanged",

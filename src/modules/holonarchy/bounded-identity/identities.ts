@@ -68,7 +68,15 @@ function validate(core: HolonCore): IdentityValidation {
     // capability ids. Derivation copies; it never widens or narrows.
     // Always compared against the capability graph. With zero capability refs
     // the graph yields `none`, so a positive class here fails the check.
-    authorityUnchanged: digest(core.authority) === digest(authorityFromGraph(core.authority.capabilityRefs)),
+    // Class + capability refs must equal what the graph records. The note is
+    // prose and excluded; the envelope is not.
+    authorityUnchanged: (() => {
+      const fromGraph = authorityFromGraph(core.authority.capabilityRefs);
+      return (
+        core.authority.authorityClass === fromGraph.authorityClass &&
+        digest(core.authority.capabilityRefs) === digest(fromGraph.capabilityRefs)
+      );
+    })(),
     relationshipsPreserved: core.relationshipRefs.every((r) => typeof r === "string" && r.startsWith("r.")),
     provenancePreserved: core.provenanceRefs.length > 0,
     // A real test: a bounded product must not be projected as the federation
