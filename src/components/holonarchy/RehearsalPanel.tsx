@@ -32,12 +32,14 @@ export function RehearsalPanel() {
 
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="Inspection only — nothing here executes" title="Migration rehearsal" />
+      <SectionHeader eyebrow="Inspection only — nothing here executes" title="Migration rehearsal preflight" />
 
       <HtcCard variant="glass" className="space-y-3 p-4">
         <p className="text-[12px] leading-snug text-muted-foreground">
-          {rehearsal.REHEARSAL_NAME} {rehearsal.REHEARSAL_VERSION}, run {run.rehearsalRunId}. The
-          rehearsal determines what Atlas <em>could</em> safely review later. It reads no database,
+          {rehearsal.REHEARSAL_NAME} {rehearsal.REHEARSAL_VERSION} ({run.mode}), run{" "}
+          {run.rehearsalRunId}. This is a <em>preflight</em>: each proposed item is evaluated
+          against one immutable snapshot of the current graph. {run.postStateSimulation.statement} It
+          determines what Atlas <em>could</em> safely review later. It reads no database,
           emits nothing, and cannot authorise execution — which is why no receipt may be marked
           "accepted". Deleting this output leaves the canonical graphs and the ledger unchanged.
         </p>

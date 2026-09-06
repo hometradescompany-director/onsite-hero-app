@@ -81,7 +81,8 @@ exports[`identity snapshots > snapshots a1-a1 > a1-a1 1`] = `
   "typedAbsences": [
     "continuity horizon: not-yet-declared",
     "stewardship: not-yet-declared",
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;
@@ -96,7 +97,8 @@ exports[`identity snapshots > snapshots alice > alice 1`] = `
   "typedAbsences": [
     "continuity horizon: not-yet-declared",
     "stewardship: not-yet-declared",
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;
@@ -109,7 +111,8 @@ exports[`identity snapshots > snapshots atlas > atlas 1`] = `
   "isHub": false,
   "kind": "federation_host",
   "typedAbsences": [
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;
@@ -124,7 +127,8 @@ exports[`identity snapshots > snapshots endless-technologies > endless-technolog
   "typedAbsences": [
     "continuity horizon: not-yet-declared",
     "stewardship: not-yet-declared",
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;
@@ -137,7 +141,8 @@ exports[`identity snapshots > snapshots homeflow > homeflow 1`] = `
   "isHub": false,
   "kind": "product",
   "typedAbsences": [
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;
@@ -145,11 +150,13 @@ exports[`identity snapshots > snapshots homeflow > homeflow 1`] = `
 exports[`identity snapshots > snapshots htc > htc 1`] = `
 {
   "canonicalIdentityOwner": "src/atlas/core.ts (HubCore) + src/modules/software/federation.ts",
-  "hubAncestry": "known",
+  "hubAncestry": "unknown",
   "identityRef": "htc",
   "isHub": true,
   "kind": "hub",
-  "typedAbsences": [],
+  "typedAbsences": [
+    "hub ancestry: never-existed",
+  ],
 }
 `;
 
@@ -163,7 +170,8 @@ exports[`identity snapshots > snapshots research-incubation > research-incubatio
   "typedAbsences": [
     "continuity horizon: not-yet-declared",
     "stewardship: not-yet-declared",
-    "hub ancestry: never-existed",
+    "hub ancestry: status-unknown",
+    "hub affiliation: not-yet-declared",
   ],
 }
 `;

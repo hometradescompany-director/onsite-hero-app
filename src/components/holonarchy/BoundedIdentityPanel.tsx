@@ -116,7 +116,10 @@ export function BoundedIdentityPanel() {
                   <td className="py-1.5 pr-3 text-foreground/90">{i.identityRef}</td>
                   <td className="py-1.5 pr-3">{i.core.identityKind}</td>
                   <td className="py-1.5 pr-3">
-                    {i.core.parentHubRef.kind === "known" ? "genuine Hub" : "none (typed absence)"}
+                    {i.core.parentHubRef.kind === "known"
+                      ? `parent: ${i.core.parentHubRef.value}`
+                      : `not recorded (${i.core.parentHubRef.absence})`}
+                    {i.core.hubAffiliationRef.kind === "known" ? ` · affiliation: ${i.core.hubAffiliationRef.value}` : ""}
                   </td>
                   <td className="py-1.5 pr-3">{i.core.authority.authorityClass}</td>
                   <td className="py-1.5 pr-3">{i.typedAbsences.join(" · ") || "—"}</td>

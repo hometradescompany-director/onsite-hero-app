@@ -302,3 +302,30 @@ describe("snapshots", () => {
     }).toMatchSnapshot();
   });
 });
+
+describe("single-snapshot context (no split-brain)", () => {
+  it("labels the run a preflight and types post-state simulation as deferred", () => {
+    const r = run();
+    expect(r.mode).toBe("rehearsal_preflight");
+    expect(r.postStateSimulation.status).toBe("deferred");
+    expect(r.postStateSimulation.statement).toMatch(/not implemented/i);
+  });
+
+  it("evaluates hard stops against the supplied snapshot, not module globals", () => {
+    const ctx = rehearsal.resolveContext({ claims: [], contradictions: [] });
+    const item = rehearsal
+      .resolveContext()
+      .migration.find((m) => m.subjects.length > 0)!;
+    const withGlobals = rehearsal.evaluateHardStops(item);
+    const withEmpty = rehearsal.evaluateHardStops(item, ctx);
+    expect(withEmpty.some((f) => f.code === "PROVENANCE_CONTRADICTORY")).toBe(false);
+    expect(withEmpty.length).toBeLessThanOrEqual(withGlobals.length);
+  });
+
+  it("orders and detects orphans from the same context it was handed", () => {
+    const ctx = rehearsal.resolveContext({ migration: [] });
+    expect(rehearsal.buildOrdering(undefined, ctx).ordered).toEqual([]);
+    const orphans = rehearsal.detectOrphans(ctx);
+    expect(orphans.every((o) => o.kind !== "MIGRATION_DEPENDENCY_CYCLE")).toBe(true);
+  });
+});

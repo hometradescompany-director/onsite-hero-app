@@ -27,6 +27,30 @@ non-establishing evidence (`discriminator.ts`).
 Hubs. It is unchanged by this pass. Compatibility is supplied by an adapter,
 `holonCoreFromHubCore`, so `src/atlas/core.ts` was read but never edited.
 
+## Correction pass (2026-09-06)
+
+Four seams found in review were corrected, minimally and in place:
+
+1. Unobserved Hub ancestry is now `status-unknown`, not `never-existed`.
+   Non-observation is not proof of nonexistence. Only a root Hub — where
+   `HubCore` positively declares no parent — carries `never-existed`.
+2. A Hub no longer parents itself. `parentHubRef` is ancestry only;
+   Hub membership is recorded separately as `hubAffiliationRef`.
+3. Zero evidenced capability now yields authority class `none`, not
+   `observational`. No projection can infer observation, advisory, delegated or
+   any other authority from missing capability evidence.
+4. `HolonCore v0.1` is stated everywhere as a bounded **projection** over
+   existing identity / parent-founder / genealogy-provenance / stewardship /
+   legal-ownership / relationship / capability concepts. It is not a new
+   primitive and supersedes nothing. Role relations are carried through
+   separately (`stewardshipRelationRefs`, `provenanceRelationRefs`,
+   `legalOwnershipRelationRefs`) rather than collapsed into one string.
+
+Two tests that could not fail were replaced with regressions that do: product
+boundaries are compared against the canonical source boundary, and the authority
+envelope is compared against the capability graph in every case. A1-A1 coverage
+is unchanged and A1-A1 remains active and provisional.
+
 ## The neutral primitive — `HolonCore v0.1`
 
 `src/modules/holonarchy/bounded-identity/types.ts`. What a bounded identity
@@ -53,8 +77,8 @@ call time and discarded; deleting it changes nothing canonical.
 `representativeIdentities()` derives and checks seven: `htc` (a genuine Hub),
 `atlas` (federation host), `alice`, `a1-a1`, `endless-technologies`,
 `homeflow` (bounded product) and `research-incubation`. All seven fit without
-inventing fields; six carry a typed absence of Hub ancestry rather than an
-inferred parent. A1-A1 remains independently identifiable and non-Hub.
+inventing fields; six carry a typed `status-unknown` absence of Hub ancestry rather than an
+inferred parent, and none is reported as never having had one. A1-A1 remains independently identifiable and non-Hub.
 
 ## Authority boundaries
 

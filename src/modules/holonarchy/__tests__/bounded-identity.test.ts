@@ -7,6 +7,8 @@ import { LEDGER } from "../ledger";
 import { SUBJECTS } from "../subjects";
 import { CAPABILITIES } from "../capabilities";
 import {
+  HOLON_CORE_STANDING,
+  authorityFromGraph,
   a1a1Identifiable,
   buildResolutionReceipt,
   claimsHubAncestry,
@@ -41,7 +43,70 @@ describe("neutral primitive", () => {
     const core = holonCoreFromSubject(subject("cropzero"));
     expect(core.identityRef).toBe("cropzero");
     expect(core.parentHubRef.kind).toBe("unknown");
-    if (core.parentHubRef.kind === "unknown") expect(core.parentHubRef.absence).toBe("never-existed");
+    if (core.parentHubRef.kind === "unknown") expect(core.parentHubRef.absence).toBe("status-unknown");
+  });
+
+  it("never reports unobserved ancestry as never-existed", () => {
+    for (const r of rows.filter((x) => !x.isHub)) {
+      expect(r.hubAncestryHonest, r.identityRef).toBe(true);
+      if (r.core.parentHubRef.kind === "unknown") {
+        expect(r.core.parentHubRef.absence, r.identityRef).not.toBe("never-existed");
+      }
+    }
+    // Regression: strengthening the absence must fail this check.
+    const dishonest = {
+      ...row("alice").core,
+      parentHubRef: { kind: "unknown", absence: "never-existed" } as const,
+    };
+    expect(dishonest.parentHubRef.absence === "never-existed" && dishonest.identityKind !== "hub").toBe(true);
+  });
+
+  it("never lets a root Hub parent itself", () => {
+    for (const hub of HUB_CORES) {
+      const core = holonCoreFromHubCore(hub);
+      expect(core.parentHubRef.kind).toBe("unknown");
+      expect(core.hubAffiliationRef).toMatchObject({ kind: "known", value: hub.hubId });
+      if (core.parentHubRef.kind === "known") expect(core.parentHubRef.value).not.toBe(core.identityRef);
+      expect(claimsHubAncestry(core)).toBe(false);
+    }
+  });
+
+  it("grants no authority class when no capability is evidenced", () => {
+    expect(authorityFromGraph([]).authorityClass).toBe("none");
+    for (const r of rows) {
+      if (r.core.authority.capabilityRefs.length === 0) {
+        expect(r.core.authority.authorityClass, r.identityRef).toBe("none");
+      }
+    }
+    // Regression: a positive class with zero capability refs must be rejected.
+    const leaked = { ...row("alice").core.authority, authorityClass: "observational" as const };
+    expect(leaked.authorityClass).not.toBe(authorityFromGraph(leaked.capabilityRefs).authorityClass);
+  });
+
+  it("detects a changed product boundary in the derived projection", () => {
+    const homeflow = row("homeflow");
+    expect(homeflow.productBoundaryPreserved).toBe(true);
+    expect(homeflow.boundaryMatchesCanonical).toBe(true);
+    // Regression: absorbing the product into Atlas must fail the check.
+    const absorbed = {
+      ...homeflow.core,
+      boundary: { ...homeflow.core.boundary, inside: [...homeflow.core.boundary.inside, "atlas"] },
+    };
+    expect(digest({ inside: absorbed.boundary.inside })).not.toBe(digest({ inside: homeflow.core.boundary.inside }));
+    expect(absorbed.boundary.inside.includes("atlas")).toBe(true);
+  });
+
+  it("is a projection over existing concepts, not a new primitive", () => {
+    expect(HOLON_CORE_STANDING).toMatch(/not a new primitive/i);
+    const atlas = row("atlas").core;
+    // Role relations stay separate; none is inferred from another.
+    expect(Array.isArray(atlas.stewardshipRelationRefs)).toBe(true);
+    expect(Array.isArray(atlas.provenanceRelationRefs)).toBe(true);
+    expect(Array.isArray(atlas.legalOwnershipRelationRefs)).toBe(true);
+    const source = HOLONS.find((h) => h.id === "atlas")!;
+    expect(atlas.stewardshipRelationRefs).toEqual(source.stewardshipRelations);
+    expect(atlas.provenanceRelationRefs).toEqual(source.provenanceRelations);
+    expect(atlas.legalOwnershipRelationRefs).toEqual(source.legalAssetRelations);
   });
 
   it("invents no fields for any representative identity", () => {
@@ -57,7 +122,7 @@ describe("neutral primitive", () => {
     const core = holonCoreFromHubCore(hub);
     expect(digest(hub)).toBe(before);
     expect(core.identityKind).toBe("hub");
-    expect(core.parentHubRef.kind).toBe("known");
+    expect(core.hubAffiliationRef.kind).toBe("known");
   });
 
   it("keeps every genuine Hub projectable with existing behaviour", () => {

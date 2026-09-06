@@ -4,21 +4,18 @@
 // registry. Reads no database. Writes nothing. Emits nothing. Deleting the
 // returned object leaves every canonical graph and the ledger unchanged.
 
-import { CAPABILITIES } from "../capabilities";
-import { CONTRADICTIONS } from "../contradictions";
-import { HOLONS } from "../holons";
-import { LEDGER } from "../ledger";
-import { MIGRATION } from "../migration";
-import { RELATIONSHIPS } from "../relationships";
-import { SERVICES } from "../services";
 import type { Capability, HolonRecord, MigrationItem, Relationship, ServiceExpression, ReconciliationClaim, ContradictionEntry } from "../types";
+
+import { resolveContext, type RehearsalContext } from "./context";
 
 import { buildFixtureCoverage } from "./fixtures";
 import { evaluateHardStops, PRODUCT_BOUNDARIES } from "./hard-stops";
 import { buildOrdering } from "./ordering";
 import { detectOrphans } from "./orphans";
 import {
+  POST_STATE_SIMULATION_STATUS,
   PROPOSED_LABEL,
+  REHEARSAL_MODE,
   REHEARSAL_NAME,
   REHEARSAL_VERSION,
   type HardStopFinding,
@@ -97,7 +94,7 @@ function typedAbsencesFor(item: MigrationItem): TypedAbsenceNote[] {
 function projectionFor(
   item: MigrationItem,
   side: "before" | "after",
-  input: Required<Pick<RehearsalInput, "capabilities" | "services" | "relationships" | "contradictions">>,
+  input: Pick<RehearsalContext, "capabilities" | "services" | "relationships" | "contradictions">,
 ): OwnershipProjection {
   const caps = input.capabilities.filter((c) =>
     item.subjects.some((s) => c.ownerHolon.kind === "known" && c.ownerHolon.value === s),
@@ -138,19 +135,24 @@ function observableBenefit(item: MigrationItem, outcome: RehearsalOutcome): stri
 }
 
 export function rehearseMigration(input: RehearsalInput): RehearsalRun {
-  const migration = input.migration ?? MIGRATION;
-  const claims = input.claims ?? LEDGER;
-  const contradictions = input.contradictions ?? CONTRADICTIONS;
-  const capabilities = input.capabilities ?? CAPABILITIES;
-  const services = input.services ?? SERVICES;
-  const relationships = input.relationships ?? RELATIONSHIPS;
-  const holons = input.holons ?? HOLONS;
+  // ONE immutable snapshot for the whole run. Every evaluator below reads this
+  // same context, so a run can never validate one snapshot and report another.
+  const ctx = resolveContext({
+    migration: input.migration,
+    claims: input.claims,
+    contradictions: input.contradictions,
+    capabilities: input.capabilities,
+    services: input.services,
+    relationships: input.relationships,
+    holons: input.holons,
+  });
+  const { migration, claims, contradictions, holons } = ctx;
   const rehearsalRunId = runIdFor(input.rehearsedAt);
 
-  const projectionInput = { capabilities, services, relationships, contradictions };
+  const projectionInput = ctx;
 
   const receipts: RehearsalReceipt[] = migration.map((item) => {
-    const findings = evaluateHardStops(item);
+    const findings = evaluateHardStops(item, ctx);
     const outcome = worstOutcome(findings, item);
     const relatedClaims = claims.filter((c) => c.subjects.some((s) => item.subjects.includes(s)));
     const before = projectionFor(item, "before", projectionInput);
@@ -205,11 +207,13 @@ export function rehearseMigration(input: RehearsalInput): RehearsalRun {
   };
   for (const r of receipts) outcomeCounts[r.outcome] += 1;
 
-  const ordering = buildOrdering([...migration]);
+  const ordering = buildOrdering([...migration], ctx);
 
   return {
     name: REHEARSAL_NAME,
     version: REHEARSAL_VERSION,
+    mode: REHEARSAL_MODE,
+    postStateSimulation: POST_STATE_SIMULATION_STATUS,
     rehearsalRunId,
     rehearsedAt: input.rehearsedAt,
     inputs: [
@@ -226,7 +230,7 @@ export function rehearseMigration(input: RehearsalInput): RehearsalRun {
     outcomeCounts,
     fixtureCoverage: buildFixtureCoverage(),
     ordering,
-    orphans: detectOrphans(),
+    orphans: detectOrphans(ctx),
     typedAbsences: [
       ...receipts.flatMap((r) => r.typedAbsences),
       ...buildFixtureCoverage()

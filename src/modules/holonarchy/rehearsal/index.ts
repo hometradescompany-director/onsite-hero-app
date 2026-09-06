@@ -6,6 +6,7 @@ export { DEFERRED_SEEDS, PRODUCT_BOUNDARIES, evaluateHardStops } from "./hard-st
 export { buildOrdering } from "./ordering";
 export { detectOrphans } from "./orphans";
 export { rehearseMigration, type RehearsalInput } from "./engine";
+export { resolveContext, type RehearsalContext, type RehearsalContextOverrides } from "./context";
 
 /** Canonical demonstration instant, so the surface and tests agree. */
 export const DEMONSTRATION_REHEARSAL_AT = "2026-09-03T00:00:00.000Z";

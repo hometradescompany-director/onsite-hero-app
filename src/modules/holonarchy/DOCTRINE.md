@@ -54,5 +54,17 @@ in v0.1, and tests enforce that.
 - `migration.ts` — the proposed, non-executing DAG.
 - `projections.ts` — six lenses.
 - `index.ts` — snapshot assembly and unresolved questions.
+- `rehearsal/` — Part Three migration **preflight**: one immutable
+  `RehearsalContext` is threaded through hard-stop, ordering, orphan and
+  projection evaluators, so a run cannot validate one snapshot while reporting
+  another. Full hypothetical post-migration graph simulation remains deferred
+  and is typed as such (`POST_STATE_SIMULATION_STATUS`).
+- `bounded-identity/` — Part Four-A `HolonCore v0.1`. A bounded **projection**
+  over existing identity, parent/founder and genealogy-provenance, stewardship,
+  legal/resource ownership, relationship and capability concepts. It is not a
+  new primitive, supersedes nothing, and grants nothing: unobserved Hub ancestry
+  is `status-unknown` (never `never-existed`), a root Hub records affiliation
+  rather than self-parentage, and zero evidenced capability yields authority
+  class `none`.
 
 Surface: `/more/architecture/reconciliation` (read-only).

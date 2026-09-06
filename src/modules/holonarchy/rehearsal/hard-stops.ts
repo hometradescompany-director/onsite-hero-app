@@ -4,10 +4,9 @@
 // unresolved. None of them can allow execution: no code path in this module
 // returns permission.
 
-import { CONTRADICTIONS } from "../contradictions";
-import { LEDGER } from "../ledger";
 import type { MigrationItem } from "../types";
 
+import { resolveContext, type RehearsalContext } from "./context";
 import type { HardStopFinding } from "./types";
 
 /** Seeds that must stay deferred. Naming them here is not activating them. */
@@ -38,7 +37,10 @@ function text(item: MigrationItem): string {
   return [item.whatChanges, item.why, item.backwardsCompatibility, item.rollbackStrategy].join(" \n");
 }
 
-export function evaluateHardStops(item: MigrationItem): HardStopFinding[] {
+export function evaluateHardStops(
+  item: MigrationItem,
+  ctx: RehearsalContext = resolveContext(),
+): HardStopFinding[] {
   const findings: HardStopFinding[] = [];
   const body = text(item);
   const before = item.truthOwnerBefore;
@@ -79,7 +81,7 @@ export function evaluateHardStops(item: MigrationItem): HardStopFinding[] {
   }
 
   // 4. Contradictory provenance touching the same subjects.
-  const provenanceContradictions = CONTRADICTIONS.filter(
+  const provenanceContradictions = ctx.contradictions.filter(
     (c) =>
       (c.kind === "CONTRADICTORY_PROVENANCE" || c.kind === "PROVENANCE_MISSING") &&
       c.subjects.some((s) => item.subjects.includes(s)),
@@ -94,7 +96,7 @@ export function evaluateHardStops(item: MigrationItem): HardStopFinding[] {
   }
 
   // 5. mustNotBeSupersededBy protections.
-  for (const claim of LEDGER) {
+  for (const claim of ctx.claims) {
     if (!claim.subjects.some((s) => item.subjects.includes(s))) continue;
     if (claim.mustNotBeSupersededBy.length === 0) continue;
     const wouldSupersede =
