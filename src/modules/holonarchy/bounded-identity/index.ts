@@ -3,6 +3,7 @@
 export * from "./types";
 export { digest, stableStringify } from "./digest";
 export {
+  authorityFromGraph,
   holonCoreFromHubCore,
   holonCoreFromHolonRecord,
   holonCoreFromSubject,
