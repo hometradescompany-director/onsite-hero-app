@@ -1,14 +1,8 @@
 // Orphan and collision detection. Reports; never repairs.
 
-import { CAPABILITIES } from "../capabilities";
-import { HOLONS } from "../holons";
-import { MIGRATION } from "../migration";
-import { PROJECTIONS } from "../projections";
-import { RELATIONSHIPS } from "../relationships";
-import { SERVICES } from "../services";
-import { SUBJECTS } from "../subjects";
 import { buildReceiptsAudit } from "@/modules/saint-nick/lib/receipts-audit";
 
+import { resolveContext, type RehearsalContext } from "./context";
 import { buildOrdering } from "./ordering";
 import type { OrphanFinding } from "./types";
 
@@ -23,7 +17,8 @@ function finding(
   return { kind, subject, statement, evidence, repaired: false };
 }
 
-export function detectOrphans(): OrphanFinding[] {
+export function detectOrphans(ctx: RehearsalContext = resolveContext()): OrphanFinding[] {
+  const { capabilities: CAPABILITIES, holons: HOLONS, projections: PROJECTIONS, relationships: RELATIONSHIPS, services: SERVICES, subjects: SUBJECTS } = ctx;
   const out: OrphanFinding[] = [];
   const subjectIds = new Set(SUBJECTS.map((s) => s.id));
   const capabilityIds = new Set(CAPABILITIES.map((c) => c.id));
@@ -116,7 +111,7 @@ export function detectOrphans(): OrphanFinding[] {
   }
 
   // Migration ordering findings.
-  const ordering = buildOrdering(MIGRATION);
+  const ordering = buildOrdering([...ctx.migration], ctx);
   for (const cycle of ordering.cycles) {
     out.push(finding("MIGRATION_DEPENDENCY_CYCLE", cycle.join(" -> "), "A dependency cycle was preserved rather than resolved.", cycle));
   }

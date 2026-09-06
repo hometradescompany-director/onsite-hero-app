@@ -17,6 +17,7 @@ import {
   NOT_IMPLEMENTED_LABEL,
   type BoundedIdentityKind,
   type HolonCore,
+  type HolonCoreAuthority,
 } from "./types";
 
 const P = (source: string) => ({ source, confidence: "observed" as const });
@@ -25,7 +26,7 @@ function relIdsFor(id: string): string[] {
   return RELATIONSHIPS.filter((r) => r.from === id || r.to === id).map((r) => r.id);
 }
 
-export function authorityFromGraph(capabilityRefs: string[]) {
+export function authorityFromGraph(capabilityRefs: string[]): HolonCoreAuthority {
   const classes = capabilityRefs
     .map((c) => CAPABILITIES.find((x) => x.id === c)?.authorityClass)
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
@@ -37,10 +38,13 @@ export function authorityFromGraph(capabilityRefs: string[]) {
     if (order.indexOf(c) > order.indexOf(widest as (typeof order)[number])) widest = c;
   }
   if (classes.length === 0) {
+    // No evidenced capability means NO authority. It must not be rendered as
+    // `observational`, which is a real, occupied authority class in the
+    // capability graph. Absence of capability evidence never becomes a grant.
     return {
-      authorityClass: "observational" as const,
+      authorityClass: "none" as const,
       capabilityRefs,
-      note: "No capability offered by the canonical source; derivation grants none.",
+      note: "No capability offered by the canonical source; no authority of any class is evidenced or granted.",
     };
   }
   return {
@@ -63,14 +67,21 @@ export function holonCoreFromHubCore(core: HubCore): HolonCore {
         ? declared(core.stewardship.join(" · "), P("src/atlas/core.ts"))
         : absent("not-yet-declared", "Hub Core declares no stewardship."),
     authority: {
-      authorityClass: "observational",
+      authorityClass: "none",
       capabilityRefs: [],
       note: "HubCore declares responsibilities, not capability grants. Derivation adds none.",
     },
+    stewardshipRelationRefs: [...core.stewardship],
+    provenanceRelationRefs: [],
+    legalOwnershipRelationRefs: [],
     relationshipRefs: relIdsFor(core.hubId),
     provenanceRefs: ["src/atlas/core.ts"],
     standing: "established",
-    parentHubRef: declared(core.hubId, P("src/atlas/core.ts")),
+    // A Hub is a root: HubCore declares no parent Hub, so ancestry is a typed
+    // `never-existed` and NOT a self-reference. Membership of the Hub itself is
+    // recorded separately as affiliation.
+    parentHubRef: absent("never-existed", "Root Hub: HubCore declares no parent Hub for this identity."),
+    hubAffiliationRef: declared(core.hubId, P("src/atlas/core.ts")),
     derivedFrom: `HubCore:${core.hubId}`,
     label: NOT_IMPLEMENTED_LABEL,
   };
@@ -105,11 +116,18 @@ export function holonCoreFromHolonRecord(record: HolonRecord, kind: BoundedIdent
         ? declared(record.stewardshipRelations.join(" · "), P("src/modules/holonarchy/holons.ts"))
         : absent("not-yet-declared", "No stewardship relation declared for this identity."),
     authority: authorityFromGraph(record.capabilitiesOffered),
+    // Role relations stay separate — identity, provenance/genealogy, stewardship
+    // and legal asset ownership are never inferred from one another
+    // (mem/doctrine/identity-parentage-stewardship-ownership.md).
+    stewardshipRelationRefs: [...record.stewardshipRelations],
+    provenanceRelationRefs: [...record.provenanceRelations],
+    legalOwnershipRelationRefs: [...record.legalAssetRelations],
     relationshipRefs: [...record.relationships],
     provenanceRefs: [...record.provenanceRefs],
     standing: record.epistemicStanding,
-    // No Hub ancestry is invented. Absence is typed, never filled.
-    parentHubRef: absent("never-existed", "This identity holds bounded identity without Hub ancestry."),
+    // No Hub ancestry is invented, and non-observation is NOT nonexistence.
+    parentHubRef: absent("status-unknown", "No Hub ancestry is recorded for this identity in the inspected canonical sources."),
+    hubAffiliationRef: absent("not-yet-declared", "No Hub affiliation is declared for this identity."),
     derivedFrom: `HolonRecord:${record.id}`,
     label: NOT_IMPLEMENTED_LABEL,
   };
@@ -131,14 +149,18 @@ export function holonCoreFromSubject(subject: ArchitectureSubject): HolonCore {
     },
     stewardship: absent("not-yet-declared", "No steward declared for this subject."),
     authority: {
-      authorityClass: "observational",
+      authorityClass: "none",
       capabilityRefs: [],
-      note: "Subject has not been promoted to a Holon; derivation grants no capability.",
+      note: "Subject has not been promoted to a Holon; no capability is evidenced and no authority is granted.",
     },
+    stewardshipRelationRefs: [],
+    provenanceRelationRefs: [],
+    legalOwnershipRelationRefs: [],
     relationshipRefs: relIdsFor(subject.id),
     provenanceRefs: subject.evidence.map((e) => e.source),
     standing: subject.standing,
-    parentHubRef: absent("never-existed", "No Hub ancestry observed for this subject."),
+    parentHubRef: absent("status-unknown", "No Hub ancestry observed for this subject; non-observation is not proof of nonexistence."),
+    hubAffiliationRef: absent("not-yet-declared", "No Hub affiliation is declared for this subject."),
     derivedFrom: `ArchitectureSubject:${subject.id}`,
     label: NOT_IMPLEMENTED_LABEL,
   };
@@ -154,7 +176,8 @@ export function usesOnlySupportedFields(core: HolonCore): boolean {
   const allowed = new Set([
     "identityRef", "name", "identityKind", "boundary", "continuity", "stewardship",
     "authority", "relationshipRefs", "provenanceRefs", "standing", "parentHubRef",
-    "derivedFrom", "label",
+    "hubAffiliationRef", "stewardshipRelationRefs", "provenanceRelationRefs",
+    "legalOwnershipRelationRefs", "derivedFrom", "label",
   ]);
   return Object.keys(core).every((key) => allowed.has(key));
 }

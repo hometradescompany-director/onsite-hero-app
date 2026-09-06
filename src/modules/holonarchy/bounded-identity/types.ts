@@ -1,7 +1,16 @@
-// Part Four-A — the neutral bounded-identity primitive.
+// Part Four-A — bounded-identity PROJECTION (not a new primitive).
 //
-// HolonCore states what a bounded identity requires WITHOUT reference to Hub.
-// It is a constitutional contract, not storage: nothing here creates a table,
+// HolonCore v0.1 is a bounded, derived projection over concepts that already
+// exist and remain canonical: identity (HolonRecord / ArchitectureSubject /
+// HubCore), parent/founder and genealogy-provenance, stewardship, legal or
+// resource ownership, relationships and capabilities. It does NOT supersede,
+// replace or outrank the existing Holon framework, HubCore, or
+// mem/doctrine/identity-parentage-stewardship-ownership.md, and it introduces
+// no new constitutional primitive. Where those sources keep roles apart, this
+// projection keeps them apart too.
+//
+// It states what a bounded identity can be READ AS without reference to Hub.
+// It is a derived view, not storage: nothing here creates a table,
 // a registry, an event, a permission or a production record. Every instance is
 // DERIVED at call time from already-canonical sources (HubCore, HolonRecord,
 // ArchitectureSubject) and is discarded when the caller stops holding it.
@@ -12,6 +21,10 @@
 import type { AuthorityClass, EpistemicStanding, Field } from "../types";
 
 export const HOLON_CORE_NAME = "HolonCore" as const;
+
+/** Explicit standing: a projection over existing concepts, never a primitive. */
+export const HOLON_CORE_STANDING =
+  "bounded projection over existing identity / parentage / stewardship / provenance / ownership / relationship / capability concepts — not a new primitive, supersedes nothing" as const;
 export const HOLON_CORE_VERSION = "v0.1" as const;
 
 /** Explicit non-production label carried by every derived projection. */
@@ -50,8 +63,15 @@ export interface HolonCoreContinuity {
  * What an identity may do, as already classified by the capability graph.
  * A HolonCore never widens this: derivation copies, it does not grant.
  */
+/**
+ * `none` is not an authority class in the capability graph — it is the explicit
+ * statement that no capability is evidenced, so no authority (observational,
+ * advisory, delegated or otherwise) may be inferred.
+ */
+export type HolonCoreAuthorityClass = AuthorityClass | "none";
+
 export interface HolonCoreAuthority {
-  authorityClass: AuthorityClass;
+  authorityClass: HolonCoreAuthorityClass;
   /** Capability ids already offered by the canonical source. Referenced only. */
   capabilityRefs: string[];
   /** Stated ceiling. Derivation may not raise it. */
@@ -73,6 +93,12 @@ export interface HolonCore {
   continuity: HolonCoreContinuity;
   /** Responsibility relationship, or a typed stewardship absence. */
   stewardship: Field<string>;
+  /** Role relations kept separate; never inferred from one another. */
+  stewardshipRelationRefs: string[];
+  /** Genealogy / parent / founder provenance relations. */
+  provenanceRelationRefs: string[];
+  /** Legal or resource ownership relations. Never implied by stewardship. */
+  legalOwnershipRelationRefs: string[];
   authority: HolonCoreAuthority;
   /** Relationship ids. References, never copied ownership. */
   relationshipRefs: string[];
@@ -80,11 +106,18 @@ export interface HolonCore {
   provenanceRefs: string[];
   standing: EpistemicStanding;
   /**
-   * Hub ancestry, when and only when it genuinely exists. For every non-Hub
-   * identity this is a typed absence of kind `never-existed` — the whole point
-   * of RC-HUB-001. It is NEVER required, and never invented.
+   * PARENT Hub ancestry, when and only when a canonical source declares it.
+   * Where no ancestry is recorded, the absence is `status-unknown`: not
+   * observed is not the same as never existed. A root Hub carries
+   * `never-existed` — evidenced, because HubCore declares no parent — and never
+   * points at itself.
    */
   parentHubRef: Field<string>;
+  /**
+   * Hub membership/affiliation, which is NOT ancestry. A Hub's own id appears
+   * here, never in `parentHubRef`.
+   */
+  hubAffiliationRef: Field<string>;
   /** Which canonical record this projection was derived from. */
   derivedFrom: string;
   label: typeof NOT_IMPLEMENTED_LABEL;
@@ -102,6 +135,10 @@ export interface IdentityValidation {
   relationshipsPreserved: boolean;
   provenancePreserved: boolean;
   productBoundaryPreserved: boolean;
+  /** True when the projected boundary equals the canonical source boundary. */
+  boundaryMatchesCanonical: boolean;
+  /** True when no unobserved ancestry is reported as `never-existed`. */
+  hubAncestryHonest: boolean;
   typedAbsences: string[];
   /** True when no field had to be invented to represent this identity. */
   fitsWithoutInventedFields: boolean;

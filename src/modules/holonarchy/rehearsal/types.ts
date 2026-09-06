@@ -12,6 +12,21 @@ import type { EvidenceRef, Field, MigrationClassification, MigrationItem } from 
 export const REHEARSAL_NAME = "MigrationRehearsal" as const;
 export const REHEARSAL_VERSION = "v0.1" as const;
 
+/**
+ * What this run actually is. No hypothetical post-migration graph is simulated:
+ * the pass evaluates each proposed item against the CURRENT snapshot and states
+ * what would block it. Calling that a full post-migration rehearsal would
+ * overclaim, so the run is labelled a preflight.
+ */
+export const REHEARSAL_MODE = "rehearsal_preflight" as const;
+
+/** Full hypothetical graph simulation remains deferred, and is typed as such. */
+export const POST_STATE_SIMULATION_STATUS = {
+  status: "deferred" as const,
+  statement:
+    "Full hypothetical post-migration graph simulation is not implemented. After-state projections are per-item readings of the current snapshot, labelled PROPOSED, and are not a simulated graph.",
+};
+
 /** Label every hypothetical after-state carries. Never remove it. */
 export const PROPOSED_LABEL = "PROPOSED REHEARSAL PROJECTION — NOT IMPLEMENTED" as const;
 
@@ -192,6 +207,9 @@ export interface FixtureCoverage {
 export interface RehearsalRun {
   name: typeof REHEARSAL_NAME;
   version: typeof REHEARSAL_VERSION;
+  /** `rehearsal_preflight` — not a full post-migration rehearsal. */
+  mode: typeof REHEARSAL_MODE;
+  postStateSimulation: typeof POST_STATE_SIMULATION_STATUS;
   rehearsalRunId: string;
   rehearsedAt: string;
   /** Everything the rehearsal read. It reads no database. */

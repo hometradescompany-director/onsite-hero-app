@@ -59,9 +59,10 @@ export function buildResolutionReceipt(at: string = RESOLUTION_AT): ResolutionRe
 
   const protections = claim.mustNotBeSupersededBy.map((protection) => ({
     protection,
-    // Upheld: no Hub parentage is inferred anywhere in this pass; every
-    // non-Hub carries a typed `never-existed` ancestry absence.
-    upheld: harness.identities.filter((i) => !i.isHub).every((i) => i.core.parentHubRef.kind === "unknown"),
+    // Upheld: no Hub parentage is inferred anywhere in this pass; unobserved
+    // ancestry stays `status-unknown`, and no identity self-parents.
+    upheld: harness.identities.every((i) => i.hubAncestryHonest) &&
+      harness.identities.filter((i) => !i.isHub).every((i) => i.core.parentHubRef.kind === "unknown"),
   }));
 
   return {
@@ -79,7 +80,7 @@ export function buildResolutionReceipt(at: string = RESOLUTION_AT): ResolutionRe
       "src/cropzero/sdk.ts — bounded identity with no Hub",
       "mem/doctrine/a1-a1-perspective-lock.md — identity model that does not require Hub parentage",
     ],
-    proposedPrimitive: `${HOLON_CORE_NAME} ${HOLON_CORE_VERSION} — neutral bounded-identity contract (src/modules/holonarchy/bounded-identity/types.ts)`,
+    proposedPrimitive: `${HOLON_CORE_NAME} ${HOLON_CORE_VERSION} — bounded PROJECTION over existing identity, parentage, stewardship, provenance, ownership, relationship and capability concepts; not a new primitive and supersedes nothing (src/modules/holonarchy/bounded-identity/types.ts)`,
     preservedHubSpecialisation:
       "HubCore is unchanged. Compatibility is provided by an adapter (holonCoreFromHubCore); src/atlas/core.ts is read-only to this pass.",
     identitiesTested: harness.identities,
@@ -87,8 +88,8 @@ export function buildResolutionReceipt(at: string = RESOLUTION_AT): ResolutionRe
     rollback: harness.rollback,
     evidenceFor: [
       "Seven representative identities are representable through the neutral contract with no invented fields.",
-      "Six of seven require no Hub ancestry and carry a typed 'never-existed' absence instead.",
-      "The genuine Hub (htc) projects through the same contract while retaining its Hub-specific declaration.",
+      `${harness.identities.filter((i) => !i.isHub).length} of ${harness.identities.length} require no Hub ancestry and carry a typed 'status-unknown' absence rather than a claim of nonexistence.`,
+      "The genuine Hub (htc) projects through the same view while retaining its Hub-specific declaration, recording affiliation to itself rather than self-parentage.",
       "The rollback exercise restored a digest-identical before-state.",
     ],
     evidenceAgainst: [
@@ -99,7 +100,7 @@ export function buildResolutionReceipt(at: string = RESOLUTION_AT): ResolutionRe
     typedAbsences: [
       { kind: "not-yet-declared", subject: "steward of RC-HUB-001", note: "No steward assigned to this claim in the canonical ledger." },
       { kind: "not-yet-declared", subject: "decision actor", note: "No ratifying authority declared for constitutional resolutions." },
-      { kind: "never-existed", subject: "Hub ancestry of non-Hub identities", note: "Typed, never filled." },
+      { kind: "status-unknown", subject: "Hub ancestry of non-Hub identities", note: "Not observed in the inspected sources; typed, never filled, and never strengthened into nonexistence." },
       { kind: "not-yet-declared", subject: "continuity horizon of several subjects", note: "Carried through unchanged from the canonical source." },
     ],
     steward,

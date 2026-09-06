@@ -90,21 +90,26 @@ export function runCompatibilityHarness(): HarnessResult {
     check(
       "hubcore_behaviour_equivalent",
       "Existing HubCore inputs retain equivalent Hub behaviour.",
-      hubBefore === hubAfter && hubProjection.identityKind === "hub" && hubProjection.parentHubRef.kind === "known",
-      "src/atlas/core.ts is not imported for mutation; the adapter reads and returns a separate object.",
+      hubBefore === hubAfter &&
+        hubProjection.identityKind === "hub" &&
+        hubProjection.hubAffiliationRef.kind === "known" &&
+        hubProjection.parentHubRef.kind === "unknown",
+      "src/atlas/core.ts is not imported for mutation; the adapter reads and returns a separate object. A root Hub records affiliation to itself, never self-parentage.",
     ),
     check(
       "non_hub_without_hub_ancestry",
       "Non-Hub identities are representable without fabricated Hub ancestry.",
-      nonHubs.length >= 6 && nonHubs.every((i) => i.core.parentHubRef.kind === "unknown"),
-      `${nonHubs.length} non-Hub identities carry a typed 'never-existed' hub-ancestry absence.`,
+      nonHubs.length >= 6 &&
+        nonHubs.every((i) => i.core.parentHubRef.kind === "unknown" && i.core.parentHubRef.absence === "status-unknown") &&
+        nonHubs.every((i) => i.hubAncestryHonest),
+      `${nonHubs.length} non-Hub identities carry a typed 'status-unknown' hub-ancestry absence; non-observation is not reported as nonexistence.`,
     ),
     check(
       "no_hub_capability_granted",
       "Neutral identity representation grants no Hub capability.",
       nonHubs.every((i) => i.core.derivedFrom.split(":")[0] !== "HubCore") &&
         nonHubs.every((i) => i.core.parentHubRef.kind === "unknown" && i.authorityUnchanged),
-      "No non-Hub identity is derived from a HubCore, and each authority envelope equals what the capability graph already recorded.",
+      "No non-Hub identity is derived from a HubCore, and each authority envelope equals what the capability graph already recorded. Zero evidenced capability yields authority class 'none'.",
     ),
     check(
       "relationships_by_reference",
@@ -121,7 +126,7 @@ export function runCompatibilityHarness(): HarnessResult {
     check(
       "product_boundary_unchanged",
       "Product boundaries remain distinct from Atlas.",
-      identities.every((i) => i.productBoundaryPreserved) &&
+      identities.every((i) => i.productBoundaryPreserved && i.boundaryMatchesCanonical) &&
         identities.find((i) => i.identityRef === "homeflow")?.core.identityKind === "product",
       "HomeFlow remains a bounded product; Atlas remains the federation host.",
     ),

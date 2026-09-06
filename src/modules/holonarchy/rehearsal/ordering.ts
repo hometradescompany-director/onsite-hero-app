@@ -1,10 +1,9 @@
 // Migration ordering. Topologically sorts only items whose dependencies are
 // valid. A cycle is preserved as a contradiction; no ordering is invented.
 
-import { CONTRADICTIONS } from "../contradictions";
-import { MIGRATION } from "../migration";
 import type { MigrationItem } from "../types";
 
+import { resolveContext, type RehearsalContext } from "./context";
 import type { MigrationOrdering, OrderingEntry } from "./types";
 
 const NO_CHANGE_KINDS = new Set(["KEEP", "DEFER", "DO_NOT_TOUCH"]);
@@ -41,7 +40,11 @@ function findCycles(items: MigrationItem[]): string[][] {
   return cycles;
 }
 
-export function buildOrdering(items: MigrationItem[] = MIGRATION): MigrationOrdering {
+export function buildOrdering(
+  items?: MigrationItem[],
+  ctx: RehearsalContext = resolveContext(),
+): MigrationOrdering {
+  items = items ?? [...ctx.migration];
   const byId = new Map(items.map((i) => [i.id, i]));
   const cycles = findCycles(items);
   const inCycle = new Set(cycles.flat());
@@ -50,7 +53,7 @@ export function buildOrdering(items: MigrationItem[] = MIGRATION): MigrationOrde
     migrationItemId: item.id,
     prerequisites: item.dependencies,
     dependants: dependants(items, item.id),
-    blockingContradictions: CONTRADICTIONS.filter((c) =>
+    blockingContradictions: ctx.contradictions.filter((c) =>
       c.subjects.some((s) => item.subjects.includes(s)),
     ).map((c) => c.id),
     blockingTypedAbsences: [
