@@ -20,6 +20,16 @@ no deferred system was activated, and no runtime authority was granted.
   source snapshots. Deleting its output leaves the canonical graphs and the
   ledger byte-identical.
 
+## Correction (2026-09-06): preflight, and one snapshot per run
+
+The run is labelled `rehearsal_preflight`. It evaluates each proposed item
+against the current graph; it does not simulate a hypothetical post-migration
+graph, and that simulation stays deferred
+(`POST_STATE_SIMULATION_STATUS`). Every evaluator — hard stops, ordering, orphan
+detection and projections — now receives the same immutable `RehearsalContext`
+instead of importing module-global ledger/contradiction/graph state, so one run
+can no longer validate one snapshot while reporting another.
+
 ## What it cannot prove
 
 - That any item is safe to implement. `safe_for_later_review` means "eligible to
