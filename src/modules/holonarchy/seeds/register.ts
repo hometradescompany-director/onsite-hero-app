@@ -1,0 +1,255 @@
+// The canonical deferred-seed register.
+//
+// Every entry is derived from a record that already exists at this head. No
+// entry asserts a promotion, a merge, or an authorisation. Where a written
+// record and the repository disagree, the disagreement is recorded as
+// `divergent` and left for a human decision actor.
+
+import { absent, declared, type Field } from "../types";
+import { ev } from "../subjects";
+import type { SeedRecord } from "./types";
+
+function src(source: string, at = "2026-09-08"): Field<string>["kind"] extends never ? never : Field<string> {
+  return declared(source, { source, confidence: "observed", at });
+}
+
+export const SEED_REGISTER: SeedRecord[] = [
+  {
+    id: "seed.threshold-guardian",
+    name: "Threshold Guardian",
+    aliases: ["threshold-guardian"],
+    sourceRecords: [
+      ev(
+        "e.seed.guardian.hardstop",
+        "src/modules/holonarchy/rehearsal/hard-stops.ts",
+        "Named in the DEFERRED_SEEDS guard set.",
+      ),
+      ev(
+        "e.seed.guardian.doctrine",
+        "mem/features/deferred-atlas-scope.md",
+        "Guardian runtime authority recorded as deferred.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "never-existed",
+      "No Guardian runtime module exists in src/ at this head.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed", "No transition has been attempted."),
+    notes: "Runtime authority remains deferred by explicit constitutional decision.",
+  },
+  {
+    id: "seed.ethical-review-panel",
+    name: "Ethical Review Panel",
+    aliases: ["ethical-review-panel"],
+    sourceRecords: [
+      ev(
+        "e.seed.erp.hardstop",
+        "src/modules/holonarchy/rehearsal/hard-stops.ts",
+        "Named in the DEFERRED_SEEDS guard set.",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "never-existed",
+      "No ethical review runtime exists in src/ at this head.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Governance panel remains decoupled and unimplemented.",
+  },
+  {
+    id: "seed.traffic-hub-control",
+    name: "Traffic Hub — live control",
+    aliases: ["traffic-hub-control"],
+    sourceRecords: [
+      ev(
+        "e.seed.traffic.hardstop",
+        "src/modules/holonarchy/rehearsal/hard-stops.ts",
+        "Named in the DEFERRED_SEEDS guard set.",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "read_only_projection",
+    observedImplementation: absent(
+      "never-existed",
+      "Observation-only surfaces exist; no live control path was found.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Maps/Traffic remain observation-first. Live control is not authorised.",
+  },
+  {
+    id: "seed.diamond-runtime-expansion",
+    name: "Diamond — runtime expansion",
+    aliases: ["diamond-runtime-expansion", "diamond"],
+    sourceRecords: [
+      ev(
+        "e.seed.diamond.hardstop",
+        "src/modules/holonarchy/rehearsal/hard-stops.ts",
+        "Named in the DEFERRED_SEEDS guard set.",
+      ),
+      ev(
+        "e.seed.diamond.mem",
+        "mem/index.md:53",
+        "States Diamond is a deferred seed only, with no implementation.",
+        "declared",
+      ),
+      ev(
+        "e.seed.diamond.feature",
+        "mem/features/diamond-security-seed.md",
+        "Bounded defensive security specialisation, seeded.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "bounded_implementation",
+    observedImplementation: declared("src/modules/diamond/", {
+      source: "src/modules/diamond/",
+      confidence: "observed",
+      at: "2026-09-08",
+    }),
+    alignment: "divergent",
+    predecessor: absent("not-yet-declared"),
+    successor: absent(
+      "status-unknown",
+      "Whether the implemented module supersedes the seed record is undecided.",
+    ),
+    transitionReceipt: absent(
+      "cannot-locate",
+      "No receipt authorising the move from seed to implemented module was found.",
+    ),
+    notes:
+      "A Diamond module exists while the written record still says deferred. Presence of code is not evidence of authorisation; the divergence is recorded, not resolved. Runtime and commercial authority remain unexpanded either way.",
+  },
+  {
+    id: "seed.wearable-hud",
+    name: "Wearable / HUD projection",
+    aliases: ["wearable-hud", "eyes-hud"],
+    sourceRecords: [
+      ev(
+        "e.seed.hud.feature",
+        "mem/features/deferred-wearable-hud.md",
+        "Recorded as a deferred seed with display-only constraints.",
+        "declared",
+      ),
+      ev(
+        "e.seed.hud.route",
+        "src/routes/_app.more.eyes-hud.tsx",
+        "A live route renders the HUD surface.",
+      ),
+      ev(
+        "e.seed.hud.tests",
+        "src/modules/eyes/__tests__/eyes-hud.test.ts",
+        "Tests cover the HUD module.",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "read_only_projection",
+    observedImplementation: declared("src/routes/_app.more.eyes-hud.tsx", {
+      source: "src/routes/_app.more.eyes-hud.tsx",
+      confidence: "observed",
+      at: "2026-09-08",
+    }),
+    alignment: "divergent",
+    predecessor: absent("not-yet-declared"),
+    successor: absent(
+      "status-unknown",
+      "Whether the route promotes the seed or merely demonstrates it is undecided.",
+    ),
+    transitionReceipt: absent("cannot-locate"),
+    notes:
+      "Display-only, 2D, human-confirmed handoff, no recognition or hidden capture — the constraints in the seed record are observed by the implementation. The record/runtime disagreement is unresolved and is NOT guarded by the rehearsal hard-stop set.",
+  },
+  {
+    id: "seed.atlas-knowledge-contract",
+    name: "Atlas Knowledge Contract",
+    aliases: ["atlas-knowledge-contract"],
+    sourceRecords: [
+      ev(
+        "e.seed.knowledge.feature",
+        "mem/features/atlas-knowledge-contract.md",
+        "Recorded seed boundary.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "inspection_only",
+    observedImplementation: absent("status-unknown", "No dedicated runtime module was identified."),
+    alignment: "unknown",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Boundary recorded; alignment not established at this head.",
+  },
+  {
+    id: "seed.deferred-atlas-scope",
+    name: "Deferred Atlas scope",
+    aliases: ["deferred-atlas-scope"],
+    sourceRecords: [
+      ev("e.seed.scope.feature", "mem/features/deferred-atlas-scope.md", "Scope boundaries held deferred.", "declared"),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent("never-existed"),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Umbrella record for scope explicitly held back.",
+  },
+  {
+    id: "seed.mythic-senate",
+    name: "Mythic Senate",
+    aliases: ["mythic-senate"],
+    sourceRecords: [
+      ev("e.seed.senate.feature", "mem/features/mythic-senate.md", "Seed record.", "declared"),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent("status-unknown"),
+    alignment: "unknown",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Explicitly excluded from authority by prior decision.",
+  },
+  {
+    id: "seed.skill-garden",
+    name: "Skill Garden",
+    aliases: ["skill-garden"],
+    sourceRecords: [
+      ev("e.seed.garden.feature", "mem/features/skill-garden.md", "Seed record.", "declared"),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "inspection_only",
+    observedImplementation: absent("status-unknown"),
+    alignment: "unknown",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes: "Skill tooling seed; alignment not established at this head.",
+  },
+];
+
+export function seedById(id: string): SeedRecord | undefined {
+  return SEED_REGISTER.find((s) => s.id === id);
+}
+
+export function seedByAlias(alias: string): SeedRecord | undefined {
+  return SEED_REGISTER.find((s) => s.aliases.includes(alias));
+}
+
+export function divergentSeeds(): SeedRecord[] {
+  return SEED_REGISTER.filter((s) => s.alignment === "divergent");
+}
