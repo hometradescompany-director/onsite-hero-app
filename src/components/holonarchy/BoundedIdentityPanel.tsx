@@ -13,6 +13,7 @@ const {
   HOLON_CORE_NAME,
   HOLON_CORE_VERSION,
   buildResolutionReceipt,
+  buildSuccessorReceipt,
   governingState,
   originalClaim,
   representativeIdentities,
@@ -20,9 +21,13 @@ const {
 
 export function BoundedIdentityPanel() {
   const receipt = buildResolutionReceipt();
+  const successor = buildSuccessorReceipt();
+  const appointment = successor.appointmentEvent;
+  const ratified = successor.outcome === "resolved_for_implementation_review";
   const claim = originalClaim();
   const identities = representativeIdentities();
   const governing = governingState(receipt);
+
 
   return (
     <section className="space-y-4">
@@ -94,6 +99,114 @@ export function BoundedIdentityPanel() {
           )}
         </HtcCard>
       </div>
+
+      <HtcCard className="space-y-3 p-4">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          Part Four-B — ratification (append-only successor)
+        </p>
+
+        <div className="rounded-lg border border-border/50 bg-card/30 p-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <code className="text-[11px] font-semibold">{appointment.eventId}</code>
+            <Chip>{new Date(appointment.at).toISOString().slice(0, 10)}</Chip>
+            <Chip>ceiling: {appointment.authorityCeiling.replace(/_/g, " ")}</Chip>
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{appointment.source}</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {appointment.appointments.map((a) => (
+              <div key={a.role} className="rounded-lg border border-border/40 bg-background/30 p-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {a.role.replace(/_/g, " ")}
+                </p>
+                <p className="text-[12px] font-semibold text-foreground/90">{a.name}</p>
+                <p className="text-[10.5px] text-muted-foreground">
+                  identity ref: <FieldValue field={a.identityRef} />
+                </p>
+                <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">{a.scope}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[10.5px] leading-snug text-muted-foreground">
+            Not decision actors: {appointment.nonDecisionActors.join(" · ")}
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-border/50 bg-card/30 p-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <code className="text-[11px] font-semibold">{successor.receiptId}</code>
+            <Chip
+              className={cn(
+                ratified
+                  ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                  : "text-amber-400 border-amber-500/30 bg-amber-500/10",
+              )}
+            >
+              {successor.outcome.replace(/_/g, " ")}
+            </Chip>
+            <Chip className="text-amber-300/90 border-amber-500/30 bg-amber-500/10">
+              <ShieldOff className="h-3 w-3" />
+              {successor.implementationAuthority.replace(/_/g, " ")}
+            </Chip>
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Succeeds <code className="text-[10.5px]">{successor.predecessorReceiptId}</code> (
+            {successor.predecessorOutcome.replace(/_/g, " ")}, preserved) · steward{" "}
+            <FieldValue field={successor.steward} /> · human decision actor{" "}
+            <FieldValue field={successor.decisionActor} />
+          </p>
+          <ul className="mt-2 space-y-0.5 text-[11px] leading-snug">
+            {successor.outcomeConditions.map((c) => (
+              <li key={c.condition} className={c.met ? "text-muted-foreground" : "text-destructive"}>
+                {c.met ? "✓" : "✕"} {c.condition}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <Chip>
+              <Undo2 className="h-3 w-3" />
+              rollback {successor.rollback.outcome.replace(/_/g, " ")}
+            </Chip>
+            <Chip>before {successor.rollback.beforeDigest.slice(0, 16)}</Chip>
+            <Chip>restored {successor.rollback.restoredDigest.slice(0, 16)}</Chip>
+          </div>
+          {successor.withheldReasons.length > 0 && (
+            <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-amber-300/90">
+              {successor.withheldReasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          {ratified && (
+            <p className="mt-2 text-[10.5px] uppercase tracking-wider text-emerald-300/90">
+              {successor.label}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Chain</p>
+          <ol className="list-decimal space-y-0.5 pl-4 text-[11px] leading-snug text-muted-foreground">
+            {successor.chain.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        <div>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Remaining typed absences & follow-ups
+          </p>
+          <ul className="list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-muted-foreground">
+            {successor.typedAbsences.map((a) => (
+              <li key={`${a.subject}:${a.kind}`}>
+                <span className="text-foreground/80">{a.subject}</span> — {a.kind}: {a.note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </HtcCard>
+
+
 
       <HtcCard className="space-y-2 p-4">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground">

@@ -19,3 +19,15 @@ export {
   RESOLUTION_RECEIPT_ID,
   RESOLUTION_AT,
 } from "./receipt";
+export {
+  APPOINTMENT_EVENT,
+  APPOINTMENT_EVENT_ID,
+  SUCCESSOR_RECEIPT_ID,
+  RATIFICATION_AT,
+  buildSuccessorReceipt,
+  exerciseRatificationRollback,
+  governingReceiptId,
+  stewardField,
+  decisionActorField,
+  type SuccessorReceiptOptions,
+} from "./ratification";
