@@ -1,4 +1,6 @@
-# Reconciliation Part Four-B — RC-HUB-001 ratification (2026-09-06)
+# Reconciliation Part Four-B — RC-HUB-001 ratification
+
+Appointment authored 2026-09-06. Successor receipt appended 2026-09-08.
 
 Status: **inspection only**. Nothing here is implemented in production. No
 migration, schema, RLS, event bus, auth change, runtime authority, deployment,
@@ -24,14 +26,14 @@ Both appointments carry canonical identity references that already existed
 ## What owns what
 
 - **Appointment / ratification truth**: the append-only event
-  `GOV-RC-HUB-001-APPOINTMENT-2026-09-06` in
+  `GOV-RC-HUB-001-2026-09-06` in
   `src/modules/holonarchy/bounded-identity/ratification.ts`. It owns nothing
   canonical; its only authority source is the explicit user decision.
 - **Reads**: the original RC-HUB-001 ledger claim, `cq.hub-universal`, the
   Four-A receipt `RES-RC-HUB-001-2026-09-05`, the Four-A compatibility harness,
   the Part Three `rehearsal_preflight` evidence, and the identity ontology.
 - **Appends**: one appointment event and one successor receipt,
-  `RES-RC-HUB-001-2026-09-06-B`.
+  `RES-RC-HUB-001-2026-09-08`.
 - **Relationships**: held by reference only — identity ids, claim ids,
   contradiction ids, receipt ids. Nothing is copied and nothing is re-owned.
   Relationships grant no authority; the explicit appointment event does, and
@@ -58,7 +60,7 @@ that a failed rollback withholds advancement.
 
 ## Outcome
 
-`RES-RC-HUB-001-2026-09-06-B` → **resolved_for_implementation_review**, labelled
+`RES-RC-HUB-001-2026-09-08` → **resolved_for_implementation_review**, labelled
 `RESOLVED FOR IMPLEMENTATION REVIEW — NOT IMPLEMENTED IN PRODUCTION`.
 
 That is a review standing, not migration authority, runtime authority,
