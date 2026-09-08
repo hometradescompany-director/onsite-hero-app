@@ -206,3 +206,60 @@ export interface ResolutionReceipt {
   createdAt: string;
   label: typeof NOT_IMPLEMENTED_LABEL;
 }
+
+// ---------------------------------------------------------------------------
+// Part Four-B — ratification. Append-only successor to the Four-A receipt.
+//
+// Nothing here is a new spine layer, registry, table or identity store. The
+// appointment is an explicit USER-AUTHORED constitutional event; it is never
+// inferred from folder layout, ownership metadata or architecture. Identity
+// references point at records that already exist
+// (src/modules/software/identity-ontology.ts); where none exists the name is
+// preserved with a typed identity-reference absence.
+// ---------------------------------------------------------------------------
+
+/** Only two roles exist in this pass, and they are never collapsed. */
+export type AppointmentRole = "continuing_steward" | "human_ratifying_decision_actor";
+
+export interface ConstitutionalAppointment {
+  role: AppointmentRole;
+  /** The appointed party's name as written by the user. Never invented. */
+  name: string;
+  /** Canonical identity ref where one genuinely exists, else typed absence. */
+  identityRef: Field<string>;
+  /** Bounded to RC-HUB-001 constitutional ratification. Nothing wider. */
+  scope: string;
+  /** The highest authority this appointment can ever confer. */
+  authorityCeiling: "inspection_only";
+  provenance: string;
+}
+
+export interface ConstitutionalAppointmentEvent {
+  eventId: string;
+  claimId: "RC-HUB-001";
+  /** Explicit user decision — the only thing that confers this authority. */
+  source: string;
+  at: string;
+  appointments: ConstitutionalAppointment[];
+  /** Parties explicitly excluded from decision authority. */
+  nonDecisionActors: string[];
+  authorityCeiling: "inspection_only";
+  note: string;
+}
+
+/** Label used only when the successor receipt genuinely earns advancement. */
+export const RATIFIED_LABEL =
+  "RESOLVED FOR IMPLEMENTATION REVIEW — NOT IMPLEMENTED IN PRODUCTION" as const;
+
+export interface SuccessorResolutionReceipt extends Omit<ResolutionReceipt, "label"> {
+  /** The Four-A receipt this one succeeds. Never edits or replaces it. */
+  predecessorReceiptId: string;
+  predecessorOutcome: ResolutionOutcome;
+  appointmentEventId: string;
+  appointmentEvent: ConstitutionalAppointmentEvent;
+  /** Chain: claim → contradiction → contract → Four-A → appointment → revalidation → outcome. */
+  chain: string[];
+  outcomeConditions: { condition: string; met: boolean }[];
+  label: typeof RATIFIED_LABEL | typeof NOT_IMPLEMENTED_LABEL;
+}
+
