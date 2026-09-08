@@ -5,13 +5,10 @@
 // record and the repository disagree, the disagreement is recorded as
 // `divergent` and left for a human decision actor.
 
-import { absent, declared, type Field } from "../types";
+import { absent, declared } from "../types";
 import { ev } from "../subjects";
 import type { SeedRecord } from "./types";
 
-function src(source: string, at = "2026-09-08"): Field<string>["kind"] extends never ? never : Field<string> {
-  return declared(source, { source, confidence: "observed", at });
-}
 
 export const SEED_REGISTER: SeedRecord[] = [
   {
