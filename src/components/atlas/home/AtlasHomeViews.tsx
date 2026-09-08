@@ -8,6 +8,7 @@ import { AlertTriangle, CircleDashed, Hammer, Layers, Boxes, Compass } from "luc
 import {
   STANDING_LABEL,
   attentionQueue,
+  attentionSplit,
   attentionSummary,
   operationalSignals,
   spatialRings,
@@ -41,7 +42,6 @@ const SOURCE_LABEL: Record<AttentionSource, string> = {
   provenance: "provenance",
   declaration: "declaration",
 };
-
 
 export function StandingBadge({ standing }: { standing: AtlasStanding }) {
   return (
@@ -80,15 +80,12 @@ function ObjectCard({ obj, view }: { obj: AtlasHomeObject; view: AtlasView }) {
       </div>
       <p className="text-[11px] text-muted-foreground leading-snug mt-1 break-words">{obj.blurb}</p>
       <p className="text-[9.5px] text-muted-foreground/70 mt-2 truncate">{obj.source}</p>
-      {obj.absence && (
-        <p className="text-[9.5px] text-warning/80 mt-0.5">absence: {obj.absence}</p>
-      )}
+      {obj.absence && <p className="text-[9.5px] text-warning/80 mt-0.5">absence: {obj.absence}</p>}
       {!obj.to && (
         <p className="text-[9.5px] text-muted-foreground/70 mt-0.5 break-words">
           No navigable surface is declared for this feature in the current Atlas registry — its
           identity and provenance are shown, but Atlas will not invent a destination.
         </p>
-
       )}
     </div>
   );
@@ -108,7 +105,6 @@ function Ring({
   icon: Icon,
   objects,
   view,
-
 }: {
   title: string;
   hint: string;
@@ -178,7 +174,9 @@ export function AtlasOperationalView({ model }: { model: AtlasHomeModel }) {
         measured, sampled or estimated in this pass.
       </p>
       {signals.length === 0 && (
-        <p className="text-[12px] text-muted-foreground">No declared signals in the current state.</p>
+        <p className="text-[12px] text-muted-foreground">
+          No declared signals in the current state.
+        </p>
       )}
       <ul className="space-y-2">
         {signals.map((s) => {
@@ -252,35 +250,55 @@ export function AtlasHomeLegend({ model }: { model: AtlasHomeModel }) {
 /**
  * Needs attention — triage over signals that already exist. Nothing here is
  * measured or escalated; every row states the declaration it was read from.
+ * Degraded conditions and evidence gaps are counted and worded apart, so a
+ * missing declaration is never presented as an outage.
  */
 export function AtlasAttentionQueue({ model, view }: { model: AtlasHomeModel; view: AtlasView }) {
   const items = attentionQueue(model);
   const summary = attentionSummary(items);
+  const { degraded, evidenceGaps } = attentionSplit(items);
 
   if (items.length === 0) {
     return (
-      <section className="rounded-2xl border border-border/60 glass p-3" data-testid="atlas-attention">
+      <section
+        className="rounded-2xl border border-border/60 glass p-3"
+        data-testid="atlas-attention"
+      >
         <p className="text-[12px] font-semibold tracking-tight">Nothing needs attention</p>
         <p className="text-[10.5px] text-muted-foreground mt-0.5">
-          No degraded or unresolved signal is declared in the current state.
+          No degraded condition and no outstanding evidence gap is declared in the current state.
         </p>
       </section>
     );
   }
 
+  const headline =
+    degraded.length > 0
+      ? `Needs attention · ${degraded.length}`
+      : `Evidence needed · ${evidenceGaps.length}`;
+
   return (
-    <section className="space-y-2" data-testid="atlas-attention">
-      <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="grid place-items-center h-7 w-7 rounded-lg glass text-warning">
+    <section
+      className="space-y-2"
+      data-testid="atlas-attention"
+      data-degraded={degraded.length}
+      data-evidence-gaps={evidenceGaps.length}
+    >
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="grid place-items-center h-7 w-7 shrink-0 rounded-lg glass text-warning">
             <AlertTriangle className="h-3.5 w-3.5" />
           </span>
-          <div>
-            <h2 className="text-[12px] font-semibold tracking-tight">
-              Needs attention · {items.length}
+          <div className="min-w-0">
+            <h2
+              className="text-[12px] font-semibold tracking-tight"
+              data-testid="atlas-attention-headline"
+            >
+              {headline}
             </h2>
-            <p className="text-[10px] text-muted-foreground">
-              Degraded or unresolved areas, read from declared state only.
+            <p className="text-[10px] text-muted-foreground leading-snug">
+              {degraded.length} degraded · {evidenceGaps.length} awaiting evidence. Read from
+              declared state only.
             </p>
           </div>
         </div>
@@ -299,45 +317,55 @@ export function AtlasAttentionQueue({ model, view }: { model: AtlasHomeModel; vi
       </header>
 
       <ul className="space-y-2">
-        {items.map((item) => (
+        {[...degraded, ...evidenceGaps].map((item) => (
           <li
             key={item.id}
             className="rounded-2xl border border-border/60 glass p-3"
             data-atlas-attention={item.objectId}
             data-tone={item.tone}
             data-source={item.source}
+            data-kind={item.kind}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[12.5px] font-semibold tracking-tight">{item.label}</p>
+              <p className="min-w-0 text-[12.5px] font-semibold tracking-tight break-words">
+                {item.label}
+              </p>
               <span
                 className={cn(
                   "text-[8.5px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded border font-semibold shrink-0",
-                  TONE_CLASS[item.tone],
+                  item.kind === "evidence-gap"
+                    ? "text-muted-foreground border-border/60 bg-muted/40"
+                    : TONE_CLASS[item.tone],
                 )}
               >
-                {item.tone}
+                {item.kind === "evidence-gap" ? "evidence needed" : item.tone}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground leading-snug mt-1">{item.detail}</p>
-            <p className="text-[9.5px] text-muted-foreground/70 mt-1.5">
+            <p className="text-[11px] text-muted-foreground leading-snug mt-1 break-words">
+              {item.detail}
+            </p>
+            {item.evidenceNeeded && (
+              <p className="text-[10.5px] text-foreground/80 leading-snug mt-1 break-words">
+                Needed: {item.evidenceNeeded}
+              </p>
+            )}
+            <p className="text-[9.5px] text-muted-foreground/70 mt-1.5 break-words">
               {SOURCE_LABEL[item.source]} · basis: {item.basis}
             </p>
-            {item.to && (
-              <Link
-                to={item.to}
-                onClick={() =>
-                  rememberAtlasReturnPath({
-                    objectId: item.objectId,
-                    label: item.objectLabel,
-                    to: item.to!,
-                    view,
-                  })
-                }
-                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5"
-              >
-                <Compass className="h-3 w-3" /> Triage {item.objectLabel}
-              </Link>
-            )}
+            <Link
+              to={item.to}
+              onClick={() =>
+                rememberAtlasReturnPath({
+                  objectId: item.objectId,
+                  label: item.objectLabel,
+                  to: item.to,
+                  view,
+                })
+              }
+              className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary mt-1.5 break-words"
+            >
+              <Compass className="h-3 w-3 shrink-0" /> {item.actionLabel}
+            </Link>
           </li>
         ))}
       </ul>
