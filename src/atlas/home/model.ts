@@ -19,17 +19,13 @@ import { ALL_NODES, MODULES, PRODUCTS } from "@/modules/software/registry";
 import type { AbsenceKind } from "@/modules/software/types";
 import { listAtlasObservations } from "./observation";
 
-
 /**
  * Self-representation standing. Deliberately expressed in the project's
  * existing epistemic register: a thing is either registered and live, derived
  * from a declaration, known in code but not registered, or unknown.
  */
 export type AtlasStanding =
-  | "live-registered"
-  | "projected-or-derived"
-  | "known-not-registered"
-  | "unknown";
+  "live-registered" | "projected-or-derived" | "known-not-registered" | "unknown";
 
 export const STANDING_LABEL: Record<AtlasStanding, string> = {
   "live-registered": "Live · registered",
@@ -50,6 +46,15 @@ export interface AtlasSignal {
   tone: SignalTone;
   /** The declared state this signal was read from. Never a fabricated metric. */
   basis: string;
+  /**
+   * Present only when the signal reports missing evidence rather than a
+   * degraded condition. States exactly which declaration is absent.
+   */
+  evidenceNeeded?: string;
+  /** Concrete action label for the triage row, when one can be named. */
+  actionLabel?: string;
+  /** Existing inspection surface where that evidence is recorded today. */
+  actionTo?: string;
 }
 
 export interface AtlasHomeObject {
@@ -140,8 +145,71 @@ export function isRegisteredInSoftwareRegistry(name: string): boolean {
 
 function hubStanding(status: string): { standing: AtlasStanding; absence?: AbsenceKind } {
   if (status === "live") return { standing: "live-registered" };
-  if (status === "incubating") return { standing: "projected-or-derived", absence: "not-yet-declared" };
+  if (status === "incubating")
+    return { standing: "projected-or-derived", absence: "not-yet-declared" };
   return { standing: "projected-or-derived", absence: "not-yet-declared" };
+}
+
+/**
+ * Reconcile a declared `deployment: "unknown"` reading against the other
+ * declarations the same product node already carries.
+ *
+ * This is a derivation, never an upgrade: it only applies when the node
+ * declares an environment, declares containment in this repository, and Atlas
+ * can actually reach an in-product surface for it. The result is the weakest
+ * truthful positive level, and its wording states plainly that this means
+ * available inside Atlas preview — not independently production-deployed.
+ */
+export function derivePreviewDeployment(
+  node: { id: string; name: string; environments?: string[]; repositoryIds?: string[] },
+  buildingId?: string,
+): { level: "fair"; basis: string; detail: string } | null {
+  const previewDeclared = (node.environments ?? []).includes("env.preview");
+  const containedInAtlas = (node.repositoryIds ?? []).includes("repo.atlas");
+  const surface = CODE_BUILDINGS.find((b) => b.id === buildingId)?.to;
+  if (!previewDeclared || !containedInAtlas || !surface) return null;
+  return {
+    level: "fair",
+    detail:
+      `Declared environments include env.preview, the node declares containment in repo.atlas, ` +
+      `and a surface is reachable at ${surface}. This means available within Atlas preview — ` +
+      `it is not a claim of independent production deployment.`,
+    basis:
+      `SoftwareNode.environments + repositoryIds + reachable surface · ${node.id} ` +
+      `(derived; the declared deployment reading is "unknown")`,
+  };
+}
+
+/**
+ * Health dimensions whose absence is a missing declaration rather than a
+ * degraded condition. Each names the exact evidence required and the existing
+ * inspection surface where that evidence already lives. No new registry, no
+ * external lookup, no invented ownership.
+ */
+function evidenceGapFor(
+  productId: string,
+  dim: string,
+): { subject: string; evidenceNeeded: string; detail: string; to: string } | null {
+  if (dim === "provenance-confidence") {
+    return {
+      subject: "repository",
+      evidenceNeeded: "Repository provider and repository URL for the declared repository node.",
+      detail:
+        "The repository provider and URL cannot currently be located, so provenance cannot be confirmed.",
+      to: "/more/software/repositories",
+    };
+  }
+  if (dim === "deployment") {
+    return {
+      subject: "deployment",
+      evidenceNeeded: "Deployment environment, version and status for the declared product.",
+      detail:
+        "No deployment environment, version or status is declared, so deployment cannot be confirmed.",
+      to: "/more/software/deployments",
+    };
+  }
+  void productId;
+  return null;
 }
 
 export function buildAtlasHome(): AtlasHomeModel {
@@ -152,7 +220,8 @@ export function buildAtlasHome(): AtlasHomeModel {
     id: "atlas",
     kind: "atlas",
     label: "Atlas",
-    blurb: "The containing context. Hubs and buildings are entered from here, never instead of here.",
+    blurb:
+      "The containing context. Hubs and buildings are entered from here, never instead of here.",
     standing: "live-registered",
     source: "src/routes/atlas.tsx · Atlas shell",
     mass: 1,
@@ -182,7 +251,11 @@ export function buildAtlasHome(): AtlasHomeModel {
         objectId: `hub:${hub.id}`,
         label: `${hub.shortName} is ${hub.status}`,
         detail: `${live} of ${hub.registries.length} declared registries are live.`,
-        tone: hub.status === "incubating" ? "building" : "unresolved",
+        // `incubating` and `declared` are both declared progress toward a hub,
+        // not a degraded or unresolved condition. They remain fully visible in
+        // the operational projection; they do not enter the attention queue.
+        tone: "building",
+
         basis: "IndustryHub.status · src/atlas/manifest.ts",
       });
     }
@@ -284,19 +357,51 @@ export function buildAtlasHome(): AtlasHomeModel {
       : `product:${p.id}`;
 
     for (const [dim, level] of Object.entries(p.health)) {
-      if (level === "strained" || level === "unknown") {
+      if (level !== "strained" && level !== "unknown") continue;
+
+      // Deployment may be reconciled from other declarations the same node
+      // already carries. Nothing else is ever upgraded here.
+      const derived =
+        dim === "deployment" && level === "unknown"
+          ? derivePreviewDeployment(
+              p,
+              surfaced ? buildingIdByName.get(p.name.trim().toLowerCase()) : undefined,
+            )
+          : null;
+      if (derived) {
         signals.push({
           id: `sig:${p.id}:${dim}`,
           objectId: targetId,
-          label: `${p.name}: ${dim} is ${level}`,
-          detail: `Declared health reading on product node ${p.id}.`,
-          tone: level === "strained" ? "attention" : "unresolved",
-          basis: "SoftwareNode.health · PRODUCTS",
+          label: `${p.name}: deployment is ${derived.level} (Atlas preview)`,
+          detail: derived.detail,
+          tone: "steady",
+          basis: derived.basis,
         });
+        continue;
       }
+
+      const gap = evidenceGapFor(p.id, dim);
+      signals.push({
+        id: `sig:${p.id}:${dim}`,
+        objectId: targetId,
+        label: gap
+          ? `${p.name}: ${gap.subject} evidence is missing`
+          : `${p.name}: ${dim} is ${level}`,
+        detail: gap
+          ? `${gap.detail} Declared health reading on product node ${p.id} is "${level}".`
+          : `Declared health reading on product node ${p.id}.`,
+        tone: level === "strained" ? "attention" : "unresolved",
+        basis: "SoftwareNode.health · PRODUCTS",
+        ...(gap
+          ? {
+              evidenceNeeded: gap.evidenceNeeded,
+              actionLabel: `Provide ${p.name} ${gap.subject} evidence`,
+              actionTo: gap.to,
+            }
+          : {}),
+      });
     }
   }
-
 
   // Declared module health that is strained or unknown is an operational fact.
   for (const m of MODULES) {
@@ -369,7 +474,6 @@ function applyObservations(model: AtlasHomeModel): AtlasHomeModel {
   return { root, objects, signals };
 }
 
-
 /** Objects grouped for the spatial view. Same identities as the flat list. */
 export function spatialRings(model: AtlasHomeModel) {
   return {
@@ -382,7 +486,9 @@ export function spatialRings(model: AtlasHomeModel) {
 /** Signals ordered for the operational view. Same identities as the spatial view. */
 export function operationalSignals(model: AtlasHomeModel): AtlasSignal[] {
   const order: Record<SignalTone, number> = { attention: 0, unresolved: 1, building: 2, steady: 3 };
-  return [...model.signals].sort((a, b) => order[a.tone] - order[b.tone] || a.label.localeCompare(b.label));
+  return [...model.signals].sort(
+    (a, b) => order[a.tone] - order[b.tone] || a.label.localeCompare(b.label),
+  );
 }
 
 // ── Needs attention ──────────────────────────────────────────────────────
@@ -393,6 +499,16 @@ export function operationalSignals(model: AtlasHomeModel): AtlasSignal[] {
 
 export type AttentionSource = "registry" | "heartbeat" | "provenance" | "declaration";
 
+/**
+ * A degraded condition is something that is declared to be going wrong. An
+ * evidence gap is something Atlas simply has not been told yet. They are
+ * shown apart so an unknown is never presented as an outage.
+ */
+export type AttentionKind = "degraded" | "evidence-gap";
+
+/** The only surface used when a signal names no object route and no gap route. */
+export const ATTENTION_FALLBACK_ROUTE = "/more/software/products";
+
 export interface AttentionItem {
   id: string;
   objectId: string;
@@ -402,8 +518,12 @@ export interface AttentionItem {
   basis: string;
   /** Which declared family the basis came from. Derived from basis text only. */
   source: AttentionSource;
-  /** Route to the object, when one exists. */
-  to?: string;
+  kind: AttentionKind;
+  /** Exact declaration that is missing, for evidence gaps only. */
+  evidenceNeeded?: string;
+  /** Always present: every row carries one consistent, existing destination. */
+  to: string;
+  actionLabel: string;
   objectLabel: string;
 }
 
@@ -427,6 +547,11 @@ export function attentionQueue(model: AtlasHomeModel): AttentionItem[] {
     .filter((s) => s.tone === "attention" || s.tone === "unresolved")
     .map((s) => {
       const obj = byId.get(s.objectId);
+      const objectLabel = obj?.label ?? s.objectId;
+      const kind: AttentionKind = s.evidenceNeeded ? "evidence-gap" : "degraded";
+      // Routing never invents ownership: the gap route, then the object's own
+      // declared surface, then one shared existing inspection surface.
+      const to = s.actionTo ?? obj?.to ?? ATTENTION_FALLBACK_ROUTE;
       return {
         id: s.id,
         objectId: s.objectId,
@@ -435,8 +560,11 @@ export function attentionQueue(model: AtlasHomeModel): AttentionItem[] {
         tone: s.tone,
         basis: s.basis,
         source: attentionSource(s.basis),
-        to: obj?.to,
-        objectLabel: obj?.label ?? s.objectId,
+        kind,
+        ...(s.evidenceNeeded ? { evidenceNeeded: s.evidenceNeeded } : {}),
+        to,
+        actionLabel: s.actionLabel ?? `Triage ${objectLabel}`,
+        objectLabel,
       } satisfies AttentionItem;
     })
     .sort(
@@ -445,6 +573,17 @@ export function attentionQueue(model: AtlasHomeModel): AttentionItem[] {
         a.source.localeCompare(b.source) ||
         a.label.localeCompare(b.label),
     );
+}
+
+/** Degraded conditions and evidence gaps, counted apart. */
+export function attentionSplit(items: AttentionItem[]): {
+  degraded: AttentionItem[];
+  evidenceGaps: AttentionItem[];
+} {
+  return {
+    degraded: items.filter((i) => i.kind === "degraded"),
+    evidenceGaps: items.filter((i) => i.kind === "evidence-gap"),
+  };
 }
 
 /** Counts per source, for a compact header. */
