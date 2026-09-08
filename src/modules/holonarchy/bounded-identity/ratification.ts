@@ -25,9 +25,31 @@ import {
   type SuccessorResolutionReceipt,
 } from "./types";
 
-export const APPOINTMENT_EVENT_ID = "GOV-RC-HUB-001-APPOINTMENT-2026-09-06" as const;
-export const SUCCESSOR_RECEIPT_ID = "RES-RC-HUB-001-2026-09-06-B" as const;
-export const RATIFICATION_AT = "2026-09-06T00:00:00.000Z" as const;
+export const APPOINTMENT_EVENT_ID = "GOV-RC-HUB-001-2026-09-06" as const;
+export const SUCCESSOR_RECEIPT_ID = "RES-RC-HUB-001-2026-09-08" as const;
+/** When the user authored the appointment. */
+export const APPOINTMENT_AT = "2026-09-06T00:00:00.000Z" as const;
+/** When this ratification run appended the successor receipt. */
+export const RATIFICATION_AT = "2026-09-08T00:00:00.000Z" as const;
+
+/**
+ * Scope language that would take an appointment beyond constitutional
+ * ratification. Presence of any of these blocks advancement — an appointment
+ * may never widen itself into operational or runtime authority.
+ */
+const FORBIDDEN_SCOPE_TERMS = [
+  "runtime authority",
+  "production authority",
+  "deployment authority",
+  "migration authority",
+  "schema",
+  "identity administration",
+  "financial",
+  "unbounded",
+] as const;
+
+/** Parties that can never hold ratifying decision authority. */
+const FORBIDDEN_DECISION_ACTORS = ["atlas", "alice", "a1-a1", "lovable", "codex", "copilot"] as const;
 
 const USER_DECISION_SOURCE =
   "Explicit user-authored constitutional decision, 2026-09-06 (Atlas Reconciliation Part Four-B request).";
@@ -70,7 +92,7 @@ export const APPOINTMENT_EVENT: ConstitutionalAppointmentEvent = {
   eventId: APPOINTMENT_EVENT_ID,
   claimId: "RC-HUB-001",
   source: USER_DECISION_SOURCE,
-  at: RATIFICATION_AT,
+  at: APPOINTMENT_AT,
   appointments: [STEWARD_APPOINTMENT, DECISION_ACTOR_APPOINTMENT],
   nonDecisionActors: [
     "Atlas (federation host — a system, never a decision actor)",
@@ -156,10 +178,13 @@ export interface SuccessorReceiptOptions {
   decisionActor?: Field<string>;
   harness?: HarnessResult;
   rollback?: RollbackExercise;
+  /** Injectable ONLY so negative tests can prove scope/authority widening blocks advancement. */
+  appointmentEvent?: ConstitutionalAppointmentEvent;
 }
 
 export function buildSuccessorReceipt(options: SuccessorReceiptOptions = {}): SuccessorResolutionReceipt {
   const at = options.at ?? RATIFICATION_AT;
+  const event = options.appointmentEvent ?? APPOINTMENT_EVENT;
   const harness = options.harness ?? runCompatibilityHarness();
   const rollback = options.rollback ?? exerciseRatificationRollback(harness);
   const steward = options.steward ?? stewardField();
@@ -174,18 +199,38 @@ export function buildSuccessorReceipt(options: SuccessorReceiptOptions = {}): Su
       harness.identities.filter((i) => !i.isHub).every((i) => i.core.parentHubRef.kind === "unknown"),
   }));
 
-  const scopesBounded = APPOINTMENT_EVENT.appointments.every(
-    (a) => a.scope.includes("RC-HUB-001") && a.authorityCeiling === "inspection_only",
+  const scopesBounded = event.appointments.every(
+    (a) =>
+      a.scope.includes("RC-HUB-001") &&
+      !FORBIDDEN_SCOPE_TERMS.some((term) => a.scope.toLowerCase().includes(`${term} scope`) || a.scope.toLowerCase().includes(`grants ${term}`)),
+  );
+
+  const ceilingsHeld =
+    event.authorityCeiling === "inspection_only" &&
+    event.appointments.every((a) => a.authorityCeiling === "inspection_only");
+
+  const rolesDistinct =
+    new Set(event.appointments.map((a) => a.role)).size === event.appointments.length &&
+    event.appointments.some((a) => a.role === "continuing_steward") &&
+    event.appointments.some((a) => a.role === "human_ratifying_decision_actor");
+
+  const humanDecisionActor = event.appointments.every(
+    (a) =>
+      a.role !== "human_ratifying_decision_actor" ||
+      !FORBIDDEN_DECISION_ACTORS.some((forbidden) => a.name.toLowerCase().includes(forbidden)),
   );
 
   const outcomeConditions = [
     { condition: "An explicit continuing steward is present.", met: steward.kind === "known" },
     { condition: "An explicit human ratifying decision actor is present.", met: decisionActor.kind === "known" },
-    { condition: "Both scopes are bounded to RC-HUB-001 constitutional ratification.", met: scopesBounded },
+    { condition: "Both scopes are bounded to RC-HUB-001 constitutional ratification and are not widened.", met: scopesBounded },
+    { condition: "Steward and human decision actor remain distinct roles.", met: rolesDistinct },
+    { condition: "No AI, agent or runtime is recorded as the decision actor.", met: humanDecisionActor },
+    { condition: "No appointment claims authority above inspection_only.", met: ceilingsHeld },
     { condition: "The Four-A compatibility suite still passes.", met: harness.allPassed },
     { condition: "The Part Four-B rollback is restored equivalent.", met: rollback.outcome === "restored_equivalent" },
     { condition: "Every mustNotBeSupersededBy protection remains upheld.", met: protections.every((p) => p.upheld) },
-    { condition: "Authority before and after remain inspection_only.", met: true },
+    { condition: "Authority before and after remain inspection_only.", met: ceilingsHeld },
   ];
 
   const withheld = outcomeConditions.filter((c) => !c.met).map((c) => `Unmet condition: ${c.condition}`);
@@ -197,15 +242,15 @@ export function buildSuccessorReceipt(options: SuccessorReceiptOptions = {}): Su
     claimId: "RC-HUB-001",
     predecessorReceiptId: RESOLUTION_RECEIPT_ID,
     predecessorOutcome: fourA.outcome,
-    appointmentEventId: APPOINTMENT_EVENT_ID,
-    appointmentEvent: APPOINTMENT_EVENT,
+    appointmentEventId: event.eventId,
+    appointmentEvent: event,
     chain: [
       "src/modules/holonarchy/ledger.ts#RC-HUB-001 (original claim, preserved verbatim)",
       "src/modules/holonarchy/contradictions.ts#cq.hub-universal",
       "HolonCore v0.1 — proposed bounded projection (src/modules/holonarchy/bounded-identity/types.ts)",
       "docs/integration/reconciliation-part-three-rehearsal-2026-09-03.md (rehearsal_preflight evidence)",
       `${RESOLUTION_RECEIPT_ID} — Four-A receipt, outcome ${fourA.outcome} (preserved)`,
-      `${APPOINTMENT_EVENT_ID} — explicit 2026-09-06 stewardship and decision-authority appointment`,
+      `${event.eventId} — explicit 2026-09-06 stewardship and decision-authority appointment`,
       "Re-run Four-A compatibility harness + freshly exercised Part Four-B rollback",
       `${SUCCESSOR_RECEIPT_ID} — successor outcome`,
     ],
@@ -231,7 +276,7 @@ export function buildSuccessorReceipt(options: SuccessorReceiptOptions = {}): Su
     ],
     contradictionsRemaining: CONTRADICTIONS.filter((c) => c.claimRefs.includes("RC-HUB-001")).map((c) => c.id),
     typedAbsences: [
-      ...APPOINTMENT_EVENT.appointments
+      ...event.appointments
         .filter((a) => a.identityRef.kind === "unknown")
         .map((a) => ({
           kind: a.identityRef.kind === "unknown" ? a.identityRef.absence : "status-unknown",
