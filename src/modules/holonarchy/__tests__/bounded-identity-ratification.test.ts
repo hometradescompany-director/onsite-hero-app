@@ -17,6 +17,7 @@ import {
   originalClaim,
   runCompatibilityHarness,
 } from "../bounded-identity";
+import type { ConstitutionalAppointmentEvent } from "../bounded-identity/types";
 
 const successor = buildSuccessorReceipt();
 const fourA = buildResolutionReceipt();
@@ -40,12 +41,15 @@ describe("Part Four-A history is not rewritten", () => {
     expect(successor.predecessorReceiptId).toBe(RESOLUTION_RECEIPT_ID);
     expect(successor.predecessorOutcome).toBe("unresolved");
     expect(successor.receiptId).not.toBe(RESOLUTION_RECEIPT_ID);
+    expect(successor.receiptId).toBe("RES-RC-HUB-001-2026-09-08");
+    expect(successor.createdAt).toBe("2026-09-08T00:00:00.000Z");
   });
 });
 
 describe("appointment event", () => {
   it("is explicit, dated and user-authored", () => {
     expect(APPOINTMENT_EVENT.eventId).toBe(APPOINTMENT_EVENT_ID);
+    expect(APPOINTMENT_EVENT.eventId).toBe("GOV-RC-HUB-001-2026-09-06");
     expect(APPOINTMENT_EVENT.at).toBe("2026-09-06T00:00:00.000Z");
     expect(APPOINTMENT_EVENT.source).toContain("Explicit user-authored constitutional decision");
   });
@@ -121,6 +125,40 @@ describe("outcome rule", () => {
     const r = buildSuccessorReceipt({ decisionActor: absent("not-yet-declared", "no actor") });
     expect(r.outcome).toBe("unresolved");
     expect(r.withheldReasons.join(" ")).toContain("human ratifying decision actor");
+  });
+
+  it("blocks advancement when an appointment scope is widened", () => {
+    const widened: ConstitutionalAppointmentEvent = {
+      ...APPOINTMENT_EVENT,
+      appointments: APPOINTMENT_EVENT.appointments.map((a, i) =>
+        i === 0 ? { ...a, scope: "RC-HUB-001 ratification plus unbounded scope over every Atlas product." } : a,
+      ),
+    };
+    const r = buildSuccessorReceipt({ appointmentEvent: widened });
+    expect(r.outcome).toBe("unresolved");
+    expect(r.withheldReasons.join(" ")).toContain("bounded to RC-HUB-001");
+  });
+
+  it("blocks advancement when an appointment claims runtime or production authority", () => {
+    const escalated: ConstitutionalAppointmentEvent = {
+      ...APPOINTMENT_EVENT,
+      authorityCeiling: "production_runtime" as unknown as "inspection_only",
+    };
+    const r = buildSuccessorReceipt({ appointmentEvent: escalated });
+    expect(r.outcome).toBe("unresolved");
+    expect(r.withheldReasons.join(" ")).toContain("inspection_only");
+  });
+
+  it("blocks advancement when an AI or runtime is named as the decision actor", () => {
+    const aiActor: ConstitutionalAppointmentEvent = {
+      ...APPOINTMENT_EVENT,
+      appointments: APPOINTMENT_EVENT.appointments.map((a) =>
+        a.role === "human_ratifying_decision_actor" ? { ...a, name: "Atlas runtime" } : a,
+      ),
+    };
+    const r = buildSuccessorReceipt({ appointmentEvent: aiActor });
+    expect(r.outcome).toBe("unresolved");
+    expect(r.withheldReasons.join(" ")).toContain("decision actor");
   });
 
   it("blocks advancement when compatibility fails", () => {

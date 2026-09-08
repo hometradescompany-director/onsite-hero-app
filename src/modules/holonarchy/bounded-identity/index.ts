@@ -24,6 +24,7 @@ export {
   APPOINTMENT_EVENT_ID,
   SUCCESSOR_RECEIPT_ID,
   RATIFICATION_AT,
+  APPOINTMENT_AT,
   buildSuccessorReceipt,
   exerciseRatificationRollback,
   governingReceiptId,
