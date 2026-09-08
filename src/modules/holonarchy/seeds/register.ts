@@ -109,25 +109,23 @@ export const SEED_REGISTER: SeedRecord[] = [
         "declared",
       ),
     ],
-    standing: "deferred",
+    standing: "established",
     runtimeCeiling: "bounded_implementation",
     observedImplementation: declared("src/modules/diamond/", {
       source: "src/modules/diamond/",
       confidence: "observed",
       at: "2026-09-08",
     }),
-    alignment: "divergent",
+    alignment: "aligned_implemented",
     predecessor: absent("not-yet-declared"),
-    successor: absent(
-      "status-unknown",
-      "Whether the implemented module supersedes the seed record is undecided.",
-    ),
-    transitionReceipt: absent(
-      "cannot-locate",
-      "No receipt authorising the move from seed to implemented module was found.",
-    ),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: declared("PROM-DIAMOND-2026-09-08", {
+      source: "src/modules/holonarchy/seeds/promotions.ts",
+      confidence: "observed",
+      at: "2026-09-08",
+    }),
     notes:
-      "A Diamond module exists while the written record still says deferred. Presence of code is not evidence of authorisation; the divergence is recorded, not resolved. Runtime and commercial authority remain unexpanded either way.",
+      "Promoted by human authorisation on 2026-09-08 to an actionable interface within Atlas at its existing bounded defensive scope. Commercial authority, Guardian runtime authority and probe tiers above MAX_PERMITTED_TIER remain withheld.",
   },
   {
     id: "seed.wearable-hud",
@@ -151,22 +149,62 @@ export const SEED_REGISTER: SeedRecord[] = [
         "Tests cover the HUD module.",
       ),
     ],
-    standing: "deferred",
+    standing: "established",
     runtimeCeiling: "read_only_projection",
     observedImplementation: declared("src/routes/_app.more.eyes-hud.tsx", {
       source: "src/routes/_app.more.eyes-hud.tsx",
       confidence: "observed",
       at: "2026-09-08",
     }),
-    alignment: "divergent",
+    alignment: "aligned_implemented",
     predecessor: absent("not-yet-declared"),
-    successor: absent(
-      "status-unknown",
-      "Whether the route promotes the seed or merely demonstrates it is undecided.",
-    ),
-    transitionReceipt: absent("cannot-locate"),
+    successor: declared("seed.wearable-hud-ar", {
+      source: "src/modules/holonarchy/seeds/promotions.ts",
+      confidence: "declared",
+      at: "2026-09-08",
+    }),
+    transitionReceipt: declared("PROM-HUD-2026-09-08", {
+      source: "src/modules/holonarchy/seeds/promotions.ts",
+      confidence: "observed",
+      at: "2026-09-08",
+    }),
     notes:
-      "Display-only, 2D, human-confirmed handoff, no recognition or hidden capture — the constraints in the seed record are observed by the implementation. The record/runtime disagreement is unresolved and is NOT guarded by the rehearsal hard-stop set.",
+      "Promoted by human authorisation on 2026-09-08 to a rendered read-only interface with explicit desktop and mobile device views. Display-only, 2D, human-confirmed handoff, no recognition or hidden capture. The AR glasses embodiment is a separate deferred successor seed.",
+  },
+  {
+    id: "seed.wearable-hud-ar",
+    name: "Wearable HUD — AR glasses embodiment",
+    aliases: ["wearable-hud-ar", "eyes-hud-ar"],
+    sourceRecords: [
+      ev(
+        "e.seed.hud.ar.receipt",
+        "src/modules/holonarchy/seeds/promotions.ts",
+        "PROM-HUD-2026-09-08 explicitly withholds the AR / glasses embodiment.",
+        "declared",
+      ),
+      ev(
+        "e.seed.hud.ar.feature",
+        "mem/features/deferred-wearable-hud.md",
+        "Spatial rendering, anchors, cameras and glasses SDKs recorded as deferred.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "never-existed",
+      "No AR, spatial, camera or glasses SDK code exists in src/ at this head.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: declared("seed.wearable-hud", {
+      source: "src/modules/holonarchy/seeds/promotions.ts",
+      confidence: "declared",
+      at: "2026-09-08",
+    }),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed", "No transition has been attempted."),
+    notes:
+      "Listed in the interface as coming soon. Deferred: no hardware, no camera, no recognition, no tracking, no capture. Display-only remains the ceiling for any future embodiment.",
   },
   {
     id: "seed.atlas-knowledge-contract",

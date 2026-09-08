@@ -8,6 +8,8 @@ import {
   seedByAlias,
   seedById,
   seedCoverage,
+  SEED_PROMOTION_RECEIPTS,
+  promotionForSeed,
 } from "../seeds";
 
 describe("deferred seed register — provenance", () => {
@@ -46,22 +48,43 @@ describe("deferred seed register — no inferred promotion", () => {
     }
   });
 
-  it("does not treat observed implementation as promotion of standing", () => {
+  it("only promotes standing where a human transition receipt exists", () => {
     for (const seed of SEED_REGISTER) {
-      if (seed.observedImplementation.kind === "known") {
+      if (seed.standing !== "deferred") {
+        expect(seed.transitionReceipt.kind).toBe("known");
+        const receipt = SEED_PROMOTION_RECEIPTS.find((r) => r.seedId === seed.id);
+        expect(receipt).toBeDefined();
+        expect(receipt!.decisionActor.length).toBeGreaterThan(0);
+      }
+      if (seed.observedImplementation.kind === "known" && seed.transitionReceipt.kind !== "known") {
         expect(seed.standing).toBe("deferred");
-        expect(["divergent", "aligned_implemented"]).toContain(seed.alignment);
       }
     }
   });
 
-  it("records Diamond and the wearable HUD as divergent, not promoted", () => {
-    const ids = divergentSeeds().map((s) => s.id);
-    expect(ids).toContain("seed.diamond-runtime-expansion");
-    expect(ids).toContain("seed.wearable-hud");
-    for (const seed of divergentSeeds()) {
-      expect(seed.transitionReceipt.kind).toBe("unknown");
+  it("records Diamond and the wearable HUD as promoted by an explicit receipt", () => {
+    for (const id of ["seed.diamond-runtime-expansion", "seed.wearable-hud"]) {
+      const seed = seedById(id)!;
+      expect(seed.alignment).toBe("aligned_implemented");
+      expect(seed.transitionReceipt.kind).toBe("known");
+      expect(promotionForSeed(id)?.decisionActor).toBe("Jarrod Cobb");
     }
+    expect(divergentSeeds()).toHaveLength(0);
+  });
+
+  it("keeps the AR glasses embodiment deferred with no runtime", () => {
+    const ar = seedById("seed.wearable-hud-ar")!;
+    expect(ar.standing).toBe("deferred");
+    expect(ar.runtimeCeiling).toBe("no_runtime");
+    expect(ar.observedImplementation.kind).toBe("unknown");
+    expect(promotionForSeed("seed.wearable-hud-ar")).toBeUndefined();
+  });
+
+  it("withholds AR, autonomy and capture in the HUD promotion receipt", () => {
+    const withheld = promotionForSeed("seed.wearable-hud")!.withheld.join(" ").toLowerCase();
+    expect(withheld).toContain("ar");
+    expect(withheld).toContain("recognition");
+    expect(withheld).toContain("autonomous");
   });
 
   it("uses a typed absence for every missing value", () => {
@@ -102,12 +125,9 @@ describe("deferred seed register — coverage report only", () => {
     expect(hud).toBeDefined();
   });
 
-  it("reports each divergence that lacks a transition receipt", () => {
+  it("reports no divergence without a receipt once promotions are recorded", () => {
     const findings = seedCoverage().filter((f) => f.code === "DIVERGENCE_WITHOUT_RECEIPT");
-    expect(findings.map((f) => f.seedOrLiteral).sort()).toEqual([
-      "seed.diamond-runtime-expansion",
-      "seed.wearable-hud",
-    ]);
+    expect(findings).toHaveLength(0);
   });
 
   it("leaves the live hard-stop guard untouched", () => {
