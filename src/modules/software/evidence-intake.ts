@@ -129,3 +129,80 @@ export function draftDeclaration(gap: EvidenceGapSpec, values: DraftValues, at: 
 }
 
 export const DRAFT_STORAGE_KEY = "atlas.evidence-intake.v1";
+
+// ---------------------------------------------------------------------------
+// Observed evidence — defaults only.
+//
+// These values were directly observed through the connected Lovable project
+// API on 2026-09-09. They pre-fill the draft form so a steward has something to
+// check rather than retype. They are NOT canonical: the registry absences at
+// repo.homeflow.provider / .url and product.homeflow.health.deployment still
+// stand, and nothing here publishes, deploys or creates anything.
+// ---------------------------------------------------------------------------
+
+export const OBSERVATION_DATE = "2026-09-09";
+export const OBSERVATION_SOURCE =
+  "OpenAI Atlas Continuity via connected Lovable API, direct observation 2026-09-09";
+
+export const HOMEFLOW_OBSERVED = {
+  identity: "Home Flow AI",
+  lovableProjectId: "bf557339-512f-4d4a-bd60-035578465ed6",
+  sourceUrl: "https://lovable.dev/projects/bf557339-512f-4d4a-bd60-035578465ed6",
+  previewUrl: "https://id-preview--bf557339-512f-4d4a-bd60-035578465ed6.lovable.app",
+  version: "280aaee9ccbb7794b9cad7fe7b70f4b0e00b2093",
+  projectStatus: "ready/completed",
+  published: false,
+  lastEditedAt: "2026-08-28T16:13:36.956Z",
+} as const;
+
+/** The Lovable URL is a source/project surface, not a git remote. */
+export const REPOSITORY_QUALIFICATION =
+  "This URL is the Lovable source/project surface, not a GitHub remote. A scoped search of the connected GitHub account and hometradescompany-director found no adequate attributable HomeFlow repository match; no similarly-named public repository was substituted.";
+
+/** HomeFlow's independent git remote remains a typed absence. */
+export const GITHUB_TYPED_ABSENCE = "searched with no adequate match" as const;
+
+export const PUBLICATION_LIMITATION =
+  "Observed unpublished (is_published: false). The reachable surface is a preview, not a production deployment; deployment health stays unknown.";
+
+/** Evidence-backed default draft values, keyed by gap id. */
+export const OBSERVED_DEFAULTS: Readonly<Record<EvidenceGapId, DraftValues>> = {
+  "homeflow.repository": {
+    provider: "Lovable",
+    url: HOMEFLOW_OBSERVED.sourceUrl,
+    // defaultBranch intentionally absent — the connector exposes no branch.
+    witnessedBy: OBSERVATION_SOURCE,
+  },
+  "homeflow.deployment": {
+    environment: "preview",
+    url: HOMEFLOW_OBSERVED.previewUrl,
+    version: HOMEFLOW_OBSERVED.version,
+    status: "ready preview; unpublished",
+    witnessedBy: OBSERVATION_SOURCE,
+  },
+};
+
+/**
+ * Merge observed defaults under a stored draft. Any non-empty stored value the
+ * steward typed wins; defaults only ever fill a blank.
+ */
+export function withObservedDefaults(gapId: EvidenceGapId, stored: DraftValues | undefined): DraftValues {
+  const defaults = OBSERVED_DEFAULTS[gapId] ?? {};
+  const merged: DraftValues = { ...defaults };
+  for (const [k, v] of Object.entries(stored ?? {})) {
+    if ((v ?? "").trim()) merged[k] = v;
+    else merged[k] = v; // an explicitly cleared field stays cleared
+  }
+  return merged;
+}
+
+/** Read-only note about the Atlas side of the seam. Not HomeFlow-owned truth. */
+export const ATLAS_SEAM_NOTE = {
+  atlasProjectUrl: "https://lovable.dev/projects/d387b620-9214-499c-9e87-1890a12131ad",
+  atlasPreviewUrl: "https://id-preview--d387b620-9214-499c-9e87-1890a12131ad.lovable.app",
+  inspectionRoute: "/more/homeflow-integration",
+  eventIngressRoute: "/api/public/v1/integrations/homeflow/events",
+  boundary:
+    "HomeFlow owns product and domain truth. Atlas owns only its own federation declaration, pseudonymous mappings, and attributable event/evidence handoff.",
+} as const;
+
