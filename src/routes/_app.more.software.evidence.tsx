@@ -11,13 +11,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  ATLAS_SEAM_NOTE,
   DRAFT_STORAGE_KEY,
   EVIDENCE_GAPS,
+  GITHUB_TYPED_ABSENCE,
+  OBSERVATION_DATE,
+  OBSERVATION_SOURCE,
+  PUBLICATION_LIMITATION,
+  REPOSITORY_QUALIFICATION,
   draftDeclaration,
   validateDraft,
+  withObservedDefaults,
   type DraftValues,
   type EvidenceGapSpec,
 } from "@/modules/software/evidence-intake";
+
 
 export const Route = createFileRoute("/_app/more/software/evidence")({
   head: () => ({
@@ -81,14 +89,40 @@ function EvidenceIntakePage() {
         </div>
       </HtcCard>
 
+      <HtcCard variant="quiet" className="space-y-2 p-3" data-testid="observed-evidence-note">
+        <p className="text-[11px] font-semibold">
+          Observed evidence · {OBSERVATION_DATE}
+        </p>
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground">{OBSERVATION_SOURCE}</p>
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          {REPOSITORY_QUALIFICATION}
+        </p>
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          Independent GitHub repository: <span className="font-mono">{GITHUB_TYPED_ABSENCE}</span>
+        </p>
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground">{PUBLICATION_LIMITATION}</p>
+      </HtcCard>
+
+      <HtcCard variant="quiet" className="space-y-1 p-3" data-testid="atlas-seam-note">
+        <p className="text-[11px] font-semibold">Related Atlas seam</p>
+        <p className="text-[10.5px] text-muted-foreground">{ATLAS_SEAM_NOTE.boundary}</p>
+        <ul className="space-y-0.5 font-mono text-[9.5px] break-all text-muted-foreground/80">
+          <li>atlas project: {ATLAS_SEAM_NOTE.atlasProjectUrl}</li>
+          <li>atlas preview: {ATLAS_SEAM_NOTE.atlasPreviewUrl}</li>
+          <li>inspection: {ATLAS_SEAM_NOTE.inspectionRoute}</li>
+          <li>event ingress: {ATLAS_SEAM_NOTE.eventIngressRoute}</li>
+        </ul>
+      </HtcCard>
+
       {EVIDENCE_GAPS.map((gap) => (
         <GapCard
           key={gap.id}
           gap={gap}
-          values={drafts[gap.id] ?? {}}
+          values={withObservedDefaults(gap.id, drafts[gap.id])}
           onChange={(k, v) => update(gap.id, k, v)}
         />
       ))}
+
     </div>
   );
 }

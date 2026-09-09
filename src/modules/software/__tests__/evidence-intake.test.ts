@@ -2,11 +2,66 @@ import { describe, expect, it } from "vitest";
 
 import {
   EVIDENCE_GAPS,
+  GITHUB_TYPED_ABSENCE,
+  HOMEFLOW_OBSERVED,
+  OBSERVED_DEFAULTS,
+  PUBLICATION_LIMITATION,
+  REPOSITORY_QUALIFICATION,
   draftDeclaration,
   gapById,
   validateDraft,
+  withObservedDefaults,
 } from "../evidence-intake";
 import { PRODUCTS, REPOSITORIES } from "../registry";
+
+describe("HomeFlow observed evidence — defaults, never canon", () => {
+  it("pre-fills both gaps from the observed Lovable facts", () => {
+    const repo = withObservedDefaults("homeflow.repository", undefined);
+    expect(repo.provider).toBe("Lovable");
+    expect(repo.url).toBe(HOMEFLOW_OBSERVED.sourceUrl);
+    expect(validateDraft(gapById("homeflow.repository")!, repo).kind).toBe("complete");
+
+    const dep = withObservedDefaults("homeflow.deployment", undefined);
+    expect(dep.version).toBe("280aaee9ccbb7794b9cad7fe7b70f4b0e00b2093");
+    expect(dep.url).toBe(HOMEFLOW_OBSERVED.previewUrl);
+    expect(validateDraft(gapById("homeflow.deployment")!, dep).kind).toBe("complete");
+  });
+
+  it("leaves the default branch absent — the connector exposes none", () => {
+    expect(OBSERVED_DEFAULTS["homeflow.repository"].defaultBranch).toBeUndefined();
+    const text = draftDeclaration(
+      gapById("homeflow.repository")!,
+      withObservedDefaults("homeflow.repository", undefined),
+      "2026-09-09",
+    );
+    expect(text).toContain("defaultBranch: (absent — not declared)");
+    expect(text).toContain("DRAFT — not canonical");
+  });
+
+  it("lets an existing user-entered draft win over the observed default", () => {
+    const merged = withObservedDefaults("homeflow.repository", { provider: "GitLab" });
+    expect(merged.provider).toBe("GitLab");
+    expect(merged.url).toBe(HOMEFLOW_OBSERVED.sourceUrl);
+  });
+
+  it("keeps a deliberately cleared field cleared", () => {
+    expect(withObservedDefaults("homeflow.repository", { url: "" }).url).toBe("");
+  });
+
+  it("declares every observed URL as a full http(s) URL", () => {
+    for (const values of Object.values(OBSERVED_DEFAULTS)) {
+      if (values.url) expect(values.url).toMatch(/^https:\/\/\S+\.\S+/);
+    }
+  });
+
+  it("records the unpublished limitation and the GitHub typed absence", () => {
+    expect(HOMEFLOW_OBSERVED.published).toBe(false);
+    expect(PUBLICATION_LIMITATION).toContain("unpublished");
+    expect(GITHUB_TYPED_ABSENCE).toBe("searched with no adequate match");
+    expect(REPOSITORY_QUALIFICATION).toContain("not a GitHub remote");
+  });
+});
+
 
 describe("HomeFlow evidence intake — declares the gap, never fills it", () => {
   it("names both HomeFlow gaps with an exact missing declaration and an existing route", () => {
