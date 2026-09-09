@@ -71,7 +71,15 @@ function DiamondLayout() {
           })}
         </div>
       </nav>
+      <p className="px-3 pt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-foreground">Authorised preview.</span> This bounded
+        defensive interface is recorded as <span className="font-mono">seed.diamond-bounded-interface</span>{" "}
+        (receipt PROM-DIAMOND-IFACE-2026-09-09). Runtime, commercial, permission, spending, Guardian
+        and agentic expansion remain deferred under{" "}
+        <span className="font-mono">seed.diamond-runtime-expansion</span>.
+      </p>
       <Outlet />
+
     </div>
   );
 }
