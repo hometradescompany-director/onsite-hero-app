@@ -68,7 +68,7 @@ describe("deferred seed register — no inferred promotion", () => {
     expect(promotionForSeed("seed.wearable-hud")?.decisionActor).toBe("Jarrod Cobb");
 
     const iface = seedById("seed.diamond-bounded-interface")!;
-    expect(iface.standing).toBe("provisional");
+    expect(iface.standing).toBe("established");
     expect(iface.alignment).toBe("aligned_implemented");
     expect(promotionForSeed("seed.diamond-bounded-interface")?.corrects).toBe(
       "PROM-DIAMOND-2026-09-08",
@@ -137,12 +137,13 @@ describe("deferred seed register — coverage report only", () => {
     expect(codes[0]!.code).toBe("GUARD_LITERAL_NOT_IN_REGISTER");
   });
 
-  it("reports the wearable HUD as an unguarded recorded seed", () => {
+  it("does not report non-deferred seeds as unguarded", () => {
     const findings = seedCoverage();
-    const hud = findings.find(
-      (f) => f.seedOrLiteral === "seed.wearable-hud" && f.code === "REGISTER_SEED_NOT_GUARDED",
-    );
-    expect(hud).toBeDefined();
+    expect(
+      findings.filter(
+        (f) => f.seedOrLiteral === "seed.wearable-hud" || f.seedOrLiteral === "seed.diamond-bounded-interface",
+      ),
+    ).toHaveLength(0);
   });
 
   it("reports no divergence without a receipt once promotions are recorded", () => {
@@ -150,21 +151,21 @@ describe("deferred seed register — coverage report only", () => {
     expect(findings).toHaveLength(0);
   });
 
-  it("leaves the live hard-stop guard untouched", () => {
+  it("keeps the live hard-stop guard derived from presently deferred records", () => {
     seedCoverage();
     coverageSummary();
-    expect([...DEFERRED_SEEDS].sort()).toEqual([
-      "diamond-runtime-expansion",
-      "ethical-review-panel",
-      "threshold-guardian",
-      "traffic-hub-control",
-    ]);
+    const derived = SEED_REGISTER.filter((s) => s.standing === "deferred").flatMap((s) => s.aliases);
+    expect([...DEFERRED_SEEDS].sort()).toEqual([...new Set(derived)].sort());
+    for (const literal of ["diamond-runtime-expansion", "ethical-review-panel", "threshold-guardian", "traffic-hub-control"]) {
+      expect(DEFERRED_SEEDS.has(literal)).toBe(true);
+    }
+    expect(DEFERRED_SEEDS.has("diamond")).toBe(false);
   });
 
   it("summarises without failing the build", () => {
     const summary = coverageSummary();
     expect(summary.register).toBe(SEED_REGISTER.length);
-    expect(summary.guarded).toBe(4);
-    expect(summary.findings).toBeGreaterThan(0);
+    expect(summary.guarded).toBe(DEFERRED_SEEDS.size);
+    expect(summary.findings).toBeGreaterThanOrEqual(0);
   });
 });

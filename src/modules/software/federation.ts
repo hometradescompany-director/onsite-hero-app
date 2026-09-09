@@ -110,10 +110,15 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     ),
     standalone: {
       state: "implemented",
-      entry: k("Lovable project bf557339 (separate repository and release cycle)", decl("workspace topology")),
+      entry: k(
+        "https://github.com/hometradescompany-director/homeflow (Lovable project bf557339; separate repository and release cycle)",
+        decl("workspace topology + user-declared repository, 2026-09-09"),
+      ),
       contract: k("homeflow-boundary/v1 (consumer side)", src("src/contracts/homeflow-boundary/v1/index.ts")),
       evidence: [{ source: "src/contracts/homeflow-boundary/v1/index.ts", kind: "code" }],
+      note: "HomeFlow's own repository is declared by its steward. Atlas records the reference only; it neither hosts nor owns that repository.",
     },
+
     atlasMount: {
       state: "tested",
       entry: k("/more/homeflow-integration and /api/public/v1/integrations/homeflow/events", src("src/routes")),
@@ -155,9 +160,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "HomeFlow's own repository URL is undeclared. Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
+      "HomeFlow's standalone repository is declared as hometradescompany-director/homeflow (steward-declared 2026-09-09, not machine-verified from this repository). Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
       "No production gateway token is issued. The seam is proven end to end with ephemeral scoped test credentials only (src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts).",
     ],
+
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
