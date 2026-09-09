@@ -26,6 +26,7 @@ export function seedCoverage(
   }
 
   for (const seed of SEED_REGISTER) {
+    if (seed.standing !== "deferred") continue;
     const guarded = seed.aliases.some((a) => guard.has(a));
     if (!guarded) {
       findings.push({
@@ -35,6 +36,7 @@ export function seedCoverage(
           "A recorded deferred seed is not named in the rehearsal hard-stop guard, so a rehearsal touching it would not fail closed.",
       });
     }
+
     if (seed.alignment === "divergent" && seed.transitionReceipt.kind !== "known") {
       findings.push({
         code: "DIVERGENCE_WITHOUT_RECEIPT",
