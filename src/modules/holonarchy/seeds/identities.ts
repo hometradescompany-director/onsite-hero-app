@@ -11,7 +11,7 @@
 
 import { SUBJECTS } from "../subjects";
 import type { ArchitectureSubject, EpistemicStanding, Field } from "../types";
-import { absent, declared } from "../types";
+import { absent } from "../types";
 import { SEED_REGISTER } from "./register";
 import type { SeedRecord } from "./types";
 
@@ -113,5 +113,3 @@ export function identityRegisterViolations(): string[] {
   }
   return problems;
 }
-
-export { declared };

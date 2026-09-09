@@ -195,18 +195,24 @@ export const SUBJECTS: ArchitectureSubject[] = [
   {
     id: "diamond",
     name: "Diamond",
-    currentClassification: "unresolved",
+    currentClassification: "capability",
     possibleClassifications: ["capability", "holon", "domain_hub"],
-    layer: "unresolved",
-    standing: "candidate",
+    layer: "implementation",
+    standing: "established",
     evidence: [
-      ev("e.diamond.seed", "mem/features/diamond-security-seed.md", "Bounded defensive security specialisation.", "declared"),
+      ev("e.diamond.seed", "mem/features/diamond-security-seed.md", "2026-08-08 seed recorded as deferred; append-only 2026-08-25 transition records the bounded implementation.", "declared"),
+      ev("e.diamond.doctrine", "src/modules/diamond/DOCTRINE.md", "Bounded defensive ceiling MAX_PERMITTED_TIER = simulated_exploit with categorical refusals."),
+      ev("e.diamond.module", "src/modules/diamond", "Implemented bounded security specialisation with attestation, probes, findings and recorded refusals."),
+      ev("e.diamond.route", "src/routes/_app.more.diamond.tsx", "Console renders inside Atlas at /more/diamond."),
       ev("e.diamond.fed", "src/modules/software/federation.ts", "softwareId 'diamond' declared without standalone embodiment.", "declared"),
     ],
     contradictions: [],
-    unresolvedQuestions: ["Does Diamond have independent continuity, or is it an Atlas specialisation?"],
+    unresolvedQuestions: [
+      "Does Diamond have independent continuity, or is it an Atlas specialisation? Standalone embodiment remains unavailable, so no product/holon promotion is claimed.",
+    ],
     promotedToHolon: false,
   },
+
   {
     id: "holons-companions",
     name: "Holons (Companions lineage)",
