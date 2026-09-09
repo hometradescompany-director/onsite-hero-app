@@ -73,8 +73,37 @@ export const SEED_PROMOTION_RECEIPTS: readonly SeedPromotionReceipt[] = [
     statement:
       "The Eyes HUD is promoted from deferred seed to a rendered read-only interface with explicit desktop and mobile device views. The AR glasses embodiment is listed as coming soon and stays deferred.",
   },
+  {
+    id: "PROM-DIAMOND-IFACE-2026-09-09",
+    seedId: "seed.diamond-bounded-interface",
+    decidedAt: "2026-09-09",
+    decisionActor: "Jarrod Cobb",
+    continuingSteward: "Endless Technologies",
+    source: "User-authored correction, 2026-09-09 01:03 UTC",
+    scope: "identity_correction",
+    corrects: "PROM-DIAMOND-2026-09-08",
+    withheld: [
+      "Runtime expansion of Diamond beyond its existing bounded defensive scope",
+      "Commercial authority",
+      "Threshold Guardian runtime authority",
+      "New permission, spending or agentic authority of any kind",
+      "Any probe tier above the existing MAX_PERMITTED_TIER",
+    ],
+    statement:
+      "The bounded Diamond interface inside Atlas is authorised preview functionality and is recorded under its own identity, seed.diamond-bounded-interface. The earlier receipt PROM-DIAMOND-2026-09-08 is preserved unedited as history; it is re-attributed in scope, not deleted. seed.diamond-runtime-expansion returns to deferred standing with no runtime authorisation.",
+  },
 ] as const;
 
 export function promotionForSeed(seedId: string): SeedPromotionReceipt | undefined {
   return SEED_PROMOTION_RECEIPTS.find((r) => r.seedId === seedId);
+}
+
+/** Every receipt naming this seed, oldest first. History is never dropped. */
+export function promotionsForSeed(seedId: string): SeedPromotionReceipt[] {
+  return SEED_PROMOTION_RECEIPTS.filter((r) => r.seedId === seedId);
+}
+
+/** The receipt a later decision narrowed or re-attributed, if any. */
+export function correctingReceipt(receiptId: string): SeedPromotionReceipt | undefined {
+  return SEED_PROMOTION_RECEIPTS.find((r) => r.corrects === receiptId);
 }
