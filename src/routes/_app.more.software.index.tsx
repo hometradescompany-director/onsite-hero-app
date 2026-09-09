@@ -17,6 +17,8 @@ import {
   QUESTIONS,
   REPOSITORIES,
 } from "@/modules/software/registry";
+import { EVIDENCE_GAPS } from "@/modules/software/evidence-intake";
+
 
 export const Route = createFileRoute("/_app/more/software/")({
   head: () => ({
