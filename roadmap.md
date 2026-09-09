@@ -1,0 +1,20 @@
+# Roadmap
+
+## This pass (2026-09-09, corrected scope)
+
+- [x] Keep `seed.wearable-hud` promoted (desktop + mobile views); keep `seed.wearable-hud-ar` deferred.
+- [x] Report the Diamond identity conflict; split the bounded Atlas interface onto its own
+      seed identity with an append-only corrective receipt; return
+      `seed.diamond-runtime-expansion` to deferred. Historical receipt preserved.
+- [x] Registry mapping of the manifest definitions to owner modules — inspection only,
+      drift reported separately. No manifest, database or mirror write.
+- [x] HomeFlow evidence-intake surface inside Atlas. Typed absences preserved; nothing
+      recorded as canonical.
+- [x] Publication held. Corrected Home state is `Evidence needed · 2`.
+
+## Held / requires authority
+
+- Publishing the Home page.
+- Applying any registry manifest correction from the dry-run report.
+- Promoting any HomeFlow intake draft into canonical declarations.
+- AR glasses embodiment, Threshold Guardian runtime, Diamond runtime/commercial expansion.

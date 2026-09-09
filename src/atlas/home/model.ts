@@ -196,7 +196,7 @@ function evidenceGapFor(
       evidenceNeeded: "Repository provider and repository URL for the declared repository node.",
       detail:
         "The repository provider and URL cannot currently be located, so provenance cannot be confirmed.",
-      to: "/more/software/repositories",
+      to: "/more/software/evidence",
     };
   }
   if (dim === "deployment") {
@@ -205,7 +205,7 @@ function evidenceGapFor(
       evidenceNeeded: "Deployment environment, version and status for the declared product.",
       detail:
         "No deployment environment, version or status is declared, so deployment cannot be confirmed.",
-      to: "/more/software/deployments",
+      to: "/more/software/evidence",
     };
   }
   void productId;

@@ -89,7 +89,7 @@ export const SEED_REGISTER: SeedRecord[] = [
   {
     id: "seed.diamond-runtime-expansion",
     name: "Diamond — runtime expansion",
-    aliases: ["diamond-runtime-expansion", "diamond"],
+    aliases: ["diamond-runtime-expansion"],
     sourceRecords: [
       ev(
         "e.seed.diamond.hardstop",
@@ -108,25 +108,78 @@ export const SEED_REGISTER: SeedRecord[] = [
         "Bounded defensive security specialisation, seeded.",
         "declared",
       ),
+      ev(
+        "e.seed.diamond.correction",
+        "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
+        "Corrective receipt re-attributing the bounded interface to its own identity and returning runtime expansion to deferred.",
+        "declared",
+      ),
     ],
-    standing: "established",
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "not-yet-declared",
+      "The observed src/modules/diamond/ code is the bounded interface, recorded under seed.diamond-bounded-interface. No runtime expansion beyond that bounded scope was observed.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: declared("seed.diamond-bounded-interface", {
+      source: "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
+      confidence: "declared",
+      at: "2026-09-09",
+    }),
+    transitionReceipt: absent(
+      "not-yet-declared",
+      "PROM-DIAMOND-2026-09-08 is preserved as history but authorises the bounded interface, not runtime expansion.",
+    ),
+    notes:
+      "Runtime, commercial, permission, spending, Guardian and agentic expansion of Diamond remain deferred by the 2026-09-09 correction.",
+  },
+  {
+    id: "seed.diamond-bounded-interface",
+    name: "Diamond — bounded Atlas interface (authorised preview)",
+    aliases: ["diamond-bounded-interface", "diamond"],
+    sourceRecords: [
+      ev(
+        "e.seed.diamond-iface.module",
+        "src/modules/diamond/",
+        "Bounded defensive security module with attestation, authorised targets and recorded refusals.",
+      ),
+      ev(
+        "e.seed.diamond-iface.route",
+        "src/routes/_app.more.diamond.tsx",
+        "A live console, operator, notifications and report surface renders inside Atlas.",
+      ),
+      ev(
+        "e.seed.diamond-iface.receipt",
+        "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
+        "Human-authored corrective receipt authorising this identity as preview functionality.",
+        "declared",
+      ),
+    ],
+    standing: "provisional",
     runtimeCeiling: "bounded_implementation",
     observedImplementation: declared("src/modules/diamond/", {
       source: "src/modules/diamond/",
       confidence: "observed",
-      at: "2026-09-08",
+      at: "2026-09-09",
     }),
     alignment: "aligned_implemented",
-    predecessor: absent("not-yet-declared"),
+    predecessor: declared("seed.diamond-runtime-expansion", {
+      source: "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
+      confidence: "declared",
+      at: "2026-09-09",
+    }),
     successor: absent("not-yet-declared"),
-    transitionReceipt: declared("PROM-DIAMOND-2026-09-08", {
+    transitionReceipt: declared("PROM-DIAMOND-IFACE-2026-09-09", {
       source: "src/modules/holonarchy/seeds/promotions.ts",
       confidence: "observed",
-      at: "2026-09-08",
+      at: "2026-09-09",
     }),
     notes:
-      "Promoted by human authorisation on 2026-09-08 to an actionable interface within Atlas at its existing bounded defensive scope. Commercial authority, Guardian runtime authority and probe tiers above MAX_PERMITTED_TIER remain withheld.",
+      "Authorised preview functionality at the existing bounded defensive scope. Standing is provisional, not established: the interface is authorised to render and act within that scope only. No runtime, commercial, permission, spending, Guardian or agentic widening is granted.",
   },
+
   {
     id: "seed.wearable-hud",
     name: "Wearable / HUD projection",

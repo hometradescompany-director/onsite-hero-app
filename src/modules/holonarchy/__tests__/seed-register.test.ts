@@ -62,15 +62,35 @@ describe("deferred seed register — no inferred promotion", () => {
     }
   });
 
-  it("records Diamond and the wearable HUD as promoted by an explicit receipt", () => {
-    for (const id of ["seed.diamond-runtime-expansion", "seed.wearable-hud"]) {
-      const seed = seedById(id)!;
-      expect(seed.alignment).toBe("aligned_implemented");
-      expect(seed.transitionReceipt.kind).toBe("known");
-      expect(promotionForSeed(id)?.decisionActor).toBe("Jarrod Cobb");
-    }
+  it("records the HUD as promoted and Diamond's bounded interface under its own identity", () => {
+    const hud = seedById("seed.wearable-hud")!;
+    expect(hud.alignment).toBe("aligned_implemented");
+    expect(promotionForSeed("seed.wearable-hud")?.decisionActor).toBe("Jarrod Cobb");
+
+    const iface = seedById("seed.diamond-bounded-interface")!;
+    expect(iface.standing).toBe("provisional");
+    expect(iface.alignment).toBe("aligned_implemented");
+    expect(promotionForSeed("seed.diamond-bounded-interface")?.corrects).toBe(
+      "PROM-DIAMOND-2026-09-08",
+    );
     expect(divergentSeeds()).toHaveLength(0);
   });
+
+  it("keeps Diamond runtime expansion deferred with no runtime and no transition receipt", () => {
+    const seed = seedById("seed.diamond-runtime-expansion")!;
+    expect(seed.standing).toBe("deferred");
+    expect(seed.runtimeCeiling).toBe("no_runtime");
+    expect(seed.transitionReceipt.kind).not.toBe("known");
+    expect(seed.observedImplementation.kind).not.toBe("known");
+  });
+
+  it("preserves the historical 2026-09-08 Diamond receipt unedited", () => {
+    const historical = SEED_PROMOTION_RECEIPTS.find((r) => r.id === "PROM-DIAMOND-2026-09-08");
+    expect(historical).toBeDefined();
+    expect(historical!.seedId).toBe("seed.diamond-runtime-expansion");
+    expect(historical!.decidedAt).toBe("2026-09-08");
+  });
+
 
   it("keeps the AR glasses embodiment deferred with no runtime", () => {
     const ar = seedById("seed.wearable-hud-ar")!;

@@ -122,6 +122,7 @@ import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.m
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
 import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.more.software.doc-provenance'
 import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
+import { Route as AppMoreSoftwareEvidenceRouteImport } from './routes/_app.more.software.evidence'
 import { Route as AppMoreSoftwareFederationRouteImport } from './routes/_app.more.software.federation'
 import { Route as AppMoreSoftwareGithubRouteImport } from './routes/_app.more.software.github'
 import { Route as AppMoreSoftwareLibraryRouteImport } from './routes/_app.more.software.library'
@@ -746,6 +747,11 @@ const AppMoreSoftwareEventsRoute = AppMoreSoftwareEventsRouteImport.update({
   path: '/events',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
+const AppMoreSoftwareEvidenceRoute = AppMoreSoftwareEvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareFederationRoute =
   AppMoreSoftwareFederationRouteImport.update({
     id: '/federation',
@@ -1078,6 +1084,7 @@ export interface FileRoutesByFullPath {
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1229,6 +1236,7 @@ export interface FileRoutesByTo {
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1386,6 +1394,7 @@ export interface FileRoutesById {
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/_app/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/_app/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/_app/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/_app/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/_app/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1543,6 +1552,7 @@ export interface FileRouteTypes {
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
     | '/more/software/events'
+    | '/more/software/evidence'
     | '/more/software/federation'
     | '/more/software/github'
     | '/more/software/library'
@@ -1694,6 +1704,7 @@ export interface FileRouteTypes {
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
     | '/more/software/events'
+    | '/more/software/evidence'
     | '/more/software/federation'
     | '/more/software/github'
     | '/more/software/library'
@@ -1850,6 +1861,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/deployments'
     | '/_app/more/software/doc-provenance'
     | '/_app/more/software/events'
+    | '/_app/more/software/evidence'
     | '/_app/more/software/federation'
     | '/_app/more/software/github'
     | '/_app/more/software/library'
@@ -2733,6 +2745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareEventsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/evidence': {
+      id: '/_app/more/software/evidence'
+      path: '/evidence'
+      fullPath: '/more/software/evidence'
+      preLoaderRoute: typeof AppMoreSoftwareEvidenceRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/federation': {
       id: '/_app/more/software/federation'
       path: '/federation'
@@ -3069,6 +3088,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
   AppMoreSoftwareDocProvenanceRoute: typeof AppMoreSoftwareDocProvenanceRoute
   AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
+  AppMoreSoftwareEvidenceRoute: typeof AppMoreSoftwareEvidenceRoute
   AppMoreSoftwareFederationRoute: typeof AppMoreSoftwareFederationRoute
   AppMoreSoftwareGithubRoute: typeof AppMoreSoftwareGithubRoute
   AppMoreSoftwareLibraryRoute: typeof AppMoreSoftwareLibraryRoute
@@ -3095,6 +3115,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
   AppMoreSoftwareDocProvenanceRoute: AppMoreSoftwareDocProvenanceRoute,
   AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
+  AppMoreSoftwareEvidenceRoute: AppMoreSoftwareEvidenceRoute,
   AppMoreSoftwareFederationRoute: AppMoreSoftwareFederationRoute,
   AppMoreSoftwareGithubRoute: AppMoreSoftwareGithubRoute,
   AppMoreSoftwareLibraryRoute: AppMoreSoftwareLibraryRoute,
