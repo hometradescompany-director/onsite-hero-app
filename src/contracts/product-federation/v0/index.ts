@@ -352,3 +352,5 @@ export const RELATED_CONTRACTS = {
   atlasEvent: "atlas-event/v1",
   atlasKnowledge: "atlas-knowledge/v1",
 } as const;
+
+export * from "./atlas-provider";
