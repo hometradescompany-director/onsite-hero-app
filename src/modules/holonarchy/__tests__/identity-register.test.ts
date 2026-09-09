@@ -8,7 +8,7 @@ import {
   identityRegisterViolations,
   seedState,
 } from "../seeds/identities";
-import { seedById } from "../seeds";
+import { SEED_REGISTER, seedById } from "../seeds";
 import { DEFERRED_SEEDS, derivedDeferredSeedLiterals, evaluateHardStops } from "../rehearsal/hard-stops";
 import type { MigrationItem } from "../types";
 import { declared } from "../types";
@@ -94,9 +94,9 @@ describe("derived deferred guard", () => {
     const derived = derivedDeferredSeedLiterals();
     expect([...DEFERRED_SEEDS].sort()).toEqual([...derived].sort());
     for (const literal of DEFERRED_SEEDS) {
-      const owner = seedById("x") ?? undefined;
-      expect(owner).toBeUndefined();
-      expect(literal.length).toBeGreaterThan(0);
+      const owners = SEED_REGISTER.filter((s) => s.aliases.includes(literal));
+      expect(owners.length, literal).toBeGreaterThan(0);
+      for (const owner of owners) expect(owner.standing, owner.id).toBe("deferred");
     }
   });
 

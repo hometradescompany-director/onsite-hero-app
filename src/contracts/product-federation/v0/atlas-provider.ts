@@ -9,8 +9,6 @@
 // Truth ownership is unchanged. Atlas owns identity mapping, event custody and
 // governed knowledge exposure; the product owns its own domain.
 
-import { RELATED_CONTRACTS } from "./index";
-
 export const ATLAS_PROVIDER_DECLARATION_VERSION = "AtlasProviderDeclaration/v0" as const;
 
 export interface AtlasProvidedEndpoint {
@@ -30,7 +28,7 @@ export interface AtlasProvidedEndpoint {
 
 export const ATLAS_PROVIDED_ENDPOINTS: readonly AtlasProvidedEndpoint[] = [
   {
-    contract: RELATED_CONTRACTS.atlasEntity,
+    contract: "atlas-entity/v1",
     path: "/api/public/v1/entities",
     method: "POST",
     purpose:
@@ -43,7 +41,7 @@ export const ATLAS_PROVIDED_ENDPOINTS: readonly AtlasProvidedEndpoint[] = [
     evidence: "src/routes/api/public/v1/entities.ts",
   },
   {
-    contract: RELATED_CONTRACTS.atlasEvent,
+    contract: "atlas-event/v1",
     path: "/api/public/v1/events",
     method: "POST",
     purpose:
@@ -56,7 +54,7 @@ export const ATLAS_PROVIDED_ENDPOINTS: readonly AtlasProvidedEndpoint[] = [
     evidence: "src/routes/api/public/v1/events.ts",
   },
   {
-    contract: RELATED_CONTRACTS.atlasKnowledge,
+    contract: "atlas-knowledge/v1",
     path: "/api/public/v1/knowledge",
     method: "POST",
     purpose: "Read governed knowledge through the gateway under a narrow declared scope.",
