@@ -128,8 +128,14 @@ function HandoffButton({ label, href }: { label: string; href: string | null }) 
   );
 }
 
-export function EyesHud({ defaultDensity = "full" }: { defaultDensity?: HudDensity }) {
-  const [density, setDensity] = usePersistedDensity(defaultDensity);
+export function EyesHud({
+  defaultDensity = "full",
+  persistDensity = true,
+}: {
+  defaultDensity?: HudDensity;
+  persistDensity?: boolean;
+}) {
+  const [density, setDensity] = usePersistedDensity(defaultDensity, persistDensity);
   const [selectedSystem, setSelectedSystem] = useState<string | null>(null);
   const { data, isLoading } = useEyesProjection("requested");
   const frame = useMemo(
