@@ -146,8 +146,7 @@ describe("HomeFlow evidence gaps stay typed, honest and actionable", () => {
 
   it("routes to existing inspection surfaces and never invents ownership", () => {
     const surfaces = new Set([
-      "/more/software/repositories",
-      "/more/software/deployments",
+      "/more/software/evidence",
       ATTENTION_FALLBACK_ROUTE,
       ...model.objects.map((o) => o.to).filter(Boolean),
     ]);
