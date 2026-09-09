@@ -11,13 +11,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  ATLAS_SEAM_NOTE,
   DRAFT_STORAGE_KEY,
   EVIDENCE_GAPS,
+  GITHUB_TYPED_ABSENCE,
+  OBSERVATION_DATE,
+  OBSERVATION_SOURCE,
+  PUBLICATION_LIMITATION,
+  REPOSITORY_QUALIFICATION,
   draftDeclaration,
   validateDraft,
+  withObservedDefaults,
   type DraftValues,
   type EvidenceGapSpec,
 } from "@/modules/software/evidence-intake";
+
 
 export const Route = createFileRoute("/_app/more/software/evidence")({
   head: () => ({
