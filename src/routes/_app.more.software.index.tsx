@@ -74,7 +74,9 @@ const ENTITY_CLASSES = [
   { label: "Agents", n: AGENTS.length, to: "/more/software/agents" },
   { label: "Constraints", n: CONSTRAINTS.length, to: "/more/software/constraints" },
   { label: "Questions", n: QUESTIONS.length, to: "/more/software/questions" },
+  { label: "Evidence intake", n: EVIDENCE_GAPS.length, to: "/more/software/evidence" },
 ];
+
 
 function SoftwareOverview() {
   const unknownHeavy = REPOSITORIES.filter((r) =>
