@@ -110,10 +110,15 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     ),
     standalone: {
       state: "implemented",
-      entry: k("Lovable project bf557339 (separate repository and release cycle)", decl("workspace topology")),
+      entry: k(
+        "https://github.com/hometradescompany-director/homeflow (Lovable project bf557339; separate repository and release cycle)",
+        decl("workspace topology + user-declared repository, 2026-09-09"),
+      ),
       contract: k("homeflow-boundary/v1 (consumer side)", src("src/contracts/homeflow-boundary/v1/index.ts")),
       evidence: [{ source: "src/contracts/homeflow-boundary/v1/index.ts", kind: "code" }],
+      note: "HomeFlow's own repository is declared by its steward. Atlas records the reference only; it neither hosts nor owns that repository.",
     },
+
     atlasMount: {
       state: "tested",
       entry: k("/more/homeflow-integration and /api/public/v1/integrations/homeflow/events", src("src/routes")),

@@ -2,7 +2,19 @@
 
 export * from "./types";
 export { SEED_REGISTER, seedById, seedByAlias, divergentSeeds } from "./register";
+export {
+  ARCHITECTURE_IDENTITY_REGISTER,
+  SEED_STATE_REGISTER,
+  IDENTITY_REGISTER_NAME,
+  IDENTITY_REGISTER_VERSION,
+  identityById,
+  identityRegisterViolations,
+  seedState,
+  type ArchitectureIdentityRecord,
+  type SeedStateRecord,
+} from "./identities";
 export { seedCoverage, coverageSummary } from "./coverage";
+
 export {
   SEED_PROMOTION_RECEIPTS,
   promotionForSeed,
