@@ -10,7 +10,8 @@
 
 export type PromotionScope =
   | "rendered_interface_only"
-  | "bounded_actionable_interface";
+  | "bounded_actionable_interface"
+  | "identity_correction";
 
 export interface SeedPromotionReceipt {
   /** Stable receipt id. Never reused. */
@@ -29,7 +30,13 @@ export interface SeedPromotionReceipt {
   /** What the receipt explicitly does NOT authorise. */
   withheld: string[];
   statement: string;
+  /**
+   * Earlier receipt whose SCOPE this one narrows or re-attributes. The earlier
+   * receipt is never edited or deleted; it stands as history.
+   */
+  corrects?: string;
 }
+
 
 export const SEED_PROMOTION_RECEIPTS: readonly SeedPromotionReceipt[] = [
   {
