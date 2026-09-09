@@ -35,17 +35,22 @@ const STATE_TONE = {
   blind: "text-muted-foreground border-border/60 bg-muted/30",
 } as const;
 
-/** Density survives reloads so a one-handed demo stays where it was left. */
-function usePersistedDensity(fallback: HudDensity) {
+/**
+ * Density survives reloads so a one-handed demo stays where it was left.
+ * When persist is false (fixed device previews), the fallback always wins.
+ */
+function usePersistedDensity(fallback: HudDensity, persist: boolean) {
   const [density, setDensity] = useState<HudDensity>(fallback);
   useEffect(() => {
+    if (!persist) return;
     const stored = window.localStorage.getItem(DENSITY_KEY);
     if (stored === "compact" || stored === "full") setDensity(stored);
-  }, []);
+  }, [persist]);
   useEffect(() => {
+    if (!persist) return;
     window.localStorage.setItem(DENSITY_KEY, density);
-  }, [density]);
-  return [density, setDensity] as const;
+  }, [density, persist]);
+  return [persist ? density : fallback, setDensity] as const;
 }
 
 function formatObservedAt(iso: string | null) {
