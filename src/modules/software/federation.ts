@@ -160,9 +160,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "HomeFlow's own repository URL is undeclared. Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
+      "HomeFlow's standalone repository is declared as hometradescompany-director/homeflow (steward-declared 2026-09-09, not machine-verified from this repository). Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
       "No production gateway token is issued. The seam is proven end to end with ephemeral scoped test credentials only (src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts).",
     ],
+
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
