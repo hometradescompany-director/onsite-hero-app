@@ -97,13 +97,13 @@ function EyesHudConsole() {
 
       {view === "desktop" && (
         <div className="mx-auto w-full max-w-4xl">
-          <EyesHud key="desktop" defaultDensity="full" />
+          <EyesHud key="desktop" defaultDensity="full" persistDensity={false} />
         </div>
       )}
 
       {view === "mobile" && (
         <div className="mx-auto w-full max-w-[402px] rounded-3xl border border-border bg-background/60 p-2">
-          <EyesHud key="mobile" defaultDensity="compact" />
+          <EyesHud key="mobile" defaultDensity="compact" persistDensity={false} />
         </div>
       )}
 
