@@ -105,7 +105,7 @@ export const SEED_REGISTER: SeedRecord[] = [
       ev(
         "e.seed.diamond.feature",
         "mem/features/diamond-security-seed.md",
-        "Bounded defensive security specialisation, seeded.",
+        "Original 2026-08-08 seed: bounded defensive security specialisation, deferred. Preserved verbatim; its append-only 2026-08-25 transition records the bounded implementation only.",
         "declared",
       ),
       ev(
@@ -122,28 +122,33 @@ export const SEED_REGISTER: SeedRecord[] = [
       "The observed src/modules/diamond/ code is the bounded interface, recorded under seed.diamond-bounded-interface. No runtime expansion beyond that bounded scope was observed.",
     ),
     alignment: "aligned_deferred",
-    predecessor: absent("not-yet-declared"),
-    successor: declared("seed.diamond-bounded-interface", {
+    predecessor: declared("seed.diamond-bounded-interface", {
       source: "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
       confidence: "declared",
       at: "2026-09-09",
     }),
+    successor: absent("not-yet-declared"),
     transitionReceipt: absent(
       "not-yet-declared",
       "PROM-DIAMOND-2026-09-08 is preserved as history but authorises the bounded interface, not runtime expansion.",
     ),
     notes:
-      "Runtime, commercial, permission, spending, Guardian and agentic expansion of Diamond remain deferred by the 2026-09-09 correction.",
+      "Successor of the bounded interface. Covers what remains explicitly deferred: authenticated testing, third-party targets, any probe tier above simulated_exploit, autonomous scheduling, and comparable future runtime, commercial, permission, spending, Guardian or agentic expansion.",
   },
   {
     id: "seed.diamond-bounded-interface",
-    name: "Diamond — bounded Atlas interface (authorised preview)",
+    name: "Diamond — bounded Atlas interface",
     aliases: ["diamond-bounded-interface", "diamond"],
     sourceRecords: [
       ev(
         "e.seed.diamond-iface.module",
         "src/modules/diamond/",
-        "Bounded defensive security module with attestation, authorised targets and recorded refusals.",
+        "Bounded defensive security module with attestation, authorised targets, MAX_PERMITTED_TIER = simulated_exploit and recorded refusals.",
+      ),
+      ev(
+        "e.seed.diamond-iface.doctrine",
+        "src/modules/diamond/DOCTRINE.md",
+        "Declares the bounded ceiling and categorical refusals in repository evidence.",
       ),
       ev(
         "e.seed.diamond-iface.route",
@@ -151,13 +156,19 @@ export const SEED_REGISTER: SeedRecord[] = [
         "A live console, operator, notifications and report surface renders inside Atlas.",
       ),
       ev(
+        "e.seed.diamond-iface.transition",
+        "mem/features/diamond-security-seed.md#state-transition-2026-08-25",
+        "Append-only state transition recording seed → bounded implementation without rewriting the 2026-08-08 deferral.",
+        "declared",
+      ),
+      ev(
         "e.seed.diamond-iface.receipt",
         "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
-        "Human-authored corrective receipt authorising this identity as preview functionality.",
+        "Human-authored corrective receipt authorising this identity.",
         "declared",
       ),
     ],
-    standing: "provisional",
+    standing: "established",
     runtimeCeiling: "bounded_implementation",
     observedImplementation: declared("src/modules/diamond/", {
       source: "src/modules/diamond/",
@@ -165,20 +176,24 @@ export const SEED_REGISTER: SeedRecord[] = [
       at: "2026-09-09",
     }),
     alignment: "aligned_implemented",
-    predecessor: declared("seed.diamond-runtime-expansion", {
+    predecessor: absent(
+      "not-yet-declared",
+      "Descends from the 2026-08-08 Diamond security seed, which remains preserved as history rather than as a distinct register identity.",
+    ),
+    successor: declared("seed.diamond-runtime-expansion", {
       source: "src/modules/holonarchy/seeds/promotions.ts#PROM-DIAMOND-IFACE-2026-09-09",
       confidence: "declared",
       at: "2026-09-09",
     }),
-    successor: absent("not-yet-declared"),
     transitionReceipt: declared("PROM-DIAMOND-IFACE-2026-09-09", {
       source: "src/modules/holonarchy/seeds/promotions.ts",
       confidence: "observed",
       at: "2026-09-09",
     }),
     notes:
-      "Authorised preview functionality at the existing bounded defensive scope. Standing is provisional, not established: the interface is authorised to render and act within that scope only. No runtime, commercial, permission, spending, Guardian or agentic widening is granted.",
+      "Established: the bounded implementation exists under src/modules/diamond/ with its ceiling and refusals intact. It is not deferred and must not be guarded as deferred merely because the original Diamond seed was. No runtime, commercial, permission, spending, Guardian or agentic widening is granted; that is the successor seed.",
   },
+
 
   {
     id: "seed.wearable-hud",

@@ -5,17 +5,39 @@
 // returns permission.
 
 import type { MigrationItem } from "../types";
+import { SEED_REGISTER } from "../seeds/register";
 
 import { resolveContext, type RehearsalContext } from "./context";
 import type { HardStopFinding } from "./types";
 
-/** Seeds that must stay deferred. Naming them here is not activating them. */
-export const DEFERRED_SEEDS = new Set([
-  "threshold-guardian",
-  "ethical-review-panel",
-  "traffic-hub-control",
-  "diamond-runtime-expansion",
-]);
+/**
+ * Literals that must stay guarded, DERIVED from seed records whose PRESENT
+ * standing is `deferred`. Nothing here is hand-maintained: a historical record
+ * saying something used to be deferred cannot make the current guard block it,
+ * and a bounded implementation with a human receipt is not blocked merely
+ * because its ancestor seed was once deferred.
+ *
+ * Naming a literal here is not activating it.
+ */
+export function derivedDeferredSeedLiterals(
+  register: readonly { standing: string; aliases: string[] }[] = SEED_REGISTER,
+): Set<string> {
+  const literals = new Set<string>();
+  for (const seed of register) {
+    if (seed.standing !== "deferred") continue;
+    for (const alias of seed.aliases) literals.add(alias);
+  }
+  // A literal claimed by any non-deferred seed record may never be guarded.
+  for (const seed of register) {
+    if (seed.standing === "deferred") continue;
+    for (const alias of seed.aliases) literals.delete(alias);
+  }
+  return literals;
+}
+
+/** Compatibility export. Contents are derived, never hand-edited. */
+export const DEFERRED_SEEDS: ReadonlySet<string> = derivedDeferredSeedLiterals();
+
 
 /** Subjects whose bounded product identity may not be collapsed into Atlas. */
 export const PRODUCT_BOUNDARIES = new Set([
