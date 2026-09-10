@@ -9,6 +9,10 @@
 // internals — auth, permissions, secrets, Supabase, Gateway execution, Diamond
 // runtime, HomeFlow sync, Witness storage, migration mutation — stay out.
 
+// Theme tokens and base styles travel with the contract, so a consumer that
+// imports this barrel gets a working theme without extra wiring.
+import "./styles.css";
+
 // --- design-system primitives -------------------------------------------------
 export * from "./components/ui/badge";
 export * from "./components/ui/button";
@@ -28,6 +32,9 @@ export * from "./components/ui/textarea";
 export { PageHeader } from "./components/PageHeader";
 export { StatusBadge } from "./components/StatusBadge";
 export { ThemeToggle } from "./components/ThemeToggle";
+// ThemeToggle is useless to a consumer without the hook that drives it.
+export { useTheme, type Theme } from "./hooks/use-theme";
+export { SpiralCore, type SpiralCoreProps } from "./components/atlas/SpiralCore";
 export * from "./components/htc-ui";
 export * from "./components/software/primitives";
 export * from "./components/virtual";

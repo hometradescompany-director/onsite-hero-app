@@ -116,6 +116,18 @@ export const LIBRARY_BOUNDARY: readonly BoundaryEntry[] = [
     kind: "shared_ui",
   },
   {
+    module: "hooks/use-theme",
+    classification: "public_workspace_contract",
+    rationale: "Drives ThemeToggle; exporting the toggle without its hook exports a broken control.",
+    kind: "design_system_primitive",
+  },
+  {
+    module: "components/atlas/SpiralCore",
+    classification: "public_workspace_contract",
+    rationale: "Presentation-only Atlas visual primitive; renders geometry it is handed and owns no state.",
+    kind: "design_system_primitive",
+  },
+  {
     module: "components/htc-ui",
     classification: "public_workspace_contract",
     rationale:
