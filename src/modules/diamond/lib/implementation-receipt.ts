@@ -132,7 +132,7 @@ function capabilityRows(): DiamondCapabilityRow[] {
       statement: "Finding standing progresses only on recorded reproduction or retest, and confidence is ceilinged per standing.",
       state: "implemented",
       evidence: ["src/modules/diamond/lib/findings.ts"],
-      detail: `${Object.keys(STANDING_TRANSITIONS).length} standings with declared transitions; confidence never reaches ${CONFIDENCE_CEILING >= 1 ? "1" : "its ceiling"}.`,
+      detail: `${STANDING_TRANSITIONS.size} standings with declared transitions; the highest confidence ceiling is ${Math.max(...CONFIDENCE_CEILING.values())}, never 1.`,
     },
     {
       id: "cap.typed-absence",
