@@ -15,7 +15,7 @@ import { DIAMOND_ACTION_MATRIX, DIAMOND_STAFF_ROLES } from "./roles";
 import { DIAMOND_NOTIFICATION_EVENTS } from "./notifications";
 import { STANDING_TRANSITIONS, CONFIDENCE_CEILING } from "./findings";
 import { seedById } from "@/modules/holonarchy/seeds/register";
-import { promotionsForSeed } from "@/modules/holonarchy/seeds/promotions";
+import { SEED_PROMOTION_RECEIPTS, promotionsForSeed } from "@/modules/holonarchy/seeds/promotions";
 
 export const DIAMOND_CLAIM_ID = "RC-DIAMOND-001" as const;
 export const DIAMOND_RECEIPT_ID = "RES-RC-DIAMOND-001-2026-09-10" as const;
