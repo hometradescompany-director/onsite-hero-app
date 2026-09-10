@@ -32,9 +32,18 @@ Lovable Cloud).
 | Staff CRM screens (`_app.*`), customer portal | implemented (product-layer legacy, still in this repo) |
 
 Not implemented here, and not to be described as if they were: Saint Nick
-distribution, proposition-scoring expansion, specialist societal hubs, the
-Mythic Senate, and Diamond. These are recorded seeds only — see
+distribution, proposition-scoring expansion, specialist societal hubs, and the
+Mythic Senate. These are recorded seeds only — see
 `mem/features/deferred-atlas-scope.md`.
+
+Diamond is no longer a single deferred seed. It is split in two:
+`seed.diamond-bounded-interface` is **established** — the bounded defensive
+security specialisation implemented under `src/modules/diamond/`, ceilinged at
+`simulated_exploit`, with its own progress receipt at `/more/diamond/receipt`.
+`seed.diamond-runtime-expansion` remains **deferred** with `no_runtime`:
+authenticated testing, third-party targets, any tier above `simulated_exploit`
+and autonomous scheduling are withheld. See
+`docs/integration/diamond-state-reconciliation-2026-09-10.md`.
 
 ## The event / knowledge layer
 
