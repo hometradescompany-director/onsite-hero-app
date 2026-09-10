@@ -93,3 +93,18 @@ export type {
   DiamondCapabilityRow,
   DiamondProgress,
 } from "./lib/implementation-receipt";
+export {
+  DIAMOND_EXPANSION_CLAIM_ID,
+  DIAMOND_EXPANSION_RECEIPT_ID,
+  DIAMOND_EXPANSION_RECEIPT_AT,
+  DIAMOND_EXPANSION_SEED_ID,
+  DIAMOND_EXPANSION_LABEL,
+  buildDiamondExpansionReceipt,
+  diamondExpansionReadiness,
+} from "./lib/expansion-receipt";
+export type {
+  DiamondExpansionReceipt,
+  DiamondExpansionCapabilityRow,
+  DiamondExpansionReadiness,
+  ExpansionGate,
+} from "./lib/expansion-receipt";
