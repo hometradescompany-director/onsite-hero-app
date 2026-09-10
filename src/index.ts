@@ -35,7 +35,27 @@ export * from "./components/virtual";
 // --- versioned contracts ------------------------------------------------------
 export * from "./contracts/atlas-host-contract.v1";
 export * from "./contracts/atlas-knowledge/v1";
-export * from "./contracts/atlas-snapshot-adapter/v1";
+export {
+  ATLAS_SNAPSHOT_CONTRACT,
+  SNAPSHOT_SCOPES,
+  DEFAULT_SNAPSHOT_TTL_SECONDS,
+  isSnapshotScope,
+  canonicalize,
+  fnv1a,
+  snapshotIsExpired,
+  verifySnapshotHash,
+} from "./contracts/atlas-snapshot-adapter/v1";
+export type {
+  SnapshotScope,
+  SnapshotValue,
+  SnapshotTopologyEntry,
+  SnapshotEdgeHealthEntry,
+  SnapshotUncertaintyEntry,
+  AtlasSnapshot,
+  SnapshotResult,
+  // Disambiguated: product-federation/v0 owns the canonical `AbsenceKind`.
+  AbsenceKind as SnapshotAbsenceKind,
+} from "./contracts/atlas-snapshot-adapter/v1";
 export * from "./contracts/homeflow-boundary/v1";
 export * from "./contracts/product-federation/v0";
 
