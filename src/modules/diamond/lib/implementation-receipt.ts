@@ -58,8 +58,19 @@ export interface DiamondImplementationReceipt {
   deferredSuccessorId: "seed.diamond-runtime-expansion";
   seedStanding: string;
   deferredSuccessorStanding: string;
-  /** Human decisions this implementation stands on, oldest first. */
+  /** Human decisions this implementation currently stands on, oldest first. */
   governingReceipts: { id: string; decidedAt: string; decisionActor: string; scope: string }[];
+  /**
+   * Receipts preserved as history but corrected by a later receipt. They are
+   * never authority: preservation is not governance.
+   */
+  historicalReceipts: {
+    id: string;
+    decidedAt: string;
+    decisionActor: string;
+    scope: string;
+    correctedBy: string;
+  }[];
   capabilities: DiamondCapabilityRow[];
   withheld: string[];
   typedAbsences: DiamondTypedAbsence[];
@@ -217,9 +228,22 @@ export function buildDiamondImplementationReceipt(
         ? "bounded_implementation_established"
         : "bounded_implementation_partial";
 
-  const receipts = promotionsForSeed("seed.diamond-bounded-interface").concat(
+  const allReceipts = promotionsForSeed("seed.diamond-bounded-interface").concat(
     promotionsForSeed("seed.diamond-runtime-expansion"),
   );
+  // A corrected receipt stays in the record forever, but it stops governing the
+  // moment something corrects it. History and authority are different sets.
+  const corrected = new Set(
+    SEED_PROMOTION_RECEIPTS.map((r) => r.corrects).filter((id): id is string => Boolean(id)),
+  );
+  const receipts = allReceipts.filter((r) => !corrected.has(r.id));
+  const historical = allReceipts.filter((r) => corrected.has(r.id));
+  const row = (r: (typeof allReceipts)[number]) => ({
+    id: r.id,
+    decidedAt: r.decidedAt,
+    decisionActor: r.decisionActor,
+    scope: r.scope,
+  });
 
   return {
     receiptId: DIAMOND_RECEIPT_ID,
@@ -231,7 +255,15 @@ export function buildDiamondImplementationReceipt(
     governingReceipts: receipts
       .slice()
       .sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))
-      .map((r) => ({ id: r.id, decidedAt: r.decidedAt, decisionActor: r.decisionActor, scope: r.scope })),
+      .map(row),
+    historicalReceipts: historical
+      .slice()
+      .sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))
+      .map((r) => ({
+        ...row(r),
+        correctedBy:
+          SEED_PROMOTION_RECEIPTS.find((c) => c.corrects === r.id)?.id ?? "unknown",
+      })),
     capabilities,
     withheld: [
       ...new Set(
