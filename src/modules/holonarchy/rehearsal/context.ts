@@ -8,6 +8,8 @@
 // Still inspection only: the context is a read-only view of canonical
 // snapshots, owns nothing and mutates nothing.
 
+import { buildReceiptsAudit, type ReceiptsAudit } from "@/modules/saint-nick/lib/receipts-audit";
+
 import { CAPABILITIES } from "../capabilities";
 import { CONTRADICTIONS } from "../contradictions";
 import { HOLONS } from "../holons";
@@ -39,6 +41,12 @@ export interface RehearsalContext {
   readonly holons: readonly HolonRecord[];
   readonly subjects: readonly ArchitectureSubject[];
   readonly projections: readonly ProjectionView[];
+  /**
+   * Saint Nick acceptance provenance, snapshotted with everything else.
+   * Previously the orphan evaluator called buildReceiptsAudit() directly, so a
+   * run could report on a different snapshot than the one it validated.
+   */
+  readonly receiptsAudit: ReceiptsAudit;
 }
 
 export type RehearsalContextOverrides = Partial<RehearsalContext>;
@@ -55,5 +63,6 @@ export function resolveContext(overrides: RehearsalContextOverrides = {}): Rehea
     holons: overrides.holons ?? HOLONS,
     subjects: overrides.subjects ?? SUBJECTS,
     projections: overrides.projections ?? PROJECTIONS,
+    receiptsAudit: overrides.receiptsAudit ?? buildReceiptsAudit(),
   });
 }
