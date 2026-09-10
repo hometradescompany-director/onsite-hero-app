@@ -99,6 +99,7 @@ import { Route as AppMoreArchitectureReconciliationRouteImport } from './routes/
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
+import { Route as AppMoreDiamondExpansionRouteImport } from './routes/_app.more.diamond.expansion'
 import { Route as AppMoreDiamondNotificationsRouteImport } from './routes/_app.more.diamond.notifications'
 import { Route as AppMoreDiamondOperatorRouteImport } from './routes/_app.more.diamond.operator'
 import { Route as AppMoreDiamondReceiptRouteImport } from './routes/_app.more.diamond.receipt'
@@ -624,6 +625,11 @@ const AppMoreDiamondIndexRoute = AppMoreDiamondIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppMoreDiamondRoute,
 } as any)
+const AppMoreDiamondExpansionRoute = AppMoreDiamondExpansionRouteImport.update({
+  id: '/expansion',
+  path: '/expansion',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
 const AppMoreDiamondNotificationsRoute =
   AppMoreDiamondNotificationsRouteImport.update({
     id: '/notifications',
@@ -1071,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/quotes/': typeof AppQuotesIndexRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
@@ -1224,6 +1231,7 @@ export interface FileRoutesByTo {
   '/quotes': typeof AppQuotesIndexRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
@@ -1383,6 +1391,7 @@ export interface FileRoutesById {
   '/_app/quotes/': typeof AppQuotesIndexRoute
   '/_app/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/_app/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/_app/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/_app/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
   '/_app/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
@@ -1542,6 +1551,7 @@ export interface FileRouteTypes {
     | '/quotes/'
     | '/more/architecture/reconciliation'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/expansion'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
     | '/more/diamond/receipt'
@@ -1695,6 +1705,7 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/more/architecture/reconciliation'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/expansion'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
     | '/more/diamond/receipt'
@@ -1853,6 +1864,7 @@ export interface FileRouteTypes {
     | '/_app/quotes/'
     | '/_app/more/architecture/reconciliation'
     | '/_app/more/consoles/$consoleId'
+    | '/_app/more/diamond/expansion'
     | '/_app/more/diamond/notifications'
     | '/_app/more/diamond/operator'
     | '/_app/more/diamond/receipt'
@@ -2596,6 +2608,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondIndexRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/_app/more/diamond/expansion': {
+      id: '/_app/more/diamond/expansion'
+      path: '/expansion'
+      fullPath: '/more/diamond/expansion'
+      preLoaderRoute: typeof AppMoreDiamondExpansionRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/diamond/notifications': {
       id: '/_app/more/diamond/notifications'
       path: '/notifications'
@@ -3062,6 +3081,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppMoreDiamondRouteChildren {
+  AppMoreDiamondExpansionRoute: typeof AppMoreDiamondExpansionRoute
   AppMoreDiamondNotificationsRoute: typeof AppMoreDiamondNotificationsRoute
   AppMoreDiamondOperatorRoute: typeof AppMoreDiamondOperatorRoute
   AppMoreDiamondReceiptRoute: typeof AppMoreDiamondReceiptRoute
@@ -3072,6 +3092,7 @@ interface AppMoreDiamondRouteChildren {
 }
 
 const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
+  AppMoreDiamondExpansionRoute: AppMoreDiamondExpansionRoute,
   AppMoreDiamondNotificationsRoute: AppMoreDiamondNotificationsRoute,
   AppMoreDiamondOperatorRoute: AppMoreDiamondOperatorRoute,
   AppMoreDiamondReceiptRoute: AppMoreDiamondReceiptRoute,

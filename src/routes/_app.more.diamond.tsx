@@ -44,6 +44,7 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/diamond/notifications", label: "Notifications" },
   { to: "/more/diamond/report", label: "Report" },
   { to: "/more/diamond/receipt", label: "Receipt" },
+  { to: "/more/diamond/expansion", label: "Expansion" },
 ];
 
 function DiamondLayout() {

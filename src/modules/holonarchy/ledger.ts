@@ -168,6 +168,64 @@ export const LEDGER: ReconciliationClaim[] = [
     resolutionConditions: ["Already accepted; re-open only on counter-evidence."],
     notes: "Enforced structurally by the relationship invariant check.",
   }),
+  claim({
+    id: "RC-DIAMOND-002",
+    timestamp: "2026-09-10T00:00:00.000Z",
+    statement:
+      "Diamond's runtime expansion can be described, measured for readiness and given its own receipt without being built. Its capabilities remain deferred under seed.diamond-runtime-expansion at runtime ceiling no_runtime.",
+    subjects: ["diamond", "atlas"],
+    claimedLayer: "policy",
+    standing: "accepted",
+    evidenceFor: [
+      ev(
+        "e.rc.diamond2.seed",
+        "src/modules/holonarchy/seeds/register.ts#seed.diamond-runtime-expansion",
+        "Standing deferred, runtime ceiling no_runtime, no transition receipt.",
+        "observed",
+      ),
+      ev(
+        "e.rc.diamond2.guard",
+        "src/modules/holonarchy/rehearsal/hard-stops.ts",
+        "The derived guard withholds any migration activating this seed with DEFERRED_SEED_WOULD_ACTIVATE.",
+        "observed",
+      ),
+      ev(
+        "e.rc.diamond2.receipt",
+        "src/modules/diamond/lib/expansion-receipt.ts",
+        "RC-DIAMOND-002 derives inherited foundations and unsatisfied gates from the bounded implementation.",
+        "observed",
+      ),
+      ev(
+        "e.rc.diamond2.surface",
+        "src/routes/_app.more.diamond.expansion.tsx",
+        "Read-only readiness surface at /more/diamond/expansion.",
+        "observed",
+      ),
+    ],
+    evidenceAgainst: [
+      ev(
+        "e.rc.diamond2.against",
+        "src/modules/diamond/",
+        "A detailed readiness record could be misread as a build plan already sanctioned.",
+        "inferred",
+      ),
+    ],
+    contradictions: [],
+    priorClaims: ["RC-DIAMOND-001"],
+    supersedes: [],
+    mustNotBeSupersededBy: [
+      "Any claim that reads gate satisfaction as authorisation.",
+      "Any claim that promotes one expansion capability by promoting the seed as a whole.",
+    ],
+    consequenceIfWrong:
+      "If readiness is mistaken for permission, Diamond gains credentials, third-party reach or unattended execution with no custody, attestation or attribution model behind it.",
+    resolutionConditions: [
+      "A human-authored promotion receipt in src/modules/holonarchy/seeds/promotions.ts naming a specific capability.",
+      "Every gate for that capability satisfied by repository evidence, with a recorded rollback path.",
+    ],
+    notes:
+      "Successor record to RC-DIAMOND-001. Readiness is distance, never permission. Runtime expansion may ultimately belong to the declared Diamond Security Suite embodiment rather than Atlas.",
+  }),
 ];
 
 export function claimById(id: string): ReconciliationClaim | undefined {
