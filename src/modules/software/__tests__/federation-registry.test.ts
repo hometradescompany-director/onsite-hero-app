@@ -53,6 +53,20 @@ describe("federation registry", () => {
     expect(d.standalone.state).toBe("unavailable");
   });
 
+  it("declares Diamond Security Suite as a planned successor with typed absences and no authority", () => {
+    const d = getFederationDeclaration("diamond-security-suite")!;
+    expect(d.embodimentState).toBe("declared_planned");
+    expect(d.lovableProjectId.kind).toBe("unknown");
+    expect(d.standalone.state).toBe("unavailable");
+    expect(d.atlasMount.state).toBe("unavailable");
+    expect(d.canonicalTruthOwner).toBe("unresolved");
+    expect(d.compatibility.kind).toBe("unknown");
+    expect(d.releaseStatus).toBe("not_released");
+    expect(d.capabilitiesOffered).toEqual([]);
+    expect(d.capabilitiesConsumed).toEqual([]);
+    expect(d.lineage).toContain("Diamond bounded interface (seed.diamond-bounded-interface)");
+  });
+
   it("declares Diamond Academia as planned only", () => {
     const d = getFederationDeclaration("diamond-academia")!;
     expect(d.embodimentState).toBe("declared_planned");
