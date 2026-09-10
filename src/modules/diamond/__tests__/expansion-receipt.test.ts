@@ -129,6 +129,7 @@ describe("ledger registration", () => {
     const claim = LEDGER.find((c) => c.id === DIAMOND_EXPANSION_CLAIM_ID);
     expect(claim).toBeDefined();
     expect(claim!.implementationAuthority).toBe("inspection_only");
-    expect(claim!.subjects).toContain("diamond");
+    expect(claim!.subjects).toContain("diamond-runtime-expansion");
+    expect(claim!.subjects).not.toContain("diamond");
   });
 });
