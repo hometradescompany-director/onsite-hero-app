@@ -17,11 +17,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     aliases: ["threshold-guardian"],
     sourceRecords: [
       ev(
-        "e.seed.guardian.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
-      ev(
         "e.seed.guardian.doctrine",
         "mem/features/deferred-atlas-scope.md",
         "Guardian runtime authority recorded as deferred.",
@@ -45,11 +40,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Ethical Review Panel",
     aliases: ["ethical-review-panel"],
     sourceRecords: [
-      ev(
-        "e.seed.erp.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
     ],
     standing: "deferred",
     runtimeCeiling: "no_runtime",
@@ -68,11 +58,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Traffic Hub — live control",
     aliases: ["traffic-hub-control"],
     sourceRecords: [
-      ev(
-        "e.seed.traffic.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
     ],
     standing: "deferred",
     runtimeCeiling: "read_only_projection",
@@ -91,11 +76,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Diamond — runtime expansion",
     aliases: ["diamond-runtime-expansion"],
     sourceRecords: [
-      ev(
-        "e.seed.diamond.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
       ev(
         "e.seed.diamond.mem",
         "mem/index.md:53",
