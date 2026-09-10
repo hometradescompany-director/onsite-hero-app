@@ -1,7 +1,5 @@
 // Orphan and collision detection. Reports; never repairs.
 
-import { buildReceiptsAudit } from "@/modules/saint-nick/lib/receipts-audit";
-
 import { resolveContext, type RehearsalContext } from "./context";
 import { buildOrdering } from "./ordering";
 import type { OrphanFinding } from "./types";
@@ -136,7 +134,7 @@ export function detectOrphans(ctx: RehearsalContext = resolveContext()): OrphanF
   }
 
   // Saint Nick acceptance provenance.
-  const audit = buildReceiptsAudit();
+  const audit = ctx.receiptsAudit;
   for (const pkg of audit.packages) {
     const granted = pkg.recipients.reduce((n, r) => n + r.granted.length, 0);
     const provenanced = pkg.recipients.some((r) => r.granted.some((g) => g.sources.length > 0));

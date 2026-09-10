@@ -1,7 +1,11 @@
 // Canonical deferred-seed projection — public barrel. Inspection only.
 
 export * from "./types";
-export { SEED_REGISTER, seedById, seedByAlias, divergentSeeds } from "./register";
+export {
+  SEED_REGISTER, seedById, seedByAlias, divergentSeeds,
+  GUARD_SOURCE, deferralEvidence, unevidencedDeferrals, circularEvidenceSeeds,
+  type DeferralEvidence,
+} from "./register";
 export {
   ARCHITECTURE_IDENTITY_REGISTER,
   SEED_STATE_REGISTER,

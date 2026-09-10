@@ -17,11 +17,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     aliases: ["threshold-guardian"],
     sourceRecords: [
       ev(
-        "e.seed.guardian.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
-      ev(
         "e.seed.guardian.doctrine",
         "mem/features/deferred-atlas-scope.md",
         "Guardian runtime authority recorded as deferred.",
@@ -45,11 +40,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Ethical Review Panel",
     aliases: ["ethical-review-panel"],
     sourceRecords: [
-      ev(
-        "e.seed.erp.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
     ],
     standing: "deferred",
     runtimeCeiling: "no_runtime",
@@ -68,11 +58,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Traffic Hub — live control",
     aliases: ["traffic-hub-control"],
     sourceRecords: [
-      ev(
-        "e.seed.traffic.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
     ],
     standing: "deferred",
     runtimeCeiling: "read_only_projection",
@@ -91,11 +76,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     name: "Diamond — runtime expansion",
     aliases: ["diamond-runtime-expansion"],
     sourceRecords: [
-      ev(
-        "e.seed.diamond.hardstop",
-        "src/modules/holonarchy/rehearsal/hard-stops.ts",
-        "Named in the DEFERRED_SEEDS guard set.",
-      ),
       ev(
         "e.seed.diamond.mem",
         "mem/index.md:53",
@@ -355,4 +335,33 @@ export function seedByAlias(alias: string): SeedRecord | undefined {
 
 export function divergentSeeds(): SeedRecord[] {
   return SEED_REGISTER.filter((s) => s.alignment === "divergent");
+}
+
+/**
+ * Deferral evidence quality — derived, never asserted.
+ *
+ * A seed may not be cited as deferred *because the guard guards it*, while the
+ * guard is itself derived from the seed's standing. That loop is not evidence.
+ * `GUARD_SOURCE` may therefore never appear in a seed's sourceRecords, and a
+ * deferred seed with no independent record reads `unresolved_but_guarded`:
+ * still guarded, honestly unevidenced.
+ */
+export const GUARD_SOURCE = "src/modules/holonarchy/rehearsal/hard-stops.ts";
+
+export type DeferralEvidence = "independent" | "unresolved_but_guarded" | "not_applicable";
+
+export function deferralEvidence(seed: SeedRecord): DeferralEvidence {
+  if (seed.standing !== "deferred") return "not_applicable";
+  const independent = seed.sourceRecords.filter((r) => !r.source.startsWith(GUARD_SOURCE));
+  return independent.length > 0 ? "independent" : "unresolved_but_guarded";
+}
+
+/** Seeds whose deferral currently rests on no independent record. */
+export function unevidencedDeferrals(): SeedRecord[] {
+  return SEED_REGISTER.filter((s) => deferralEvidence(s) === "unresolved_but_guarded");
+}
+
+/** Any seed that cites the derived guard as its own evidence. Must stay empty. */
+export function circularEvidenceSeeds(): SeedRecord[] {
+  return SEED_REGISTER.filter((s) => s.sourceRecords.some((r) => r.source.startsWith(GUARD_SOURCE)));
 }

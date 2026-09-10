@@ -132,6 +132,7 @@ export function reconcileDelivery(
   }
 
   const accepted: string[] = [];
+  const openedNotAccepted: string[] = [];
   const declined: string[] = [];
   const failed: string[] = [];
   const outstanding: string[] = [];
@@ -142,8 +143,12 @@ export function reconcileDelivery(
       outstanding.push(gift.recipientId);
       continue;
     }
-    if (receipt.outcome === "accepted" || receipt.outcome === "opened_later") {
+    if (receipt.outcome === "accepted") {
       accepted.push(gift.recipientId);
+    } else if (receipt.outcome === "opened_later") {
+      // Received, undecided. Counting this as acceptance would manufacture a
+      // decision the recipient has not made.
+      openedNotAccepted.push(gift.recipientId);
     } else if (receipt.outcome === "declined") {
       declined.push(gift.recipientId);
     } else {
@@ -155,9 +160,11 @@ export function reconcileDelivery(
     developmentId: manifest.developmentId,
     outstanding,
     accepted,
+    openedNotAccepted,
     declined,
     failed,
     complete: outstanding.length === 0,
+    decided: outstanding.length === 0 && openedNotAccepted.length === 0,
   };
 }
 

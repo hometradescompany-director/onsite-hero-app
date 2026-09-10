@@ -173,7 +173,7 @@ export const LEDGER: ReconciliationClaim[] = [
     timestamp: "2026-09-10T00:00:00.000Z",
     statement:
       "Diamond's runtime expansion can be described, measured for readiness and given its own receipt without being built. Its capabilities remain deferred under seed.diamond-runtime-expansion at runtime ceiling no_runtime.",
-    subjects: ["diamond", "atlas"],
+    subjects: ["diamond-runtime-expansion", "atlas"],
     claimedLayer: "policy",
     standing: "accepted",
     evidenceFor: [

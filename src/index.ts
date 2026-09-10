@@ -1,139 +1,78 @@
-export { AtlasContextProvider } from "./atlas/shell/AtlasContext"
-export { AddTaskDialog } from "./components/AddTaskDialog"
-export { AddTemplateDialog } from "./components/AddTemplateDialog"
-export { AppShell } from "./components/AppShell"
-export { CommandPalette } from "./components/CommandPalette"
-export { FloatingAddButton } from "./components/FloatingAddButton"
-export { PageHeader } from "./components/PageHeader"
-export { StatusBadge } from "./components/StatusBadge"
-export { ThemeToggle } from "./components/ThemeToggle"
-export { AtlasBreadcrumb } from "./components/atlas/AtlasBreadcrumb"
-export { AtlasShell } from "./components/atlas/AtlasShell"
-export { HubIcon, HubSwitcher } from "./components/atlas/HubSwitcher"
-export { IncubationPostureCard } from "./components/atlas/IncubationPostureCard"
-export { IncubationWorkflowCard } from "./components/atlas/IncubationWorkflowCard"
-export { NexusCoreCard } from "./components/atlas/NexusCoreCard"
-export { NodeDetailPanel } from "./components/atlas/NodeDetailPanel"
-export { ProjectionTreeView } from "./components/atlas/ProjectionTreeView"
-export { SpineRail, SpineStageDetail } from "./components/atlas/SpineRail"
-export { SpiralCore } from "./components/atlas/SpiralCore"
-export { TraceGraphView } from "./components/atlas/TraceGraphView"
-export { StandingBadge, AtlasSpatialView, AtlasOperationalView, AtlasHomeLegend, AtlasAttentionQueue } from "./components/atlas/home/AtlasHomeViews"
-export { AtlasSpatialStage } from "./components/atlas/home/AtlasSpatialStage"
-export { Chippy } from "./components/chippy/Chippy"
-export { ReadOnlyInspectorPanel } from "./components/cloud/ReadOnlyInspectorPanel"
-export { TokenCalculatorCard } from "./components/cloud/TokenCalculatorCard"
-export { AuditTrailDrawer } from "./components/cosmos/AuditTrailDrawer"
-export { CosmosSearchPanel } from "./components/cosmos/CosmosSearchPanel"
-export { CosmosView } from "./components/cosmos/CosmosView"
-export { DenialAlertSubscribePanel } from "./components/cosmos/DenialAlertSubscribePanel"
-export { OrbitTimelineInspector } from "./components/cosmos/OrbitTimelineInspector"
-export { LiveRunStream } from "./components/diamond/LiveRunStream"
-export { MaturityPanel } from "./components/epistemic/MaturityPanel"
-export { EyesHud } from "./components/eyes/EyesHud"
-export { BoundedIdentityPanel } from "./components/holonarchy/BoundedIdentityPanel"
-export { ReconciliationClaimsPanel } from "./components/holonarchy/ReconciliationClaimsPanel"
-export { RehearsalPanel } from "./components/holonarchy/RehearsalPanel"
-export { DeliveryMetricsPanel } from "./components/homeflow/DeliveryMetricsPanel"
-export { HomeflowSyncPanel } from "./components/homeflow/HomeflowSyncPanel"
-export { MetricCard, ModuleCard, StatusPill, HealthScoreIndicator, WarningPanel, EmptyState, LoadingState, SearchBar, FilterBar, StickyActionBar, SideDrawer, TimelineItem, ListRow } from "./components/htc-ui"
-export { EventStream } from "./components/htc/EventStream"
-export { HtcCard } from "./components/htc/HtcCard"
-export { LivePulse } from "./components/htc/LivePulse"
-export { SectionHeader } from "./components/htc/SectionHeader"
-export { WisdomReceiptsPanel } from "./components/saint-nick/WisdomReceiptsPanel"
-export { ChainTimeline } from "./components/software/ChainTimeline"
-export { GithubWatchPanel } from "./components/software/GithubWatchPanel"
-export { HtmlReportPreviewDialog } from "./components/software/HtmlReportPreviewDialog"
-export { OntologyAuditTimeline } from "./components/software/OntologyAuditTimeline"
-export { SoftwareMap } from "./components/software/SoftwareMap"
-export { SoftwareRegistrySearch } from "./components/software/SoftwareRegistrySearch"
-export { StewardshipContinuityPanel } from "./components/software/StewardshipContinuityPanel"
-export { Chip, FieldValue, HealthGrid, MockedBadge, NextPressure } from "./components/software/primitives"
-export { AnswerConsole } from "./components/steward-research/AnswerConsole"
-export { MissionViews } from "./components/steward-research/MissionViews"
-export { MissionWorkspace } from "./components/steward-research/MissionWorkspace"
-export { EvidenceView } from "./components/steward-research/views/EvidenceView"
-export { GraphView } from "./components/steward-research/views/GraphView"
-export { MapView } from "./components/steward-research/views/MapView"
-export { TimelineView } from "./components/steward-research/views/TimelineView"
-export { Badge } from "./components/ui/badge"
-export { Button } from "./components/ui/button"
-export { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut, CommandSeparator } from "./components/ui/command"
-export { Dialog, DialogPortal, DialogOverlay, DialogTrigger, DialogClose, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./components/ui/dialog"
-export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuRadioGroup } from "./components/ui/dropdown-menu"
-export { Input } from "./components/ui/input"
-export { Label } from "./components/ui/label"
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/ui/popover"
-export { Select, SelectGroup, SelectValue, SelectTrigger, SelectContent, SelectLabel, SelectItem, SelectSeparator, SelectScrollUpButton, SelectScrollDownButton } from "./components/ui/select"
-export { Sheet, SheetPortal, SheetOverlay, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "./components/ui/sheet"
-export { Slider } from "./components/ui/slider"
-export { Switch } from "./components/ui/switch"
-export { Textarea } from "./components/ui/textarea"
-export { VirtualList, VirtualCardList, VirtualGrid, VirtualTable, VirtualTimeline } from "./components/virtual"
-export { KnowledgeContractError } from "./contracts/atlas-knowledge/v1/index"
-export { HeuristicGeometryDetector } from "./cropzero/adapters/detectors/heuristic-detector"
-export { CanvasRenderer } from "./cropzero/index"
-export { CropZeroError } from "./cropzero/protocol/errors"
-export { AuthProvider } from "./features/auth/AuthProvider"
-export { GoogleSignInButton } from "./features/auth/GoogleSignInButton"
-export { Constants } from "./integrations/supabase/types"
-export { CloudError } from "./modules/cloud/errors"
-export { BanterControls } from "./modules/companions/components/BanterControls"
-export { GalleryBanter } from "./modules/companions/components/GalleryBanter"
-export { PersonaChat } from "./modules/companions/components/PersonaChat"
-export { PortraitFrame } from "./modules/companions/components/PortraitFrame"
-export { CosmosConsole } from "./modules/cosmos/components/CosmosConsole"
-export { PendingVerificationCard } from "./modules/customer-portal/components/PendingVerificationCard"
-export { PortalHeroStage } from "./modules/customer-portal/components/PortalHeroStage"
-export { PropertyHealthRing } from "./modules/customer-portal/components/PropertyHealthRing"
-export { PropertySystemsMap } from "./modules/customer-portal/components/PropertySystemsMap"
-export { QuoteActionRail } from "./modules/customer-portal/components/QuoteActionRail"
-export { RequestChangesDialog, AcceptDialog, DeclineDialog } from "./modules/customer-portal/components/QuoteDialogs"
-export { QuoteInstanceCard } from "./modules/customer-portal/components/QuoteInstanceCard"
-export { QuotePortalHero } from "./modules/customer-portal/components/QuotePortalHero"
-export { ImportLegacyCustomerDialog } from "./modules/customers/components/ImportLegacyCustomerDialog"
-export { HubConsole } from "./modules/dashboard/components/HubConsole"
-export { DecayAuditLog } from "./modules/devices/components/DecayAuditLog"
-export { DeviceAlertRules } from "./modules/devices/components/DeviceAlertRules"
-export { LivenessThresholdSettings } from "./modules/devices/components/LivenessThresholdSettings"
-export { ReviewPanel } from "./modules/document-intake/components/ReviewPanel"
-export { UploadDropzone } from "./modules/document-intake/components/UploadDropzone"
-export { AttachmentsPanel } from "./modules/entity-core/components/AttachmentsPanel"
-export { LinkOrCreateDialog } from "./modules/entity-core/components/LinkOrCreateDialog"
-export { NotesPanel } from "./modules/entity-core/components/NotesPanel"
-export { RelationshipsPanel } from "./modules/entity-core/components/RelationshipsPanel"
-export { EntityContractError } from "./modules/entity-core/lib/external-map"
-export { EventContractError } from "./modules/gateway/lib/event-ingest"
-export { GatewayRefusal } from "./modules/gateway/lib/pipeline.server"
-export { HolonTemplateCard } from "./modules/holons/components/HolonTemplateCard"
-export { HomeflowSyncRuntime } from "./modules/homeflow-sync/runtime"
-export { EnvelopeError } from "./modules/integration/homeflow/envelope"
-export { EventFeed } from "./modules/intelligence/components/EventFeed"
-export { PillarKpiGrid } from "./modules/intelligence/components/PillarKpiGrid"
-export { TopEventNames } from "./modules/intelligence/components/TopEventNames"
-export { IpArchiveCard } from "./modules/ip-archive/components/IpArchiveCard"
-export { IpArchiveDashboard } from "./modules/ip-archive/components/IpArchiveDashboard"
-export { IpArchiveDetailView } from "./modules/ip-archive/components/IpArchiveDetailView"
-export { IpArchiveFilterBar } from "./modules/ip-archive/components/IpArchiveFilterBar"
-export { PermissionButton } from "./modules/permissions/components/PermissionButton"
-export { PermissionGate } from "./modules/permissions/components/PermissionGate"
-export { PropertyAssetsTab } from "./modules/properties/components/PropertyAssetsTab"
-export { ResearcherModeBanner } from "./modules/research-access/components/ResearcherModeBanner"
-export { ServiceCard } from "./modules/services/components/ServiceCard"
-export { ServiceDetailView } from "./modules/services/components/ServiceDetailView"
-export { ServicePricingSummary } from "./modules/services/components/ServicePricingSummary"
-export { ServiceSopSection } from "./modules/services/components/ServiceSopSection"
-export { LibraryManifestError } from "./modules/software/library-manifest"
-export { RetrievalRefusedError } from "./modules/steward-research/lib/fetch-adapter-errors"
-export { LatchInvariantViolation, TransportLatch } from "./modules/steward-research/lib/transport-latch"
-export { AIAssistantPlaceholder } from "./modules/supplier-hub/components/AIAssistantPlaceholder"
-export { PowerPassLaunchPanel } from "./modules/supplier-hub/components/PowerPassLaunchPanel"
-export { ProcurementDashboard } from "./modules/supplier-hub/components/ProcurementDashboard"
-export { SuppliersList } from "./modules/supplier-hub/components/SuppliersList"
-export { VendorCommsPanel } from "./modules/supplier-hub/components/VendorCommsPanel"
-export { WishlistBoard } from "./modules/supplier-hub/components/WishlistBoard"
-export { ImproveQuoteWordingDialog } from "./modules/trade-assistant/tools/improve-quote-wording/ImproveQuoteWordingDialog"
-export { Recorder } from "./witness/index"
-export { WitnessError } from "./witness/protocol/errors"
-export { MemoryStore, IndexedDbStore } from "./witness/storage/index"
+// Atlas workspace library — curated public surface.
+//
+// DEFAULT DENY. Only modules classified `public_workspace_contract` in
+// `src/library/boundary.ts` may appear here. Adding an export without adding a
+// matching boundary entry fails `src/library/__tests__/boundary.test.ts`.
+//
+// This barrel is a contract with other Atlas-family projects. It is not a
+// convenience re-export of whatever happens to be importable. Runtime
+// internals — auth, permissions, secrets, Supabase, Gateway execution, Diamond
+// runtime, HomeFlow sync, Witness storage, migration mutation — stay out.
+
+// Theme tokens and base styles travel with the contract, so a consumer that
+// imports this barrel gets a working theme without extra wiring.
+import "./styles.css";
+
+// --- design-system primitives -------------------------------------------------
+export * from "./components/ui/badge";
+export * from "./components/ui/button";
+export * from "./components/ui/command";
+export * from "./components/ui/dialog";
+export * from "./components/ui/dropdown-menu";
+export * from "./components/ui/input";
+export * from "./components/ui/label";
+export * from "./components/ui/popover";
+export * from "./components/ui/select";
+export * from "./components/ui/sheet";
+export * from "./components/ui/slider";
+export * from "./components/ui/switch";
+export * from "./components/ui/textarea";
+
+// --- shared UI ----------------------------------------------------------------
+export { PageHeader } from "./components/PageHeader";
+export { StatusBadge } from "./components/StatusBadge";
+export { ThemeToggle } from "./components/ThemeToggle";
+// ThemeToggle is useless to a consumer without the hook that drives it.
+export { useTheme, type Theme } from "./hooks/use-theme";
+export { SpiralCore, type SpiralCoreProps } from "./components/atlas/SpiralCore";
+export * from "./components/htc-ui";
+export * from "./components/software/primitives";
+export * from "./components/virtual";
+
+// --- versioned contracts ------------------------------------------------------
+export * from "./contracts/atlas-host-contract.v1";
+export * from "./contracts/atlas-knowledge/v1";
+export {
+  ATLAS_SNAPSHOT_CONTRACT,
+  SNAPSHOT_SCOPES,
+  DEFAULT_SNAPSHOT_TTL_SECONDS,
+  isSnapshotScope,
+  canonicalize,
+  fnv1a,
+  snapshotIsExpired,
+  verifySnapshotHash,
+} from "./contracts/atlas-snapshot-adapter/v1";
+export type {
+  SnapshotScope,
+  SnapshotValue,
+  SnapshotTopologyEntry,
+  SnapshotEdgeHealthEntry,
+  SnapshotUncertaintyEntry,
+  AtlasSnapshot,
+  SnapshotResult,
+  // Disambiguated: product-federation/v0 owns the canonical `AbsenceKind`.
+  AbsenceKind as SnapshotAbsenceKind,
+} from "./contracts/atlas-snapshot-adapter/v1";
+export * from "./contracts/homeflow-boundary/v1";
+export * from "./contracts/product-federation/v0";
+
+// --- the boundary itself is inspectable ---------------------------------------
+export {
+  LIBRARY_BOUNDARY,
+  APPROVED_MODULES,
+  INTERNAL_PATH_PATTERNS,
+  isInternalPath,
+  classificationOf,
+  COMPATIBILITY_NOTE,
+} from "./library/boundary";
+export type { BoundaryEntry, ExportClassification } from "./library/boundary";

@@ -10,6 +10,10 @@ import {
   seedCoverage,
   SEED_PROMOTION_RECEIPTS,
   promotionForSeed,
+  GUARD_SOURCE,
+  deferralEvidence,
+  unevidencedDeferrals,
+  circularEvidenceSeeds,
 } from "../seeds";
 
 describe("deferred seed register — provenance", () => {
@@ -17,8 +21,12 @@ describe("deferred seed register — provenance", () => {
     for (const seed of SEED_REGISTER) {
       expect(seed.id.startsWith("seed.")).toBe(true);
       expect(seed.name.length).toBeGreaterThan(0);
-      expect(seed.sourceRecords.length).toBeGreaterThan(0);
       for (const e of seed.sourceRecords) expect(e.source.length).toBeGreaterThan(0);
+      // A seed with no independent record must say so rather than borrow the
+      // guard's word for it.
+      if (seed.sourceRecords.length === 0) {
+        expect(deferralEvidence(seed), seed.id).toBe("unresolved_but_guarded");
+      }
     }
   });
 
@@ -167,5 +175,32 @@ describe("deferred seed register — coverage report only", () => {
     expect(summary.register).toBe(SEED_REGISTER.length);
     expect(summary.guarded).toBe(DEFERRED_SEEDS.size);
     expect(summary.findings).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("deferred-seed evidence cannot be circular", () => {
+  it("lets no seed cite the derived guard as its own evidence", () => {
+    expect(circularEvidenceSeeds().map((s) => s.id)).toEqual([]);
+    for (const seed of SEED_REGISTER) {
+      for (const e of seed.sourceRecords) expect(e.source.startsWith(GUARD_SOURCE)).toBe(false);
+    }
+  });
+
+  it("marks a deferral with no independent record unresolved_but_guarded, and still guards it", () => {
+    for (const seed of unevidencedDeferrals()) {
+      expect(seed.standing).toBe("deferred");
+      expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), seed.id).toBe(true);
+    }
+  });
+
+  it("classifies Diamond's deferred successor as independently evidenced", () => {
+    const seed = seedById("seed.diamond-runtime-expansion")!;
+    expect(deferralEvidence(seed)).toBe("independent");
+    expect(DEFERRED_SEEDS.has("diamond-runtime-expansion")).toBe(true);
+    expect(DEFERRED_SEEDS.has("diamond")).toBe(false);
+  });
+
+  it("reports not_applicable for a seed that is not deferred", () => {
+    expect(deferralEvidence(seedById("seed.diamond-bounded-interface")!)).toBe("not_applicable");
   });
 });
