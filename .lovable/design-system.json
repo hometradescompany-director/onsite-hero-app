@@ -1,0 +1,3479 @@
+{
+  "meta": {
+    "name": "Atlas Project",
+    "package": "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-1890a12131ad",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/styles.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "46f822938518acec460b86b975c9df4e935889291dcb41f6428d9e4fb3a5e1ca",
+      ".agents/skills/system-architect/SKILL.md": "a4dc75d2df390526621a428f641219b4",
+      ".github/workflows/cloud-coverage-gate.yml": "07388a17f5e0e870baa0560da70ca535",
+      ".github/workflows/cohesion-baseline.yml": "a5f45380a30edb3d685f7b5a87111c65",
+      ".github/workflows/eyes-doctrine-gate.yml": "f389efe84310f97377a73d3e2b72d372",
+      ".github/workflows/github-mirror.yml": "0ce8e397c4887c3b70f8b5444a2330f6",
+      ".github/workflows/holons-gate.yml": "664e679184a610bdaefa5156efa98703",
+      ".github/workflows/homeflow-boundary-gate.yml": "7389f5d65a53ee88cb0c2d6a9503b88c",
+      ".github/workflows/normalization-gate.yml": "846558905b87bee4eb8a5d54d2b987f4",
+      ".github/workflows/protected-migrations.yml": "adbf1aec35b22ae31d437e44c1b66711",
+      ".github/workflows/provenance-docs-gate.yml": "6b42a0417c88e46fcfc354d2b372491d",
+      ".github/workflows/security-regression.yml": "e52c9c8ec6727310ade090c2cddf74f4",
+      ".github/workflows/steward-research-tests.yml": "c5714a55a2c0058f6bd6ecfee344c3ea",
+      ".gitignore": "7a674c45078c31d172a7f5611279e518",
+      ".lovable/mcp/manifest.json": "2cee89530305ce1992c4e95503249fdc",
+      ".lovable/plan/atlas-chatgpt-codex-plugin-repo-grounded-readiness-map-2026-08-29.md": "f27976d4880ee2618ae5c3e6e5df498d",
+      ".lovable/plan/atlas-gateway-the-customs-gate-2026-08-04.md": "c01e60636cc9b953796d678228ac60ac",
+      ".lovable/plan/atlas-homeflow-architecture-restoration-phase-1-inspection-2026-08-07.md": "df8ea5d625703b612b5ff92d7dec154f",
+      ".lovable/plan/atlas-steward-inspection-report-and-first-slice-proposal-2026-08-03.md": "095c887cf47904e9748f79b9efa8de61",
+      ".lovable/plan/bigquery-specific-normalization-equivalence-tests-2026-08-05.md": "cecd8713e52daa3c16de68a912048d03",
+      ".lovable/plan/canonical-holon-capability-graph-and-reconciliation-ledger-v-2026-09-01.md": "1bcd3dd5b08905c1c5e9f05f10f90be0",
+      ".lovable/plan/ci-gate-read-only-normalization-suite-2026-08-06.md": "cceb72f5942345d8b45f3f53de6cd6ed",
+      ".lovable/plan/close-the-diamond-reconciliation-then-prepare-for-github-syn-2026-09-10.md": "2860ed80d2addfb8c1b84c39d5b92a36",
+      ".lovable/plan/companions-continuity-numbering-culture-loading-and-the-hall-2026-08-05.md": "a62850a2932711c10f2326ba7a58443f",
+      ".lovable/plan/expand-the-bigquery-read-only-allowlist-coverage-2026-08-05.md": "ff101e02c9a2437ce41337787ea5ae47",
+      ".lovable/plan/final-integration-pass-atlas-entry-map-hub-companions-2026-08-05.md": "085c433c6caf0df32580f6215994693a",
+      ".lovable/plan/fruit-maturity-then-the-scoring-api-2026-08-06.md": "65025547765cddc74e971bed82ded6b7",
+      ".lovable/plan/generalise-the-system-architect-skill-for-atlas-2026-08-22.md": "e58c7c34632bde1bdb371eb21e5e6585",
+      ".lovable/plan/github-custody-re-inspection-new-jarrod-s-github-api-capabil-2026-08-29.md": "66d1d2c97d92294e51e7b5e4cbb45855",
+      ".lovable/plan/implementing-the-doctrines-slice-1-incubation-slice-2-heartb-2026-08-05.md": "2372ffd3ab671412144a6b7b0e51a254",
+      ".lovable/plan/read-only-guard-unicode-and-encoding-equivalence-tests-2026-08-06.md": "7bf66c79b981d036e2dbfd9e17c87f00",
+      ".lovable/plan/reconnection-pass-github-frozen-prs-google-cloud-2026-08-22.md": "00822dfdba7131a24dca4e5ecf2bc511",
+      ".lovable/plan/restore-quote-acceptance-deliver-the-verification-code-2026-08-05.md": "c72471cd1f224665154f34d3c1967a3b",
+      ".lovable/plan/sql-normalization-tests-for-the-bigquery-read-only-guard-2026-08-05.md": "ab0c42bac93b2392906d8c86900121ed",
+      ".lovable/plan/steward-indoctrination-atlas-threshold-ritual-2026-08-04.md": "2086ea18f9e249641c3e16e37d1dd4dc",
+      ".lovable/plan/token-calculator-input-fingerprint-on-the-cloud-page-2026-08-30.md": "aecdb577d414501de4f871c6b64f3c62",
+      ".lovable/plan/universal-auditability-the-spiral-core-2026-08-05.md": "54b7d1873341219bad597a3f85b66bc8",
+      ".lovable/project.json": "c8624bc3fa80a54f017d34d702071bc4",
+      ".prettierignore": "69c18b9bda92dd6cdce6a71e13b070b3",
+      ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
+      "LICENSE.md": "39607e030154155b4525259945adae4e",
+      "README.md": "c199a9944f9bca15ad1afc55ad6421df",
+      "bunfig.toml": "18102cad144f525be9ef4f2a7afff608",
+      "components.json": "30d3d035361ce807021f5c54620962e9",
+      "docs/atlas-git-cohesion-audit.md": "977e2fa99d1e30bdb9a1d04c889befb3",
+      "docs/cohesion-baseline-dashboard.md": "ada99e19162e782ae12f8812b148c70b",
+      "docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md": "2282fa9cf6d6043bd838b88b0de9a76c",
+      "docs/integration/architecture-federation-pass-2026-08-28.md": "d65470d5b05b9c4181c2cd855d33f1e7",
+      "docs/integration/architecture-security-pass-2026-08-28b.md": "7cef01834be285e5a2c372c361dce3fa",
+      "docs/integration/companions-to-holons-reconciliation-2026-08-29.md": "87d40f59e8b3f119bfda61dc5a92c549",
+      "docs/integration/deferred-seed-register-2026-09-08.md": "b6d8a7bb31854038a135262e4f0e5dac",
+      "docs/integration/diamond-state-reconciliation-2026-09-10.md": "2382614bbf0cd91257c558ff525c67df",
+      "docs/integration/holons-verification-report-2026-08-29.md": "ec62ec37e243a46708f112f9f532f7ee",
+      "docs/integration/homeflow-phase-2-reconciliation-2026-08-28.md": "8a249a828d4f3c9e71e4f64475e19f09",
+      "docs/integration/reconciliation-part-four-a-bounded-identity-2026-09-05.md": "ffbe117fd05d107eccb413148816bd90",
+      "docs/integration/reconciliation-part-four-b-ratification-2026-09-08.md": "6cd8ad8a269140ac7dd809ff7cec80da",
+      "docs/integration/reconciliation-part-three-rehearsal-2026-09-03.md": "d91a8ab303ff65f014f5ee070681c4e7",
+      "docs/integration/registry-mirror-dry-run-2026-09-09.md": "45ab892ad9550b641919b6e477c35ca2",
+      "docs/integration/saint-nick-holons-wisdom-2026-08-28.md": "05e361848d45da850f08f2c4dbcdaf27",
+      "docs/integration/typescript-library-software-hub-2026-08-29.md": "c0f8c9b090c0065098e0c3f484774a81",
+      "docs/integration/webhook-registry-operations-2026-08-29.md": "67b08a2eca2e5e703e02b2ae5c7a43e8",
+      "docs/legal/AI-COLLABORATION-RIDER.md": "c75b7a7e5e25f6cf7277cdaa757c7943",
+      "docs/seed/atlas-holons-occupational-identity-registry-seed-v0.1-2026-08-29.md": "795c3e29d5651cb00691a5ab48cda54e",
+      "docs/superpowers/plans/2026-08-17-cohesion-provenance-baseline.md": "3e2856dbdb07ca180bab3c545054475d",
+      "docs/superpowers/plans/2026-08-18-stewarded-contribution-rights-boundary.md": "a3a4c91ad4b28f71428db0261e85f767",
+      "docs/superpowers/specs/2026-08-17-cohesion-provenance-baseline-design.md": "5ff46de3aa6eeb89c478f50dcb207382",
+      "docs/superpowers/specs/2026-08-18-stewarded-contribution-rights-boundary-design.md": "578bbb0cc90635250db28705474c0a07",
+      "e2e/atlas-a11y.spec.ts": "08298d09d735ca510dd15994d7d488d0",
+      "e2e/atlas-camera-restore.spec.ts": "d999242f9192591f9b42e52fa45b2d46",
+      "e2e/atlas-holons-a11y.spec.ts": "72a43eac6b70ec0b8a136f2221c07531",
+      "e2e/atlas-holons-filters.spec.ts": "c7ddc10d459ad827dc8291a971dcbdcc",
+      "e2e/atlas-holons-receipts.spec.ts": "53dd6f9f92fefdf8ff31708d02fe3008",
+      "e2e/atlas-holons.spec.ts": "250bce1891a08504e498ee344dde5234",
+      "e2e/atlas-map.spec.ts": "2fedb677c2d1090b7b158abeb738451c",
+      "e2e/fixtures/auth.ts": "f468778663652478624e4d25941a5e4f",
+      "e2e/permissions.spec.ts": "e574b9803d1aaa61316fa03850f0a296",
+      "e2e/public-entry.spec.ts": "68b97db6a92076070ca08fa2b1936167",
+      "e2e/route-resolution.spec.ts": "c20bd91e42391e623ed8f74890df8f2f",
+      "e2e/shell-navigation.spec.ts": "200a2d10f57f0bdf36f736534a70ad53",
+      "e2e/sign-in.spec.ts": "bd54d942f2e385791a6f93ca71ca94f9",
+      "eslint.config.js": "345bdd57e188e0e4525edcd00e5003f5",
+      "mem/changes/ACR-2026-0001-baseline.json": "81c9ce9febf1a614fa045cf0812febbd",
+      "mem/changes/ACR-2026-0002-stewarded-contribution.json": "0cbb506aa9cfa959bdbb4d731d81c5ed",
+      "mem/changes/BASELINE-2026-08-17.md": "317eb1d528b855efb302d90b9b7b462f",
+      "mem/changes/CHECKPOINT-2026-08-26-PRE-EXPEDITION-CONTROL.md": "d585e1cfc7fdfa0c6f89f27dfc80ce96",
+      "mem/changes/OBSERVER-BOUNDARY-2026-08-26.md": "2bd12086b941e930d556849ebb46d39f",
+      "mem/changes/POST-PR5-GOOGLE-CLOUD-SEED-INCUBATION-2026-08-18.md": "c70682834b894503b63b18b6099566b4",
+      "mem/changes/PR6-POST-BASELINE-HARDENING-2026-08-18.md": "5bef6fc0dafe1831c1aef0044d37ca6d",
+      "mem/changes/critical-findings.json": "5d77c74fc2bb6042a87612c36f4955f4",
+      "mem/doctrine/a1-a1-perspective-lock.md": "5f3a0856961f6169e194b6192a4eb732",
+      "mem/doctrine/arc-2-incubation.md": "6053b3ae93757e6d2595df94abb27abb",
+      "mem/doctrine/compilation-release-1.md": "39d585ea746d66173340e294f6cb69bb",
+      "mem/doctrine/constitutional-restraint.md": "2fcdc9d92d4afc329cadab4ce2207d51",
+      "mem/doctrine/contradiction-ledger.json": "63cbc71cd93214bba7f15e3bb14b6ab0",
+      "mem/doctrine/conversation-as-graph-incubation.md": "9a331e02bf09e8a681c08256109be035",
+      "mem/doctrine/ecology-stewardship-hub.md": "87fa4b1cd40b596749bcd8093f874eb8",
+      "mem/doctrine/epistemic-middleware.md": "bd4814c85e5dfec5db4387b0c69a75ba",
+      "mem/doctrine/epistemic-stewardship-incubation.md": "c0b56634d6c0efb4b91d1f86dd24bad5",
+      "mem/doctrine/four-layers.md": "58acbb4a6f17c66a15fadcfd6b343963",
+      "mem/doctrine/fractal-sovereignty.md": "13673362a37f77e1617b4e0fd470663a",
+      "mem/doctrine/hub-genesis.md": "a6e98fd063276d1b9c1bfcb8805dfddc",
+      "mem/doctrine/identity-coherence-budget.md": "a9932c923c86b75623c8f00b85b5453c",
+      "mem/doctrine/identity-parentage-stewardship-ownership.md": "411176c63d48130157f4360d6f360787",
+      "mem/doctrine/open-contradictions.md": "dee1bdda361d22c2d99b4e206a862465",
+      "mem/doctrine/preserve-the-path.md": "eb8617bae9d342eb2b385943b9cedf0d",
+      "mem/doctrine/protocol-debt.md": "23f30f3a7aee34e4576775a2135a987c",
+      "mem/doctrine/recursive-auditability.md": "5c0e56642aad58d32e99ab1735c4bfb0",
+      "mem/doctrine/rediscovery-review-4.md": "4c023abdbd9d001b7d49976d458cf890",
+      "mem/doctrine/regeneration-review-2.md": "5f871d04d4ee997f2fb225dc0973baf4",
+      "mem/doctrine/regulatory-transformation-representation.md": "1012d61cfcea6d4fd3eb6c7704ef1cec",
+      "mem/doctrine/saint-nick-protocol.md": "2e222e98c909771ae4a45ebaf9883f2a",
+      "mem/doctrine/salience-incubation.md": "b56f90c04eef90533322de386409a3d0",
+      "mem/doctrine/self-provenance-line-incubation.md": "beb934bec861fe535a9fe993f59e9a90",
+      "mem/doctrine/semantic-compression-incubation.md": "bd5039ab49aaabeb619bf197cde9c57a",
+      "mem/doctrine/stage-one-close.md": "61e4c4ddab8135c3df2d062109707e27",
+      "mem/doctrine/stage-two-open.md": "68a93c2312d30f75487637648f1a75b1",
+      "mem/doctrine/stewarded-contribution.md": "0fa837845b441e0a0ed66919c83a81f3",
+      "mem/features/atlas-homeflow-integration.md": "16aaff574c7ee75dfcfd514a1f290222",
+      "mem/features/atlas-knowledge-contract.md": "68752bd13ac299503993ed4b2df57c0c",
+      "mem/features/deferred-atlas-scope.md": "36fbfe804ef789192b73fa8c08eb7304",
+      "mem/features/deferred-wearable-hud.md": "a9de9a2f35c783a16d4c93dd5055a97e",
+      "mem/features/diamond-identity-split.md": "410a5e44d710424cfd42a32180bdc49b",
+      "mem/features/diamond-security-seed.md": "8c16774e75582f136af0300b0930d69c",
+      "mem/features/mythic-senate.md": "f097a9ec4af45535cc0ca631de57a4ef",
+      "mem/features/skill-garden.md": "3668d4f5fa9399e4861d33e2b94b63ca",
+      "mem/index.md": "b6304d242c17794c258ad4d79ad0c01f",
+      "mem/migrations/inventory.json": "063fd528aae33e3eb1102bbcde08cb84",
+      "mem/protocols/developmental-provenance.md": "6a4e2682d914bf2be8818ead6cd07e50",
+      "mem/protocols/incubation.md": "d7962911d0f70cf810bf42eea8fff059",
+      "mem/protocols/provenance-entry-template.md": "bb1490ac900f3e642a596f031ba842e4",
+      "package.json": "795eac3125e5a6784ae27d4d12468dec",
+      "playwright.config.ts": "e3457710c3ebc927435a4fa4c253346a",
+      "public/favicon.png": "13c531a4b02fccca6e6c8e871419297d",
+      "public/robots.txt": "fb702897dc76546ee3b73f144915335c",
+      "public/witness-icon-192.png": "b0b77a9fb5a54bbf079509fe82d63d02",
+      "public/witness-icon-512.png": "7e7ec9f6713efff01dcba9ee260c2e1f",
+      "roadmap.md": "a5e6b0a99b8d8e7e3bcf45f95ebfb6c7",
+      "scripts/assert-security-suite.mjs": "a1e9f1b7dd3c6678c80c8a9e496bf1cf",
+      "scripts/assert-test-floor.mjs": "776f6c5bc0a0ab9d36c1caf3afee9011",
+      "scripts/cohesion/dashboard.d.mts": "7dd09abe63389e4823413acfc2f1cf28",
+      "scripts/cohesion/dashboard.mjs": "a0d9e5816592bc29cf52c1270a895d74",
+      "scripts/cohesion/validate.d.mts": "ad1e08e47359eac8ea25ae33779eae07",
+      "scripts/cohesion/validate.mjs": "bf9249a95050aaa38b554ca1e8498133",
+      "scripts/cohesion/validate.test.ts": "288b1ce2e38089f69397c3fd4579510f",
+      "scripts/coverage-summary.mjs": "aa458dce88a81890ff0a1864a5c06970",
+      "scripts/eyes-doctrine-coupling.mjs": "058d0c0ef559266f748cd91576961a62",
+      "scripts/github-mirror-push.mjs": "42c46016603a9d8de7f7ec28bb892109",
+      "scripts/protected-migrations.mjs": "a81a3a21425260ece7982bc06670e450",
+      "scripts/registry-mirror-dryrun.mts": "b55813a41169363279bfb51c0125966a",
+      "scripts/secret-census.mjs": "a87dda36da4ea2395f188ab0c8f84934",
+      "src/atlas/COMPARISON.md": "2014eb43c9e8e0e3d788077f755325b2",
+      "src/atlas/candidate-ladder.ts": "c5a5ceb5229e06fe6bdb39c8c44863ec",
+      "src/atlas/classification.ts": "59597703f5e0f84fa5f79cfbbb4b261b",
+      "src/atlas/comparison.ts": "d0744f46babda228a0435e9024885360",
+      "src/atlas/core.ts": "46e3370eb13a74b4df9d83c793fe5e06",
+      "src/atlas/derivation-schema.ts": "a1bfc35962808162da49e67d301bcb7a",
+      "src/atlas/derivation-share.ts": "9f83f673c5e479c0579258e650dde62d",
+      "src/atlas/genesis.ts": "69b38c8bb2e052bd0b313c72adaa6017",
+      "src/atlas/home/__tests__/atlas-home-attention.test.ts": "97dcc0eba3496ecdf568fb80ae29969e",
+      "src/atlas/home/__tests__/atlas-home-layers.test.ts": "c74ee865293fa419d41f037d57a77c07",
+      "src/atlas/home/__tests__/atlas-home-observation.test.ts": "d62929dc2980d4955b8ef8dec907edb5",
+      "src/atlas/home/__tests__/atlas-home-pan.test.ts": "5d41728a856be3937dcd3b5fb33b1a90",
+      "src/atlas/home/__tests__/atlas-home-reconciliation.test.ts": "aeffe893e28e094c6691652a1550e439",
+      "src/atlas/home/__tests__/atlas-home-spatial.test.ts": "e16c418adbee0b6ccd406c5ff5f33e26",
+      "src/atlas/home/__tests__/atlas-home.test.ts": "a06a62247688eef6623659e7654161c3",
+      "src/atlas/home/__tests__/live.test.ts": "fe3f0f771c69a8374a67d5fe5be10059",
+      "src/atlas/home/__tests__/telemetry.test.ts": "144200de2209cb12d02705f4cfc86507",
+      "src/atlas/home/camera.ts": "55e58c32676b1fd173becc9a6326cea0",
+      "src/atlas/home/layers.ts": "7244a1db3a03e8770bfccb1264767bcb",
+      "src/atlas/home/live.ts": "607825f00f5e3ed6203f0afeefcfca71",
+      "src/atlas/home/model.ts": "dbb793e7985585be0184f5b98fabd5e9",
+      "src/atlas/home/observation.ts": "faf605d2ed435e0c3ec5b492b57f8e5f",
+      "src/atlas/home/pan.ts": "205a49e6340db5ff7f04d34f2265b354",
+      "src/atlas/home/spatial.ts": "ddc9866d11721017f0fe479c4b029ccf",
+      "src/atlas/home/telemetry.ts": "061df533f6d0a59ef6afc0c923927f11",
+      "src/atlas/hooks/useActiveHub.ts": "12c0ddc6d5998c129fc31e220410ea82",
+      "src/atlas/index.ts": "59138c6e962b1ae874ee07dd937541a4",
+      "src/atlas/industries/ecology.ts": "58323e042e11ec32db9eb62939e02a16",
+      "src/atlas/industries/healthcare.ts": "6996ebc3be3d214b8542d2ed854e5453",
+      "src/atlas/industries/htc.ts": "4173646188c36b3387e80d3c9d163f04",
+      "src/atlas/industries/property-stewardship.ts": "3f073dbdfea90845eac40f9136a7846a",
+      "src/atlas/manifest.ts": "b17862b88d6768ad1bedbfa8e8888003",
+      "src/atlas/nexus.ts": "a1f830b521ed0525193299268dbea397",
+      "src/atlas/projection-node-detail.ts": "384092cdaf5f1349df714fe04f61fe8f",
+      "src/atlas/projection-tree.ts": "2884fd74c5ec86fc28d2e9c6f0917bbd",
+      "src/atlas/shell/AtlasContext.tsx": "77ee226b0778e38b93bdcfc8f0d5b4a0",
+      "src/atlas/shell/return-path.ts": "f3915f0412d447db1287dfe84b4dd9e8",
+      "src/atlas/trace-graph.ts": "6164dc64cdbedf31dd89763ef6d00978",
+      "src/atlas/types.ts": "cb1b34089efb6adba30ae29c1bf853bd",
+      "src/components/AddTaskDialog.tsx": "2acce21d301940bd522c9dae1e5dc45f",
+      "src/components/AddTemplateDialog.tsx": "f92ddc33afaaa3ade71870d5e27aa26d",
+      "src/components/AppShell.tsx": "e2dcd4220e200d1877ac98599efa64f0",
+      "src/components/CommandPalette.tsx": "2707e970639ce74723a1a437ded011f3",
+      "src/components/FloatingAddButton.tsx": "8703bfbd193c4b15de0765ac5577b678",
+      "src/components/PageHeader.tsx": "1ee3a803e19122d4dcec40a8765ffa52",
+      "src/components/StatusBadge.tsx": "b805c7a55b3e5b55f47f431829fcacf8",
+      "src/components/ThemeToggle.tsx": "dab0d96a159c3bb8c5afa1a58caef86a",
+      "src/components/atlas/AtlasBreadcrumb.tsx": "74fdc7a720535817ed086aff4a3c81f1",
+      "src/components/atlas/AtlasShell.tsx": "792d6122f1e653d94d74b77ad38194f2",
+      "src/components/atlas/HubSwitcher.tsx": "2ff0b9fd76038effd3ef3d5d91c1afb1",
+      "src/components/atlas/IncubationPostureCard.tsx": "6331df46a159aa31e418545eee3890a2",
+      "src/components/atlas/IncubationWorkflowCard.tsx": "89149d9a6551835dda1305e9aace6683",
+      "src/components/atlas/NexusCoreCard.tsx": "e6d933f89baa2995ea142777fda89b5d",
+      "src/components/atlas/NodeDetailPanel.tsx": "43b738846a0af83564f73b4afe94de76",
+      "src/components/atlas/ProjectionTreeView.tsx": "8e755dbb58a42ebf2107e027c1b4c7b5",
+      "src/components/atlas/SpineRail.tsx": "199b628a2927dba95625dbdcb7f076c0",
+      "src/components/atlas/SpiralCore.tsx": "eb5fa0c9ff6ff0c790d32183e3fce545",
+      "src/components/atlas/TraceGraphView.tsx": "f524e24c679485ee85fda2aef0d2bb45",
+      "src/components/atlas/home/AtlasHomeViews.tsx": "3f131b80b1e3191284d1a64a07aa326b",
+      "src/components/atlas/home/AtlasSpatialStage.tsx": "34751679f8a5facd639f9908c2bc3e66",
+      "src/components/atlas/spiral-geometry.ts": "6a83561833bcab1175502d07c49c85dd",
+      "src/components/chippy/Chippy.tsx": "4f2b00029c7ec53d1d01db1bed75a1ae",
+      "src/components/cloud/ReadOnlyInspectorPanel.tsx": "6e26f65b7b2626be8e047a25fd092908",
+      "src/components/cloud/TokenCalculatorCard.tsx": "c41f6f54a1e69b2d2b44cc17238f46de",
+      "src/components/cosmos/AuditTrailDrawer.tsx": "14b94c6ce173c90016eda40c74fa39dc",
+      "src/components/cosmos/CosmosSearchPanel.tsx": "7aef522cc99ccd72c77d66e758ae845f",
+      "src/components/cosmos/CosmosView.tsx": "27cb7f9c2b9df4edbcfbfe60d75b672e",
+      "src/components/cosmos/DenialAlertSubscribePanel.tsx": "028e44f5dee89e453612f37dc852b37a",
+      "src/components/cosmos/OrbitTimelineInspector.tsx": "1a457b7eca9386e69a2530ffc32c9371",
+      "src/components/diamond/LiveRunStream.tsx": "039ebfeb1c7f6688b4374204aafc09a2",
+      "src/components/epistemic/MaturityPanel.tsx": "3222eaa30918d8407c1ccae1bf88803f",
+      "src/components/eyes/EyesHud.tsx": "bc8da4c58d068a1c8f6c508d50f549bb",
+      "src/components/holonarchy/BoundedIdentityPanel.tsx": "e20064dc8a0dcf72c6fda917e2bb7d00",
+      "src/components/holonarchy/ReconciliationClaimsPanel.tsx": "d0701badd33a9cbb7b681444e8c4800c",
+      "src/components/holonarchy/RehearsalPanel.tsx": "40406e5d0a2f9954802efbad0b6b4031",
+      "src/components/homeflow/DeliveryMetricsPanel.tsx": "7647ac2b87513ccfe23ef42e2f6e4459",
+      "src/components/homeflow/HomeflowSyncPanel.tsx": "28895fcf31c013f25aa43a99d95216ea",
+      "src/components/htc-ui.tsx": "7e13bafc588e3a61f5fc61857ee90b64",
+      "src/components/htc/EventStream.tsx": "6815aa0c6b1d9c6ac0ca60ae18534659",
+      "src/components/htc/HtcCard.tsx": "06c14491e003ddf0445d28579b731dd6",
+      "src/components/htc/LivePulse.tsx": "55e9e2596b83af188b8550181f6a5d41",
+      "src/components/htc/MetricCard.tsx": "6590d5a6c755be4b0776eed7a0cb9863",
+      "src/components/htc/SectionHeader.tsx": "ea158da6d02523e33aeb22cac4cf350a",
+      "src/components/htc/index.ts": "c071cb662333753db968c337d6779efa",
+      "src/components/saint-nick/WisdomReceiptsPanel.tsx": "b433d53136be8e5cf02081ff60c14c3e",
+      "src/components/software/ChainTimeline.tsx": "2f49dc8def882851801cd0174fd67f07",
+      "src/components/software/GithubWatchPanel.tsx": "d2c7e0aa115ea7061cba37ffa9dfb89e",
+      "src/components/software/HtmlReportPreviewDialog.tsx": "783d0c95d5c0496c9e8c0fff05f25f32",
+      "src/components/software/OntologyAuditTimeline.tsx": "434bfbcfbb3fa0117f2864b56276d547",
+      "src/components/software/SoftwareMap.tsx": "3909bf609113cdb9d7e00112cbc5e738",
+      "src/components/software/SoftwareRegistrySearch.tsx": "b7e51dca7988c8718ed377f60dfda7f1",
+      "src/components/software/StewardshipContinuityPanel.tsx": "2af929b90ef05b4ebf481b2afdd4258e",
+      "src/components/software/primitives.tsx": "f7b10e4e823f31b76ddc3a82781ad3fb",
+      "src/components/steward-research/AnswerConsole.tsx": "e67f246da6a0d6e898baab5682387e32",
+      "src/components/steward-research/MissionViews.tsx": "66861c949ed2d197c0adc0152f434124",
+      "src/components/steward-research/MissionWorkspace.tsx": "361f9d341411f79b9e677204f34109b4",
+      "src/components/steward-research/views/EvidenceView.tsx": "34b335506ed309000d50e188ea6630b3",
+      "src/components/steward-research/views/GraphView.tsx": "b444221716e0fedf90435d7365ecbc27",
+      "src/components/steward-research/views/MapView.tsx": "904adcf2dc07d0ac680da301352859ed",
+      "src/components/steward-research/views/TimelineView.tsx": "f8438a2be422e3f984d9b9d8f3319bfd",
+      "src/components/steward-research/views/shared.ts": "5246bc9f49b283645edf8a5b484de322",
+      "src/components/ui/accordion.tsx": "1152021ea2d7f6dbffa8a9c49b4fc657",
+      "src/components/ui/alert-dialog.tsx": "6c6d8c338274d9ea9213cb3f846aa441",
+      "src/components/ui/alert.tsx": "f993d7e96b1e25ce50e68ed97e11d2a8",
+      "src/components/ui/aspect-ratio.tsx": "c5c364545e1b25a94e9e752cd67ad048",
+      "src/components/ui/avatar.tsx": "72989cd32f72c4122802540ef32525a5",
+      "src/components/ui/badge.tsx": "81cade001fc4260f9943e18dcd79449b",
+      "src/components/ui/breadcrumb.tsx": "bb9ac254f12662b20d5d50b84308bf3a",
+      "src/components/ui/button.tsx": "434e2246779e00db69f6440214b55294",
+      "src/components/ui/calendar.tsx": "415d91d7006d4cc654e27620fca340f6",
+      "src/components/ui/card.tsx": "d6c48ea36221b9cdc3576d305d12d5d5",
+      "src/components/ui/carousel.tsx": "e324c68ae00cd5aed49317638abd429a",
+      "src/components/ui/chart.tsx": "6a3baf94f2e89f1f97d4d7a28f3622d2",
+      "src/components/ui/checkbox.tsx": "142bf28afc40346e352be4b29aad7d55",
+      "src/components/ui/collapsible.tsx": "767631bbc344945c236f185f4078d71d",
+      "src/components/ui/command.tsx": "014782599cc838b021ec68b07ad4ea02",
+      "src/components/ui/context-menu.tsx": "e9d689beb53d9adb63165bfe64838bf6",
+      "src/components/ui/dialog.tsx": "9a859a6e0e4c40794b34632118502eec",
+      "src/components/ui/drawer.tsx": "8be333e8fd8e42576b1b5f72f07f4337",
+      "src/components/ui/dropdown-menu.tsx": "32156e221f3473280114c80fdb818829",
+      "src/components/ui/form.tsx": "1b0aa6302b9017ea2a1307c22a1d2983",
+      "src/components/ui/hover-card.tsx": "1442794c5ca2a78d69e4e613b315ed3d",
+      "src/components/ui/input-otp.tsx": "58cff10c8942cac8483c0bcd65d39d3c",
+      "src/components/ui/input.tsx": "1d4cc52a4cd8afb3e18e45bda942bb8a",
+      "src/components/ui/label.tsx": "7e35df4ca8edd0835efd97ca7937ef92",
+      "src/components/ui/menubar.tsx": "5870465653e12c3d0e35a2fad6f9faa9",
+      "src/components/ui/navigation-menu.tsx": "169a6451373dc5e17c1b3da2e646d0f2",
+      "src/components/ui/pagination.tsx": "fac6cdbb4bbf78b273d85cd36d6cbb49",
+      "src/components/ui/popover.tsx": "f18aa1da2144f25ee60795c539c51bcd",
+      "src/components/ui/progress.tsx": "55c462e5c9dd678dcf2c0c510b014ac4",
+      "src/components/ui/radio-group.tsx": "357bc630a588800655147312e167ac54",
+      "src/components/ui/resizable.tsx": "d9fcb9203c749fcab4e125a99bb12a86",
+      "src/components/ui/scroll-area.tsx": "87b65d3eb26f2b02ff35a7acea585ba5",
+      "src/components/ui/select.tsx": "ec00ac14b94b6272d12a6ae6c380aa9c",
+      "src/components/ui/separator.tsx": "433d163c4ffa00b59398a0c293198b5e",
+      "src/components/ui/sheet.tsx": "f9dab8daf0021ef0481f3913acb1dc4e",
+      "src/components/ui/sidebar.tsx": "1569d08f4b4c4e139d4b6d070f0e05e3",
+      "src/components/ui/skeleton.tsx": "41b182e6e2fc3805960d41e767d4a972",
+      "src/components/ui/slider.tsx": "4752f1bfa26426988d325599e01c335b",
+      "src/components/ui/sonner.tsx": "97f59f60be3413196d095fcbf7383216",
+      "src/components/ui/switch.tsx": "82f5d8b0c59bb7ff305caa9f502e79ff",
+      "src/components/ui/table.tsx": "7cc889989d53894b659903c73aded96e",
+      "src/components/ui/tabs.tsx": "e3558f35f8b847fee9f67da1120a7bce",
+      "src/components/ui/textarea.tsx": "c7aad96fb9545210d53135a96c76ed6b",
+      "src/components/ui/toggle-group.tsx": "ac26383acf721d116ca8e3ab5c5355d5",
+      "src/components/ui/toggle.tsx": "b98a69052f115695d2a9455da07632be",
+      "src/components/ui/tooltip.tsx": "67d71db5a1ab935695d1def497f5b8a6",
+      "src/components/virtual.tsx": "372bc26814d45ce32a9fc40a13c2dbe2",
+      "src/contracts/atlas-host-contract.v1.ts": "d3c191385cd955c1aa0ba554ae277b84",
+      "src/contracts/atlas-knowledge/v1/index.ts": "50c47744725bbd7000b2e27eb16a9089",
+      "src/contracts/atlas-snapshot-adapter/__tests__/conformance.test.ts": "8662da0c283906346c218d6d3434ff33",
+      "src/contracts/atlas-snapshot-adapter/v1/host.ts": "a5b09b37be4790204a53c436d14b1217",
+      "src/contracts/atlas-snapshot-adapter/v1/index.ts": "7a3234f634d51edb24b8106f8a7c9dba",
+      "src/contracts/homeflow-boundary/__tests__/conformance.test.ts": "b79966bcf231b596b79bda7844d9226a",
+      "src/contracts/homeflow-boundary/__tests__/remote-sync.test.ts": "f386d2153341f79443cb52f7bf2ea40f",
+      "src/contracts/homeflow-boundary/v1/index.ts": "e8bd3077db42eef978e15715ed13b38f",
+      "src/contracts/homeflow-boundary/v1/remote-sync.ts": "8ceaea262dd73be3802fb5213f9e0b12",
+      "src/contracts/product-federation/__tests__/atlas-provider.test.ts": "05ec3f3c4bf5b51ba66925246f48e454",
+      "src/contracts/product-federation/__tests__/contract.test.ts": "f4b212d2d4e2ce3344c3846c479a2653",
+      "src/contracts/product-federation/__tests__/homeflow-pair.test.ts": "02f6a0b5929f7db685a44edf5876e36b",
+      "src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts": "0ba999f9087d828c4dd632e273c91ba5",
+      "src/contracts/product-federation/v0/atlas-provider.ts": "62fff81f0f9e9202171793e820ba565f",
+      "src/contracts/product-federation/v0/index.ts": "6e8e4783baac6f2a8d33120aa71e998e",
+      "src/cropzero/README.md": "8e7f16da358d5396042dfe9ea11dc163",
+      "src/cropzero/__tests__/adapters.test.ts": "3331afec16073f5f8e9b60da307d1978",
+      "src/cropzero/__tests__/benchmark.test.ts": "96a9b5bd322093d74ff873341948bd04",
+      "src/cropzero/__tests__/conformance.test.ts": "d1163d59e7d0048b9d4ea5e4ae95345d",
+      "src/cropzero/__tests__/integrity.test.ts": "3a62286ef03f48cf6fb88a6cf8b82b2b",
+      "src/cropzero/__tests__/multi-target.test.ts": "7f76879e0f8e15b7ecc470904c564d22",
+      "src/cropzero/__tests__/planner.test.ts": "29996d4b4288a10ec3f17df1ae1f188e",
+      "src/cropzero/__tests__/portability.test.ts": "c600ffd9948217332e949262b5ccacd3",
+      "src/cropzero/__tests__/protocol.test.ts": "babe9740e9ebc1c052ce689e39dec627",
+      "src/cropzero/__tests__/render.test.ts": "5a60cfe8c5155a0806410808231c75ee",
+      "src/cropzero/adapters/detector.ts": "ecf45a32fd9715d1f9e038057ce856c7",
+      "src/cropzero/adapters/detectors/heuristic-detector.ts": "db8ed44677c73d1f1a82007391bbed46",
+      "src/cropzero/adapters/example-platform.ts": "dd2f6f7443541fe2958e49cd2df00620",
+      "src/cropzero/adapters/index.ts": "ad7ec15d4922cda5ede6804768db49c0",
+      "src/cropzero/adapters/presets/generic-frames.ts": "f807a575648d3c50223fce81f0568193",
+      "src/cropzero/benchmark/baselines.ts": "8d5a9691d7bac1fc8bcde87669fb1b4b",
+      "src/cropzero/benchmark/cases.ts": "0faff7502285b7ff7e99d22589d4609e",
+      "src/cropzero/benchmark/harness.ts": "7cfd2daeab1a81f27c55148fec3219bc",
+      "src/cropzero/benchmark/index.ts": "c251567dc4ce7d3ffbd185c2d0168b34",
+      "src/cropzero/conformance/fixtures.ts": "3830543c43ee19d166a242a664123726",
+      "src/cropzero/conformance/index.ts": "ddebeb11263ab41da2cd58220e194dd0",
+      "src/cropzero/conformance/reference-target.ts": "4b0ec16b247000125b3320f22bb8c6ff",
+      "src/cropzero/conformance/suite.ts": "00e0783799579b4ae571e2d288b22a84",
+      "src/cropzero/core/capabilities.ts": "80bced4b670226b3493f5c18c10171d4",
+      "src/cropzero/core/geometry.ts": "27ad74687c4e80ab6d3ef37d596595c0",
+      "src/cropzero/core/index.ts": "3ea783b798bfdbf6519c18f09d2a71b0",
+      "src/cropzero/core/integrity.ts": "0ffad8fe771a552f20788fd4da8ebdc8",
+      "src/cropzero/core/manifest.ts": "52ea96e5e711ab30e794453be630ecd8",
+      "src/cropzero/core/multi-target.ts": "6144e20f5a0ef81845b6d038bb7cd2f9",
+      "src/cropzero/core/planner.ts": "d03fdf4fe6092f85b7d3f258c23f3eed",
+      "src/cropzero/core/policy.ts": "abd80ace73cc9fdffc8c0c1a4d859a97",
+      "src/cropzero/index.ts": "9111a84bb0cf3a9f31c374b50c28c590",
+      "src/cropzero/protocol/errors.ts": "ae1eab59d38640d9c7d22a7b5e2b8d74",
+      "src/cropzero/protocol/hash.ts": "87f9feb86e907fe1713e57b447b568e0",
+      "src/cropzero/protocol/index.ts": "b11ba91d2f0db6fbde36a4384079bce6",
+      "src/cropzero/protocol/types.ts": "abdefec7cce854298efe17461265648d",
+      "src/cropzero/protocol/validate.ts": "87f6c2dbd46304b2b3ad780ee126eff8",
+      "src/cropzero/protocol/version.ts": "7568df1dd816f7022e63fc653196d71e",
+      "src/cropzero/render/canvas-renderer.ts": "c8a94511593af05751ad51dcfc781908",
+      "src/cropzero/render/decode.ts": "f235ac5de0100a22ec09bce2243510cb",
+      "src/cropzero/render/index.ts": "6379cfc578f10d155c9581cb912ab930",
+      "src/cropzero/render/ops.ts": "a35cc471afa6adeff2ea7f1ea8a6b407",
+      "src/cropzero/render/renderer.ts": "484975e6674efa8faec882d7234a5673",
+      "src/cropzero/sdk.ts": "7251b14a726c608d31d60291592f4d46",
+      "src/features/auth/AuthProvider.tsx": "213ad6d34208ff59de19ec73095a17d7",
+      "src/features/auth/GoogleSignInButton.tsx": "ab759a5f501e9e16fe8091d67a1a0729",
+      "src/features/integrations/ai.ts": "cc3826d93eff9eb68f78c21e4abcc50e",
+      "src/features/integrations/stripe.ts": "6e708bcb0a41161f70c7e1e27f292326",
+      "src/features/integrations/twilio.ts": "d0eb69dd57dfc40a27fa49c1a2ca6c9f",
+      "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
+      "src/hooks/use-theme.tsx": "9446f523d8d999a1a45164049c47fb56",
+      "src/integrations/lovable/index.ts": "2b281422ef62231e654f8668addb90a5",
+      "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
+      "src/integrations/supabase/auth-middleware.ts": "33dfc13f37a37f6397e66d67eb63644d",
+      "src/integrations/supabase/client.server.ts": "24c2f9d3dadbb91e13970a31918bc153",
+      "src/integrations/supabase/client.ts": "3a64714432051d16e6cacf8c69945f67",
+      "src/integrations/supabase/previewAuthStorage.ts": "bc45a76c9242c4b85d6d4345625c46e9",
+      "src/integrations/supabase/types.ts": "4c44fae5eca4c5deb8f3433f9378b924",
+      "src/lib/ai-gateway.server.ts": "0df12b3a347485476e79910592d83465",
+      "src/lib/cosmos-audit.functions.ts": "d0ad74f0d661faa339371c140d3c31ff",
+      "src/lib/cosmos-audit.server.ts": "517cb92b99f8038f120df8fc646e4b31",
+      "src/lib/cosmos-denial-alerts.functions.ts": "68fca97bb2cfadb2f9931710ce7bb151",
+      "src/lib/cosmos-orbit-events.functions.ts": "f5943435bb63b3def94d3f05243a265a",
+      "src/lib/cosmos-orbit-events.server.ts": "dfb83992507d9ed9cdd1316def44cf3e",
+      "src/lib/cosmos-telemetry.functions.ts": "809d979436e8d2ecc0cfb77b3da6274d",
+      "src/lib/cosmos-telemetry.server.ts": "1c6beab56b8865027a30991055a04fa0",
+      "src/lib/custom-tasks.ts": "d767d05d31b44bcf463441bb0c395415",
+      "src/lib/custom-templates.ts": "7cd47b0b542037fad9cfd639ffd46335",
+      "src/lib/epistemic-middleware.functions.ts": "e21f73e2d696dbd3a6196a75db3aacb0",
+      "src/lib/epistemic-middleware.server.ts": "2a7aa6f96ef299cc7928d026435628fe",
+      "src/lib/error-capture.ts": "00e77bfacfb2d79c0816361e678f1b65",
+      "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
+      "src/lib/library.ts": "e3bc8423e0c913c51e16c110adc9116c",
+      "src/lib/mcp/index.ts": "af5777a2ed276fd750e954bea5fb690d",
+      "src/lib/mcp/supabase.ts": "b2b5a4cc9a67495e2c494565ab43e074",
+      "src/lib/mcp/tools/configure-invoice-reminders.ts": "796ebad092074a82069419b7ec2db2cb",
+      "src/lib/mcp/tools/create-lead.ts": "2181429ae07ee2138aea48d3140ec228",
+      "src/lib/mcp/tools/document-pdf-helpers.ts": "829628d559450050d8797738f2b5509d",
+      "src/lib/mcp/tools/export-invoices.ts": "91f4d5c365d385658ca5519a8d0cc0cc",
+      "src/lib/mcp/tools/generate-invoice-pdf.ts": "fec14dfbada494a3535a436273750f66",
+      "src/lib/mcp/tools/generate-invoice-reminders.ts": "0c21bf7091de9bb0c22d3656657fca94",
+      "src/lib/mcp/tools/generate-invoice.ts": "937a751240d04113079a5eafe706b825",
+      "src/lib/mcp/tools/generate-quote-pdf.ts": "8b69e7b8a7376607fb7a36fb68e72c63",
+      "src/lib/mcp/tools/get-cosmos-telemetry.ts": "dc413d5aa127b82620640a22d4ba2770",
+      "src/lib/mcp/tools/get-event-stream-summary.ts": "d3131788ea33d7fff204d0e75bbc0401",
+      "src/lib/mcp/tools/get-invoice.ts": "973dab06a91f75af06ab45249a932899",
+      "src/lib/mcp/tools/get-job-photo.ts": "faf567ed54ec13bcf3c148f14789b832",
+      "src/lib/mcp/tools/get-property-timeline.ts": "bd7b95215ea14f73601fc0cac70c7bef",
+      "src/lib/mcp/tools/get-registry-health.ts": "1b9ff1783e5e71a7ab3227c4fe1d426c",
+      "src/lib/mcp/tools/get-sync-status.ts": "3162b4f89f8057afbec8eda9ab1e322f",
+      "src/lib/mcp/tools/invoice-reminder-helpers.ts": "dbdf0f9c7d06eee1cfed652eefc75aa7",
+      "src/lib/mcp/tools/job-photo-helpers.ts": "2ea4f67988776e43d3ce9b7804aa53cf",
+      "src/lib/mcp/tools/job-write-helpers.ts": "fb2d61e6007d4dd7aad704f701bbf1e9",
+      "src/lib/mcp/tools/list-customers.ts": "16757c44de3f485f8a32008a0f074ce6",
+      "src/lib/mcp/tools/list-documents.ts": "6e78b100ec3302f40edeffbc980711ca",
+      "src/lib/mcp/tools/list-invoices.ts": "a61798edc11fdf05bb385fe6dcde8450",
+      "src/lib/mcp/tools/list-job-documents.ts": "24e127733b6942de0202ccfd80914d49",
+      "src/lib/mcp/tools/list-job-photos.ts": "0e5acef8f1a5e3e9fc79a000dba31cfa",
+      "src/lib/mcp/tools/list-jobs.ts": "d87c6d4348331655d9810a2051882b78",
+      "src/lib/mcp/tools/list-properties.ts": "288768d078d44d9fc23d7d239bdf5f2d",
+      "src/lib/mcp/tools/list-quotes.ts": "0a5cdc5e3518ccacf9528960f32f53e0",
+      "src/lib/mcp/tools/list-registries.ts": "3fdc0f54d3d526cdc2b77649435e5ab0",
+      "src/lib/mcp/tools/list-system-events.ts": "c29b35693dadce9f6bd172a31d8924cf",
+      "src/lib/mcp/tools/record-invoice-deposit.ts": "6ba188dd251e16f5717cd1ff0b4ed57c",
+      "src/lib/mcp/tools/record-invoice-payment.ts": "d28ea87c8650714a70f7bd79395fc9db",
+      "src/lib/mcp/tools/send-invoice-reminder.ts": "97d41ab652b19f5a82ff44656a3392dc",
+      "src/lib/mcp/tools/update-job-status.ts": "35a108d9abd847363bb823a10e8bad70",
+      "src/lib/mcp/tools/upload-job-photo.ts": "02098b1f5d64cf534e70fc33b1bad28f",
+      "src/lib/proposition-outcomes.server.ts": "b6abc656d2d4fafef2c1e1e58d50e04f",
+      "src/lib/proposition-scores.server.ts": "0fbe265b5bad55192757a085a85c660f",
+      "src/lib/pwa.ts": "c257543339bf1d3283115bc2c7bf1b37",
+      "src/lib/quotes-db.ts": "af5e73e83820d40e668d99e75c959ef8",
+      "src/lib/store.ts": "cee64006bd701af35f63ad3e7520517a",
+      "src/lib/supabase-auth.server.ts": "1375c7bf3ef8c889bf5b0342b2ec0dd9",
+      "src/lib/task-library.ts": "13665977f6e2e9bf5bd7ca15baf9cc99",
+      "src/lib/template-library.ts": "9645767447bf61ecb2bb8a2676c305fb",
+      "src/lib/templates.ts": "2b818d04c4eacfe6bb8fc8ff3b7a5dee",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/modules/ARCHITECTURE.md": "96a055f996dd910459513c456b0c1f9d",
+      "src/modules/assemblies/index.ts": "c0f8ffacab865be8ca3b4d98af277c75",
+      "src/modules/assemblies/lib/list.functions.ts": "d296993dbdd55b668796a1cd9dc63ad3",
+      "src/modules/assemblies/registry.ts": "ee2ef90de7902df0d734dd716c802832",
+      "src/modules/auditability/__tests__/absence.test.ts": "873643192df398c5b48b8c9e9df47ccf",
+      "src/modules/auditability/__tests__/heartbeat.test.ts": "b99f2894092f6e3b2cc6624b3880a65e",
+      "src/modules/auditability/contract.ts": "6278088d063205e9ba0393b89a81f33c",
+      "src/modules/auditability/index.ts": "d3c0e872f753b6eda880d53640ec4739",
+      "src/modules/auditability/lib/body.functions.ts": "13b4716a59c513d01590127707e8acbf",
+      "src/modules/auditability/lib/body.server.ts": "ab7dd3ac13b2514aa3d94bdb2a91d2c0",
+      "src/modules/auditability/lib/event-standing.ts": "17d73524b19e40fe34787b7d757324cb",
+      "src/modules/auditability/lib/heartbeat-transitions.ts": "7ae141ca7ff378dd96d7dae4564a0e77",
+      "src/modules/auditability/lib/heartbeat.ts": "fa36e8d101c3932dcc93decea32604b9",
+      "src/modules/auditability/types.ts": "bd4948a3b817b7a494ffb88133dccc5b",
+      "src/modules/business-rules/index.ts": "9b2a69d8f00cccad60bf520adc82a683",
+      "src/modules/business-rules/registry.ts": "a1ff6573aead7040941a44ff52ffc3bd",
+      "src/modules/cellular-dbms/index.ts": "8793056e01b97635023afc4d26a43d73",
+      "src/modules/cellular-dbms/registry.ts": "5561e7fc0bee79a33fc752efb595bf7d",
+      "src/modules/cellular-dbms/types.ts": "b77ce8fc54afc2ebd2f0e5f60c132863",
+      "src/modules/cloud/__tests__/coverage-gate.test.ts": "4182471925eda1ff64a8fdadd5965272",
+      "src/modules/cloud/__tests__/token-estimate.test.ts": "fd088c82eff937c6dc299419ac00583d",
+      "src/modules/cloud/bigquery-schema.ts": "6ffc458e5cc654a5323f78b66732b651",
+      "src/modules/cloud/budgets.ts": "b243d8a21236e38f33fc1991e2d08cfd",
+      "src/modules/cloud/cloud.test.ts": "4b1aac576409082c10474712edd2f026",
+      "src/modules/cloud/cloudrun.ts": "b32156bd1865fc61702eca863d9633c5",
+      "src/modules/cloud/errors.ts": "62b31f843005164750193d16061b649f",
+      "src/modules/cloud/index.ts": "a398dddba02580f7df5c96846a3d707f",
+      "src/modules/cloud/lib/budget-source.server.ts": "957b893435109e33c735288bf60742bf",
+      "src/modules/cloud/lib/cloud-audit-e2e.test.ts": "ed0f819a5a0ba460b3ff7b8a9fcd7949",
+      "src/modules/cloud/lib/cloud-events.server.ts": "09e9c134141c837631f5edcc3da4a675",
+      "src/modules/cloud/lib/cloud.functions.ts": "1e78f8ee91be5316936df1f8806111a4",
+      "src/modules/cloud/lib/console.server.ts": "351433aeb406d25c3a05d5c612d0a401",
+      "src/modules/cloud/lib/enforcement.server.ts": "ffce5bb5efb7a0cdd606acc2dffa0bbb",
+      "src/modules/cloud/lib/enforcement.test.ts": "fd3fe454ddcfc28a9ef37520c2bcf272",
+      "src/modules/cloud/lib/refusal-emissions.test.ts": "48a44c4f0c3a8e404f03b43ac3af1d67",
+      "src/modules/cloud/manifest.ts": "a2fbc4e3c3755046fad1539a04761799",
+      "src/modules/cloud/providers/READ-ONLY-GUARD.md": "69f3664dca6da3a34163dec5dee4104f",
+      "src/modules/cloud/providers/__tests__/read-only-inspect.test.ts": "527f75afdd786c4c204d719a06ef9dc2",
+      "src/modules/cloud/providers/adapter-suite.test.ts": "1ea8951d97bf726226aae00c1ff83e40",
+      "src/modules/cloud/providers/google/auth.server.ts": "58e3e76318f72e3bc1873150e2a744f0",
+      "src/modules/cloud/providers/google/bigquery.server.ts": "a2208ecab304c2f83a9da46cb0bc7c4e",
+      "src/modules/cloud/providers/google/storage.server.ts": "6784f4824862ac6bdb880d82d67db230",
+      "src/modules/cloud/providers/google/vertex.server.ts": "202452362649c42b2d201220def9e6c0",
+      "src/modules/cloud/providers/read-only-audit.test.ts": "84fffdb2fe2556b0c85436b1038038e4",
+      "src/modules/cloud/providers/read-only-audit.ts": "9867dd6f794c69ed39bf4acd2d0f96a0",
+      "src/modules/cloud/providers/read-only-bidi.test.ts": "e44c15cd3baed5f4c7835ad91fb5b557",
+      "src/modules/cloud/providers/read-only-bigquery-syntax.test.ts": "eb3b5f2b2400e4cadfb9a88f2cbe9821",
+      "src/modules/cloud/providers/read-only-comments-whitespace.test.ts": "e49577b6871f853cfd48630b4b2d1069",
+      "src/modules/cloud/providers/read-only-confusables.test.ts": "f308a50683899e7b32f3df9af65e4baa",
+      "src/modules/cloud/providers/read-only-fuzz.test.ts": "38ed44e73dd4594b57b7711b26384ead",
+      "src/modules/cloud/providers/read-only-inspect.ts": "20cc8e7aeadb29eac91af3543c93cfb8",
+      "src/modules/cloud/providers/read-only-normalization.test.ts": "69236012e07e5a868be544dfc64eb0d5",
+      "src/modules/cloud/providers/read-only-performance.test.ts": "a66bcc0def6db7bb7bbe348f0186460e",
+      "src/modules/cloud/providers/read-only-transform-fuzz.test.ts": "1f25f25e081f120476273b96e872c6be",
+      "src/modules/cloud/providers/read-only-unicode-forms.test.ts": "385a02b26326e71ad975ffbfc7d34866",
+      "src/modules/cloud/providers/read-only-unicode-fuzz.test.ts": "e2ecd93229e62f2220e3580851a3cda1",
+      "src/modules/cloud/providers/read-only-unicode.test.ts": "9e70c9895dce325f836c33d5b21dc475",
+      "src/modules/cloud/providers/types.ts": "d1c90d3d04775a96d9e19e15a8f25f20",
+      "src/modules/cloud/redaction.ts": "f0d552656787e2a9c82bbc0e6446c3fb",
+      "src/modules/cloud/setup-guide.test.ts": "06b85ce0ecd06442e76dda0d070248fa",
+      "src/modules/cloud/setup-guide.ts": "339ca9153f728f80e3f867921a12fea4",
+      "src/modules/cloud/storage-layout.ts": "4288664080669a43b0c2ef9c734d1b29",
+      "src/modules/cloud/token-estimate.ts": "e94dcbecea96a6ec6b913ea0ced71623",
+      "src/modules/cloud/types.ts": "eccedf01087a64a0f31554f4b8733a11",
+      "src/modules/cohesion/__tests__/dashboard.test.ts": "d87ba16c435244567c759f310448cfe0",
+      "src/modules/cohesion/__tests__/rights-boundary.test.ts": "11a90799c8f9d142aeea4ece163bc58c",
+      "src/modules/cohesion/__tests__/validate.test.ts": "6c2fe14bfa6dffe17375e65d465315b1",
+      "src/modules/communications/lib/dedup.ts": "5d71afa314533ebcb10ee9e9fa44715f",
+      "src/modules/communications/lib/import.functions.ts": "91dca1fa427e39e4ed7697be9f7579f6",
+      "src/modules/communications/lib/linker.ts": "915041b536fd024a23f53d261cd81b46",
+      "src/modules/communications/lib/list.functions.ts": "7bbad3700fcc43debf010cc646529f1a",
+      "src/modules/communications/lib/parsers.ts": "fbbb48d6aa0d99d272ab41de2d9ccdfd",
+      "src/modules/communications/registry.ts": "ac1699d6a18dda761ccf33a09ea14324",
+      "src/modules/communications/types.ts": "8fc47a1361955e12e7891f61134d5323",
+      "src/modules/companions/adapter.functions.ts": "f20896890c874bfc3cb7c6d12bd7f39a",
+      "src/modules/companions/adapter.ts": "33783a8c929920112591976367cee911",
+      "src/modules/companions/assets/portraits/aristotle.jpg": "c1067a94cbf02ee78f594ba305818941",
+      "src/modules/companions/assets/portraits/chrysippus.jpg": "ba692b4e0bcc827430a344bb76839d12",
+      "src/modules/companions/assets/portraits/diogenes.jpg": "3d4d23df23e7903785a9e2730b4b9817",
+      "src/modules/companions/assets/portraits/hypatia.jpg": "69b923787166cbdd63c6a5c76fdd929e",
+      "src/modules/companions/assets/portraits/mnemosyne.jpg": "ce4783b71b58fd58a54ba46aa5a6e269",
+      "src/modules/companions/assets/portraits/oracle.jpg": "7223e38155cd308990849306fbeb02bc",
+      "src/modules/companions/assets/portraits/plato.jpg": "eb0266e0a5134f41b047305f8da53d51",
+      "src/modules/companions/assets/portraits/seneca.jpg": "21f8aa19ef32c86b4e5fb74d94681b58",
+      "src/modules/companions/assets/portraits/socrates.jpg": "716e6d04eccdb6b614b47b9ecabf9116",
+      "src/modules/companions/assets/portraits/vitruvius.jpg": "131a8082219a1cdfabede18621ea567c",
+      "src/modules/companions/banter/banter-settings.ts": "f84dc203c5fb6d70599b8d385141c45a",
+      "src/modules/companions/banter/content-filter.ts": "fbf7a268dab3ea2d99b4c427cd1a7456",
+      "src/modules/companions/banter/fact-vignettes.ts": "e8a78d8958f4bf3f9c648d6887197502",
+      "src/modules/companions/banter/summon-vignettes.ts": "a6749436246e167f23ed732b61ce2ffa",
+      "src/modules/companions/banter/vignettes.ts": "50a02b21a83a9c928937406af655d307",
+      "src/modules/companions/components/BanterControls.tsx": "7fc6faac282118dc45f1548b87d95ae4",
+      "src/modules/companions/components/GalleryBanter.tsx": "20f1ad14ee120c39100331f3aa7e34cb",
+      "src/modules/companions/components/PersonaChat.tsx": "eabef9a29de2933ddb58ab4f4e256c36",
+      "src/modules/companions/components/PortraitFrame.tsx": "d841a5cbf09192656b3a175ffbca3cee",
+      "src/modules/companions/index.ts": "1e7901552bf57028c250eaf0c5504303",
+      "src/modules/companions/integration.ts": "18b64b8fb4ddaaca515f8edc5b952409",
+      "src/modules/companions/memory/memory.functions.ts": "fe2536c9b22c2fc894192c37a4da4f2f",
+      "src/modules/companions/memory/memory.server.ts": "5280d247f110601f2a3c914c5575cf44",
+      "src/modules/companions/registry/culture-file.ts": "1cd3293d7cc16c68f5699843590d13d7",
+      "src/modules/companions/registry/entities.functions.ts": "cc81bf2a29a52a0e8c004e1e1df4c716",
+      "src/modules/companions/registry/entity-register.server.ts": "2c621094bc01f47e3f596473f72ddce4",
+      "src/modules/companions/registry/hall.functions.ts": "5eb686cc37059e386c1b4e9ad5ebdf18",
+      "src/modules/companions/registry/hall.server.ts": "f1b37addf893fc4fc41c327257daec0b",
+      "src/modules/companions/registry/hall.types.ts": "0a416fee5c8c674822c6936f8974cb16",
+      "src/modules/companions/registry/personas.ts": "87c2f3a7ca409d90c8d73bc5fb0db020",
+      "src/modules/companions/registry/seeds.ts": "e3f183fea7a5b8fa73a4c72e23fd199f",
+      "src/modules/companions/registry/to-persona.ts": "48fe3e8f9c8a63dccc3483e041d037cc",
+      "src/modules/consoles/DOCTRINE.md": "24710af9c4abe6ce015a0f00f52e5387",
+      "src/modules/consoles/index.ts": "56d22e900951c0741130290591df9baa",
+      "src/modules/consoles/manifest.ts": "2b191492ce11a19d0103be75ded43fe3",
+      "src/modules/consoles/routing.ts": "47bcdcdb6a2ee2d38b8904b31f553c87",
+      "src/modules/consoles/types.ts": "0455a1472142e6bb69dd6e967ca7925d",
+      "src/modules/constitution/DOCTRINE.md": "13b5bff5c0b6c1764d83a3b69775f85d",
+      "src/modules/constitution/__tests__/a1-a1-perspective-lock.test.ts": "8e1c0e7df8800fe530deae9bdb0e1a08",
+      "src/modules/constitution/__tests__/constitution.test.ts": "91848ac3548fa61207a87fe7b71bd4ec",
+      "src/modules/constitution/index.ts": "55047b11ac1fc00b9906751b7e021386",
+      "src/modules/constitution/lib/accountability.ts": "16477bdc58971128f53cf3d7db0f8e52",
+      "src/modules/constitution/lib/ecology.ts": "1fc141a2958c870c30e26d05ef6c5a56",
+      "src/modules/constitution/lib/epistemic.ts": "92c77aa8af2ad285f873f4613ab878e2",
+      "src/modules/constitution/lib/lantern.ts": "c8ba6e024408f1760a03a154d907f108",
+      "src/modules/constitution/lib/representation.ts": "ac2c357de887cde435a1f3962ad0b975",
+      "src/modules/constitution/lib/restraint.ts": "240228819d6504393a45ee0035f79e12",
+      "src/modules/constitution/types.ts": "9edad3b396223f666b5a264efecfca7c",
+      "src/modules/construction-modules/engine/resolver.ts": "1833a6ce9ab16a655e3bd6e21877fb87",
+      "src/modules/construction-modules/lib/modules.functions.ts": "bccc3c3b59c55a9605ef4bf9ecd3d968",
+      "src/modules/construction-modules/registry.ts": "6becfc4d29072842dd1c81a5c6968123",
+      "src/modules/cosmos/audit-export.ts": "5a922827d985dbfebb22f94fe6aa8105",
+      "src/modules/cosmos/audit-links.ts": "4b5bbdbf288cf81663756b0407342b37",
+      "src/modules/cosmos/audit.ts": "13709bc28eb2b2a4e9d59d2fa74ec099",
+      "src/modules/cosmos/build.ts": "fbe4dab26f56204666eca1fcd6211b96",
+      "src/modules/cosmos/components/CosmosConsole.tsx": "55e7c2a734c8e816e6c434e889e0587b",
+      "src/modules/cosmos/denial-alerts.test.ts": "9756cbc6ac942a0262b2fba7eb187ce1",
+      "src/modules/cosmos/denial-alerts.ts": "127d9c51442d0ffbab38524e3f8868bb",
+      "src/modules/cosmos/health.ts": "e1090f2367cd44f05fc85c60cf384cd6",
+      "src/modules/cosmos/index.ts": "0e895168f22874679db6b73ccfd972a9",
+      "src/modules/cosmos/orbits.ts": "36c0fbb02cf999603e009f1226e51bf6",
+      "src/modules/cosmos/search.ts": "a77d0cabab323cb24b6cf5603746723b",
+      "src/modules/cosmos/types.ts": "eebb89bf5982f0b5dd22f331a2bf73d3",
+      "src/modules/cost-review/index.ts": "4003d3641f58ad45aadc80024d7dbeda",
+      "src/modules/cost-review/lib/actions.functions.ts": "8f9cb2d0c5def1c79a6ac484b6586ca0",
+      "src/modules/cost-review/lib/queries.functions.ts": "7c233497e52c2cc3a1f96095535a99b5",
+      "src/modules/cost-review/registry.ts": "d642b56878696352178c6f72316d6a14",
+      "src/modules/cost-review/types.ts": "175abe6484117ec46e2a1dd4307bcc2d",
+      "src/modules/customer-portal/__tests__/portal-audit.test.ts": "b32c522309165439863a355e0c3d879c",
+      "src/modules/customer-portal/components/PendingVerificationCard.tsx": "fcc54b61e7aa714a3f87e84b89bc6743",
+      "src/modules/customer-portal/components/PortalHeroStage.tsx": "06d6ee1eb3642ee69555c8dddebd1486",
+      "src/modules/customer-portal/components/PropertyHealthRing.tsx": "b0108dcb7571fa618b7ddf0c964b8af9",
+      "src/modules/customer-portal/components/PropertySystemsMap.tsx": "d13a3dbe7ee8ca8732daeda72db11236",
+      "src/modules/customer-portal/components/QuoteActionRail.tsx": "e81ec757b663f2d46b9c09bd84a43463",
+      "src/modules/customer-portal/components/QuoteDialogs.tsx": "6354ebb47de2319d26af1cd6d7d7384d",
+      "src/modules/customer-portal/components/QuoteInstanceCard.tsx": "a3b470fd6fc6ad35756c9e538d02b021",
+      "src/modules/customer-portal/components/QuotePortalHero.tsx": "f4137ccd6fccfd5d6eb0c7a3cbbfdeca",
+      "src/modules/customer-portal/hooks/usePropertyHero.ts": "2169eeef1c87dbae10c9c521db1310b8",
+      "src/modules/customer-portal/lib/portal-audit.server.ts": "f626860bf0c7963330d172f3ae09bf21",
+      "src/modules/customer-portal/lib/portal-audit.ts": "4a2b76063a53470745472a83ec14e1c2",
+      "src/modules/customer-portal/lib/portal.functions.ts": "052d42b02cddfaf45a510920b5fd2893",
+      "src/modules/customer-portal/lib/quote-portal.functions.ts": "24c23cad28a365a27a47900dec6d7adf",
+      "src/modules/customer-portal/lib/street-view.functions.ts": "3ca141f0260a20e4db901f7d835a4604",
+      "src/modules/customer-portal/registry.ts": "8930bd4e81943b3fa91fcf46a1841ba0",
+      "src/modules/customers/components/ImportLegacyCustomerDialog.tsx": "a9d040d10a49a1456063d6a451309920",
+      "src/modules/customers/index.ts": "1895b1d9a2b120dbde06bc686f60fa44",
+      "src/modules/customers/lib/timeline.functions.ts": "9635363e553c3e90183b1aba830614dc",
+      "src/modules/customers/registry.ts": "a4b1b50cffcfd7e113cd691c58d9bc19",
+      "src/modules/dashboard/components/HubConsole.tsx": "a7b07de13b2f43b330037bb1ca54bd68",
+      "src/modules/dashboard/index.ts": "953340d150939da770a8b9f1b59c4d1d",
+      "src/modules/dashboard/registry.ts": "37d0c2ffeaf5be9e05534ea037390ca7",
+      "src/modules/devices/SUBSCRIBING.md": "c973787a61b07f67266f3818f4d7c9a9",
+      "src/modules/devices/__tests__/alert-rules.test.ts": "e04f775a972bcfea59fcd88fb05c581e",
+      "src/modules/devices/__tests__/decay-audit.test.ts": "0b948b6d81c60fcb138b8e250c03f116",
+      "src/modules/devices/__tests__/decay-impact.test.ts": "8576387548c60faa6ad586f315df1be2",
+      "src/modules/devices/__tests__/decay-subscription.test.ts": "f152d999389a74a7e9e3967a00da1892",
+      "src/modules/devices/__tests__/freshness.test.ts": "ff0466ec33e93bd8a3d1040aca850fe5",
+      "src/modules/devices/__tests__/liveness-transitions.test.ts": "fd16ae58b222551566e06081cb767102",
+      "src/modules/devices/__tests__/thresholds.test.ts": "9c52eea84dc818fc4f1402a42d2f8865",
+      "src/modules/devices/__tests__/transition-log.test.ts": "59174dffa2b8b632bdd91ca2ccb402cb",
+      "src/modules/devices/components/DecayAuditLog.tsx": "41b1d39c86eea49a27e40c777283aefa",
+      "src/modules/devices/components/DeviceAlertRules.tsx": "87d71374ed0e0cf032d66c93735c1aa9",
+      "src/modules/devices/components/LivenessThresholdSettings.tsx": "bb9944168c11efc20977223aca2beb25",
+      "src/modules/devices/examples/decay-subscriber.example.ts": "c5cab88ac4d68e59412fee59f155d268",
+      "src/modules/devices/index.ts": "317f200091c7bfbfb28667ec9aa94a9c",
+      "src/modules/devices/lib/alert-rules.functions.ts": "6f0be7a090fc2457f692fc3d9af590ac",
+      "src/modules/devices/lib/alert-rules.ts": "891de9650ae660523c7a399642799481",
+      "src/modules/devices/lib/audit.functions.ts": "4fcbe07ddcc3c899569c27071ebef13a",
+      "src/modules/devices/lib/decay-audit.ts": "7bc20a933d432986e4df0c11c6427efb",
+      "src/modules/devices/lib/decay-impact.ts": "e33993b1575fed2ebfe5d499914d1d3a",
+      "src/modules/devices/lib/decay-subscription.ts": "8ba08235fd3eeeb2d8ce1b7240c090f5",
+      "src/modules/devices/lib/devices.functions.ts": "261b3d4ec6dbc7d70c9c75b6f906f9e5",
+      "src/modules/devices/lib/freshness.ts": "126aab962945dc1440df6ae572759f37",
+      "src/modules/devices/lib/helpers.ts": "8b46f65c44ded4a1bfb3d42fa7b92b63",
+      "src/modules/devices/lib/liveness-transitions.ts": "7960428986b48ef1df2aa67121d7d5ee",
+      "src/modules/devices/lib/thresholds.functions.ts": "45c5f5f30612a5fd22a6060b9933e084",
+      "src/modules/devices/lib/thresholds.ts": "a92544ee29f3d24965883bc5e8545506",
+      "src/modules/devices/lib/transition-log.ts": "86a13f0a2650c2f353ea23a5f59fb008",
+      "src/modules/devices/lib/use-decay-stream.ts": "b438e4d19b4fecea934891e19d3c6a6d",
+      "src/modules/devices/registry.ts": "559db0d3959195fc391c548f2383271a",
+      "src/modules/devices/types.ts": "d8eb57ac99cb0e4b749a2639bd04ce11",
+      "src/modules/diamond/DOCTRINE.md": "ee7ee2590b3b9ce782b06a9c2285c598",
+      "src/modules/diamond/__tests__/approvals.test.ts": "023685b6c59d74599651ca59ffb11c54",
+      "src/modules/diamond/__tests__/expansion-receipt.test.ts": "440080a3d1969884af758f5efc9ea49a",
+      "src/modules/diamond/__tests__/guardian.test.ts": "ab3758a750c3f9b4c9cd2e2287fb4b79",
+      "src/modules/diamond/__tests__/implementation-receipt.test.ts": "6cd83f70067f81dc311287c594ec0f79",
+      "src/modules/diamond/__tests__/roles.test.ts": "28cdcbd59b80a272d73e48411b300472",
+      "src/modules/diamond/__tests__/run-diff.test.ts": "1d605dfcd317aa38498be8feec4ab5c5",
+      "src/modules/diamond/hooks/useDiamondRunStream.ts": "5a58f62cec32b55c1a640372aafbb79f",
+      "src/modules/diamond/index.ts": "7e45f15cc120fc6db9d664b4bdc4d1c8",
+      "src/modules/diamond/lib/approvals.ts": "3f4e6bf5a24285e228ae1ad24ba99ec3",
+      "src/modules/diamond/lib/diamond.functions.ts": "883605f6658016073094bd802d143493",
+      "src/modules/diamond/lib/diamond.server.ts": "442f5b33e10dc1560f81ff0cfe1fdad2",
+      "src/modules/diamond/lib/envelope.ts": "3f78185751d7d66b5f0c4ed383aed8b9",
+      "src/modules/diamond/lib/executor.ts": "7dcffec752fddcb026ef35a309d64ef1",
+      "src/modules/diamond/lib/expansion-receipt.ts": "3c3fca6d89c71e79676d3c1a02f0bae9",
+      "src/modules/diamond/lib/findings.ts": "d778cf51fd73adf0d2cce7d38805fe83",
+      "src/modules/diamond/lib/guardian.ts": "7cf3cd89d10187ed9bfd075465bec48d",
+      "src/modules/diamond/lib/implementation-receipt.ts": "a12075bc3e3523f34a660eb717f7fea0",
+      "src/modules/diamond/lib/notifications.server.ts": "899ce75d3e2eb43ad6fcb318e17dc511",
+      "src/modules/diamond/lib/notifications.ts": "cf81cbe286ec6a1cbe1d8a8db72721fa",
+      "src/modules/diamond/lib/probes.ts": "2098b14bdbe6e0c570833469b83123df",
+      "src/modules/diamond/lib/report.ts": "fcdfa8811cf291ed6bc5805cab6c65f8",
+      "src/modules/diamond/lib/roles.ts": "00c5f76b4b1260bb5f72be6f94d78025",
+      "src/modules/diamond/lib/run-diff.ts": "7de669f8988f37b9e1454312e2b6ff56",
+      "src/modules/diamond/lib/scope.ts": "abbfbcc4a0f7628600c759487ebce5a3",
+      "src/modules/diamond/lib/self-assessment.ts": "9b71d2621e1efedbf558a94ebae71c4e",
+      "src/modules/diamond/types.ts": "f0b9cd3645e011a6faf40b51224d6db4",
+      "src/modules/document-intake/components/ReviewPanel.tsx": "78673cb82b533b98f04ccdd7014c303e",
+      "src/modules/document-intake/components/UploadDropzone.tsx": "93e8dc3b5baab323c3ac32c162987411",
+      "src/modules/document-intake/index.ts": "0ba510239b7367abfc132ce2f16e432e",
+      "src/modules/document-intake/lib/commit.functions.ts": "6060c0a877628797c7361583f77155e2",
+      "src/modules/document-intake/lib/db.ts": "cf37e05a087cdb109845d3970198c7a5",
+      "src/modules/document-intake/lib/extract.functions.ts": "092c7fd8a17af74b43741608f3411729",
+      "src/modules/document-intake/lib/match.functions.ts": "afc7c7ce7200e29951d3473ba944042b",
+      "src/modules/document-intake/registry.ts": "7284c783c69bb6ce7f90a3b2e70cac70",
+      "src/modules/document-intake/types.ts": "8db9c3696fa0d1a1e1a32c01a17d28af",
+      "src/modules/entity-core/__tests__/external-map.test.ts": "dd5758625756769fd0eeea91cba76e70",
+      "src/modules/entity-core/components/AttachmentsPanel.tsx": "ec702515077ad92f1bd7dbc0a2907e77",
+      "src/modules/entity-core/components/LinkOrCreateDialog.tsx": "5336f42a862d951a01cb07558c5df1aa",
+      "src/modules/entity-core/components/NotesPanel.tsx": "5f364b5098926d8e6d505fc7aa1f630b",
+      "src/modules/entity-core/components/RelationshipsPanel.tsx": "a2ca586fb747cd3bfc868f09bd9a0609",
+      "src/modules/entity-core/index.ts": "78d1bcfd0daeb47789613d275ab6ba4a",
+      "src/modules/entity-core/lib/attachments.functions.ts": "977c3c3756fa43c6366f986ee21beceb",
+      "src/modules/entity-core/lib/entities.functions.ts": "7cb90448a052ea1caac760032a174bf3",
+      "src/modules/entity-core/lib/external-map.server.ts": "1c7b4b3694be861ea9de582898afd463",
+      "src/modules/entity-core/lib/external-map.ts": "e32686678c4d9f41e1a5a569bed2d726",
+      "src/modules/entity-core/lib/merge.functions.ts": "e17d23f38a3a2fad883283a3adf64da7",
+      "src/modules/entity-core/lib/notes.functions.ts": "803f212061cc2383a56dcc4348321c29",
+      "src/modules/entity-core/lib/search.functions.ts": "369470024a3741cf220a2fc098fcfabc",
+      "src/modules/entity-core/registry.ts": "1454d53a83913e3d43ae3f54d993fea7",
+      "src/modules/entity-core/types.ts": "1e410c6e00b37987262780aa469be668",
+      "src/modules/epistemic-middleware/DOCTRINE.md": "9d4330997bc1960257512964034c97cb",
+      "src/modules/epistemic-middleware/__tests__/epistemic-middleware.test.ts": "6584b3a8739fe6128e38052d67678001",
+      "src/modules/epistemic-middleware/__tests__/outcomes.test.ts": "f204d776efac6aa7dec12a34ce951ef3",
+      "src/modules/epistemic-middleware/__tests__/replay.test.ts": "25242fbd2176bb58255a91df300aa790",
+      "src/modules/epistemic-middleware/index.ts": "8fb7f4f0b58d42b27fecc185a3c964d5",
+      "src/modules/epistemic-middleware/lib/economics.ts": "f17e4db4e7ec4c7d45169b3fa6a11193",
+      "src/modules/epistemic-middleware/lib/maturity.ts": "545934ad2e9e19e1363b4b9cab7214ef",
+      "src/modules/epistemic-middleware/lib/museum.ts": "201272a262cccebcf08242f44b8a6ec2",
+      "src/modules/epistemic-middleware/lib/outcomes.ts": "ce241dcb46a66d1a5ca2c7f3f1cd4630",
+      "src/modules/epistemic-middleware/lib/pipeline.ts": "5ff21eecbad18205d366711c8794dfd9",
+      "src/modules/epistemic-middleware/lib/replay.ts": "6877bb7180082f4ab14bab9d418fabe9",
+      "src/modules/epistemic-middleware/lib/score.ts": "057bd29d3c03a374e4d8bf327c90654a",
+      "src/modules/epistemic-middleware/lib/scoreboard.ts": "900ea5237e46ce9a1cd77039b0768e32",
+      "src/modules/epistemic-middleware/types.ts": "e564b89bb713c9058acecd057dc17c8b",
+      "src/modules/eyes/DOCTRINE.md": "184a17a4cca8aa27a194823361d7b2b6",
+      "src/modules/eyes/__tests__/doctrine-provenance-lint.test.ts": "1496ba37f13b1b0bc68108fdb1db9207",
+      "src/modules/eyes/__tests__/eyes-boundaries.test.ts": "b42e362d686254ccf27195d94aeaa334",
+      "src/modules/eyes/__tests__/eyes-hud.test.ts": "6a0af3898c6dbd66bbdb08b49886afa7",
+      "src/modules/eyes/__tests__/eyes.test.ts": "b8a94251ff8dc50010930b5a8a87533a",
+      "src/modules/eyes/adapters/synthetic-console.ts": "8555ee780e205df42e5a609132846d12",
+      "src/modules/eyes/contracts/lens-result.v1.ts": "398e9bf9cb847d1583a6ca9f6498c277",
+      "src/modules/eyes/contracts/observation-adapter.v1.ts": "7ebddd2e2442f439172d98b0b3d21fb9",
+      "src/modules/eyes/contracts/recommendation.v1.ts": "46317f22b0c0c928b4b77e3756866b59",
+      "src/modules/eyes/contracts/standing.ts": "2df022f002fe778b21ed859fd43917cc",
+      "src/modules/eyes/engine.ts": "391b0e47a570bbcb37df94b48761f0cd",
+      "src/modules/eyes/hud.ts": "28b85f7188222aad0df0d1e3237a9bb1",
+      "src/modules/eyes/index.ts": "a5c0448579273e83035bca0da5ea9469",
+      "src/modules/eyes/lenses/authority-friction.ts": "062b35f185733013081f83c8bb4c4906",
+      "src/modules/eyes/lenses/data-quality.ts": "9a1ea04a1ffebaf60c3d481c8c6375de",
+      "src/modules/eyes/lenses/discoverability.ts": "b954d16e9e14525bfb3cad41dec18e4e",
+      "src/modules/eyes/lenses/handoff-continuity.ts": "0a0216086f1b682ac2f50cf01d5cee3e",
+      "src/modules/eyes/lenses/index.ts": "79ca4d0a172036a218a8785e0c5d6ee6",
+      "src/modules/eyes/lenses/provenance-gap.ts": "3cea9e69e22823069491e14111db0f2f",
+      "src/modules/eyes/lenses/reconciliation.ts": "80d2bbe696c90107e72a4e5a039fcb28",
+      "src/modules/eyes/lenses/shared.ts": "2e89c4aff40b976420aee1e2f819acf1",
+      "src/modules/eyes/lenses/timing.ts": "938a13f827a85728fcd26358cddd34bb",
+      "src/modules/eyes/lenses/workflow-rework.ts": "58f34ee9866b2538572b2786ba8be879",
+      "src/modules/eyes/maturity.ts": "2531cc8b6574cbf7295ad4d4af088a00",
+      "src/modules/eyes/provenance-template.md": "907143bf4b55c593957942ab96ccdf7a",
+      "src/modules/eyes/provenance/lint.ts": "914b65af2188bb4ab819437da296b813",
+      "src/modules/eyes/ui/useEyesProjection.ts": "c70fa188ca5f0c1416b9235e02001088",
+      "src/modules/finance/index.ts": "656dbed0037f668fcab99dd4e8849fae",
+      "src/modules/finance/registry.ts": "16cd656ce66fde2388aec7187c517ebb",
+      "src/modules/gateway/DOCTRINE.md": "accab3f10b49f3eace85852bdd00f680",
+      "src/modules/gateway/__fixtures__/homeflow-roundtrip.v1.json": "0e22f28c9b167c7f202034fd6318a8a2",
+      "src/modules/gateway/__tests__/event-ingest.test.ts": "50d68e2c49484914c9715bca6482e858",
+      "src/modules/gateway/index.ts": "fdd0f2eebdd7367bedb417c0f2ac9587",
+      "src/modules/gateway/lib/admin.functions.ts": "4dae55785777e0a2d946f2542f1488e0",
+      "src/modules/gateway/lib/capability.ts": "3ac02f0e9d47044f75e5562c835fbcdc",
+      "src/modules/gateway/lib/capsule.server.ts": "a5f1e709ac91588f3d516803af07d0bb",
+      "src/modules/gateway/lib/event-ingest.ts": "b7e3209ea9c043848e9b9d7a5e4c13d7",
+      "src/modules/gateway/lib/pipeline.server.ts": "f9924e262aa7fa003878406e2a59e262",
+      "src/modules/gateway/registry.ts": "7ff917ffeab4f27d972b05d3b7283f56",
+      "src/modules/gateway/types.ts": "31734ed168767ea8de8f0eaf2cabb222",
+      "src/modules/holonarchy/DOCTRINE.md": "0c1fc22e634e152a14806473be248b83",
+      "src/modules/holonarchy/__tests__/__snapshots__/bounded-identity.test.ts.snap": "3de82beddf21d3f56d3e41860cfea3a6",
+      "src/modules/holonarchy/__tests__/__snapshots__/rehearsal.test.ts.snap": "f186885e12a92059706fb0524bbb346c",
+      "src/modules/holonarchy/__tests__/bounded-identity-ratification.test.ts": "566876c25b70b6cfc90e7917fc723354",
+      "src/modules/holonarchy/__tests__/bounded-identity.test.ts": "af8b57aadb6bc8004cfc82558c6eecf2",
+      "src/modules/holonarchy/__tests__/identity-register.test.ts": "e79795260ffa1ad8d048013acf818360",
+      "src/modules/holonarchy/__tests__/reconciliation.test.ts": "fc2b0ec2c860ded020fbff567774a929",
+      "src/modules/holonarchy/__tests__/rehearsal.test.ts": "328d8fd8c3daea8f32d60960c0a5e16d",
+      "src/modules/holonarchy/__tests__/seed-register.test.ts": "21052865e170214b5966e1b471cdc99e",
+      "src/modules/holonarchy/bounded-identity/derive.ts": "4dfa4b9c6a2b848f6ccb3f90cd3e17f2",
+      "src/modules/holonarchy/bounded-identity/digest.ts": "b7090dfd7f20cba35d574c87d46abda9",
+      "src/modules/holonarchy/bounded-identity/harness.ts": "858eb31ba84a7917c1f01e91608db1cb",
+      "src/modules/holonarchy/bounded-identity/identities.ts": "86c8ce302db067b2db9e36a800b941fd",
+      "src/modules/holonarchy/bounded-identity/index.ts": "c201675f2a085b777d5b0e83ff877147",
+      "src/modules/holonarchy/bounded-identity/ratification.ts": "76d158255e7f612d627a98f0e862bbaa",
+      "src/modules/holonarchy/bounded-identity/receipt.ts": "ba30e7d2fb7a32a2aa570f8aaaba0ecd",
+      "src/modules/holonarchy/bounded-identity/types.ts": "8cf7d4edfc62e314a4e3a13c1abacca6",
+      "src/modules/holonarchy/capabilities.ts": "1f8b23fcb4fc8d747dacc746b0f2b701",
+      "src/modules/holonarchy/contradictions.ts": "57905ebd800ed377a26445c870037794",
+      "src/modules/holonarchy/discriminator.ts": "f7fa83d1bd8ece7371982d02662676b3",
+      "src/modules/holonarchy/holons.ts": "d72a9a3e2155bc06ddcbec3cdf2f5eed",
+      "src/modules/holonarchy/index.ts": "a2d66dd2d2764f65dc03a06dd1b732d0",
+      "src/modules/holonarchy/ledger.ts": "e9319fc325be23c1f4858d9dbabe813c",
+      "src/modules/holonarchy/migration.ts": "a8cfa811cef05689615e91d1e6fbea07",
+      "src/modules/holonarchy/projections.ts": "19daf4692b97164ef16b8e783303a331",
+      "src/modules/holonarchy/rehearsal/context.ts": "f7c2470e63ae8820ef14df3263921ef9",
+      "src/modules/holonarchy/rehearsal/engine.ts": "df30a7a6301d65c99199118e7e4d9941",
+      "src/modules/holonarchy/rehearsal/fixtures.ts": "e8f92704396b2f6eaf113c93441c4538",
+      "src/modules/holonarchy/rehearsal/hard-stops.ts": "f73596ec114f0989f8320667dedfb6b8",
+      "src/modules/holonarchy/rehearsal/index.ts": "c6f017406804120a7e2c4ba2ba62dc1e",
+      "src/modules/holonarchy/rehearsal/ordering.ts": "dbba8501a036cf3bff630006370cb923",
+      "src/modules/holonarchy/rehearsal/orphans.ts": "4bba649c0fe87ee2928c12e571ca9ae8",
+      "src/modules/holonarchy/rehearsal/types.ts": "43d0068dbf804b3e4047c748e2044b56",
+      "src/modules/holonarchy/relationships.ts": "020cb4452ca7bfb93e5917a84135d596",
+      "src/modules/holonarchy/seeds/coverage.ts": "36b3244306d3f3120e50de44bfdde9d4",
+      "src/modules/holonarchy/seeds/identities.ts": "361cdaeaef0229647423ed497557728f",
+      "src/modules/holonarchy/seeds/index.ts": "cf50bb997fd068f7479ce20148539fa4",
+      "src/modules/holonarchy/seeds/promotions.ts": "31f597d113d5b40ddeac79d864fd134c",
+      "src/modules/holonarchy/seeds/register.ts": "d4539d323ce0e57de27044753e5d22ca",
+      "src/modules/holonarchy/seeds/types.ts": "61ed072792b76cd97ece492d50c7568b",
+      "src/modules/holonarchy/services.ts": "69a78af0e4a6071ce3679f7da5fcc130",
+      "src/modules/holonarchy/subjects.ts": "dae11c3459f60157f6c52aac161fae58",
+      "src/modules/holonarchy/types.ts": "b83ab0c8d8ecb5769c635454aecd7cc7",
+      "src/modules/holons/__tests__/holons-authority-seam.test.ts": "483d9d80aa822f7eacf406815efc2ab4",
+      "src/modules/holons/__tests__/holons-permission-breadth.test.ts": "0e1cec03a99f9e18a88829b7b36283f3",
+      "src/modules/holons/__tests__/holons-reconciliation.test.ts": "84c59c9cd46d30158cefcba042ebfde5",
+      "src/modules/holons/components/HolonTemplateCard.tsx": "5df40281f81dbea66ab8afb9dd7831c8",
+      "src/modules/holons/founding.ts": "112a3cac570f4e325bc04a9a12810a93",
+      "src/modules/holons/index.ts": "c8d2bf15a6c006b870940779bd53e783",
+      "src/modules/holons/stages.ts": "81aaff7727db7f0605c64fc99a0d2777",
+      "src/modules/holons/taxonomy.ts": "00126634834347665bc97a800f092621",
+      "src/modules/homeflow-sync/__tests__/export-retry-recheck.test.ts": "a5713a6abdb2816241673a4e9435fd62",
+      "src/modules/homeflow-sync/__tests__/persistence-audit-override.test.ts": "0a4395ca7ba5c8557a3f45c9a68f7994",
+      "src/modules/homeflow-sync/__tests__/runtime.test.ts": "29272f31cf720f74d7ee56db5de9e762",
+      "src/modules/homeflow-sync/alert-delivery.functions.ts": "df5394835f220ec95c153d2150dc1635",
+      "src/modules/homeflow-sync/alert-delivery.server.ts": "dc7cf931c789e19cbfba11e5d15d0108",
+      "src/modules/homeflow-sync/alert-dispatch.ts": "d353870dab4d24b79a00b4d532488fdc",
+      "src/modules/homeflow-sync/audit-export.ts": "3b5f08760d5b92ffcaf6391bd41fca26",
+      "src/modules/homeflow-sync/drift-simulator.ts": "0ae379cc6198f21528facdbb1e454619",
+      "src/modules/homeflow-sync/persistence.ts": "d9efeae0e225e635e629aa50ade6c4ad",
+      "src/modules/homeflow-sync/runtime.ts": "32dab85fdd0ddbc31efd9e3ac59dadf5",
+      "src/modules/homeflow-sync/types.ts": "7b1e085b42ee2bee4afaa96cb9923098",
+      "src/modules/identity-coherence/DOCTRINE.md": "18cf69004ad77801438b6de896b7ac4f",
+      "src/modules/identity-coherence/index.ts": "50ac22d3f4dfc989f24d67d29e055d2d",
+      "src/modules/identity-coherence/lib/evaluate.ts": "1a6c12a981f488e4c50d64e5edb5f536",
+      "src/modules/identity-coherence/types.ts": "cf1ad8440d593f8ee3d14f4df9ab2528",
+      "src/modules/incubation/DOCTRINE.md": "eef862e916ccf6a7c4db428590e34007",
+      "src/modules/incubation/__tests__/protocol.test.ts": "69d9b823644bf2939da24a7c47b0c4cb",
+      "src/modules/incubation/index.ts": "e16d31523667448e5e4bfbc6ead3f325",
+      "src/modules/incubation/protocol.ts": "75de1e251e2e64124848547cc236bdc8",
+      "src/modules/incubation/state.ts": "176364cc997f5acf3b47b7254719b845",
+      "src/modules/incubation/types.ts": "90a0ac835e0024fb38a34b40a16e8415",
+      "src/modules/integration/homeflow/__tests__/bridge-flow.test.ts": "62e3380f94cac955f42331fd765f1f44",
+      "src/modules/integration/homeflow/__tests__/dead-letter.test.ts": "54deee9503585132a0d29f1e1ba4a4e8",
+      "src/modules/integration/homeflow/__tests__/delivery-metrics.test.ts": "94ef16001a13435db3258f4d66508aa5",
+      "src/modules/integration/homeflow/__tests__/e2e-round-trip.test.ts": "568616a9fad4e74b26bbc591d50839d2",
+      "src/modules/integration/homeflow/__tests__/envelope.test.ts": "24687956e44314e7e631b031b9ee4c6d",
+      "src/modules/integration/homeflow/__tests__/failure-threshold.test.ts": "0313ffae501662dd20316f00150fe690",
+      "src/modules/integration/homeflow/__tests__/fake-db.ts": "47458d743a31a3dfb1954aaf56a10bdc",
+      "src/modules/integration/homeflow/__tests__/outbox-policy.test.ts": "13906c487221a34f6e304644f3bc7cf7",
+      "src/modules/integration/homeflow/__tests__/registry.test.ts": "a41fd38a97e74376f86177b40f7ab87f",
+      "src/modules/integration/homeflow/__tests__/signature.test.ts": "beb5bc30ecf6fbd006b9ade7f5e28699",
+      "src/modules/integration/homeflow/__tests__/tenant-registry.test.ts": "17aa3735679cc6f057a10261927b302a",
+      "src/modules/integration/homeflow/config.ts": "dfc25564892aedeb7a233110460a1bc9",
+      "src/modules/integration/homeflow/dead-letter.ts": "5312a45f6aae237b77b536f1c7b956be",
+      "src/modules/integration/homeflow/delivery-metrics.server.ts": "52075ae81a1b312dbd86e00ef0ace867",
+      "src/modules/integration/homeflow/delivery-metrics.ts": "007ff055d6e0a08d87e32290f03d5dcf",
+      "src/modules/integration/homeflow/drain.server.ts": "20245de000af2896bcd6579eddec56cc",
+      "src/modules/integration/homeflow/envelope.ts": "2b07d313e92d53dd70999059c6ced55a",
+      "src/modules/integration/homeflow/failure-threshold.server.ts": "f1340f0a981faa36f8bde8f415f74bfb",
+      "src/modules/integration/homeflow/failure-threshold.ts": "254ee4e50f17756cc5f091665c1ab031",
+      "src/modules/integration/homeflow/health.functions.ts": "766e39861caa37592dff053cce9039a4",
+      "src/modules/integration/homeflow/inbound.server.ts": "469924a984d0954936053e5c8d027be4",
+      "src/modules/integration/homeflow/outbox-policy.ts": "b35a06596667a236b0d7f30778d90469",
+      "src/modules/integration/homeflow/registry.functions.ts": "f7afd284c755ecfbcd5e2e6ecf15aa1d",
+      "src/modules/integration/homeflow/registry.server.ts": "102bd9b107660b3e2bbf27957b8649eb",
+      "src/modules/integration/homeflow/registry.ts": "83d976e67278f98a7e61f2173501e0d0",
+      "src/modules/integration/homeflow/signature.ts": "afbfcea6b55bc79b2f6bf0674775c407",
+      "src/modules/integration/homeflow/tenant-registry.ts": "fb6d0b3810d6de5f2f7a93cbd33c75c9",
+      "src/modules/intelligence/components/EventFeed.tsx": "3dbc04a50bf9c3cdcf6f72fdd4ee5b11",
+      "src/modules/intelligence/components/PillarKpiGrid.tsx": "68be6cd0e44f7c7d02ef3d9e40d7e67f",
+      "src/modules/intelligence/components/TopEventNames.tsx": "1c3636d8af825f7737a5e9d4915f45d2",
+      "src/modules/intelligence/index.ts": "0201141ff2a534770e7398a2a3a6aebb",
+      "src/modules/intelligence/lib/snapshot.functions.ts": "1435dde0e80a0b22f7895fb8c4aad9cb",
+      "src/modules/intelligence/registry.ts": "38d083424dfffc7cd8f4e0c2d4d5fe51",
+      "src/modules/intelligence/types.ts": "2c83adaf2fb7e8bcca96f749e0dc6cad",
+      "src/modules/ip-archive/components/IpArchiveCard.tsx": "e4c4a9277b08689dfed6cb04fd0f6e87",
+      "src/modules/ip-archive/components/IpArchiveDashboard.tsx": "0151cd055796a5b43e3b9b2b5d25dd9b",
+      "src/modules/ip-archive/components/IpArchiveDetailView.tsx": "c8f9d048de6e2e377cd09ba7d3af9447",
+      "src/modules/ip-archive/components/IpArchiveFilterBar.tsx": "d9177438b40bf72a7841bc3b9b3cf852",
+      "src/modules/ip-archive/data/ip-archive.mock.ts": "77c27058f9d26192e136e85d48ca508a",
+      "src/modules/ip-archive/hooks/use-ip-archive.ts": "035e27d9d7dbc18b610fc2c10129a3c3",
+      "src/modules/ip-archive/index.ts": "fb2abb064d36e2ef751db84c249655b1",
+      "src/modules/ip-archive/registry.ts": "80964231609685eb80a2ae2c0265bfab",
+      "src/modules/ip-archive/types.ts": "e05e0c7b824b639c4794781ba0196ddb",
+      "src/modules/jobs/index.ts": "bfad0c094c85e0beddd0b75f6ab69424",
+      "src/modules/jobs/lib/timeline.functions.ts": "05fe01d861fd3baf150b388912ab276b",
+      "src/modules/jobs/registry.ts": "ba7c78f67b55cb47eb44f75f96e16122",
+      "src/modules/knowledge/DOCTRINE.md": "2e84eac767b9991491b47680e74ed16c",
+      "src/modules/knowledge/LEDGER.md": "c772da632f81b0c24a968d55e4914cf9",
+      "src/modules/knowledge/__tests__/contract.test.ts": "c6894e848f7e8a27cd35df2965f6eabc",
+      "src/modules/knowledge/index.ts": "13a5306477082d5c8eb2814f76795da5",
+      "src/modules/knowledge/lib/contract.ts": "a3afd7a4324ef7426cf7951a2efbb973",
+      "src/modules/knowledge/lib/query.server.ts": "38fe9d033557a2360c5c230764ef5028",
+      "src/modules/materials/index.ts": "c0f8ffacab865be8ca3b4d98af277c75",
+      "src/modules/materials/lib/list.functions.ts": "c7f7c8293dd62f580d460641922b3b42",
+      "src/modules/materials/registry.ts": "f41cbeb929428066110fc14b4780626d",
+      "src/modules/permissions/DOCTRINE.md": "02c06d6f2cf3dae7a68a77e847d386d2",
+      "src/modules/permissions/components/PermissionButton.tsx": "329961670abad9be30adb4c1851a8db7",
+      "src/modules/permissions/components/PermissionGate.tsx": "f22249a629f35ff9e291311fd221ac6b",
+      "src/modules/permissions/hooks/usePermission.ts": "f653845b6ee4ba3203790197120a15a5",
+      "src/modules/permissions/index.ts": "363136eeb6536648e7acb29486cd64ca",
+      "src/modules/permissions/lib/permissions.functions.ts": "8361ca7a6d89b4eaaa4749f756540c56",
+      "src/modules/permissions/registry.ts": "22aad3197623e3a935b5b5f7d9dd0f89",
+      "src/modules/permissions/types.ts": "75ea7834ad78ef8cb94a5032387114b0",
+      "src/modules/pricing/formula.ts": "3b5cca72410ebd0f7ed06d370951c948",
+      "src/modules/pricing/index.ts": "7c7e42d2cf6a79b2064cf07646c92158",
+      "src/modules/pricing/registry.ts": "d642b56878696352178c6f72316d6a14",
+      "src/modules/properties/components/PropertyAssetsTab.tsx": "7b7758afff7ff0e039c25baf2880cb10",
+      "src/modules/properties/lib/assets.functions.ts": "2e66202eeb9efd748a18d2f2823d2c20",
+      "src/modules/properties/lib/properties.functions.ts": "b608f838aa428c13b0f1ae0fc88c32cd",
+      "src/modules/properties/lib/property-os.functions.ts": "428624bcf7336e05a443f0209dfed861",
+      "src/modules/properties/registry.ts": "339e7faa83246fdfa1543a8550f86eaf",
+      "src/modules/properties/types.ts": "7d74c55f72a0fad5abdd716538310284",
+      "src/modules/provenance-docs/__tests__/supplement-guard.test.ts": "90d95be8076e2375f2c12554684aaf47",
+      "src/modules/provenance-docs/supplements.ts": "32346b4840f0fce7092e58fa28b09458",
+      "src/modules/provenance-intake/__tests__/custody.test.ts": "24bdf3624a746fac52524b89de1fb543",
+      "src/modules/provenance-intake/capture-time.ts": "55957b0a55bedf21992a681286c44602",
+      "src/modules/provenance-intake/custody.server.ts": "aefa4aebf7ed4b792041286e795b6920",
+      "src/modules/provenance-intake/drive-readonly.contract.ts": "9a43ea29a3a6ebf0ac69bae2389fc1dd",
+      "src/modules/provenance-intake/drive-readonly.server.ts": "b321344bb498ece281ecb982faffa6b1",
+      "src/modules/provenance-intake/index.ts": "395d05ff9e2d92085d10b93fae91031a",
+      "src/modules/provenance-intake/manifest.ts": "db624f27f460a73b7145a3c1200782c9",
+      "src/modules/provenance-intake/object-naming.ts": "fe19004e9a7f1bec722d8299a2bc96fb",
+      "src/modules/provenance-intake/types.ts": "b8699724c46d746aee4da36d972c4b4f",
+      "src/modules/quote-modules/index.ts": "c0f8ffacab865be8ca3b4d98af277c75",
+      "src/modules/quote-modules/lib/list.functions.ts": "d8531d04c5dfdf47a18347fe8f28c4a9",
+      "src/modules/quote-modules/registry.ts": "6becfc4d29072842dd1c81a5c6968123",
+      "src/modules/quotes/__tests__/quote-decision-security.test.ts": "d4939d6a4068c69bcc3f10b7fb3d3ebb",
+      "src/modules/quotes/index.ts": "289bb224bd35ceb9ebc4650b59c4aba5",
+      "src/modules/quotes/registry.ts": "d483fc56cdc3e7eaed8abea2d751d8ff",
+      "src/modules/registry/DOCTRINE.md": "65708de369e265daacde443804b6210f",
+      "src/modules/registry/KERNEL.md": "0cf1182bb4ccb89d5db0b4084f491993",
+      "src/modules/registry/contract.ts": "0001078be07347eb3058a72dc77a2800",
+      "src/modules/registry/index.ts": "15986b90aacafc9a28bee2af1ba9f540",
+      "src/modules/registry/lib/birth.functions.ts": "cdfb38dbadbb654c4d86050ca4f5d0c6",
+      "src/modules/registry/lib/health.functions.ts": "c8db607c9520a0eaf5182a03efdb2412",
+      "src/modules/registry/lib/manifest.functions.ts": "eacc8201c737f8ff09631b6e2ac5d2a3",
+      "src/modules/registry/lib/provenance.functions.ts": "0c63fc21c4f553fd149b4c122ed4dda7",
+      "src/modules/registry/lib/status.functions.ts": "9d712b07f84e41b12edf665524a2fb24",
+      "src/modules/registry/lib/subscriptions.functions.ts": "5dad2b777a97852c958d6e7a7cb98e3c",
+      "src/modules/registry/manifest.ts": "f1456b0c30d7e14e9662b47652963174",
+      "src/modules/registry/types.ts": "e23e1f66a5e536d85e78677e10a59b9b",
+      "src/modules/registry/validate.ts": "7f2c1ade6a0571b8287294b2fd6c3dd6",
+      "src/modules/relationships/DOCTRINE.md": "4747b1613e100a47b2e5441704fa0a1b",
+      "src/modules/relationships/index.ts": "0c4fb8b0d69665c87f3d9913a23e7786",
+      "src/modules/relationships/lib/attributes.functions.ts": "4700d98a14c1eb9e818e700ae46e51f6",
+      "src/modules/relationships/lib/costs.functions.ts": "0e56e3cd1020ccd4081c59d2eba7bc73",
+      "src/modules/relationships/lib/edges.functions.ts": "92df59bd005f74659a8a9f2046cdc5b6",
+      "src/modules/relationships/registry.ts": "1629970e44328d1257d996904a28ad10",
+      "src/modules/relationships/types.ts": "bcfb543a9690ca7b90b4c77e9ee5ffe9",
+      "src/modules/research-access/DOCTRINE.md": "542aab3c3d710c556fe09d9bf772765c",
+      "src/modules/research-access/components/ResearcherModeBanner.tsx": "3d9c1efd0ba47d3018f42085dc4fc810",
+      "src/modules/research-access/index.ts": "5f6efa410cace6e8a2af50a1a462319f",
+      "src/modules/research-access/lib/research-access.functions.ts": "c4d70f0424260327060b7f1b750145fb",
+      "src/modules/research-access/lib/research-access.server.ts": "5e1d2f9f96fc9a888b808264b07781c7",
+      "src/modules/research-access/types.ts": "e0e276eb9c5fb4073bf9145038f8bfbe",
+      "src/modules/saint-nick/DOCTRINE.md": "2b1783a706709a398543cc4ba7975239",
+      "src/modules/saint-nick/__tests__/__snapshots__/reconciliation-part-two.test.ts.snap": "917d1b672603a018a1be321531fef873",
+      "src/modules/saint-nick/__tests__/__snapshots__/wisdom-projection.snapshot.test.ts.snap": "10c0c4848b733957cc191b53a3d3cfde",
+      "src/modules/saint-nick/__tests__/receipts-audit.test.ts": "a654bc9053f4e34f59cede33a92dc76c",
+      "src/modules/saint-nick/__tests__/reconciliation-part-two.test.ts": "d9460609703a3c56c1022119f3262feb",
+      "src/modules/saint-nick/__tests__/saint-nick.test.ts": "347f76924351cb81a7de2489f9c36293",
+      "src/modules/saint-nick/__tests__/sleigh.test.ts": "a6dd9daa101694cc4139617b9097e65d",
+      "src/modules/saint-nick/__tests__/synthetic-corpus.test.ts": "a9a6be099db5d0347e52ed0717991edb",
+      "src/modules/saint-nick/__tests__/wisdom-distribution.test.ts": "0a0a6ffbb4a3408605f90a0cf7dc616a",
+      "src/modules/saint-nick/__tests__/wisdom-eligibility.test.ts": "1bfc47998106cd006262046fbcc3218a",
+      "src/modules/saint-nick/__tests__/wisdom-projection.snapshot.test.ts": "3b15eaa142471dd052f6c133cdb8c9fc",
+      "src/modules/saint-nick/index.ts": "a358caeb8f7b5a17e9e07873dcc423bf",
+      "src/modules/saint-nick/lib/chimney.ts": "6b755f4164f20627bfa9faee45d38148",
+      "src/modules/saint-nick/lib/distribution.ts": "52952da1486e2447be8c4ebba141ae25",
+      "src/modules/saint-nick/lib/eligibility.ts": "08982a271f14f42c9ecb4d9b972e2a5f",
+      "src/modules/saint-nick/lib/package.ts": "af128ebe46c4364532f4e14e6c77f37b",
+      "src/modules/saint-nick/lib/receipts-audit.ts": "6d3f48ae834634cea215a3690756131c",
+      "src/modules/saint-nick/lib/source-registry.ts": "f071497ba8affb002d2d8d204525fe3a",
+      "src/modules/saint-nick/lib/synthetic-corpus.ts": "2a36ae8a528e1b9a907a68a74b05994b",
+      "src/modules/saint-nick/lib/wisdom-eligibility.ts": "5557362aefecc3b11eef4413947f7bd5",
+      "src/modules/saint-nick/lib/wisdom.ts": "073f0271bf3746a4e3def02a33541d1c",
+      "src/modules/saint-nick/types.ts": "809a67d6caf17aaa9bc2f4a61995f7fd",
+      "src/modules/secrets/__tests__/secret-bootstrap.test.ts": "2b41ccbc0e104b1b81a54ae21bcb30b0",
+      "src/modules/secrets/cloud-provision.server.ts": "ce67e349ade62b8e1819ea86d95a96fe",
+      "src/modules/secrets/index.ts": "802dcb7b2af60f7ac8162e9fabf2fd61",
+      "src/modules/secrets/key-derivation.server.ts": "4e26b52303f4f81e05c408746f2e6ed9",
+      "src/modules/secrets/receipts.ts": "4372fea53dfd5345b0b42e924c9a5daf",
+      "src/modules/secrets/registry.ts": "6cda2078e3598a9cfa9d619204427762",
+      "src/modules/secrets/resolver.server.ts": "a93718536c7b6cc1a0e0fa3cc429c90e",
+      "src/modules/secrets/root.server.ts": "6e4b8115dec1859628b993ec49a64b95",
+      "src/modules/secrets/types.ts": "7c23ecb50f7ae285c3fc7d6139ad9b2f",
+      "src/modules/security/__tests__/anon-access.live.test.ts": "b7a92113e8e2b135023e5ea7f1227701",
+      "src/modules/security/__tests__/authenticated-access.live.test.ts": "f91d33f2f4bc1697a022860422b3c9d9",
+      "src/modules/security/__tests__/authenticated-surface.test.ts": "3a64d8d0612d3a62d46d6b70ac79753b",
+      "src/modules/security/__tests__/portal-authenticated-isolation.test.ts": "51d68b6bc4146a4bb91bf1f01d84e9df",
+      "src/modules/security/__tests__/portal-server-function-isolation.test.ts": "644df2c06d48093e2b4ab895930f781f",
+      "src/modules/security/__tests__/portal-token-access.live.test.ts": "9845409e9c740e082698dff21fdc1e65",
+      "src/modules/security/__tests__/portal-token-surface.test.ts": "39572106269bb9d3b793cfe39b3b85f3",
+      "src/modules/security/__tests__/restricted-surface.test.ts": "98efc6d052e47009e09cab789419a699",
+      "src/modules/security/portal-token-surface.ts": "0aef20837e31aa482fbe1e10ec0f1251",
+      "src/modules/security/restricted-surface.ts": "40d14f1a8bf30c837b505da47ed46480",
+      "src/modules/self-provenance/__tests__/guardian.test.ts": "aa10726aa19de0e0ec841688a4789216",
+      "src/modules/self-provenance/__tests__/historical-ingestion.test.ts": "21c1dc1e889340db8bd6f9d39d1bf987",
+      "src/modules/self-provenance/historical-ingestion/calibration.ts": "634b9cca91c107b5be40d0c2e0c0f2f3",
+      "src/modules/self-provenance/historical-ingestion/classify.ts": "4eb8742a8b27629a4d4c1e29e3c92a73",
+      "src/modules/self-provenance/historical-ingestion/custody-gate.ts": "fa93ad5821f7b3d8b71daa527375eea5",
+      "src/modules/self-provenance/historical-ingestion/emission.ts": "c7b0288479eed68e5726768e37c88051",
+      "src/modules/self-provenance/historical-ingestion/index.ts": "dbe3f5df41330eb2bc06b74542abdc25",
+      "src/modules/self-provenance/historical-ingestion/ingest.server.ts": "0cf108d23b2fde21703cb8e47d359ebe",
+      "src/modules/self-provenance/historical-ingestion/interpreter.server.ts": "312d2fb009f96a7f662dff8d7c7e56f7",
+      "src/modules/self-provenance/historical-ingestion/interpreter.ts": "0a5bfc104acf9062fd1e7a9239150172",
+      "src/modules/self-provenance/historical-ingestion/pipeline.ts": "bf225c3f39c574e84f01afd13acb16b3",
+      "src/modules/self-provenance/historical-ingestion/privacy.ts": "c70dfac14c69729da878673f5c535761",
+      "src/modules/self-provenance/historical-ingestion/projection.ts": "2ad062dce1b152eac56457d98edbbfb9",
+      "src/modules/self-provenance/historical-ingestion/reconcile.ts": "fb6ab45b990b5c59dddd0c8fd5d000cb",
+      "src/modules/self-provenance/historical-ingestion/types.ts": "b9762aaa5fc079fb092f49b3e449e7ed",
+      "src/modules/self-provenance/index.ts": "b2bcffd576877b29c8b42780f7dfbd59",
+      "src/modules/self-provenance/lib/guardian.ts": "431e1f9b8f70ecaf72c400db5e39100e",
+      "src/modules/self-provenance/types.ts": "ced9d2ef655d7a3c86d69fdb8852715a",
+      "src/modules/services/components/ServiceCard.tsx": "56e5f171d5ccc50ed4d5c447973d2aed",
+      "src/modules/services/components/ServiceDetailView.tsx": "ae8ac2831f9e2e856ea5b526f2f446c5",
+      "src/modules/services/components/ServicePricingSummary.tsx": "5e19490b1d1b6cd9f6a89fcad2acf1fc",
+      "src/modules/services/components/ServiceSopSection.tsx": "aa256528d919782e604783340f011261",
+      "src/modules/services/data/services.mock.ts": "fcaa0536bcd2dc0abad7a4836b65f62a",
+      "src/modules/services/hooks/use-services.ts": "77b2637b363fde7cd51d9eef243a18ad",
+      "src/modules/services/index.ts": "0fe6d6aec152690a6d1a5ea8c5e347d5",
+      "src/modules/services/lib/pricing.ts": "4ea1ba770eeb482e65445f7ad4f201dc",
+      "src/modules/services/registry.ts": "352e2c40fd371e180ac3a043c3d8ce1e",
+      "src/modules/services/types/index.ts": "d7a46908f6520b57570f4334a8a2aa29",
+      "src/modules/settings/index.ts": "dd3f8eb1c0a45f63be0ccd1ae2230855",
+      "src/modules/settings/registry.ts": "997225fb7e2ade750568f082fce59e9a",
+      "src/modules/skill-diagnostics/__tests__/skill-diagnostics.test.ts": "b6ce94df061846d482b4b6d5f8a83a8f",
+      "src/modules/skill-diagnostics/index.ts": "49f8e0de3febf7642845aedd363f9c68",
+      "src/modules/skill-diagnostics/load.ts": "ac0282cdddcfa8047d690593fb1667ef",
+      "src/modules/skill-diagnostics/match.ts": "f690051b8f94114588a0879f34edffea",
+      "src/modules/skill-diagnostics/parse.ts": "a9317b18a1a6c48a569efb78f10da422",
+      "src/modules/skill-diagnostics/payload-diff.ts": "7c5534f55f4c3ad631a04beace3cf92f",
+      "src/modules/skill-diagnostics/run-history.ts": "74b401307181d2bad79e62eb6ab1709e",
+      "src/modules/skill-diagnostics/types.ts": "41d0bda00e09d8fc0ea5fdb060788b42",
+      "src/modules/software/__tests__/attribution-lineage.test.ts": "0e3c9269295c83efba18033ce2889c3a",
+      "src/modules/software/__tests__/event-identity.test.ts": "84d5d9e8a8eee5ff30be7771e4cbe4e6",
+      "src/modules/software/__tests__/evidence-intake.test.ts": "1e09632bb868a0757ae700961cdf5c59",
+      "src/modules/software/__tests__/federation-registry.test.ts": "c72fc8a6421a6e8612f0d1ce7e6d8bb1",
+      "src/modules/software/__tests__/github-watch.test.ts": "159fa6f0a24d90beb6e19e153fa190be",
+      "src/modules/software/__tests__/identity-ontology.test.ts": "19cdcc0367dbbf61da438b14520a6de0",
+      "src/modules/software/__tests__/library-presentation.test.ts": "0972845f6e5127b076e6eb69fbc664c0",
+      "src/modules/software/__tests__/library.test.ts": "44a22970efe164bac7b120c0ca49fc6c",
+      "src/modules/software/__tests__/ontology-non-inference.test.ts": "c5a122f878db6bf24d9f05be6b5430f3",
+      "src/modules/software/__tests__/relation-evidence.test.ts": "7e56c3dc3c1b81a7843bd9e5c6522161",
+      "src/modules/software/__tests__/stewardship-authority.test.ts": "eafe7fdf2c2d6b80f3487c1fc16c2852",
+      "src/modules/software/__tests__/stewardship-lifecycle.test.ts": "d312c41cd704ac304072531dfea8d50f",
+      "src/modules/software/__tests__/stewardship-transition.test.ts": "eaf99f01bb20a7fe99143204c7db1e7b",
+      "src/modules/software/__tests__/transmission.test.ts": "5c112512beca94683ccc0034c5de22b3",
+      "src/modules/software/causality.ts": "86858710f79fc2016f3eefd6974bee69",
+      "src/modules/software/entry-detail.ts": "fe7e510a80a4cd6af13ed1c344ccd942",
+      "src/modules/software/event-identity.ts": "fc8e80f954516682263f1b1c3a1a6fc5",
+      "src/modules/software/evidence-intake.ts": "247efd971191ade528391901bd863deb",
+      "src/modules/software/federation.ts": "649394aa509be329ef0b27f8f5004be2",
+      "src/modules/software/github-diagnostics.ts": "508bfcf7c2f5972aba12262b41f2dd59",
+      "src/modules/software/github-inspect.functions.ts": "a8354ad62a00d66bbd7a8911d6c21f0a",
+      "src/modules/software/github-inspect.server.ts": "c814edbf45fdabc0c3bdcd1dd5f6535c",
+      "src/modules/software/github-mirror/__tests__/mirror.test.ts": "d19c896b3db08833eafa340cf40b5fa3",
+      "src/modules/software/github-mirror/custody.ts": "7483e99b696ea9f8614a4a8e7767bac7",
+      "src/modules/software/github-mirror/mirror.functions.ts": "24c8b628081e92f283d18e4591ec76e4",
+      "src/modules/software/github-mirror/mirror.server.ts": "a94266175299725c43a96da5ce129b6a",
+      "src/modules/software/github-mirror/mirror.ts": "6d919fac0984ff7a7eeb2887cfdc924f",
+      "src/modules/software/github-redact.ts": "b371e79f78c359035972c8e66357f9cd",
+      "src/modules/software/github-report-html.ts": "fc14778765c18dafae78792cae940d4d",
+      "src/modules/software/github-share.functions.ts": "adf97f99ce690ef655bba5aa939e1a48",
+      "src/modules/software/github-share.server.ts": "441a8c956284e0481b161559b49f0d74",
+      "src/modules/software/github-watch.functions.ts": "7a8d7ead365f3b5becdc4ec92fa76c0b",
+      "src/modules/software/github-watch.server.ts": "23570a2c0d9f137975266468e73c6c44",
+      "src/modules/software/github-watch.ts": "91ae7040dbffb0cb9db77dca0520be0a",
+      "src/modules/software/identity-ontology.ts": "e7bc4d36d5afb5110a35a0afa6b91f74",
+      "src/modules/software/legacy-contradictions.ts": "2650b46f02968bae515af6cbaa395373",
+      "src/modules/software/library-manifest.ts": "6ab0def430f050749b2f521261d4693f",
+      "src/modules/software/library-presentation.ts": "ded2a22c2e3535f9b1270efa97b5ae3c",
+      "src/modules/software/library.ts": "039893611f223bca65b5e371a639f6da",
+      "src/modules/software/ontology-audit.ts": "9e07d1ebffd1a78704aa870832905501",
+      "src/modules/software/registry.ts": "dcdc74eb29f11fabf18b326037407ac2",
+      "src/modules/software/relation-evidence.ts": "f77b89e7179a47f79352200f3fe34c42",
+      "src/modules/software/saved-searches.ts": "564cc1e10ba2ac51e5187f00b9650b8c",
+      "src/modules/software/search.ts": "5542ccabba56b7c1e3567aaa2907e990",
+      "src/modules/software/stewardship-authority.ts": "afd220da71538170e3ab6ba06adebe1a",
+      "src/modules/software/stewardship-lifecycle.ts": "070a63ff168dfa26feec4b5fee2182fe",
+      "src/modules/software/stewardship-transition.ts": "d0bb7ad15c6cd085ee08b52b33ffaf0f",
+      "src/modules/software/transmission.ts": "5986f17f0e1a70964abc5731ec1b0f9c",
+      "src/modules/software/types.ts": "c0afebb9a55eeb63801c86c9d636922c",
+      "src/modules/steward-induction/DOCTRINE.md": "575556ea1083461b7a2d6ae4b44aec03",
+      "src/modules/steward-induction/__tests__/readiness.test.ts": "b8339b76c7608a8035160bab45e2ba40",
+      "src/modules/steward-induction/index.ts": "a392b4d58e9527ca570997d513aaf6b3",
+      "src/modules/steward-induction/lib/induction.functions.ts": "350a11508d142f08a8f2f69914f8f359",
+      "src/modules/steward-induction/lib/readiness.ts": "14ef6747369d9fb7583732624c29a430",
+      "src/modules/steward-induction/registry.ts": "6bfd4591bc3fcf7712f5334ef86fd7ba",
+      "src/modules/steward-induction/types.ts": "1171124ccc9aab8071592191974fb530",
+      "src/modules/steward-research/DOCTRINE.md": "f6dfee4d571d9304dda8b4d6f6ccbd4c",
+      "src/modules/steward-research/__tests__/abort-after-successful-branch.test.ts": "196267482331686685fbcccd33c33326",
+      "src/modules/steward-research/__tests__/abort-during-redirect-body-read.test.ts": "30b9ab6086e52e57fc05f9ae0b3adc5c",
+      "src/modules/steward-research/__tests__/abort-during-redirect-body-teardown.test.ts": "181b2c8fd1a805042a4dca5c533a9663",
+      "src/modules/steward-research/__tests__/abort-hop-index-integrity.test.ts": "834a3cce64bd69a10a7a5c429a5f4035",
+      "src/modules/steward-research/__tests__/abort-hop-index-normalization.test.ts": "6b7cf38452113a3155d610522843f9a9",
+      "src/modules/steward-research/__tests__/abort-hop-index-properties.test.ts": "bf5011169e2147e2bb85e8a5f80ecbcc",
+      "src/modules/steward-research/__tests__/abort-metrics-counters-frozen.test.ts": "45bac8d4170b194b7869345ca53a8372",
+      "src/modules/steward-research/__tests__/abort-on-refusal.test.ts": "0998b0442fbab4bfdc6f1573d7c016fa",
+      "src/modules/steward-research/__tests__/abort-provenance-audit.test.ts": "49abff22b7b85ca8de1e6ccd7bb9dfe3",
+      "src/modules/steward-research/__tests__/abort-race-failure-audit.test.ts": "4561b15e130c17c24266c6883decd15b",
+      "src/modules/steward-research/__tests__/abort-reason-identity.test.ts": "e8c3fec3330111286f8d35582587f957",
+      "src/modules/steward-research/__tests__/abort-refusal-audit.test.ts": "22d698602e534460f0b14380f31cc904",
+      "src/modules/steward-research/__tests__/abort-signal-races.test.ts": "1066f78331ac1adfdfa78a5ddc8e44ed",
+      "src/modules/steward-research/__tests__/abort-single-refusal-decision.test.ts": "ad038074fa6f83a2637eae685cb5233f",
+      "src/modules/steward-research/__tests__/abort-tracing-spans-blocked.test.ts": "e2861116552daca2ed52fcc3e4a917e1",
+      "src/modules/steward-research/__tests__/aborted-hop-no-retry-or-fallback.test.ts": "40c1a1054023975609873a23faf6aeeb",
+      "src/modules/steward-research/__tests__/allocation-release-on-refusal.test.ts": "ee44b95ac6f9c213ae4446e8a79dcb5a",
+      "src/modules/steward-research/__tests__/caller-error-contract-on-abortion.test.ts": "4fdae673c1d9c290fdb37a60f1b7cc67",
+      "src/modules/steward-research/__tests__/chain-no-write-after-refusal.test.ts": "388f3bc34709f1da1a1e8b433783cc41",
+      "src/modules/steward-research/__tests__/concurrent-abort-counter-properties.test.ts": "6452d07f42f77150b11dbd404574fb88",
+      "src/modules/steward-research/__tests__/concurrent-abort-isolation-stress.test.ts": "aa698fc18a73cd6a2e0ccbacea894a54",
+      "src/modules/steward-research/__tests__/concurrent-refusal-stress.test.ts": "cde77b6f4f7d7fa2b17e6aa85e9df4d2",
+      "src/modules/steward-research/__tests__/connection-teardown-on-refusal.test.ts": "4293d6bb8396a2169adbc1ab66c9a015",
+      "src/modules/steward-research/__tests__/dns-rebinding.test.ts": "0c69f32e56fc9ae6c7d17f2edf05c004",
+      "src/modules/steward-research/__tests__/failure-states.test.ts": "8137e65ef2b82b46e27fafd36bb84200",
+      "src/modules/steward-research/__tests__/freeze-isolation-across-requests.test.ts": "2eb34c054e60fc76340b71163ad63ceb",
+      "src/modules/steward-research/__tests__/freeze-latch-invariants.test.ts": "5f95cb81495126cfb91e9c16888644a6",
+      "src/modules/steward-research/__tests__/helpers/metric-invariants.ts": "e26cdc51768b5257c6bcc2814c599969",
+      "src/modules/steward-research/__tests__/metric-invariants-shared.test.ts": "c4f30440b6c3aab0cd9a98cf20aa918c",
+      "src/modules/steward-research/__tests__/no-stream-write-after-refusal.test.ts": "6196c3ec6c1fec92e35dbdcd73560449",
+      "src/modules/steward-research/__tests__/no-write-after-refusal.test.ts": "d789863843d1378f5ea1fe637ad1be3e",
+      "src/modules/steward-research/__tests__/partial-queue-no-write-after-refusal.test.ts": "ab9e1705fd35c2a6438075305406a5f3",
+      "src/modules/steward-research/__tests__/post-freeze-time-quiescence.test.ts": "0fd84ffcc5446cefa04b23077976d3b3",
+      "src/modules/steward-research/__tests__/post-refusal-quiescence.test.ts": "fd981aef30865f6a5f205adb3a96dc54",
+      "src/modules/steward-research/__tests__/redirect-audit.test.ts": "d0c86bb6b8644a4ee22d5273f3ce88cd",
+      "src/modules/steward-research/__tests__/redirect-chain-properties.test.ts": "26da5290e7f34883abc86163c9a95469",
+      "src/modules/steward-research/__tests__/redirect-failure-states.test.ts": "f187c44a16c199d39f52209c0fe454c0",
+      "src/modules/steward-research/__tests__/redirect-method-states.test.ts": "9648a2c595d2f22ba34d5d523d325e77",
+      "src/modules/steward-research/__tests__/refusal-body-isolation.test.ts": "ab00a608ca6f56ffca934577debb7176",
+      "src/modules/steward-research/__tests__/refusal-chain-position.test.ts": "8d17d954bb71a882090ea412d4fbb5ba",
+      "src/modules/steward-research/__tests__/refusal-diagnostics.test.ts": "a337dfb4cebb3d06eeaf85a1b6782487",
+      "src/modules/steward-research/__tests__/refusal-error-contract.test.ts": "c0cbd2d6891a64b0f8826f570c19cd9a",
+      "src/modules/steward-research/__tests__/refusal-no-connect.test.ts": "034c35157b47e76abe2862ac05aff066",
+      "src/modules/steward-research/__tests__/refusal-no-retry-or-fallback.test.ts": "551bd312c740a27c5ef6a538e07763aa",
+      "src/modules/steward-research/__tests__/refusal-precedes-write-properties.test.ts": "efc5b5ca8bbd454d5ab9a49b492663ae",
+      "src/modules/steward-research/__tests__/refusal-precedes-write.test.ts": "fff6dcd966b39f72896913177bc8637c",
+      "src/modules/steward-research/__tests__/refusal-propagation-fidelity.test.ts": "94674fa0ea790c923ffac841e24919fc",
+      "src/modules/steward-research/__tests__/refusal-resource-leaks.test.ts": "1eecea74b47ced78654b48c44305ab40",
+      "src/modules/steward-research/__tests__/refusal-signal-propagation.test.ts": "9e508ac07ef4bca46d9edaea6f2f5e0b",
+      "src/modules/steward-research/__tests__/stream-teardown.test.ts": "1e3f63e17268b52b1ab9f7cac95c7970",
+      "src/modules/steward-research/__tests__/trailer-no-write-after-refusal.test.ts": "8b242dade38b101b4010c2d850f01cbe",
+      "src/modules/steward-research/__tests__/wire-freeze-after-abortion.test.ts": "89c8d2e4bf3e5396ed66c0deebffa07b",
+      "src/modules/steward-research/__tests__/wire-freeze-properties.test.ts": "2aa6bb8454b976799195fd17d6204707",
+      "src/modules/steward-research/index.ts": "368b7b1a5dddcaee7541fe838fe96115",
+      "src/modules/steward-research/lib/answers.functions.ts": "fafa6ea7e25f8929b667c579a20ebb5c",
+      "src/modules/steward-research/lib/claims.functions.ts": "4eba524f64436349cae46abf7cddf630",
+      "src/modules/steward-research/lib/counter-model.ts": "a9b91b1841e4a8873925a12e31c8b543",
+      "src/modules/steward-research/lib/eligibility.ts": "999f7a3fe8387e1dd56d7984fbc735b5",
+      "src/modules/steward-research/lib/epistemics.ts": "4dfc17d79df9e1d283966354698835c4",
+      "src/modules/steward-research/lib/fetch-adapter-errors.ts": "21f75cbb1efacf4db95c54704bf9eb67",
+      "src/modules/steward-research/lib/fetch-adapter.server.ts": "fcff2323fdc30aa7379731fda0c537eb",
+      "src/modules/steward-research/lib/guards.ts": "c6085877b093242762428fb12adf7e75",
+      "src/modules/steward-research/lib/identities.functions.ts": "1e77d42957415aed982c6c448f23d2cf",
+      "src/modules/steward-research/lib/missions.functions.ts": "64945e2777fc478f078819e1e3d5fb91",
+      "src/modules/steward-research/lib/models.functions.ts": "392cf26f5d4896d90b0e5332ff508597",
+      "src/modules/steward-research/lib/promotion.functions.ts": "e7430fe010aac719be9097f9ae239cbe",
+      "src/modules/steward-research/lib/redirect-audit.ts": "08fc1a7234df408d81c1ac063c5f5a8e",
+      "src/modules/steward-research/lib/sources.functions.ts": "3742e0d00a8c746873162780641a05a9",
+      "src/modules/steward-research/lib/transport-latch.ts": "1a28755fb6491efe5cc81421063ae8f8",
+      "src/modules/steward-research/lib/verification.functions.ts": "afc497efb8b124e0b6e06b2e70ec15ce",
+      "src/modules/steward-research/registry.ts": "959a744814ec84e66edecc3763e51bb3",
+      "src/modules/steward-research/types.ts": "9c79d05796a71f02afafbd2a0ba48ef3",
+      "src/modules/steward/AUDIT.md": "858d30a490d56ae47f7de0630224f878",
+      "src/modules/steward/index.ts": "3af526444ad3c907ff136758f40dae0f",
+      "src/modules/steward/lib/admin-emit.ts": "96dbd5f70e281ffc5daa64bb083ff0d4",
+      "src/modules/steward/lib/emit.functions.ts": "800c35311f334081a037b0417cc510f8",
+      "src/modules/steward/lib/list.functions.ts": "549781cd9955625d6f940aeb98a1f644",
+      "src/modules/steward/lib/record.ts": "6e271328938eceb1393c4463a825b058",
+      "src/modules/steward/lib/registry.ts": "9b6116575b546c2b5cb7b0c6f910f3fa",
+      "src/modules/steward/registry.ts": "c89d1e7f3b8ff6941ce5b14cb035ea9b",
+      "src/modules/steward/types.ts": "1d13fbd3e17fe9a465bf18a83060c1bb",
+      "src/modules/supplier-hub/components/AIAssistantPlaceholder.tsx": "73d002549fd0c6dbfa55d15a332be0b7",
+      "src/modules/supplier-hub/components/PowerPassLaunchPanel.tsx": "d6cccdc37b1acad235945024692ae077",
+      "src/modules/supplier-hub/components/ProcurementDashboard.tsx": "3c1e9352767c675a157c9e7706a7dd90",
+      "src/modules/supplier-hub/components/SuppliersList.tsx": "135a55c6651bcde059d31daa6265663b",
+      "src/modules/supplier-hub/components/VendorCommsPanel.tsx": "7080506b9c12ae63dcd222ef512af094",
+      "src/modules/supplier-hub/components/WishlistBoard.tsx": "0663e4af4d3c16d648441aabbf09dbf1",
+      "src/modules/supplier-hub/data/comms.mock.ts": "f84b79adabfdaa9355a7e36cfc69ea18",
+      "src/modules/supplier-hub/data/procurement.mock.ts": "532a9f736d8ad53b7f15295ac8ffb0b1",
+      "src/modules/supplier-hub/data/suppliers.mock.ts": "b60b090c950ebc406baf4d46fb6e4e69",
+      "src/modules/supplier-hub/data/wishlists.mock.ts": "968f22b1fe0a33f6587406fc71db13d8",
+      "src/modules/supplier-hub/index.ts": "1e382b6af36400dbab9256788d982dae",
+      "src/modules/supplier-hub/lib/powerpass-launch.ts": "edb127a4533916549caf1f2798063717",
+      "src/modules/supplier-hub/registry.ts": "70a53bbc5455dd62edae105fd94fa199",
+      "src/modules/supplier-hub/types.ts": "c2da78cc2b4c677e51a0784eef49363d",
+      "src/modules/trade-assistant/index.ts": "7277591802ec9ff522231c2be8eaf8de",
+      "src/modules/trade-assistant/registry.ts": "ea9de888311341b56aede9f1b89ccf3c",
+      "src/modules/trade-assistant/tools/improve-quote-wording/ImproveQuoteWordingDialog.tsx": "85d67f2606448297a3477ff7556f9b1f",
+      "src/modules/trade-assistant/tools/improve-quote-wording/helpers.ts": "32121272e99ac57ba70dfdc83674300d",
+      "src/modules/trade-assistant/tools/improve-quote-wording/index.ts": "c905044a65fcb2a4b634f1955c50b2bc",
+      "src/modules/trade-assistant/tools/improve-quote-wording/prompt.ts": "5db11778b9ab729b728ec45e4e6fc9df",
+      "src/modules/trade-assistant/tools/improve-quote-wording/server.functions.ts": "2d2d6cc522bd31b4b54bc3872a084930",
+      "src/modules/trade-assistant/tools/improve-quote-wording/types.ts": "bc7a6407416c7624071b53b75346c605",
+      "src/routeTree.gen.ts": "6f75163316fedad11d99a354a46d6eb0",
+      "src/router.tsx": "8f905e713b0eba7fa8148b7995a708c9",
+      "src/routes/[.]lovable.oauth.consent.tsx": "337c44a917da83482adf5a9ae3c6a3f6",
+      "src/routes/[.mcp]/invoke-tool/$tool.ts": "2cc296128352d61d70726e7428ef5ca5",
+      "src/routes/[.mcp]/list-tools.ts": "bc1d258eb3237605d066b9a536a63d5d",
+      "src/routes/[.well-known]/oauth-protected-resource.ts": "2dbcc907a7d3ab43955e6dbbb99e7a1d",
+      "src/routes/__root.tsx": "d99bea4ac4a97f7e95892339fb6f6457",
+      "src/routes/_app.customers.$id.tsx": "021b0f5cdaf9774180a810e027e8547a",
+      "src/routes/_app.customers.index.tsx": "54b7af4de50f35255f0cd41685a48b25",
+      "src/routes/_app.dashboard.tsx": "94ecb242aa07438c5ef95acb25d6e706",
+      "src/routes/_app.jobs.$id.tsx": "5dae5da396d788230b482af8679fc296",
+      "src/routes/_app.jobs.index.tsx": "a89cd94c57e3a1c21a226db79b722b0a",
+      "src/routes/_app.more.architecture.reconciliation.tsx": "9dbfb4faa1ae624805bce84b066d2d7a",
+      "src/routes/_app.more.assemblies.tsx": "2eb12862e46f479fed521512a3c9b696",
+      "src/routes/_app.more.cloud.tsx": "ea3ada4adf66a64ceb4bbb3c8574a848",
+      "src/routes/_app.more.communications.tsx": "0cdb9c1c76094e3972ed9e689b435696",
+      "src/routes/_app.more.consoles.$consoleId.tsx": "d7b2790243a0c3753b4e83d428dc75ad",
+      "src/routes/_app.more.consoles.index.tsx": "840b05de63a0df24ca66260f0497d2cb",
+      "src/routes/_app.more.cosmos.tsx": "e9684978fb948dc37825fc6edafb4a9c",
+      "src/routes/_app.more.cost-review.tsx": "5a51005834e34aba223bcb272b99eeef",
+      "src/routes/_app.more.cropzero.tsx": "2ddf779a4a717fd3c27b5d5a119a8bd3",
+      "src/routes/_app.more.device-events.tsx": "bc45e6edd7f5cad11cf91b11a2e8f06d",
+      "src/routes/_app.more.devices.tsx": "460e1b71c9020a12f457ccb399823272",
+      "src/routes/_app.more.diamond.diff.$baselineRunId.$retestRunId.tsx": "42f6b099bca004bbad436a7438cc5dee",
+      "src/routes/_app.more.diamond.expansion.tsx": "5051406e5df60c4da44ab65d950beddf",
+      "src/routes/_app.more.diamond.index.tsx": "3a1228385a7f36de9e3416ba826c853f",
+      "src/routes/_app.more.diamond.notifications.tsx": "b0ff6eca05b87eadb750e236f3dbc00b",
+      "src/routes/_app.more.diamond.operator.tsx": "253c46e88556e723f10e465bbe214c59",
+      "src/routes/_app.more.diamond.receipt.tsx": "3efd7f65f51bc9e3e942eb559ba0afec",
+      "src/routes/_app.more.diamond.report.tsx": "a4bf783c291829664e76aa031e709f7d",
+      "src/routes/_app.more.diamond.runs.$runId.tsx": "9f771c50aedec0ad5ad313ce522efe2b",
+      "src/routes/_app.more.diamond.tsx": "dbeb6c66a29f2b7c5f160117aed0ed26",
+      "src/routes/_app.more.document-intake.$id.tsx": "9763749734671b37c32ac6097ac152d4",
+      "src/routes/_app.more.document-intake.index.tsx": "3af888d80b1ac04cab036bf586756ae3",
+      "src/routes/_app.more.epistemic-maturity.tsx": "f7bada8824760e051873d3d83787962f",
+      "src/routes/_app.more.eyes-hud.tsx": "c0185a88431565e622d1b28919b94c18",
+      "src/routes/_app.more.finance.tsx": "d997cfd054d2e14ebc8449e0e163aa7b",
+      "src/routes/_app.more.gateway.tsx": "575074de8ed3902e52e732ac6636c680",
+      "src/routes/_app.more.github-mirror.tsx": "301db3c13b85415d57d366f03e0aaf35",
+      "src/routes/_app.more.hall.tsx": "72c0c53f55c1f5affc5d979bd2f00a61",
+      "src/routes/_app.more.homeflow-integration-registry.tsx": "d9b3b8c81e58085912b10dae94ccbf53",
+      "src/routes/_app.more.homeflow-integration.tsx": "af7286e052e1772d6d0bdd948fcfea48",
+      "src/routes/_app.more.homeflow-sync.tsx": "ac3c8d289d3ffc578073b27316b34857",
+      "src/routes/_app.more.hubs.$hubId.$consoleId.tsx": "e592da05e9ad74b65d874993d98e27bf",
+      "src/routes/_app.more.hubs.$hubId.index.tsx": "5bf660384f4b3bb94f4bd29063b679d6",
+      "src/routes/_app.more.hubs.comparison.tsx": "bc5bede0c35fce6649888512b1e20c49",
+      "src/routes/_app.more.hubs.genesis.tsx": "cd1c45a27a10239fa0975fa5945bcda9",
+      "src/routes/_app.more.hubs.index.tsx": "0a0979ba25ff7b07231ae5f44d12e7bc",
+      "src/routes/_app.more.index.tsx": "acf5a0b8c162f91a3d75d0c634b7052d",
+      "src/routes/_app.more.intelligence.tsx": "7750a2babc63dade0df0313eabc1b573",
+      "src/routes/_app.more.invoices.tsx": "adbf188b206e72d3690983a6256328bc",
+      "src/routes/_app.more.ip-archive.tsx": "f39042c7906a4cf06816090752f94a3c",
+      "src/routes/_app.more.job-timeline.tsx": "4699bcbc45ae5380f65f718a8df2e536",
+      "src/routes/_app.more.knowledge-graph.tsx": "e12337488e3d7c37d7283a14b3fab7ab",
+      "src/routes/_app.more.leads.tsx": "e060fdab598f9e2a74ab0b8dfee5c72b",
+      "src/routes/_app.more.legacy-import.tsx": "9f5533bb4c3299abb9aa0deff5655277",
+      "src/routes/_app.more.library.tsx": "2c702fbade3567dd35362885df21a128",
+      "src/routes/_app.more.live-quotes.$id.tsx": "e20006f1ec066b267b31f859a2d3ec46",
+      "src/routes/_app.more.live-quotes.tsx": "61a6ffefdcd702f55b613721636fb6f0",
+      "src/routes/_app.more.logic.tsx": "9db08156142fa29e710185351c804706",
+      "src/routes/_app.more.materials.tsx": "d12bfb45b8e16485ce167e571d90f19f",
+      "src/routes/_app.more.merge-customers.tsx": "1e78f5d0028fde7b3068b055688a1dae",
+      "src/routes/_app.more.messages.tsx": "1dabfe9586e47e4c4fa15876262808e3",
+      "src/routes/_app.more.module-builder.tsx": "04255e9b16d60fa6ee852cf4f808d44e",
+      "src/routes/_app.more.permissions.tsx": "f160b048bc6724ac6dddfd0d2b012898",
+      "src/routes/_app.more.properties.$id.tsx": "9833e9a4ef7d2f10f81e3a903e1e5808",
+      "src/routes/_app.more.properties.index.tsx": "252070cec76975433ba9043fdc67cb2d",
+      "src/routes/_app.more.property-os.tsx": "bb6465e3fd8c98627d1d596ce55d5d41",
+      "src/routes/_app.more.quote-modules.tsx": "021aff205fa2ac95b8e5fc049b4d27aa",
+      "src/routes/_app.more.registry.tsx": "bdaa4cc0b8a5de3d84332a9d5b8e741c",
+      "src/routes/_app.more.relationships.tsx": "6c5f7e1e5d877ec70a731ad54c3a4567",
+      "src/routes/_app.more.researchers.tsx": "5c8d7641feb90f985f5111dc4b71ccff",
+      "src/routes/_app.more.services.tsx": "616d4fd70c257bbe1aabcf897aac0b36",
+      "src/routes/_app.more.skill-diagnostics.tsx": "edf545b56afe3ec3749b3bd9f3bb7f0d",
+      "src/routes/_app.more.software.agents.tsx": "9532e85f7f8e5917a1a6962170cabd3c",
+      "src/routes/_app.more.software.bundles.tsx": "be4c4aa36dcecf7d67ca971c4ca798d7",
+      "src/routes/_app.more.software.causality.tsx": "a81cf2eb302374d9df00c49c4ad25de3",
+      "src/routes/_app.more.software.changes.tsx": "60040a4d2308b734da70d0fe46508299",
+      "src/routes/_app.more.software.constraints.tsx": "eacbb5817cc97d56b7ec11677a1e9600",
+      "src/routes/_app.more.software.contradictions.tsx": "2ada448253a4f6f7cff0466f03d9f5c7",
+      "src/routes/_app.more.software.decisions.tsx": "1eff49f12e842f974ab724e30f38baaf",
+      "src/routes/_app.more.software.dependencies.tsx": "be690bc62ae774e5ef04260531e7f2f8",
+      "src/routes/_app.more.software.deployments.tsx": "38f8c0b4b9738c4cfcd3f8552c0c2f6b",
+      "src/routes/_app.more.software.doc-provenance.tsx": "f441a41a11e76fdc463a8771a231b12b",
+      "src/routes/_app.more.software.entry.$entryId.tsx": "e4b77c70a00663a843afbfbbcd3d867a",
+      "src/routes/_app.more.software.events.tsx": "fc03d1e8d0353dc4af4c9037631e0aed",
+      "src/routes/_app.more.software.evidence.tsx": "3b49d9137f5ecbf445d29abe3a71ef80",
+      "src/routes/_app.more.software.federation.tsx": "c2ee7902959b66c7ebef57357b008f6a",
+      "src/routes/_app.more.software.github.tsx": "0face3da1ae68874b39aeba74799f115",
+      "src/routes/_app.more.software.index.tsx": "fcaef66b3a1d6617e17d985b8a13d0af",
+      "src/routes/_app.more.software.library.tsx": "b410cacf23fa997e329df2f49e837656",
+      "src/routes/_app.more.software.map.tsx": "f7a3d8d0e91896c02aa6abb72a011784",
+      "src/routes/_app.more.software.modules.tsx": "0846b591218bdf7cad920e6fc9687dcc",
+      "src/routes/_app.more.software.observations.tsx": "a153d34be2eae8b54aa7efe5ff6e65d2",
+      "src/routes/_app.more.software.products.tsx": "c990a1c8e7ab810b805556df3574bc80",
+      "src/routes/_app.more.software.provenance.tsx": "703d2967b464a33c08c2dd2875b2f3c1",
+      "src/routes/_app.more.software.questions.tsx": "e2e05c506c9a67a783a1988c703f9d91",
+      "src/routes/_app.more.software.repositories.tsx": "135156a1ffa7582bd35cb30d5add9b26",
+      "src/routes/_app.more.software.tsx": "d63539201525eca5637f81be88e37ed6",
+      "src/routes/_app.more.steward-evaluation.tsx": "a3060ecbbb827d10d522b7bb5b24be71",
+      "src/routes/_app.more.steward-induction.tsx": "0dfd202229a8788912da58f62262bb0f",
+      "src/routes/_app.more.steward-research.tsx": "79e652da0b93c571869af46d750d517e",
+      "src/routes/_app.more.supplier-hub.tsx": "7a8d979837c0407a1561be400076a0cb",
+      "src/routes/_app.more.system-events.tsx": "846ae2729f266832fc530f8c675d383d",
+      "src/routes/_app.more.system-map.tsx": "29702d86609f2e2947a58b29f8aa78f3",
+      "src/routes/_app.more.task-library.tsx": "14fb6e49ada18104985d14a9d4e11400",
+      "src/routes/_app.more.template-library.tsx": "30d2fa6b47c107fdd02a5793837ef236",
+      "src/routes/_app.more.templates.tsx": "3eaf48263ca891849cba2a26486a379d",
+      "src/routes/_app.more.vendors.tsx": "11acfdbc4bed2e43811d979ce90e520d",
+      "src/routes/_app.more.witness.tsx": "f510d7d0b76e168f3176543bc1dc80cb",
+      "src/routes/_app.quotes.$id.tsx": "d3f6751df5c9aef9e7aac43278f7a674",
+      "src/routes/_app.quotes.index.tsx": "cd62da4e2d65426f9aa34a8b615cb1bd",
+      "src/routes/_app.quotes.new.tsx": "966d04b9975b885bdd78c139b659fa09",
+      "src/routes/_app.tsx": "eab692ce7ee0f34b313f8fa0f6068669",
+      "src/routes/api/chat.ts": "d74139b6054d0fd3dacd0215104409be",
+      "src/routes/api/public/hooks/github-mirror.ts": "e023fbdd4e07902deb0d8fafe1adf96d",
+      "src/routes/api/public/hooks/homeflow-outbox-drain.ts": "6a89eed07468649d474a9457ad564974",
+      "src/routes/api/public/hooks/release-waves.ts": "6489f801efb17caaa85c392992e133fc",
+      "src/routes/api/public/twilio-sms.ts": "4d65f24beff7b8d8cd0dcff6a2bcafdf",
+      "src/routes/api/public/v1/capabilities.ts": "dca09650eabbddd96eac6c3bc44026d6",
+      "src/routes/api/public/v1/context.ts": "15f2e1076a527c6afb5bd4fde77c6948",
+      "src/routes/api/public/v1/entities.ts": "d743f2df8ab584e33c9847113b0d25f2",
+      "src/routes/api/public/v1/epistemic-outcomes.ts": "cc3fd86c7f4263653909a635bc769ea6",
+      "src/routes/api/public/v1/epistemic-replay.ts": "cca4afc2eebbc39faea04d8312442a94",
+      "src/routes/api/public/v1/epistemic-score-history.ts": "499cab8bd3b8f310c360e1f31f50893a",
+      "src/routes/api/public/v1/epistemic-score.ts": "50b429ae5a36e5f31d4853d5e346b81f",
+      "src/routes/api/public/v1/events.ts": "26bade9aab212d222cd4724098ebd449",
+      "src/routes/api/public/v1/github-report.$token.ts": "b732762c7c29898313553b3f4ff19958",
+      "src/routes/api/public/v1/github-watch-run.ts": "6edf5412e2890641dbeb2815b6d01f08",
+      "src/routes/api/public/v1/integrations/homeflow/events.ts": "d77714a817d29dc6314c5788f961b528",
+      "src/routes/api/public/v1/knowledge-outcomes.ts": "d872316ade6a3da7d06cae80b1ee32af",
+      "src/routes/api/public/v1/knowledge.ts": "4236aa1dc1159f629bd1cbfb838b59a3",
+      "src/routes/api/public/v1/observations.ts": "610b9db26a5e93d725f433f32feade55",
+      "src/routes/api/public/v1/proposals.ts": "93be486ec6d5c8a933913dbc1e6f8b07",
+      "src/routes/atlas.companions.tsx": "9898795680a86de12c5968d56435eac8",
+      "src/routes/atlas.holons.tsx": "db1b8f0a457c90d9c6107d945e84839f",
+      "src/routes/atlas.hub.tsx": "960090248310ddf93a3984fa95d5ffdf",
+      "src/routes/atlas.index.tsx": "ac7136577725c11fab96bc695b7455e2",
+      "src/routes/atlas.map.tsx": "79d3f53df30011ba1777257468d8b1d9",
+      "src/routes/atlas.tsx": "7a7301455fefc1235443f945975727c9",
+      "src/routes/explore.tree.tsx": "14104b1f7dc5adab276be03a5c73d5fe",
+      "src/routes/forgot-password.tsx": "13a95fc8bde89624f7bcd6380188c3fa",
+      "src/routes/index.tsx": "18f16820c0e184dc7cb29bc4cd290e1f",
+      "src/routes/login.tsx": "98adcee2f4e74032b6b038c3d1c0e1fe",
+      "src/routes/mcp.ts": "300ada44271329e833b338d197b2395b",
+      "src/routes/portal.c.$token.documents.tsx": "59456254be5345e6383cdda4c4ac4d3e",
+      "src/routes/portal.c.$token.index.tsx": "ef74001e9c75f08ee7829a025ab72b0e",
+      "src/routes/portal.c.$token.invoices.tsx": "7df21fe583798da84ad9738f7de3b5ac",
+      "src/routes/portal.c.$token.jobs.tsx": "d141ad5ec7536bee60a97a498bc3113b",
+      "src/routes/portal.c.$token.more.tsx": "e2ed0023018dff555483eaa03c9c2a4c",
+      "src/routes/portal.c.$token.photos.tsx": "d17f79cf5d5228239a09c17c9d01b5b6",
+      "src/routes/portal.c.$token.property.tsx": "32a2d4ed3cbac868bf1752ad5339ae52",
+      "src/routes/portal.c.$token.quotes.tsx": "44b9fbe4b178fcf40e5c7ec228161c17",
+      "src/routes/portal.c.$token.tsx": "902c37a295d3b127c1a78340cce68c33",
+      "src/routes/portal.index.tsx": "5f8eabcff9d6a05249338e8c0183462f",
+      "src/routes/portal.quote.$publicToken.tsx": "9f33bf7475dee183cdc86855f0d8947c",
+      "src/routes/research.accept.$token.tsx": "039c632a09453a645eda7f5060227f63",
+      "src/routes/reset-password.tsx": "993af79ec56def60d303870f9a7b07cd",
+      "src/routes/signup.tsx": "d8f18fdf60ac8006b4a40be1812f9ea9",
+      "src/routes/sitemap[.]xml.ts": "29560399ad7fff8c276bc76113b20ac0",
+      "src/server.ts": "edf79441f61250912b741dca91b0adb0",
+      "src/shared/components/index.ts": "838cabba62c74c768036c50f438f1109",
+      "src/shared/config/pricing.ts": "45deeafc219bd074e1d6b695a7c69250",
+      "src/shared/lib/index.ts": "3d28d74bd53a8b490b2130a61aa05c7e",
+      "src/shared/types/index.ts": "82537c8537b45cf0b4264e9ecff566a9",
+      "src/shared/ui/index.ts": "e208594f984afed6ef24f1b170c78d89",
+      "src/shared/utils/index.ts": "14147114b66a9ccee8d6ee34b09951e6",
+      "src/skills/__tests__/system-architect-skill.test.ts": "e0067cec6a158afc711b5641fe17ff9c",
+      "src/start.ts": "5f68ed421b064a9844dbb117e08f614b",
+      "src/styles.css": "3d24645a4d149ac3386393d972bd67e9",
+      "src/witness/README.md": "a1b30f4716b727459cede192cb5267d3",
+      "src/witness/__tests__/chain.test.ts": "91559b2739dc3941e67b6f906bc7ac33",
+      "src/witness/__tests__/immutability.test.ts": "707fcd0e81dd61d96414bdfdaf80b73e",
+      "src/witness/__tests__/portability.test.ts": "18fec2faab85f63b7b397315fce9770a",
+      "src/witness/core/artifact.ts": "03a853178e4ba62f5bd3a4549953172a",
+      "src/witness/core/bundle.ts": "331f1d146be12bb47fd71d04cdf6ea27",
+      "src/witness/core/capabilities.ts": "ba03282e55c150f74328bef84d58eb8a",
+      "src/witness/core/chain.ts": "3b39e10fb8d15e493acb309ebd765b8d",
+      "src/witness/core/entry-identity.ts": "08be74dc68774487d9a309d2e33fb323",
+      "src/witness/core/entry.ts": "cfb45e2ef1b2c5ae3f22490d0ccf7900",
+      "src/witness/core/identity.ts": "b9d9ada1c14d80a4a8f086bd6a37c2cb",
+      "src/witness/core/index.ts": "1b30e2fccd0461cae9be78b3bf45e6b1",
+      "src/witness/index.ts": "a34a8df308f7678d4f63cf7932e4d997",
+      "src/witness/protocol/absence.ts": "9e1d983fae3e89f2885b92a6fc5678ac",
+      "src/witness/protocol/errors.ts": "51489688a7af9391944043ec13a2df93",
+      "src/witness/protocol/hash.ts": "cbee70ea360e9c2efd4a7514d0c26969",
+      "src/witness/protocol/index.ts": "b053fc9192d8b01d064a512326b94948",
+      "src/witness/protocol/types.ts": "ce940963ade6ac28063a105d1f6ee1db",
+      "src/witness/protocol/validate.ts": "8c0674610628629e955b95b88f2d4f4b",
+      "src/witness/protocol/version.ts": "e41370f58545d8ce63cb257b5a932613",
+      "src/witness/sdk.ts": "b62d2b281fc870bb12c6a5c80150b2e5",
+      "src/witness/storage/index.ts": "94670566adfa7d81625ea3088e26b73c",
+      "src/witness/storage/indexeddb-store.ts": "c927ef3ac09d4bba5258b47bdda83b11",
+      "src/witness/storage/memory-store.ts": "7f314a621592cbd1a66645be72ee153a",
+      "src/witness/storage/store.ts": "69d7dce0bae52bf9d7e75b3e9ad9e8f1",
+      "supabase/config.toml": "ff88aef05a5c887d1792b8383c2d7e6d",
+      "supabase/migrations/20260508221406_abc06924-d0d7-400f-a7ce-10b0febd3264.sql": "b9663e038d7eba7a96653459936b552d",
+      "supabase/migrations/20260508221450_957cd2d9-f9a7-4121-885f-1d5674158e43.sql": "973fcc6b69c46b9153b6d81802a6c51b",
+      "supabase/migrations/20260509191308_df4c23a3-597b-4ff5-a6e4-7ba6b21eaab8.sql": "80011f929098aaeea9115b620ac83c9e",
+      "supabase/migrations/20260509203316_26012ee0-5003-43f6-8f31-2804d5882669.sql": "0413c5e299b4a6557d569e9953775658",
+      "supabase/migrations/20260606115623_a5269679-5e33-4c38-aa9c-aa2ae792c1e2.sql": "9742d40e0227dc5683628e6365c32a4e",
+      "supabase/migrations/20260606115652_878885fe-7bff-4cb5-ba18-0ad51ec6fe89.sql": "745d0301d60086cbfdef4dc7925c58a1",
+      "supabase/migrations/20260609203519_0d1d762d-a629-4e7a-8e4f-24f2f6ba9d47.sql": "c1071a46b9ec0cea9a8651f5cdfa8680",
+      "supabase/migrations/20260609204010_4fbe3e80-7eee-48e6-87cb-5aaa55836021.sql": "21669bbed0dfd4607794d71da46d21ae",
+      "supabase/migrations/20260622113318_aecf993f-dc7f-4e9e-b380-c2224982c7f5.sql": "e2cafc44d204fd2a48c3ce67e0d573b1",
+      "supabase/migrations/20260623104226_eb24a40a-1d9d-46ff-b90c-2c0b5a0c1bdb.sql": "a6ebcc65a1d1074a8d5238ce4284dfff",
+      "supabase/migrations/20260624214449_d350ee4a-3cf0-486c-911c-b76bb7d9b638.sql": "766c1ed2a0c09454c5a63a9fd2e37588",
+      "supabase/migrations/20260624214834_a08ed9a5-7396-4e7b-b109-be5b2564e1c2.sql": "366550069e7c304a06d90282777c8599",
+      "supabase/migrations/20260625201701_58000268-d8bc-405a-be6e-eca82e786a6d.sql": "432b1a3af1372c11d52cce33b9727c42",
+      "supabase/migrations/20260703083304_aba8ef6b-a4d8-4c4c-b868-126be8512df0.sql": "ef409b08d69d852ed7cea93d84973bdf",
+      "supabase/migrations/20260703083330_fd3615a9-92d6-426d-ba95-862c5b4f95a5.sql": "b15b624073b340c4d30ef6211458e185",
+      "supabase/migrations/20260703164806_7f211676-66dc-4942-83c5-7bdc5d39bba6.sql": "44fdcab6aed7392783174712a63a1f53",
+      "supabase/migrations/20260703164837_2e27ee5d-c221-4558-ae68-fee40fa0b69d.sql": "46329e8d924752921701f7a0249fbbb6",
+      "supabase/migrations/20260703165547_0b1f5fd5-6d80-4f36-9117-c604073671a2.sql": "fdca369b9476bbac772d0a10c1981d2c",
+      "supabase/migrations/20260703165646_28ad736d-c420-446d-bdf4-0b37e2a9de16.sql": "59314640da928f5e0ecb581f0a1a7b3b",
+      "supabase/migrations/20260703184033_5932af9b-98cc-4211-b273-402c56d436a3.sql": "fd283984b8204a5167c7468f91ca6ea9",
+      "supabase/migrations/20260703184114_e64d0a9d-c420-4b4c-9653-0437acb4fee5.sql": "cf3d35cb53fbf1e1101e59bc29814c0c",
+      "supabase/migrations/20260703195507_607887e6-2584-4172-afd2-16d0f0054912.sql": "bc01ef8f830032fbde97413c38e546fe",
+      "supabase/migrations/20260704085622_9c94c09f-19f4-4c2a-9651-5aba5d217256.sql": "286d69ae046cdcdbdf109aa7a2ec558f",
+      "supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql": "fdc4eace323d3d05bba1367f0eeb0b28",
+      "supabase/migrations/20260704115549_dbd5734f-ab21-4c08-b029-a2ab542f2c2f.sql": "5db4d0edc29129ce1011f7202e9eff3b",
+      "supabase/migrations/20260704184818_b1d53e1c-8e32-4f42-a4e7-6adbf823871b.sql": "8d14e81c2b7519d2ad8a37a394cfc8ad",
+      "supabase/migrations/20260704201253_41bcacb5-dab6-4ae3-85b2-b2c837ea2466.sql": "1f2adda6c94f9dc9ea40b5da913038ee",
+      "supabase/migrations/20260704203453_106753a3-c584-4ef7-850c-6e5d0c967a4d.sql": "3e945099274562d07f68b3919c04389d",
+      "supabase/migrations/20260704220109_84a7fe14-ee20-4739-bae3-8761ff01f9fa.sql": "18d35940ff4c498f2264a0982dffba59",
+      "supabase/migrations/20260704230149_9188102d-2c06-411c-a663-10a367555581.sql": "1284a76d1f006e6af7b7162cd19a4fce",
+      "supabase/migrations/20260706153331_78ec4474-558e-47e7-b899-a74c08f0fc24.sql": "d2f84d5f0c65e85168eb11e815b984e3",
+      "supabase/migrations/20260706153406_8de90eff-7a69-43bb-afea-8e01c52e66a9.sql": "0781f4aec885ab2282e862856a1cbc9d",
+      "supabase/migrations/20260706154606_2cd79e65-9d25-4ba5-b9e8-41aae2e2ab01.sql": "2045c09611a1a95bd24fbfc8b77f0bc1",
+      "supabase/migrations/20260707124121_ff8e5e6f-78b3-46a6-8e1f-f93a4fae51e1.sql": "5def2aeef79abd4cdea2bbcc87645437",
+      "supabase/migrations/20260708071213_devices_registry_live.sql": "7b5e6ca1cc39964833602bc6bd385f6f",
+      "supabase/migrations/20260730200644_5f13011a-20bf-4c4c-9c1b-de35087b463d.sql": "98d3c952e7225599e40725879e65bea3",
+      "supabase/migrations/20260803131300_ba7d1697-d27b-4f7f-8702-a2043579119b.sql": "52f703b9997b4814ef39956624c1773b",
+      "supabase/migrations/20260803131423_1d1e3371-3bdf-42a8-ad31-3d660996da98.sql": "3063a4590e9f825bc2542e27a5fe082c",
+      "supabase/migrations/20260803133520_1b5ef509-ce8f-4c99-9997-d4430566e1a3.sql": "8f19b0eb0ebcb8a307eec0c828e543bf",
+      "supabase/migrations/20260803134712_c6c7f5dc-a3fc-4651-93e9-62da18675220.sql": "11709860a68d4a6da9229c9226a9dae1",
+      "supabase/migrations/20260804174440_ea64f88f-af1a-42dd-a224-6aebfd3b3b62.sql": "1272720a49a1e01d344e662ff271d5f8",
+      "supabase/migrations/20260804175541_b42859d8-76d2-4648-9590-82c1cec17331.sql": "40ccf47455e5867e988d06471f246b40",
+      "supabase/migrations/20260804180204_db4eb101-6cb0-4f80-b838-2344f16fb18b.sql": "dba388ac6aeed38793012b64a6730d1a",
+      "supabase/migrations/20260804222113_8c07b3c9-4e08-4f5d-86ba-c04da83b9368.sql": "8471ec6d52fb2fae450f718c7b7ee6c0",
+      "supabase/migrations/20260804234522_b890c43d-6700-481e-8d27-f7a7419e8f76.sql": "893b6d8e9360b8911473d55e0154700e",
+      "supabase/migrations/20260805013132_27189593-c151-431b-a50d-3069cd2374ee.sql": "88e46152bb0c89bc70de43e4ba5b08b0",
+      "supabase/migrations/20260805020552_29f4df16-c0e0-4afd-8e8a-aa65a01bc341.sql": "da2b018f494594ff4da25ffb4920d012",
+      "supabase/migrations/20260805025115_6f0b352e-74c8-4469-ae39-99ca2a767715.sql": "d70947deeb60fc389b2b85b2950d757b",
+      "supabase/migrations/20260805025842_246769f0-0cf4-4321-a777-a2f32f477a9f.sql": "8f2bff26c12955035bb74dd67a950294",
+      "supabase/migrations/20260805030148_dbb67b1d-66e9-4ca9-bd3e-856f93b44f45.sql": "9d9602d2fd3bce068e541eab70f6c5ef",
+      "supabase/migrations/20260805034020_37f6e574-07c4-4362-beba-806f1da01655.sql": "b94a1043ac954e91408fef1f691253fd",
+      "supabase/migrations/20260805071637_f5831d83-3e3b-46f4-ab8d-77faf9157160.sql": "c8601caae1d3241d8b6b66a07919a10d",
+      "supabase/migrations/20260805073151_1a2482c0-8061-4be4-9252-1d2ff4f7ff3b.sql": "35129451fc000ee671025ad67f82185e",
+      "supabase/migrations/20260805124159_724ca83b-ed2b-4e3f-9298-246abf463e01.sql": "246db087839eb55eb264b88292e3bb36",
+      "supabase/migrations/20260805184057_462aa414-46f2-417b-9fb1-3073ba65c02f.sql": "5ae03040f03824107356f39fd83e773d",
+      "supabase/migrations/20260805212051_d213aa87-d323-4978-839f-f52a094b0ee3.sql": "ad7274c0d43a695e43354864e56442d9",
+      "supabase/migrations/20260805220659_a5c8852f-d7a5-4a45-94db-06e6bc002798.sql": "15a5568f6d76831a8fcd1af225c5101d",
+      "supabase/migrations/20260806113330_d4dde4ad-843c-46ae-87ba-5cc071d3e300.sql": "ee5fa789e23561c8c3f0aa3a00091f13",
+      "supabase/migrations/20260806114123_b11f95c7-989a-43e0-8651-fe74dda1e03a.sql": "07a1a921b19ad3362c995247ec83e7a7",
+      "supabase/migrations/20260806114609_7dd2dab7-55fd-4fc6-aaa2-1cde33084807.sql": "ca8c487a68c89ac16ba3df16bd6f1439",
+      "supabase/migrations/20260807150010_da3642e8-d7b1-4537-9b90-2f2f3d006798.sql": "519ee074382c11d47d1064f06cf0416d",
+      "supabase/migrations/20260807160800_29932b87-79d5-408f-a4e5-deb244806d6c.sql": "7afdfaf0af3cb176b5aec10640b23f99",
+      "supabase/migrations/20260808023852_830531c7-134b-4eca-b843-282448e282d0.sql": "88e20bbae4bdd5aa640acedefb757922",
+      "supabase/migrations/20260825061917_5ea512b0-3737-4cc1-b0fd-fa4a292e97e3.sql": "1bba509305ab060f88f81209b10f7d47",
+      "supabase/migrations/20260825063129_55d35c04-56ff-4ccc-8503-33b77ff01f3f.sql": "28a713567abdf3b13d8acc59917b2e2b",
+      "supabase/migrations/20260825124534_724db7b2-f0f0-4dfe-9ece-f2f15320d6a0.sql": "d089115b9f7fbd66519156fea93db028",
+      "supabase/migrations/20260825124657_2a52e339-cefd-47f0-9187-bdc386713a18.sql": "14e0c17137620553c6fda19e538e12fb",
+      "supabase/migrations/20260825135335_b46e0af7-6eff-4d10-bd17-25d96b35c31c.sql": "32545fdcdc6deb35c12af044eacb63a6",
+      "supabase/migrations/20260825143814_3970d2d4-aaba-4890-8b32-c0570fd61748.sql": "ade300caac99c9aab67c2394318b847d",
+      "supabase/migrations/20260825151644_d54d79f8-f5b9-42ea-8575-93033619ba06.sql": "92c419a234ad3cd2896680b5ef201080",
+      "supabase/migrations/20260828144224_e5514b6c-0eb7-450f-a439-9f4d2bac2206.sql": "8b8895fe63d2b4bb78c148c756d434e2",
+      "supabase/migrations/20260828200434_ea297544-4069-40d6-86f0-a2193a56ca32.sql": "14c60bb7ac4e24eea71408ee62e04cd2",
+      "supabase/migrations/20260828200504_b2457bf4-7189-450e-9769-64c545317002.sql": "3b95ec01b7afb81058093473e6182d30",
+      "tsconfig.json": "994abf64c2b9f78b568879f80ed0170e",
+      "vite.config.ts": "611dae3423623ad3fd14fd179fb558f9",
+      "vitest.cloud.config.ts": "eb76ec8319379764687b92db2cf85e7f",
+      "vitest.config.ts": "a3306b1c6c3e66b2fd8e97b113a8b292",
+      "vitest.normalization.config.ts": "1c1b79b781bc25c7cb5ed9fdc7d8940a",
+      "wrangler.jsonc": "7ebf8621e6c6742973656e13b1f95abe"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--background",
+        "raw": "oklch(0.985 0.003 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "oklch(0.20 0.02 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--surface",
+        "raw": "oklch(0.975 0.004 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--surface-elevated",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "oklch(0.20 0.02 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.20 0.02 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "oklch(0.58 0.18 262)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "oklch(0.99 0.005 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "oklch(0.96 0.006 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.22 0.02 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "oklch(0.94 0.007 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.48 0.014 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "oklch(0.94 0.02 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.25 0.05 262)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "oklch(0.62 0.22 25)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--destructive-foreground",
+        "raw": "oklch(0.99 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--success",
+        "raw": "oklch(0.68 0.15 155)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--success-foreground",
+        "raw": "oklch(0.99 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--warning",
+        "raw": "oklch(0.78 0.14 70)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--warning-foreground",
+        "raw": "oklch(0.18 0.02 70)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--info",
+        "raw": "oklch(0.62 0.14 232)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--info-foreground",
+        "raw": "oklch(0.99 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--border",
+        "raw": "oklch(0.88 0.008 250 / 60%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.94 0.008 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "oklch(0.58 0.18 262 / 55%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gradient-primary",
+        "raw": "linear-gradient(135deg, oklch(0.62 0.19 258), oklch(0.5 0.22 275))",
+        "source": "src/styles.css"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--font-display",
+        "raw": "\"Inter\", \"InterVariable\", ui-sans-serif, system-ui, sans-serif",
+        "source": "src/styles.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius-sm",
+        "raw": "calc(var(--radius) - 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-md",
+        "raw": "calc(var(--radius) - 2px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-xl",
+        "raw": "calc(var(--radius) + 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-2xl",
+        "raw": "calc(var(--radius) + 8px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius",
+        "raw": "0.875rem",
+        "source": "src/styles.css"
+      }
+    ],
+    "shadow": [
+      {
+        "name": "--shadow-card",
+        "raw": "0 1px 0 0 oklch(0 0 0 / 4%) inset, 0 6px 20px -10px oklch(0.3 0.04 260 / 18%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--shadow-glow",
+        "raw": "0 10px 30px -12px oklch(0.58 0.18 262 / 30%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--shadow-elev",
+        "raw": "0 20px 60px -20px oklch(0.3 0.04 260 / 20%)",
+        "source": "src/styles.css"
+      }
+    ],
+    "other": [
+      {
+        "name": "--gradient-surface",
+        "raw": "linear-gradient(180deg, oklch(0.98 0.004 250), oklch(1 0 0))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gradient-mesh",
+        "raw": "radial-gradient(60% 40% at 10% 0%, oklch(0.58 0.18 262 / 8%), transparent 60%),\n    radial-gradient(50% 40% at 100% 20%, oklch(0.7 0.16 200 / 8%), transparent 60%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hairline",
+        "raw": "inset 0 0 0 1px oklch(0.2 0.02 258 / 8%)",
+        "source": "src/styles.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "AtlasContextProvider",
+      "file": "src/atlas/shell/AtlasContext",
+      "import_path": ""
+    },
+    {
+      "name": "AddTaskDialog",
+      "file": "src/components/AddTaskDialog",
+      "import_path": ""
+    },
+    {
+      "name": "AddTemplateDialog",
+      "file": "src/components/AddTemplateDialog",
+      "import_path": "",
+      "props": [
+        {
+          "name": "kind",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "AppShell",
+      "file": "src/components/AppShell",
+      "import_path": ""
+    },
+    {
+      "name": "CommandPalette",
+      "file": "src/components/CommandPalette",
+      "import_path": ""
+    },
+    {
+      "name": "FloatingAddButton",
+      "file": "src/components/FloatingAddButton",
+      "import_path": ""
+    },
+    {
+      "name": "PageHeader",
+      "file": "src/components/PageHeader",
+      "import_path": ""
+    },
+    {
+      "name": "StatusBadge",
+      "file": "src/components/StatusBadge",
+      "import_path": ""
+    },
+    {
+      "name": "ThemeToggle",
+      "file": "src/components/ThemeToggle",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasBreadcrumb",
+      "file": "src/components/atlas/AtlasBreadcrumb",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasShell",
+      "file": "src/components/atlas/AtlasShell",
+      "import_path": ""
+    },
+    {
+      "name": "HubIcon",
+      "file": "src/components/atlas/HubSwitcher",
+      "import_path": ""
+    },
+    {
+      "name": "HubSwitcher",
+      "file": "src/components/atlas/HubSwitcher",
+      "import_path": ""
+    },
+    {
+      "name": "IncubationPostureCard",
+      "file": "src/components/atlas/IncubationPostureCard",
+      "import_path": ""
+    },
+    {
+      "name": "IncubationWorkflowCard",
+      "file": "src/components/atlas/IncubationWorkflowCard",
+      "import_path": ""
+    },
+    {
+      "name": "NexusCoreCard",
+      "file": "src/components/atlas/NexusCoreCard",
+      "import_path": ""
+    },
+    {
+      "name": "NodeDetailPanel",
+      "file": "src/components/atlas/NodeDetailPanel",
+      "import_path": ""
+    },
+    {
+      "name": "ProjectionTreeView",
+      "file": "src/components/atlas/ProjectionTreeView",
+      "import_path": ""
+    },
+    {
+      "name": "SpineRail",
+      "file": "src/components/atlas/SpineRail",
+      "import_path": ""
+    },
+    {
+      "name": "SpineStageDetail",
+      "file": "src/components/atlas/SpineRail",
+      "import_path": ""
+    },
+    {
+      "name": "SpiralCore",
+      "file": "src/components/atlas/SpiralCore",
+      "import_path": "",
+      "props": [
+        {
+          "name": "body",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "220"
+        },
+        {
+          "name": "direction",
+          "type": "any"
+        },
+        {
+          "name": "animate",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "h-full w-full overflow-visible text-primary"
+        },
+        {
+          "name": "onAudit",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "name": "TraceGraphView",
+      "file": "src/components/atlas/TraceGraphView",
+      "import_path": ""
+    },
+    {
+      "name": "StandingBadge",
+      "file": "src/components/atlas/home/AtlasHomeViews",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasSpatialView",
+      "file": "src/components/atlas/home/AtlasHomeViews",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasOperationalView",
+      "file": "src/components/atlas/home/AtlasHomeViews",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasHomeLegend",
+      "file": "src/components/atlas/home/AtlasHomeViews",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasAttentionQueue",
+      "file": "src/components/atlas/home/AtlasHomeViews",
+      "import_path": ""
+    },
+    {
+      "name": "AtlasSpatialStage",
+      "file": "src/components/atlas/home/AtlasSpatialStage",
+      "import_path": ""
+    },
+    {
+      "name": "Chippy",
+      "file": "src/components/chippy/Chippy",
+      "import_path": ""
+    },
+    {
+      "name": "ReadOnlyInspectorPanel",
+      "file": "src/components/cloud/ReadOnlyInspectorPanel",
+      "import_path": ""
+    },
+    {
+      "name": "TokenCalculatorCard",
+      "file": "src/components/cloud/TokenCalculatorCard",
+      "import_path": "",
+      "props": [
+        {
+          "name": "settings",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "spentTodayAud",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "spentThisMonthAud",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "AuditTrailDrawer",
+      "file": "src/components/cosmos/AuditTrailDrawer",
+      "import_path": "",
+      "props": [
+        {
+          "name": "node",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "universe",
+          "type": "any"
+        },
+        {
+          "name": "onJump",
+          "type": "function"
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "CosmosSearchPanel",
+      "file": "src/components/cosmos/CosmosSearchPanel",
+      "import_path": "",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "universe",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onJump",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "CosmosView",
+      "file": "src/components/cosmos/CosmosView",
+      "import_path": "",
+      "props": [
+        {
+          "name": "map",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "path",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onDescend",
+          "type": "function"
+        },
+        {
+          "name": "onSelect",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "selectedId",
+          "type": "string"
+        },
+        {
+          "name": "layer",
+          "type": "any",
+          "default": "none"
+        },
+        {
+          "name": "healthByNodeId",
+          "type": "any"
+        },
+        {
+          "name": "orbits",
+          "type": "any"
+        },
+        {
+          "name": "onSelectOrbit",
+          "type": "function"
+        },
+        {
+          "name": "selectedOrbitId",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "DenialAlertSubscribePanel",
+      "file": "src/components/cosmos/DenialAlertSubscribePanel",
+      "import_path": "",
+      "props": [
+        {
+          "name": "nodeId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "nodeLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "stages",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "initialStage",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "OrbitTimelineInspector",
+      "file": "src/components/cosmos/OrbitTimelineInspector",
+      "import_path": "",
+      "props": [
+        {
+          "name": "orbit",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "LiveRunStream",
+      "file": "src/components/diamond/LiveRunStream",
+      "import_path": ""
+    },
+    {
+      "name": "MaturityPanel",
+      "file": "src/components/epistemic/MaturityPanel",
+      "import_path": "",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "subtitle",
+          "type": "string"
+        },
+        {
+          "name": "assessment",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "predictionsMade",
+          "type": "number"
+        },
+        {
+          "name": "confidence",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "structurallyComplete",
+          "type": "boolean"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "rounded-xl border border-border bg-background/40 px-3 py-2.5"
+        }
+      ]
+    },
+    {
+      "name": "EyesHud",
+      "file": "src/components/eyes/EyesHud",
+      "import_path": ""
+    },
+    {
+      "name": "BoundedIdentityPanel",
+      "file": "src/components/holonarchy/BoundedIdentityPanel",
+      "import_path": ""
+    },
+    {
+      "name": "ReconciliationClaimsPanel",
+      "file": "src/components/holonarchy/ReconciliationClaimsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "RehearsalPanel",
+      "file": "src/components/holonarchy/RehearsalPanel",
+      "import_path": ""
+    },
+    {
+      "name": "DeliveryMetricsPanel",
+      "file": "src/components/homeflow/DeliveryMetricsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "HomeflowSyncPanel",
+      "file": "src/components/homeflow/HomeflowSyncPanel",
+      "import_path": ""
+    },
+    {
+      "name": "MetricCard",
+      "file": "src/components/htc-ui",
+      "import_path": "",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Loading…",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "any"
+        },
+        {
+          "name": "icon",
+          "type": "any"
+        },
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "default",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "flex items-start justify-between gap-2"
+        }
+      ]
+    },
+    {
+      "name": "ModuleCard",
+      "file": "src/components/htc-ui",
+      "import_path": "",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "subtitle",
+          "type": "string"
+        },
+        {
+          "name": "meta",
+          "type": "any"
+        },
+        {
+          "name": "actions",
+          "type": "any"
+        },
+        {
+          "name": "onClick",
+          "type": "function"
+        },
+        {
+          "name": "children",
+          "type": "any"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "flex items-start justify-between gap-2"
+        },
+        {
+          "name": "warning",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "StatusPill",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "HealthScoreIndicator",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "WarningPanel",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "EmptyState",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "LoadingState",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "SearchBar",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "FilterBar",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "StickyActionBar",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "SideDrawer",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "TimelineItem",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "ListRow",
+      "file": "src/components/htc-ui",
+      "import_path": ""
+    },
+    {
+      "name": "EventStream",
+      "file": "src/components/htc/EventStream",
+      "import_path": "",
+      "props": [
+        {
+          "name": "limit",
+          "type": "number",
+          "default": "8"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "flex items-center justify-between mb-3"
+        }
+      ]
+    },
+    {
+      "name": "HtcCard",
+      "file": "src/components/htc/HtcCard",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "glass",
+            "elevated",
+            "quiet",
+            "flat"
+          ],
+          "default": "quiet"
+        },
+        {
+          "name": "interactive",
+          "type": "boolean"
+        },
+        {
+          "name": "breathing",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "LivePulse",
+      "file": "src/components/htc/LivePulse",
+      "import_path": "",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Live"
+        },
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "primary",
+            "success",
+            "warning",
+            "info"
+          ],
+          "default": "primary"
+        },
+        {
+          "name": "className",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "SectionHeader",
+      "file": "src/components/htc/SectionHeader",
+      "import_path": "",
+      "props": [
+        {
+          "name": "eyebrow",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "action",
+          "type": "object"
+        },
+        {
+          "name": "live",
+          "type": "boolean"
+        },
+        {
+          "name": "right",
+          "type": "any"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "min-w-0"
+        }
+      ]
+    },
+    {
+      "name": "WisdomReceiptsPanel",
+      "file": "src/components/saint-nick/WisdomReceiptsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "ChainTimeline",
+      "file": "src/components/software/ChainTimeline",
+      "import_path": ""
+    },
+    {
+      "name": "GithubWatchPanel",
+      "file": "src/components/software/GithubWatchPanel",
+      "import_path": ""
+    },
+    {
+      "name": "HtmlReportPreviewDialog",
+      "file": "src/components/software/HtmlReportPreviewDialog",
+      "import_path": "",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "redacted",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onDownload",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "OntologyAuditTimeline",
+      "file": "src/components/software/OntologyAuditTimeline",
+      "import_path": ""
+    },
+    {
+      "name": "SoftwareMap",
+      "file": "src/components/software/SoftwareMap",
+      "import_path": ""
+    },
+    {
+      "name": "SoftwareRegistrySearch",
+      "file": "src/components/software/SoftwareRegistrySearch",
+      "import_path": ""
+    },
+    {
+      "name": "StewardshipContinuityPanel",
+      "file": "src/components/software/StewardshipContinuityPanel",
+      "import_path": ""
+    },
+    {
+      "name": "Chip",
+      "file": "src/components/software/primitives",
+      "import_path": ""
+    },
+    {
+      "name": "FieldValue",
+      "file": "src/components/software/primitives",
+      "import_path": ""
+    },
+    {
+      "name": "HealthGrid",
+      "file": "src/components/software/primitives",
+      "import_path": ""
+    },
+    {
+      "name": "MockedBadge",
+      "file": "src/components/software/primitives",
+      "import_path": ""
+    },
+    {
+      "name": "NextPressure",
+      "file": "src/components/software/primitives",
+      "import_path": ""
+    },
+    {
+      "name": "AnswerConsole",
+      "file": "src/components/steward-research/AnswerConsole",
+      "import_path": "",
+      "props": [
+        {
+          "name": "missionId",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "MissionViews",
+      "file": "src/components/steward-research/MissionViews",
+      "import_path": "",
+      "props": [
+        {
+          "name": "missionId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "identities",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "sources",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "claims",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "unknowns",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "models",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "candidates",
+          "type": "object",
+          "required": true
+        },
+        {
+          "name": "evidence",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "MissionWorkspace",
+      "file": "src/components/steward-research/MissionWorkspace",
+      "import_path": ""
+    },
+    {
+      "name": "EvidenceView",
+      "file": "src/components/steward-research/views/EvidenceView",
+      "import_path": ""
+    },
+    {
+      "name": "GraphView",
+      "file": "src/components/steward-research/views/GraphView",
+      "import_path": ""
+    },
+    {
+      "name": "MapView",
+      "file": "src/components/steward-research/views/MapView",
+      "import_path": ""
+    },
+    {
+      "name": "TimelineView",
+      "file": "src/components/steward-research/views/TimelineView",
+      "import_path": ""
+    },
+    {
+      "name": "Badge",
+      "file": "src/components/ui/badge",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "secondary",
+            "destructive",
+            "outline"
+          ],
+          "default": "default"
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "file": "src/components/ui/button",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "icon"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "Command",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandDialog",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandInput",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandList",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandEmpty",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandGroup",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandItem",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandShortcut",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "CommandSeparator",
+      "file": "src/components/ui/command",
+      "import_path": ""
+    },
+    {
+      "name": "Dialog",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogPortal",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogOverlay",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTrigger",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogClose",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogContent",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogHeader",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogFooter",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTitle",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogDescription",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenu",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuTrigger",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuContent",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuItem",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuCheckboxItem",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuRadioItem",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuLabel",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSeparator",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuShortcut",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuGroup",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuPortal",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSub",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSubContent",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSubTrigger",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuRadioGroup",
+      "file": "src/components/ui/dropdown-menu",
+      "import_path": ""
+    },
+    {
+      "name": "Input",
+      "file": "src/components/ui/input",
+      "import_path": ""
+    },
+    {
+      "name": "Label",
+      "file": "src/components/ui/label",
+      "import_path": ""
+    },
+    {
+      "name": "Popover",
+      "file": "src/components/ui/popover",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverTrigger",
+      "file": "src/components/ui/popover",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverContent",
+      "file": "src/components/ui/popover",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverAnchor",
+      "file": "src/components/ui/popover",
+      "import_path": ""
+    },
+    {
+      "name": "Select",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectGroup",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectValue",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectTrigger",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectContent",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectLabel",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectItem",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectSeparator",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectScrollUpButton",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "SelectScrollDownButton",
+      "file": "src/components/ui/select",
+      "import_path": ""
+    },
+    {
+      "name": "Sheet",
+      "file": "src/components/ui/sheet",
+      "import_path": "",
+      "props": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "default": "right"
+        }
+      ]
+    },
+    {
+      "name": "SheetPortal",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetOverlay",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetTrigger",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetClose",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetContent",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetHeader",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetFooter",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetTitle",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "SheetDescription",
+      "file": "src/components/ui/sheet",
+      "import_path": ""
+    },
+    {
+      "name": "Slider",
+      "file": "src/components/ui/slider",
+      "import_path": ""
+    },
+    {
+      "name": "Switch",
+      "file": "src/components/ui/switch",
+      "import_path": ""
+    },
+    {
+      "name": "Textarea",
+      "file": "src/components/ui/textarea",
+      "import_path": ""
+    },
+    {
+      "name": "VirtualList",
+      "file": "src/components/virtual",
+      "import_path": "",
+      "props": [
+        {
+          "name": "renderItem",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "default": "8"
+        }
+      ]
+    },
+    {
+      "name": "VirtualCardList",
+      "file": "src/components/virtual",
+      "import_path": ""
+    },
+    {
+      "name": "VirtualGrid",
+      "file": "src/components/virtual",
+      "import_path": "",
+      "props": [
+        {
+          "name": "renderItem",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "minColumnWidth",
+          "type": "number",
+          "default": "260"
+        },
+        {
+          "name": "columnGap",
+          "type": "number",
+          "default": "12"
+        },
+        {
+          "name": "rowGap",
+          "type": "number",
+          "default": "12"
+        }
+      ]
+    },
+    {
+      "name": "VirtualTable",
+      "file": "src/components/virtual",
+      "import_path": "",
+      "props": [
+        {
+          "name": "columns",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onRowClick",
+          "type": "function"
+        },
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "default": "48"
+        }
+      ]
+    },
+    {
+      "name": "VirtualTimeline",
+      "file": "src/components/virtual",
+      "import_path": "",
+      "props": [
+        {
+          "name": "renderItem",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "KnowledgeContractError",
+      "file": "src/contracts/atlas-knowledge/v1/index",
+      "import_path": ""
+    },
+    {
+      "name": "HeuristicGeometryDetector",
+      "file": "src/cropzero/adapters/detectors/heuristic-detector",
+      "import_path": ""
+    },
+    {
+      "name": "CanvasRenderer",
+      "file": "src/cropzero/index",
+      "import_path": ""
+    },
+    {
+      "name": "CropZeroError",
+      "file": "src/cropzero/protocol/errors",
+      "import_path": ""
+    },
+    {
+      "name": "AuthProvider",
+      "file": "src/features/auth/AuthProvider",
+      "import_path": ""
+    },
+    {
+      "name": "GoogleSignInButton",
+      "file": "src/features/auth/GoogleSignInButton",
+      "import_path": ""
+    },
+    {
+      "name": "Constants",
+      "file": "src/integrations/supabase/types",
+      "import_path": ""
+    },
+    {
+      "name": "CloudError",
+      "file": "src/modules/cloud/errors",
+      "import_path": ""
+    },
+    {
+      "name": "BanterControls",
+      "file": "src/modules/companions/components/BanterControls",
+      "import_path": ""
+    },
+    {
+      "name": "GalleryBanter",
+      "file": "src/modules/companions/components/GalleryBanter",
+      "import_path": ""
+    },
+    {
+      "name": "PersonaChat",
+      "file": "src/modules/companions/components/PersonaChat",
+      "import_path": ""
+    },
+    {
+      "name": "PortraitFrame",
+      "file": "src/modules/companions/components/PortraitFrame",
+      "import_path": "",
+      "props": [
+        {
+          "name": "persona",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "glass w-full overflow-hidden rounded-2xl border border-border/60 p-1 transition-transform duration-500 ease-out will-change-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        },
+        {
+          "name": "onSummon",
+          "type": "function"
+        },
+        {
+          "name": "plaque",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "eager",
+          "type": "boolean",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "CosmosConsole",
+      "file": "src/modules/cosmos/components/CosmosConsole",
+      "import_path": ""
+    },
+    {
+      "name": "PendingVerificationCard",
+      "file": "src/modules/customer-portal/components/PendingVerificationCard",
+      "import_path": ""
+    },
+    {
+      "name": "PortalHeroStage",
+      "file": "src/modules/customer-portal/components/PortalHeroStage",
+      "import_path": ""
+    },
+    {
+      "name": "PropertyHealthRing",
+      "file": "src/modules/customer-portal/components/PropertyHealthRing",
+      "import_path": ""
+    },
+    {
+      "name": "PropertySystemsMap",
+      "file": "src/modules/customer-portal/components/PropertySystemsMap",
+      "import_path": ""
+    },
+    {
+      "name": "QuoteActionRail",
+      "file": "src/modules/customer-portal/components/QuoteActionRail",
+      "import_path": ""
+    },
+    {
+      "name": "RequestChangesDialog",
+      "file": "src/modules/customer-portal/components/QuoteDialogs",
+      "import_path": ""
+    },
+    {
+      "name": "AcceptDialog",
+      "file": "src/modules/customer-portal/components/QuoteDialogs",
+      "import_path": ""
+    },
+    {
+      "name": "DeclineDialog",
+      "file": "src/modules/customer-portal/components/QuoteDialogs",
+      "import_path": ""
+    },
+    {
+      "name": "QuoteInstanceCard",
+      "file": "src/modules/customer-portal/components/QuoteInstanceCard",
+      "import_path": ""
+    },
+    {
+      "name": "QuotePortalHero",
+      "file": "src/modules/customer-portal/components/QuotePortalHero",
+      "import_path": ""
+    },
+    {
+      "name": "ImportLegacyCustomerDialog",
+      "file": "src/modules/customers/components/ImportLegacyCustomerDialog",
+      "import_path": ""
+    },
+    {
+      "name": "HubConsole",
+      "file": "src/modules/dashboard/components/HubConsole",
+      "import_path": ""
+    },
+    {
+      "name": "DecayAuditLog",
+      "file": "src/modules/devices/components/DecayAuditLog",
+      "import_path": ""
+    },
+    {
+      "name": "DeviceAlertRules",
+      "file": "src/modules/devices/components/DeviceAlertRules",
+      "import_path": ""
+    },
+    {
+      "name": "LivenessThresholdSettings",
+      "file": "src/modules/devices/components/LivenessThresholdSettings",
+      "import_path": ""
+    },
+    {
+      "name": "ReviewPanel",
+      "file": "src/modules/document-intake/components/ReviewPanel",
+      "import_path": ""
+    },
+    {
+      "name": "UploadDropzone",
+      "file": "src/modules/document-intake/components/UploadDropzone",
+      "import_path": ""
+    },
+    {
+      "name": "AttachmentsPanel",
+      "file": "src/modules/entity-core/components/AttachmentsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "LinkOrCreateDialog",
+      "file": "src/modules/entity-core/components/LinkOrCreateDialog",
+      "import_path": ""
+    },
+    {
+      "name": "NotesPanel",
+      "file": "src/modules/entity-core/components/NotesPanel",
+      "import_path": ""
+    },
+    {
+      "name": "RelationshipsPanel",
+      "file": "src/modules/entity-core/components/RelationshipsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "EntityContractError",
+      "file": "src/modules/entity-core/lib/external-map",
+      "import_path": ""
+    },
+    {
+      "name": "EventContractError",
+      "file": "src/modules/gateway/lib/event-ingest",
+      "import_path": ""
+    },
+    {
+      "name": "GatewayRefusal",
+      "file": "src/modules/gateway/lib/pipeline.server",
+      "import_path": ""
+    },
+    {
+      "name": "HolonTemplateCard",
+      "file": "src/modules/holons/components/HolonTemplateCard",
+      "import_path": ""
+    },
+    {
+      "name": "HomeflowSyncRuntime",
+      "file": "src/modules/homeflow-sync/runtime",
+      "import_path": ""
+    },
+    {
+      "name": "EnvelopeError",
+      "file": "src/modules/integration/homeflow/envelope",
+      "import_path": ""
+    },
+    {
+      "name": "EventFeed",
+      "file": "src/modules/intelligence/components/EventFeed",
+      "import_path": ""
+    },
+    {
+      "name": "PillarKpiGrid",
+      "file": "src/modules/intelligence/components/PillarKpiGrid",
+      "import_path": ""
+    },
+    {
+      "name": "TopEventNames",
+      "file": "src/modules/intelligence/components/TopEventNames",
+      "import_path": ""
+    },
+    {
+      "name": "IpArchiveCard",
+      "file": "src/modules/ip-archive/components/IpArchiveCard",
+      "import_path": ""
+    },
+    {
+      "name": "IpArchiveDashboard",
+      "file": "src/modules/ip-archive/components/IpArchiveDashboard",
+      "import_path": ""
+    },
+    {
+      "name": "IpArchiveDetailView",
+      "file": "src/modules/ip-archive/components/IpArchiveDetailView",
+      "import_path": ""
+    },
+    {
+      "name": "IpArchiveFilterBar",
+      "file": "src/modules/ip-archive/components/IpArchiveFilterBar",
+      "import_path": ""
+    },
+    {
+      "name": "PermissionButton",
+      "file": "src/modules/permissions/components/PermissionButton",
+      "import_path": "",
+      "props": [
+        {
+          "name": "permission",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onAction",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "entityType",
+          "type": "string"
+        },
+        {
+          "name": "entityId",
+          "type": "string"
+        },
+        {
+          "name": "approvalReason",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "PermissionGate",
+      "file": "src/modules/permissions/components/PermissionGate",
+      "import_path": "",
+      "props": [
+        {
+          "name": "permission",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "fallback",
+          "type": "function"
+        },
+        {
+          "name": "approvalHint",
+          "type": "any"
+        }
+      ]
+    },
+    {
+      "name": "PropertyAssetsTab",
+      "file": "src/modules/properties/components/PropertyAssetsTab",
+      "import_path": "",
+      "props": [
+        {
+          "name": "propertyId",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ResearcherModeBanner",
+      "file": "src/modules/research-access/components/ResearcherModeBanner",
+      "import_path": ""
+    },
+    {
+      "name": "ServiceCard",
+      "file": "src/modules/services/components/ServiceCard",
+      "import_path": "",
+      "props": [
+        {
+          "name": "service",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onClick",
+          "type": "function"
+        },
+        {
+          "name": "selected",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "ServiceDetailView",
+      "file": "src/modules/services/components/ServiceDetailView",
+      "import_path": ""
+    },
+    {
+      "name": "ServicePricingSummary",
+      "file": "src/modules/services/components/ServicePricingSummary",
+      "import_path": ""
+    },
+    {
+      "name": "ServiceSopSection",
+      "file": "src/modules/services/components/ServiceSopSection",
+      "import_path": ""
+    },
+    {
+      "name": "LibraryManifestError",
+      "file": "src/modules/software/library-manifest",
+      "import_path": ""
+    },
+    {
+      "name": "RetrievalRefusedError",
+      "file": "src/modules/steward-research/lib/fetch-adapter-errors",
+      "import_path": ""
+    },
+    {
+      "name": "LatchInvariantViolation",
+      "file": "src/modules/steward-research/lib/transport-latch",
+      "import_path": ""
+    },
+    {
+      "name": "TransportLatch",
+      "file": "src/modules/steward-research/lib/transport-latch",
+      "import_path": ""
+    },
+    {
+      "name": "AIAssistantPlaceholder",
+      "file": "src/modules/supplier-hub/components/AIAssistantPlaceholder",
+      "import_path": ""
+    },
+    {
+      "name": "PowerPassLaunchPanel",
+      "file": "src/modules/supplier-hub/components/PowerPassLaunchPanel",
+      "import_path": ""
+    },
+    {
+      "name": "ProcurementDashboard",
+      "file": "src/modules/supplier-hub/components/ProcurementDashboard",
+      "import_path": ""
+    },
+    {
+      "name": "SuppliersList",
+      "file": "src/modules/supplier-hub/components/SuppliersList",
+      "import_path": ""
+    },
+    {
+      "name": "VendorCommsPanel",
+      "file": "src/modules/supplier-hub/components/VendorCommsPanel",
+      "import_path": ""
+    },
+    {
+      "name": "WishlistBoard",
+      "file": "src/modules/supplier-hub/components/WishlistBoard",
+      "import_path": ""
+    },
+    {
+      "name": "ImproveQuoteWordingDialog",
+      "file": "src/modules/trade-assistant/tools/improve-quote-wording/ImproveQuoteWordingDialog",
+      "import_path": "",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "original",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "context",
+          "type": "any"
+        },
+        {
+          "name": "onAccept",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Recorder",
+      "file": "src/witness/index",
+      "import_path": ""
+    },
+    {
+      "name": "WitnessError",
+      "file": "src/witness/protocol/errors",
+      "import_path": ""
+    },
+    {
+      "name": "MemoryStore",
+      "file": "src/witness/storage/index",
+      "import_path": ""
+    },
+    {
+      "name": "IndexedDbStore",
+      "file": "src/witness/storage/index",
+      "import_path": ""
+    }
+  ]
+}
