@@ -125,11 +125,20 @@ export interface DeliveryReceipt {
 export interface DeliveryLedger {
   developmentId: string;
   outstanding: string[];
+  /** Reported `accepted`: opened AND applied by the receiving authority. */
   accepted: string[];
+  /**
+   * Reported `opened_later`: delivered and received, decision not yet made.
+   * Receiving a gift is not accepting it, and accepting it is not activating
+   * it. This bucket is deliberately NOT folded into `accepted`.
+   */
+  openedNotAccepted: string[];
   declined: string[];
   failed: string[];
   /** True only when every non-excluded recipient has reported. */
   complete: boolean;
+  /** True only when every owed recipient reached a terminal decision. */
+  decided: boolean;
 }
 
 // ---------------------------------------------------------------------------
