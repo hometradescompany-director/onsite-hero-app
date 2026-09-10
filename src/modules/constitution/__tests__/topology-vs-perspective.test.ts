@@ -56,6 +56,6 @@ describe("the library boundary is a system-topology artefact only", () => {
   it("says nothing about A1-A1 and grants nothing", () => {
     const boundary = read("src", "library", "boundary.ts");
     expect(boundary).not.toMatch(/A1-?A1/i);
-    expect(boundary).toMatch(/grants no runtime authority/i);
+    expect(boundary).toMatch(/grants no runtime[\s/]+authority/i);
   });
 });
