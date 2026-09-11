@@ -39,6 +39,7 @@ export type EpistemicStanding =
   | "provisional"
   | "candidate"
   | "deferred"
+  | "unresolved_but_guarded"
   | "contradicted"
   | "superseded"
   | "unknown";

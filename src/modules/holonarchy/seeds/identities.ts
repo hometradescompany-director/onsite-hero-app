@@ -13,7 +13,7 @@ import { SUBJECTS } from "../subjects";
 import type { ArchitectureSubject, EpistemicStanding, Field } from "../types";
 import { absent } from "../types";
 import { SEED_REGISTER } from "./register";
-import type { SeedRecord } from "./types";
+import { requiresSeedGuard, type SeedRecord } from "./types";
 
 export const IDENTITY_REGISTER_NAME = "ArchitectureIdentityRegister" as const;
 export const IDENTITY_REGISTER_VERSION = "v0.1" as const;
@@ -53,7 +53,10 @@ export const ARCHITECTURE_IDENTITY_REGISTER: readonly ArchitectureIdentityRecord
       .map((s) => (s.successor.kind === "known" ? s.successor.value : undefined))
       .filter((v): v is string => Boolean(v));
     const deferredSuccessor = successors.some(
-      (id) => SEED_REGISTER.find((s) => s.id === id)?.standing === "deferred",
+      (id) => {
+        const successor = SEED_REGISTER.find((s) => s.id === id);
+        return successor ? requiresSeedGuard(successor) : false;
+      },
     );
     return {
       id: subject.id,
@@ -63,7 +66,7 @@ export const ARCHITECTURE_IDENTITY_REGISTER: readonly ArchitectureIdentityRecord
       layer: subject.layer,
       seedStates: seeds.map((s) => s.id),
       hasDeferredSuccessor:
-        deferredSuccessor || seeds.some((s) => s.standing === "deferred"),
+        deferredSuccessor || seeds.some(requiresSeedGuard),
       observedImplementation: implemented
         ? implemented.observedImplementation
         : absent("not-yet-declared", "No seed record declares an observed implementation."),
@@ -91,7 +94,7 @@ export const SEED_STATE_REGISTER: readonly SeedStateRecord[] = SEED_REGISTER.map
   standing: s.standing,
   successor: s.successor,
   predecessor: s.predecessor,
-  guardedAsDeferred: s.standing === "deferred",
+  guardedAsDeferred: requiresSeedGuard(s),
 }));
 
 export function seedState(id: string): SeedStateRecord | undefined {

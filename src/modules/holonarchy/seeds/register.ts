@@ -41,17 +41,18 @@ export const SEED_REGISTER: SeedRecord[] = [
     aliases: ["ethical-review-panel"],
     sourceRecords: [
     ],
-    standing: "deferred",
+    standing: "unresolved_but_guarded",
     runtimeCeiling: "no_runtime",
     observedImplementation: absent(
       "never-existed",
       "No ethical review runtime exists in src/ at this head.",
     ),
-    alignment: "aligned_deferred",
+    alignment: "unknown",
     predecessor: absent("not-yet-declared"),
     successor: absent("not-yet-declared"),
     transitionReceipt: absent("never-existed"),
-    notes: "Governance panel remains decoupled and unimplemented.",
+    notes:
+      "Provenance cleanup: no independent doctrine, decision, historical note, ledger entry or provenance source establishes deferred standing. The standing is unresolved, remains fail-closed, and grants no activation or authority.",
   },
   {
     id: "seed.traffic-hub-control",
@@ -59,17 +60,18 @@ export const SEED_REGISTER: SeedRecord[] = [
     aliases: ["traffic-hub-control"],
     sourceRecords: [
     ],
-    standing: "deferred",
+    standing: "unresolved_but_guarded",
     runtimeCeiling: "read_only_projection",
     observedImplementation: absent(
       "never-existed",
       "Observation-only surfaces exist; no live control path was found.",
     ),
-    alignment: "aligned_deferred",
+    alignment: "unknown",
     predecessor: absent("not-yet-declared"),
     successor: absent("not-yet-declared"),
     transitionReceipt: absent("never-existed"),
-    notes: "Maps/Traffic remain observation-first. Live control is not authorised.",
+    notes:
+      "Provenance cleanup: the planned Traffic Hub declaration distinguishes observation from a separately approvable live-control proposal, but no independent doctrine, decision, historical note, ledger entry or provenance source establishes deferred standing for live control. Standing is unresolved and remains fail-closed; observation-only surfaces gain no control authority.",
   },
   {
     id: "seed.diamond-runtime-expansion",
@@ -351,6 +353,7 @@ export const GUARD_SOURCE = "src/modules/holonarchy/rehearsal/hard-stops.ts";
 export type DeferralEvidence = "independent" | "unresolved_but_guarded" | "not_applicable";
 
 export function deferralEvidence(seed: SeedRecord): DeferralEvidence {
+  if (seed.standing === "unresolved_but_guarded") return "unresolved_but_guarded";
   if (seed.standing !== "deferred") return "not_applicable";
   const independent = seed.sourceRecords.filter((r) => !r.source.startsWith(GUARD_SOURCE));
   return independent.length > 0 ? "independent" : "unresolved_but_guarded";

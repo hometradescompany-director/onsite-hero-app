@@ -6,7 +6,7 @@
 
 import { DEFERRED_SEEDS } from "../rehearsal/hard-stops";
 import { SEED_REGISTER } from "./register";
-import type { SeedCoverageFinding } from "./types";
+import { requiresSeedGuard, type SeedCoverageFinding } from "./types";
 
 export function seedCoverage(
   guard: ReadonlySet<string> = DEFERRED_SEEDS,
@@ -26,7 +26,7 @@ export function seedCoverage(
   }
 
   for (const seed of SEED_REGISTER) {
-    if (seed.standing !== "deferred") continue;
+    if (!requiresSeedGuard(seed)) continue;
     const guarded = seed.aliases.some((a) => guard.has(a));
     if (!guarded) {
       findings.push({
