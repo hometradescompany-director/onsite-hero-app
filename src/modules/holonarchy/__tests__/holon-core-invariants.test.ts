@@ -44,19 +44,19 @@ describe("schema silence never becomes never-existed", () => {
     for (const holon of HOLONS) {
       const core = holonCoreFromHolonRecord(holon);
       if (core.parentHubRef.kind !== "known") {
-        expect(core.parentHubRef.kind).not.toBe("never-existed");
-        expect(core.parentHubRef.kind).toBe("status-unknown");
+        expect(core.parentHubRef.absence).not.toBe("never-existed");
+        expect(core.parentHubRef.absence).toBe("status-unknown");
       }
     }
     for (const subject of SUBJECTS) {
       const core = holonCoreFromSubject(subject);
-      expect(core.parentHubRef.kind).toBe("status-unknown");
+      expect(core.parentHubRef.absence).toBe("status-unknown");
     }
   });
 
   it("reserves never-existed for the root Hub, which genuinely has no parent", () => {
     const hub = holonCoreFromHubCore(HUB_CORES[0]!);
-    expect(hub.parentHubRef.kind).toBe("never-existed");
+    expect(hub.parentHubRef.absence).toBe("never-existed");
   });
 });
 
