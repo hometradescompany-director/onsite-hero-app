@@ -19,6 +19,14 @@ export function verifyCustodyEntry(entry: CustodyEntry): CustodyVerdict {
   if (entry.status !== "copied" && entry.status !== "already_present") {
     return { verified: false, reason: `custody status is '${entry.status}'` };
   }
+  if (entry.status === "already_present" && !entry.copiedAt) {
+    // "already present" is a claim about the custody store. Without a recorded
+    // observation it is an assumption, and a dry run may not make it.
+    return {
+      verified: false,
+      reason: "custody status is 'already_present' but no observation time is recorded; presence was assumed, not observed",
+    };
+  }
   if (!entry.hashMatch) return { verified: false, reason: "hashMatch is false" };
   if (!entry.sourceSha256 || !entry.custodySha256) {
     return { verified: false, reason: "a custody hash is missing" };
