@@ -67,7 +67,7 @@ export interface SeedRecord {
 }
 
 /** A fail-closed standing. It does not claim that independent deferral doctrine exists. */
-export function requiresSeedGuard(seed: Pick<SeedRecord, "standing">): boolean {
+export function requiresSeedGuard(seed: { standing: string }): boolean {
   return seed.standing === "deferred" || seed.standing === "unresolved_but_guarded";
 }
 
