@@ -150,7 +150,8 @@ describe("self-provenance guardian never collapses to silent consensus", () => {
       missing: 1,
     });
     expect(out.refusals.some((r) => r.includes("refusal"))).toBe(true);
-    expect(out.refusals.some((r) => r.includes("dissent"))).toBe(true);
+    // Unratified dissent is preserved as evidence, not an automatic veto.
+    expect(out.satisfied.some((r) => r.includes("dissent"))).toBe(true);
     expect(out.refusals.some((r) => r.includes("missing"))).toBe(true);
     expect(out.satisfied.some((s) => s.includes("abstention"))).toBe(true);
   });
@@ -175,7 +176,7 @@ describe("self-provenance consequence ladder", () => {
       reviews: [approve("a"), approve("b"), approve("c")],
     });
     expect(out.permitted).toBe(false);
-    expect(out.refusals.some((r) => r.includes("No constituted independent review body exists"))).toBe(true);
+    expect(out.refusals.some((r) => r.includes("No constituted independent review body is evidenced"))).toBe(true);
   });
 });
 
