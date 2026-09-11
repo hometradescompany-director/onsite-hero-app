@@ -14,7 +14,6 @@ import {
   ATLAS_SEAM_NOTE,
   DRAFT_STORAGE_KEY,
   EVIDENCE_GAPS,
-  GITHUB_TYPED_ABSENCE,
   OBSERVATION_DATE,
   OBSERVATION_SOURCE,
   PUBLICATION_LIMITATION,
@@ -25,6 +24,7 @@ import {
   type DraftValues,
   type EvidenceGapSpec,
 } from "@/modules/software/evidence-intake";
+import { homeflowEvidence } from "@/modules/software/homeflow-evidence";
 
 
 export const Route = createFileRoute("/_app/more/software/evidence")({
@@ -98,7 +98,17 @@ function EvidenceIntakePage() {
           {REPOSITORY_QUALIFICATION}
         </p>
         <p className="text-[10.5px] leading-relaxed text-muted-foreground">
-          Independent GitHub repository: <span className="font-mono">{GITHUB_TYPED_ABSENCE}</span>
+          Independent GitHub repository (observed{" "}
+          {homeflowEvidence().gitRemote.at}):{" "}
+          <span className="font-mono break-all">{homeflowEvidence().gitRemote.value}</span>
+        </p>
+        {homeflowEvidence().historicalSearches.map((h) => (
+          <p key={h.at} className="text-[10.5px] leading-relaxed text-muted-foreground/80">
+            Historical only · {h.at} · {h.scope} → {h.outcome.replace(/_/g, " ")}. {h.note}
+          </p>
+        ))}
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          {homeflowEvidence().productionDeployment.note}
         </p>
         <p className="text-[10.5px] leading-relaxed text-muted-foreground">{PUBLICATION_LIMITATION}</p>
       </HtcCard>

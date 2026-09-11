@@ -22,6 +22,16 @@ import {
 
 const P = (source: string) => ({ source, confidence: "observed" as const });
 
+/**
+ * Keep only values that resolve to a real relationship record. HubCore's
+ * `stewardship` is declared prose, not a relationship id; rendering prose as a
+ * relation reference would leave a dangling pointer in the projection. The
+ * prose survives untouched in the `stewardship` field.
+ */
+function resolvedRelationRefs(values: readonly string[]): string[] {
+  return values.filter((v) => RELATIONSHIPS.some((r) => r.id === v));
+}
+
 function relIdsFor(id: string): string[] {
   return RELATIONSHIPS.filter((r) => r.from === id || r.to === id).map((r) => r.id);
 }
@@ -71,7 +81,7 @@ export function holonCoreFromHubCore(core: HubCore): HolonCore {
       capabilityRefs: [],
       note: "HubCore declares responsibilities, not capability grants. Derivation adds none.",
     },
-    stewardshipRelationRefs: [...core.stewardship],
+    stewardshipRelationRefs: resolvedRelationRefs(core.stewardship),
     provenanceRelationRefs: [],
     legalOwnershipRelationRefs: [],
     relationshipRefs: relIdsFor(core.hubId),
@@ -119,9 +129,9 @@ export function holonCoreFromHolonRecord(record: HolonRecord, kind: BoundedIdent
     // Role relations stay separate — identity, provenance/genealogy, stewardship
     // and legal asset ownership are never inferred from one another
     // (mem/doctrine/identity-parentage-stewardship-ownership.md).
-    stewardshipRelationRefs: [...record.stewardshipRelations],
-    provenanceRelationRefs: [...record.provenanceRelations],
-    legalOwnershipRelationRefs: [...record.legalAssetRelations],
+    stewardshipRelationRefs: resolvedRelationRefs(record.stewardshipRelations),
+    provenanceRelationRefs: resolvedRelationRefs(record.provenanceRelations),
+    legalOwnershipRelationRefs: resolvedRelationRefs(record.legalAssetRelations),
     relationshipRefs: [...record.relationships],
     provenanceRefs: [...record.provenanceRefs],
     standing: record.epistemicStanding,

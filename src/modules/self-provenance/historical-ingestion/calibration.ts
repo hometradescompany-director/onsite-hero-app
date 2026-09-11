@@ -103,7 +103,7 @@ export function accountCalibration(input: {
     }
   }
 
-  const accepted = candidates.filter((c) => c.eligibility === "accepted");
+  const accepted = candidates.filter((c) => c.eligibility === "admissible_as_derived");
   const withheld = candidates.filter((c) => c.eligibility === "withheld");
   const seen = new Set<string>();
   let duplicateCount = 0;

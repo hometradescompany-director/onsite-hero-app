@@ -18,6 +18,7 @@
 import type { HolonSectorId, HolonTemplate } from "@/modules/holons/taxonomy";
 import type { HolonStage } from "@/modules/holons/stages";
 import type {
+  AcceptanceDecision,
   Consequence,
   Development,
   DistributionManifest,
@@ -99,6 +100,8 @@ export interface WisdomPackage {
   /** Optional cross-check of the acceptance decision. Never widens eligibility. */
   eligibility?: EligibilityDeclaration;
   facets: WisdomFacet[];
+  /** Required when stage is "accepted"; carried into the Development. */
+  acceptance?: AcceptanceDecision;
 }
 
 
@@ -176,6 +179,25 @@ export function renderWithProvenance(facet: WisdomFacet): string {
 }
 
 /** Translate a wisdom package into an ordinary Saint Nick development. */
+/**
+ * Reuse an existing eligibility declaration as the acceptance decision rather
+ * than asking authors to state the same fact twice. A declaration only counts
+ * when it declares acceptance AND carries provenance.
+ */
+export function acceptanceFromDeclaration(
+  decl: EligibilityDeclaration | undefined,
+): AcceptanceDecision | null {
+  if (!decl || decl.declaredStage !== "accepted") return null;
+  const provenance = decl.acceptanceProvenance ?? [];
+  if (provenance.length === 0) return null;
+  return {
+    decidedBy: decl.declaredBy,
+    decidedAt: decl.declaredAt,
+    basis: "Eligibility declaration by the acceptance authority.",
+    provenanceRef: provenance.map((s) => s.id).join(", "),
+  };
+}
+
 export function toDevelopment(pkg: WisdomPackage): Development {
   const consequences: Consequence[] = pkg.facets.map((facet) => ({
     facet: facet.facet,
@@ -193,6 +215,9 @@ export function toDevelopment(pkg: WisdomPackage): Development {
     acceptedAt: pkg.acceptedAt,
     stage: pkg.stage,
     consequences,
+    ...((pkg.acceptance ?? acceptanceFromDeclaration(pkg.eligibility))
+      ? { acceptance: (pkg.acceptance ?? acceptanceFromDeclaration(pkg.eligibility))! }
+      : {}),
   };
 }
 

@@ -33,7 +33,7 @@ export function projectSelfProvenanceLine(input: {
   composedAt: string;
 }): SelfProvenanceLine {
   const query = input.query ?? {};
-  const accepted = input.candidates.filter((c) => c.eligibility === "accepted");
+  const accepted = input.candidates.filter((c) => c.eligibility === "admissible_as_derived");
 
   const filtered = accepted.filter((c) => {
     if (query.aspects && !query.aspects.includes(c.aspect)) return false;

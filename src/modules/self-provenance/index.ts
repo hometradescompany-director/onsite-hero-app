@@ -7,6 +7,7 @@ export {
   DEVELOPMENT_TIER_ORDER,
   DEVELOPMENT_TIER_REVIEW,
   evaluateDevelopmentStep,
+  reviewProvenanceBlockers,
   tallyReviews,
 } from "./lib/guardian";
 export type {
@@ -14,6 +15,7 @@ export type {
   DevelopmentJudgement,
   DevelopmentReviewInput,
   DevelopmentStep,
+  PanelConstitutionEvidence,
   ReviewPosition,
   ReviewRecord,
   ReviewRequirement,

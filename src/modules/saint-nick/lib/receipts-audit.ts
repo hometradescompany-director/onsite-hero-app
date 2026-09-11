@@ -163,6 +163,12 @@ const ACCEPTED_PACKAGE: WisdomPackage = {
   origin: "Accepted after cross-domain review of field observations and the ledger.",
   acceptedAt: "2026-08-20T00:00:00.000Z",
   stage: "accepted",
+  acceptance: {
+    decidedBy: "Jarrod Cobb",
+    decidedAt: "2026-08-20T00:00:00.000Z",
+    basis: "Human ratifying decision actor, cross-domain review of field observations.",
+    provenanceRef: "src/modules/saint-nick/lib/receipts-audit.ts#ACCEPTED_PACKAGE",
+  },
   facets: WET_AREA_FACETS,
 };
 

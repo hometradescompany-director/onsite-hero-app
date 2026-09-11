@@ -35,6 +35,12 @@ function pkg(overrides: Partial<WisdomPackage> = {}): WisdomPackage {
     origin: "Accepted for the purposes of this test.",
     acceptedAt: "2026-08-20T00:00:00.000Z",
     stage: "accepted",
+    acceptance: {
+      decidedBy: "Jarrod Cobb",
+      decidedAt: "2026-08-20T00:00:00.000Z",
+      basis: "Human ratifying decision actor; recorded in the acceptance review named in origin.",
+      provenanceRef: "wp-test#acceptance",
+    },
     facets: [facet()],
     ...overrides,
   };

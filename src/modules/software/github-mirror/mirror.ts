@@ -180,11 +180,22 @@ export function evaluateRedundancy(input: {
     };
   }
 
+  if (!input.head.treeSha) {
+    // An unread tree is an unknown tree. Calling it divergence would report a
+    // mismatch that was never observed.
+    return {
+      ...base,
+      treeMatch: null,
+      state: "unknown",
+      statement: `The mirror head ${input.head.commitSha} exposed no tree sha, so redundancy against custody tree ${custody.tree} could not be compared. Unknown is not divergence.`,
+    };
+  }
+
   return {
     ...base,
-    treeMatch: input.head.treeSha ? false : null,
+    treeMatch: false,
     state: "diverged",
-    statement: `The mirror head tree ${input.head.treeSha ?? "unknown"} does not match the custody tree ${custody.tree}. Nothing was changed.`,
+    statement: `The mirror head tree ${input.head.treeSha} does not match the custody tree ${custody.tree}. Nothing was changed.`,
   };
 }
 

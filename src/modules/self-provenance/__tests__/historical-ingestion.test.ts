@@ -192,7 +192,7 @@ describe("reconciliation", () => {
   it("accepts a single uncorroborated derived claim", () => {
     const c = candidate();
     expect(c.corroboratedBy).toHaveLength(0);
-    expect(c.eligibility).toBe("accepted");
+    expect(c.eligibility).toBe("admissible_as_derived");
   });
 });
 
@@ -344,7 +344,7 @@ describe("self-provenance projection", () => {
     const untimed = applyEmissionDecision({
       ...candidate({ candidateId: "u", occurredAt: null, occurredAtAbsence: "not established" }),
     });
-    const forced = { ...untimed, eligibility: "accepted" as const };
+    const forced = { ...untimed, eligibility: "admissible_as_derived" as const };
     const older = candidate({ candidateId: "old", occurredAt: "2026-05-01T00:00:00.000Z" });
 
     const line = projectSelfProvenanceLine({

@@ -199,7 +199,9 @@ export async function verifyRedundancy(
       custody_tree: CUSTODY_SNAPSHOT.tree,
       mirror_commit: report.head?.commitSha ?? null,
     });
-    finalReport = { ...report, lastSuccessfulBackupAt: report.observedAt };
+    // A failed write may not advance the durable record. The timestamp moves
+    // only when the event was actually persisted.
+    if (recorded) finalReport = { ...report, lastSuccessfulBackupAt: report.observedAt };
   }
 
   return {

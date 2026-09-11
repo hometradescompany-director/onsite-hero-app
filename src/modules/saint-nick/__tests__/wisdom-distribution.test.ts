@@ -31,6 +31,12 @@ const pkg: WisdomPackage = {
   origin: "Accepted after cross-domain review.",
   acceptedAt: "2026-08-20T00:00:00.000Z",
   stage: "accepted",
+  acceptance: {
+    decidedBy: "Jarrod Cobb",
+    decidedAt: "2026-08-20T00:00:00.000Z",
+    basis: "Human ratifying decision actor; recorded in the acceptance review named in origin.",
+    provenanceRef: "wp-1#acceptance",
+  },
   facets: [
     {
       facet: "site-projection",
