@@ -20,10 +20,17 @@ const step = (over: Partial<DevelopmentStep> = {}): DevelopmentStep => ({
   ...over,
 });
 
+const PROV = {
+  authorityBasis: "appointed steward",
+  provenanceRef: "docs/integration/atlas-consolidation-2026-09-11.md",
+  recordedAt: "2026-09-11T00:00:00.000Z",
+} as const;
+
 const approve = (id: string, independent = true): ReviewRecord => ({
   reviewerId: id,
   position: "approve",
   independent,
+  ...PROV,
 });
 
 describe("self-provenance epistemic standing", () => {
@@ -109,7 +116,7 @@ describe("self-provenance guardian fails closed", () => {
       step: step({ declaredTier: "external_reach" }),
       reviews: [
         approve("steward-b", false),
-        { reviewerId: "steward-c", position: "approve", independent: true, declaredConflicts: ["vendor relationship"] },
+        { reviewerId: "steward-c", position: "approve", independent: true, declaredConflicts: ["vendor relationship"], ...PROV },
       ],
     });
     expect(conflicted.permitted).toBe(false);
@@ -127,9 +134,9 @@ describe("self-provenance guardian never collapses to silent consensus", () => {
       reviews: [
         approve("steward-b"),
         approve("steward-c"),
-        { reviewerId: "steward-d", position: "dissent", independent: true, reason: "reach unclear" },
-        { reviewerId: "steward-e", position: "abstain", independent: true },
-        { reviewerId: "steward-f", position: "refuse", independent: true },
+        { reviewerId: "steward-d", position: "dissent", independent: true, reason: "reach unclear", ...PROV },
+        { reviewerId: "steward-e", position: "abstain", independent: true, ...PROV },
+        { reviewerId: "steward-f", position: "refuse", independent: true, ...PROV },
         { reviewerId: "steward-g", position: "missing", independent: true },
       ],
     });
@@ -143,7 +150,8 @@ describe("self-provenance guardian never collapses to silent consensus", () => {
       missing: 1,
     });
     expect(out.refusals.some((r) => r.includes("refusal"))).toBe(true);
-    expect(out.refusals.some((r) => r.includes("dissent"))).toBe(true);
+    // Unratified dissent is preserved as evidence, not an automatic veto.
+    expect(out.satisfied.some((r) => r.includes("dissent"))).toBe(true);
     expect(out.refusals.some((r) => r.includes("missing"))).toBe(true);
     expect(out.satisfied.some((s) => s.includes("abstention"))).toBe(true);
   });
@@ -168,7 +176,7 @@ describe("self-provenance consequence ladder", () => {
       reviews: [approve("a"), approve("b"), approve("c")],
     });
     expect(out.permitted).toBe(false);
-    expect(out.refusals.some((r) => r.includes("No constituted independent review body exists"))).toBe(true);
+    expect(out.refusals.some((r) => r.includes("No constituted independent review body is evidenced"))).toBe(true);
   });
 });
 
