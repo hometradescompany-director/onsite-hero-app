@@ -110,6 +110,18 @@ export type ReviewPosition = "approve" | "dissent" | "abstain" | "refuse" | "mis
 export interface ReviewRecord {
   reviewerId: string;
   position: ReviewPosition;
+  /**
+   * On what authority this reviewer speaks. A review with no declared basis is
+   * an opinion, not a review, and is counted as missing.
+   */
+  authorityBasis?: string;
+  /** Where the review itself is recorded, so the judgement can be re-derived. */
+  provenanceRef?: string;
+  /**
+   * A dissent is preserved evidence, not an automatic veto. It blocks only when
+   * a named authority ratified it as blocking.
+   */
+  dissentRatifiedAsBlockingBy?: string;
   /** False when the reviewer is Atlas herself, the proposer, or otherwise bound. */
   independent: boolean;
   /** Declared conflicts. A declared conflict removes independence. */
@@ -134,9 +146,34 @@ export interface DevelopmentStep {
   reversible: boolean;
 }
 
+/**
+ * Evidence that a constituted independent review body actually exists. Absent
+ * this, the panel requirement stays fail-closed: intent to constitute a panel
+ * is not a panel.
+ */
+export interface PanelConstitutionEvidence {
+  panelId: string;
+  constitutingDocumentRef: string;
+  constitutedAt: string;
+  /** Members independent of Atlas and of the proposer. */
+  independentMemberIds: readonly string[];
+}
+
 export interface DevelopmentReviewInput {
   step: DevelopmentStep;
   reviews: readonly ReviewRecord[];
+  panel?: PanelConstitutionEvidence | null;
+}
+
+/** A review only counts when its own provenance is recorded. */
+export function reviewProvenanceBlockers(review: ReviewRecord): string[] {
+  const missing: string[] = [];
+  if (!review.authorityBasis?.trim()) missing.push("authorityBasis");
+  if (!review.provenanceRef?.trim()) missing.push("provenanceRef");
+  if (!review.recordedAt?.trim()) missing.push("recordedAt");
+  return missing.map(
+    (f) => `Review by '${review.reviewerId}' is missing '${f}'; it cannot be counted.`,
+  );
 }
 
 export interface ReviewTally {
@@ -263,6 +300,12 @@ export function evaluateDevelopmentStep(input: DevelopmentReviewInput): Developm
     satisfied.push(`Evidence standing '${step.standing}' is permitted in the '${step.zone}' zone.`);
   }
 
+  // ---- review provenance --------------------------------------------------
+  for (const r of input.reviews) {
+    if (r.position === "missing") continue;
+    refusals.push(...reviewProvenanceBlockers(r));
+  }
+
   // ---- no self-approval ---------------------------------------------------
   if (step.proposedByAtlas) {
     const selfApproved = input.reviews.some(
@@ -280,9 +323,16 @@ export function evaluateDevelopmentStep(input: DevelopmentReviewInput): Developm
 
   // ---- review burden ------------------------------------------------------
   if (requirement.requiresConstitutedPanel) {
-    refusals.push(
-      "No constituted independent review body exists. The council is a deferred governance identity only.",
-    );
+    const panel = input.panel;
+    if (!panel || !panel.constitutingDocumentRef?.trim() || panel.independentMemberIds.length === 0) {
+      refusals.push(
+        "No constituted independent review body is evidenced. The council remains a deferred governance identity only.",
+      );
+    } else {
+      satisfied.push(
+        `Constituted panel '${panel.panelId}' evidenced by ${panel.constitutingDocumentRef} with ${panel.independentMemberIds.length} independent member(s).`,
+      );
+    }
   }
   if (tally.approvals < requirement.quorum) {
     refusals.push(
@@ -305,8 +355,20 @@ export function evaluateDevelopmentStep(input: DevelopmentReviewInput): Developm
   if (tally.refusals > 0) {
     refusals.push(`${tally.refusals} reviewer refusal(s) recorded. A refusal is never outvoted.`);
   }
-  if (tally.dissents > 0) {
-    refusals.push(`${tally.dissents} dissent(s) recorded and preserved.`);
+  const ratifiedDissents = input.reviews.filter(
+    (r) => r.position === "dissent" && r.dissentRatifiedAsBlockingBy?.trim(),
+  );
+  if (ratifiedDissents.length > 0) {
+    for (const d of ratifiedDissents) {
+      refusals.push(
+        `Dissent by '${d.reviewerId}' was ratified as blocking by '${d.dissentRatifiedAsBlockingBy}'.`,
+      );
+    }
+  }
+  if (tally.dissents > ratifiedDissents.length) {
+    satisfied.push(
+      `${tally.dissents - ratifiedDissents.length} unratified dissent(s) recorded and preserved as evidence; dissent is never erased and never silently overrides.`,
+    );
   }
   if (tally.missing > 0) {
     refusals.push(`${tally.missing} required review(s) missing. Absence is typed, never silent.`);
