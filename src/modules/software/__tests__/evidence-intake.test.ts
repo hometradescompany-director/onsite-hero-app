@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   EVIDENCE_GAPS,
-  GITHUB_TYPED_ABSENCE,
+  GITHUB_TYPED_ABSENCE_HISTORICAL,
   HOMEFLOW_OBSERVED,
   OBSERVED_DEFAULTS,
   PUBLICATION_LIMITATION,
@@ -15,10 +15,10 @@ import {
 import { PRODUCTS, REPOSITORIES } from "../registry";
 
 describe("HomeFlow observed evidence — defaults, never canon", () => {
-  it("pre-fills both gaps from the observed Lovable facts", () => {
+  it("pre-fills both gaps from current observation", () => {
     const repo = withObservedDefaults("homeflow.repository", undefined);
-    expect(repo.provider).toBe("Lovable");
-    expect(repo.url).toBe(HOMEFLOW_OBSERVED.sourceUrl);
+    expect(repo.provider).toBe("GitHub");
+    expect(repo.url).toBe("https://github.com/hometradescompany-director/homeflow.git");
     expect(validateDraft(gapById("homeflow.repository")!, repo).kind).toBe("complete");
 
     const dep = withObservedDefaults("homeflow.deployment", undefined);
@@ -27,21 +27,21 @@ describe("HomeFlow observed evidence — defaults, never canon", () => {
     expect(validateDraft(gapById("homeflow.deployment")!, dep).kind).toBe("complete");
   });
 
-  it("leaves the default branch absent — the connector exposes none", () => {
-    expect(OBSERVED_DEFAULTS["homeflow.repository"].defaultBranch).toBeUndefined();
+  it("carries the observed default branch and stays a draft", () => {
+    expect(OBSERVED_DEFAULTS["homeflow.repository"].defaultBranch).toBe("main");
     const text = draftDeclaration(
       gapById("homeflow.repository")!,
       withObservedDefaults("homeflow.repository", undefined),
-      "2026-09-09",
+      "2026-09-11",
     );
-    expect(text).toContain("defaultBranch: (absent — not declared)");
+    expect(text).toContain("defaultBranch: main");
     expect(text).toContain("DRAFT — not canonical");
   });
 
   it("lets an existing user-entered draft win over the observed default", () => {
     const merged = withObservedDefaults("homeflow.repository", { provider: "GitLab" });
     expect(merged.provider).toBe("GitLab");
-    expect(merged.url).toBe(HOMEFLOW_OBSERVED.sourceUrl);
+    expect(merged.url).toBe("https://github.com/hometradescompany-director/homeflow.git");
   });
 
   it("keeps a deliberately cleared field cleared", () => {
@@ -54,11 +54,12 @@ describe("HomeFlow observed evidence — defaults, never canon", () => {
     }
   });
 
-  it("records the unpublished limitation and the GitHub typed absence", () => {
+  it("records the unpublished limitation and keeps the old search as history only", () => {
     expect(HOMEFLOW_OBSERVED.published).toBe(false);
     expect(PUBLICATION_LIMITATION).toContain("unpublished");
-    expect(GITHUB_TYPED_ABSENCE).toBe("searched with no adequate match");
-    expect(REPOSITORY_QUALIFICATION).toContain("not a GitHub remote");
+    expect(GITHUB_TYPED_ABSENCE_HISTORICAL).toBe("searched with no adequate match");
+    expect(REPOSITORY_QUALIFICATION).toContain("can never satisfy a Git remote");
+    expect(REPOSITORY_QUALIFICATION).toContain("hometradescompany-director/homeflow");
   });
 });
 

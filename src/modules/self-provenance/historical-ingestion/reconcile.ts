@@ -46,7 +46,7 @@ export function reconcile(input: ReconciliationInput): ReconciliationResult {
     corroboratedBy,
     contradictions,
     unresolved,
-    eligibility: corroboratedBy.length > 0 ? "corroborated" : "candidate",
+    eligibility: corroboratedBy.length > 0 ? "corroborated" : "recordable",
     reason: null,
   };
 }

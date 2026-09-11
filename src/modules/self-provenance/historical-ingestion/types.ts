@@ -73,7 +73,37 @@ export type IneligibilityReason =
   | "no_observable_fact"
   | "unknown";
 
-export type EligibilityState = "candidate" | "corroborated" | "accepted" | "withheld";
+/**
+ * Retrospective reconstruction vocabulary. Deliberately NOT the governance word
+ * "accepted": nothing here is ratified by an authority. A reconstruction can at
+ * most be admissible as a derived claim.
+ *   recordable            — may be kept in the batch and inspected
+ *   corroborated          — an independent surface agrees
+ *   admissible_as_derived — may stand as a derived claim (never as observation)
+ *   withheld              — refused, with a typed reason
+ */
+export type EligibilityState =
+  | "recordable"
+  | "corroborated"
+  | "admissible_as_derived"
+  | "withheld";
+
+export const ELIGIBILITY_STATES: readonly EligibilityState[] = [
+  "recordable",
+  "corroborated",
+  "admissible_as_derived",
+  "withheld",
+];
+
+/** May be kept and inspected. Says nothing about emission. */
+export function isRecordable(e: EligibilityState): boolean {
+  return e !== "withheld";
+}
+
+/** Only an admissible derived claim may reach the spine. */
+export function isEmissionEligible(e: EligibilityState): boolean {
+  return e === "admissible_as_derived";
+}
 
 /** Custody linkage. Required on every candidate; no claim without a source. */
 export interface CustodySourceRef {

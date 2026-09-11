@@ -61,6 +61,29 @@ export function reachOf(development: Development): ReachProfile {
 }
 
 /**
+ * Every reason the acceptance provenance of a development is insufficient.
+ * Empty means the acceptance decision is complete and inspectable.
+ */
+export function acceptanceProvenanceBlockers(development: Development): string[] {
+  const a = development.acceptance;
+  if (!a) {
+    return [
+      `Development "${development.id}" claims stage "accepted" but carries no acceptance decision. Acceptance requires a named decider, a time, an authority basis and a provenance reference; without them the stage is an unsourced assertion and eligibility fails closed.`,
+    ];
+  }
+  const missing: string[] = [];
+  if (!a.decidedBy?.trim()) missing.push("decidedBy");
+  if (!a.decidedAt?.trim()) missing.push("decidedAt");
+  if (!a.basis?.trim()) missing.push("basis");
+  if (!a.provenanceRef?.trim()) missing.push("provenanceRef");
+  return missing.length === 0
+    ? []
+    : [
+        `Acceptance decision for "${development.id}" is incomplete — missing ${missing.join(", ")}. An incomplete decision cannot evidence acceptance, so eligibility fails closed.`,
+      ];
+}
+
+/**
  * A development becomes Saint Nick eligible when its accepted consequences
  * cross multiple Atlas organs, affect multiple speeds of system, or require
  * coordinated propagation to preserve continuity.
@@ -74,6 +97,10 @@ export function assessEligibility(development: Development): EligibilityVerdict 
     blockers.push(
       `Development is at stage "${development.stage}". Only accepted developments board the sleigh; everything earlier stays in incubation.`,
     );
+  } else {
+    // Fail closed: "accepted" without an acceptance decision is an unsourced
+    // assertion, not provenance. Nothing may be sealed on it.
+    blockers.push(...acceptanceProvenanceBlockers(development));
   }
 
   if (reach.organs.length > 1) {

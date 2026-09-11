@@ -108,7 +108,7 @@ export function applyEmissionDecision(
   }
   return {
     ...c,
-    eligibility: "accepted",
+    eligibility: "admissible_as_derived",
     ineligibilityReason: null,
     dedupKey: d.dedupKey,
     emittedEventName: HISTORICAL_TRANSITION_EVENT,

@@ -17,6 +17,12 @@ const crossOrgan: Development = {
   origin: "Accepted after C17 auditability review",
   acceptedAt: "2026-08-06T00:00:00.000Z",
   stage: "accepted",
+  acceptance: {
+    decidedBy: "Jarrod Cobb",
+    decidedAt: "2026-08-06T00:00:00.000Z",
+    basis: "Human ratifying decision actor; recorded in the acceptance review named in origin.",
+    provenanceRef: "dev.material-provenance#acceptance",
+  },
   consequences: [
     {
       facet: "provenance-schema",

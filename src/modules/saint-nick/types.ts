@@ -55,6 +55,20 @@ export interface Consequence {
   continuityDimensions?: string[];
 }
 
+/**
+ * Why a development is at stage "accepted". Acceptance is a decision made by a
+ * named authority at a moment in time, with a provenance reference that can be
+ * inspected afterwards. Without it, "accepted" is an unsourced assertion.
+ */
+export interface AcceptanceDecision {
+  decidedBy: string;
+  decidedAt: string;
+  /** The authority basis under which the decision was made. */
+  basis: string;
+  /** Where the decision itself is recorded (receipt id, ledger id, doc path). */
+  provenanceRef: string;
+}
+
 export interface Development {
   id: string;
   title: string;
@@ -64,6 +78,42 @@ export interface Development {
   /** Where this sits on the promotion boundary. Only "accepted" may be sealed. */
   stage: PromotionStage;
   consequences: Consequence[];
+  /**
+   * Required whenever `stage === "accepted"`. Absent acceptance provenance
+   * fails closed: the development cannot be sealed or distributed.
+   */
+  acceptance?: AcceptanceDecision;
+}
+
+/**
+ * What the recipient DECIDED about the gift. Distinct from whether the gift was
+ * delivered, and distinct from whether the recipient later switched it on.
+ */
+export type RecipientDisposition =
+  | "accepted"
+  | "deferred" // received, decision deliberately postponed
+  | "rejected_with_reason"
+  | "outstanding" // no decision reported yet
+  | "not_applicable"; // nothing in this development concerns the recipient
+
+/** What the recipient DID after deciding. Never inferred from disposition. */
+export type ActivationState =
+  | "pending"
+  | "activated"
+  | "failed"
+  | "not_applicable";
+
+export interface RecipientStanding {
+  recipientId: string;
+  recipientName: string;
+  delivery: DeliveryState;
+  disposition: RecipientDisposition;
+  /** Why the disposition reads as it does — never an inference. */
+  dispositionBasis: string;
+  /** Present only for rejected_with_reason; the recipient's own stated reason. */
+  rejectionReason: string | null;
+  activation: ActivationState;
+  activationBasis: string;
 }
 
 export type DeliveryState =

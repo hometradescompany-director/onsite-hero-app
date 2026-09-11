@@ -7,6 +7,8 @@
 // evidence canonically, the HomeFlow repository and deployment facts stay
 // exactly as absent as they are today.
 
+import { HOMEFLOW_GITHUB_OBSERVATION } from "./homeflow-evidence";
+
 export type EvidenceGapId = "homeflow.repository" | "homeflow.deployment";
 
 export interface EvidenceFieldSpec {
@@ -157,10 +159,14 @@ export const HOMEFLOW_OBSERVED = {
 
 /** The Lovable URL is a source/project surface, not a git remote. */
 export const REPOSITORY_QUALIFICATION =
-  "This URL is the Lovable source/project surface, not a GitHub remote. A scoped search of the connected GitHub account and hometradescompany-director found no adequate attributable HomeFlow repository match; no similarly-named public repository was substituted.";
+  "The Lovable URL is HomeFlow's source/project surface and can never satisfy a Git remote. HomeFlow's Git remote is now directly observed: the connected GitHub API returned private repository hometradescompany-director/homeflow (id 1362078936, default branch main) on 2026-09-11. Nothing was cloned, mirrored, mutated or synced.";
 
-/** HomeFlow's independent git remote remains a typed absence. */
-export const GITHUB_TYPED_ABSENCE = "searched with no adequate match" as const;
+/**
+ * Superseded. The 2026-09-09 scoped search found no adequate match because the
+ * repository is private; a failed search was never evidence of absence. Kept as
+ * a historical observation only — see HISTORICAL_SEARCHES in homeflow-evidence.
+ */
+export const GITHUB_TYPED_ABSENCE_HISTORICAL = "searched with no adequate match" as const;
 
 export const PUBLICATION_LIMITATION =
   "Observed unpublished (is_published: false). The reachable surface is a preview, not a production deployment; deployment health stays unknown.";
@@ -168,10 +174,10 @@ export const PUBLICATION_LIMITATION =
 /** Evidence-backed default draft values, keyed by gap id. */
 export const OBSERVED_DEFAULTS: Readonly<Record<EvidenceGapId, DraftValues>> = {
   "homeflow.repository": {
-    provider: "Lovable",
-    url: HOMEFLOW_OBSERVED.sourceUrl,
-    // defaultBranch intentionally absent — the connector exposes no branch.
-    witnessedBy: OBSERVATION_SOURCE,
+    provider: "GitHub",
+    url: HOMEFLOW_GITHUB_OBSERVATION.cloneUrl,
+    defaultBranch: HOMEFLOW_GITHUB_OBSERVATION.defaultBranch,
+    witnessedBy: `Connected GitHub API, direct observation ${HOMEFLOW_GITHUB_OBSERVATION.observedAt}`,
   },
   "homeflow.deployment": {
     environment: "preview",
