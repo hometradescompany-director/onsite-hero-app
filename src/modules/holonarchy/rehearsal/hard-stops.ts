@@ -6,13 +6,15 @@
 
 import type { MigrationItem } from "../types";
 import { SEED_REGISTER } from "../seeds/register";
+import { requiresSeedGuard } from "../seeds/types";
 
 import { resolveContext, type RehearsalContext } from "./context";
 import type { HardStopFinding } from "./types";
 
 /**
  * Literals that must stay guarded, DERIVED from seed records whose PRESENT
- * standing is `deferred`. Nothing here is hand-maintained: a historical record
+ * standing is independently `deferred`, or is `unresolved_but_guarded` while
+ * independent standing evidence is absent. Nothing here is hand-maintained: a historical record
  * saying something used to be deferred cannot make the current guard block it,
  * and a bounded implementation with a human receipt is not blocked merely
  * because its ancestor seed was once deferred.
@@ -24,12 +26,12 @@ export function derivedDeferredSeedLiterals(
 ): Set<string> {
   const literals = new Set<string>();
   for (const seed of register) {
-    if (seed.standing !== "deferred") continue;
+    if (!requiresSeedGuard(seed)) continue;
     for (const alias of seed.aliases) literals.add(alias);
   }
   // A literal claimed by any non-deferred seed record may never be guarded.
   for (const seed of register) {
-    if (seed.standing === "deferred") continue;
+    if (requiresSeedGuard(seed)) continue;
     for (const alias of seed.aliases) literals.delete(alias);
   }
   return literals;

@@ -34,8 +34,8 @@ evidence, and all four citations are removed.
 `deferralEvidence(seed)` now derives `independent` /`unresolved_but_guarded` /
 `not_applicable`. Threshold Guardian and Diamond runtime expansion hold
 independent doctrine and receipt provenance. Ethical Review Panel and Traffic
-live control read `unresolved_but_guarded`: still guarded, honestly unevidenced,
-and visible as such rather than falsely supported. `circularEvidenceSeeds()`
+live control now carry the explicit standing `unresolved_but_guarded`: still
+guarded, honestly unevidenced, and visible as such rather than falsely supported. `circularEvidenceSeeds()`
 must stay empty, and a test enforces it.
 
 ## 3. Diamond
@@ -78,7 +78,9 @@ post-state simulation is still deferred.
 - HomeFlow deployment: preview only, unpublished.
 - Saint Nick fixture books TBM/TFP/TBP-90D-2026-05-01:
   `recovered_external_not_mounted`.
-- Ethical Review Panel and Traffic live control: no independent deferral record.
+- Ethical Review Panel and Traffic live control: no independent deferral record;
+  provenance cleanup classifies both `unresolved_but_guarded` without changing
+  their fail-closed runtime ceilings.
 - `diamond-security-suite`: planned declaration only; no repository, no project.
 
 ## 7. Extraction order (recommendation only — nothing extracted)
@@ -96,14 +98,15 @@ four cases.
 
 ## 8. Contradictions left open
 
-- Ethical Review Panel / Traffic live control deferral rests on no independent
-  written record. Guarded, but unevidenced.
+- Ethical Review Panel / Traffic live control have no independent written
+  standing record. Both are explicitly unresolved and guarded; neither is
+  represented as doctrinally deferred.
 - The cohesion-inventory suite fails on missing 2026-08-28 migration files —
   pre-existing and unrelated to this pass.
 - `src/atlas/index.ts` is `deprecated` but still the internal app barrel.
 
 ## Highest-value next step
 
-Give the Ethical Review Panel and Traffic live-control deferrals an independent
-written doctrine record, or reclassify them explicitly as unresolved. They are
-the only guards in the system currently standing on their own shadow.
+If either system is ever reconsidered, require an independent human-authored
+standing record before changing its guard. This cleanup supplies no actor,
+ratification, promotion or activation.

@@ -96,7 +96,9 @@ describe("derived deferred guard", () => {
     for (const literal of DEFERRED_SEEDS) {
       const owners = SEED_REGISTER.filter((s) => s.aliases.includes(literal));
       expect(owners.length, literal).toBeGreaterThan(0);
-      for (const owner of owners) expect(owner.standing, owner.id).toBe("deferred");
+      for (const owner of owners) {
+        expect(["deferred", "unresolved_but_guarded"], owner.id).toContain(owner.standing);
+      }
     }
   });
 
@@ -104,9 +106,10 @@ describe("derived deferred guard", () => {
     const derived = derivedDeferredSeedLiterals([
       { standing: "deferred", aliases: ["once-deferred"] },
       { standing: "established", aliases: ["once-deferred"] },
+      { standing: "unresolved_but_guarded", aliases: ["unresolved"] },
       { standing: "deferred", aliases: ["still-deferred"] },
     ]);
-    expect([...derived]).toEqual(["still-deferred"]);
+    expect([...derived]).toEqual(["unresolved", "still-deferred"]);
   });
 
   it("withholds a migration touching runtime expansion", () => {

@@ -14,6 +14,7 @@ import {
   deferralEvidence,
   unevidencedDeferrals,
   circularEvidenceSeeds,
+  requiresSeedGuard,
 } from "../seeds";
 
 describe("deferred seed register — provenance", () => {
@@ -58,14 +59,14 @@ describe("deferred seed register — no inferred promotion", () => {
 
   it("only promotes standing where a human transition receipt exists", () => {
     for (const seed of SEED_REGISTER) {
-      if (seed.standing !== "deferred") {
+      if (!requiresSeedGuard(seed)) {
         expect(seed.transitionReceipt.kind).toBe("known");
         const receipt = SEED_PROMOTION_RECEIPTS.find((r) => r.seedId === seed.id);
         expect(receipt).toBeDefined();
         expect(receipt!.decisionActor.length).toBeGreaterThan(0);
       }
       if (seed.observedImplementation.kind === "known" && seed.transitionReceipt.kind !== "known") {
-        expect(seed.standing).toBe("deferred");
+        expect(requiresSeedGuard(seed)).toBe(true);
       }
     }
   });
@@ -162,7 +163,7 @@ describe("deferred seed register — coverage report only", () => {
   it("keeps the live hard-stop guard derived from presently deferred records", () => {
     seedCoverage();
     coverageSummary();
-    const derived = SEED_REGISTER.filter((s) => s.standing === "deferred").flatMap((s) => s.aliases);
+    const derived = SEED_REGISTER.filter(requiresSeedGuard).flatMap((s) => s.aliases);
     expect([...DEFERRED_SEEDS].sort()).toEqual([...new Set(derived)].sort());
     for (const literal of ["diamond-runtime-expansion", "ethical-review-panel", "threshold-guardian", "traffic-hub-control"]) {
       expect(DEFERRED_SEEDS.has(literal)).toBe(true);
@@ -186,10 +187,32 @@ describe("deferred-seed evidence cannot be circular", () => {
     }
   });
 
-  it("marks a deferral with no independent record unresolved_but_guarded, and still guards it", () => {
+  it("marks standing without independent evidence unresolved_but_guarded, and still guards it", () => {
     for (const seed of unevidencedDeferrals()) {
-      expect(seed.standing).toBe("deferred");
+      expect(seed.standing).toBe("unresolved_but_guarded");
+      expect(seed.sourceRecords).toHaveLength(0);
       expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), seed.id).toBe(true);
+    }
+  });
+
+  it("keeps Ethical Review Panel and Traffic blocked without claiming deferred doctrine", () => {
+    for (const id of ["seed.ethical-review-panel", "seed.traffic-hub-control"]) {
+      const seed = seedById(id)!;
+      expect(seed.standing).toBe("unresolved_but_guarded");
+      expect(deferralEvidence(seed)).toBe("unresolved_but_guarded");
+      expect(seed.sourceRecords).toHaveLength(0);
+      expect(seed.aliases.every((alias) => DEFERRED_SEEDS.has(alias)), id).toBe(true);
+      expect(seed.runtimeCeiling === "no_runtime" || seed.runtimeCeiling === "read_only_projection").toBe(true);
+    }
+  });
+
+  it("guards every deferred or unresolved seed and no promoted or established seed", () => {
+    for (const seed of SEED_REGISTER) {
+      const guarded = seed.aliases.some((alias) => DEFERRED_SEEDS.has(alias));
+      if (seed.standing === "deferred" || seed.standing === "unresolved_but_guarded") {
+        expect(guarded, seed.id).toBe(true);
+      }
+      if (seed.standing === "established") expect(guarded, seed.id).toBe(false);
     }
   });
 

@@ -6,8 +6,8 @@
 // this folder changes nothing canonical.
 //
 // Typed absence is REUSED from the Software Hub ontology. No second absence
-// language is introduced here. `deferred` / `unknown` are STANDING, never
-// absence.
+// language is introduced here. `deferred` / `unresolved_but_guarded` /
+// `unknown` are STANDING, never absence.
 
 import type { EpistemicStanding, EvidenceRef, Field } from "../types";
 
@@ -64,6 +64,11 @@ export interface SeedRecord {
   /** Transition receipt authorising the current alignment, or typed absence. */
   transitionReceipt: Field<string>;
   notes: string;
+}
+
+/** A fail-closed standing. It does not claim that independent deferral doctrine exists. */
+export function requiresSeedGuard(seed: Pick<SeedRecord, "standing">): boolean {
+  return seed.standing === "deferred" || seed.standing === "unresolved_but_guarded";
 }
 
 /** Read-only coverage report against the rehearsal hard-stop guard. */
