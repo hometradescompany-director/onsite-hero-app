@@ -110,3 +110,121 @@ four cases.
 If either system is ever reconsidered, require an independent human-authored
 standing record before changing its guard. This cleanup supplies no actor,
 ratification, promotion or activation.
+
+---
+
+# Execution checkpoints (SHA `e62818b5c355f453ba8123918499873b12da3ea0`)
+
+## Slice 1 remainder — A/B/C/D/E classification + dependency map — COMPLETE
+Files: `src/atlas/subsystems.ts`, `src/atlas/__tests__/subsystems.test.ts`.
+Command: `bunx vitest run src/atlas` → 13 tests passed. `bunx tsgo --noEmit` clean.
+Deliverables: `SUBSYSTEMS` (A–E), `BOUNDARY_EDGES` (authoritative side, read-only vs
+executable), `MUST_NEVER_CROSS`, `atlasOwned()`, `productOwned()`, `unclassifiedModules()`.
+
+## Slice 4 — HomeFlow canonical evidence — COMPLETE
+Files: `src/modules/software/homeflow-evidence.ts`, `evidence-intake.ts`,
+`src/routes/_app.more.software.evidence.tsx`, tests
+`__tests__/homeflow-evidence.test.ts`, `__tests__/evidence-intake.test.ts`.
+Repository observed directly 2026-09-11 (private `hometradescompany-director/homeflow`,
+id 1362078936, branch `main`). The 2026-09-09 no-match search is preserved as historical
+only; a failed search never established absence. Production deployment stays a typed absence.
+
+## Slice 5 remainder — Saint Nick disposition / acceptance provenance — COMPLETE
+Files: `src/modules/saint-nick/types.ts`, `lib/disposition.ts`, `lib/eligibility.ts`,
+`lib/wisdom.ts`, `lib/receipts-audit.ts`, `index.ts`, `__tests__/disposition.test.ts`
+(+ fixture updates in four existing suites).
+Delivery, decision and activation are now separate axes; an `accepted` stage fails closed
+without a named decider, time, authority basis and provenance reference. Recovered
+external/unmounted fixtures preserved unchanged.
+Command: `bunx vitest run src/modules/saint-nick` → 9 files / 82 tests passed.
+
+## Slice 6 remainder — HolonCore invariants, observer semantics — COMPLETE
+Files: `src/modules/holonarchy/__tests__/holon-core-invariants.test.ts`,
+`src/modules/self-provenance/__tests__/observer-semantics.test.ts`,
+`historical-ingestion/{types,projection,calibration,emission,reconcile}.ts`,
+`holonarchy/bounded-identity/derive.ts`.
+Historical reconstruction vocabulary is now `recordable | corroborated |
+admissible_as_derived | withheld`; only `admissible_as_derived` is emission-eligible.
+Post-migration graph simulation remains explicitly deferred.
+Command: `bunx vitest run src/modules/self-provenance src/modules/holonarchy
+src/modules/saint-nick` → 20 files / 297 tests passed.
+
+## Slice 7 — custody, dry-run honesty, transfer, Guardian — COMPLETE
+Files: `src/modules/software/github-mirror/mirror.ts`, `mirror.server.ts`,
+`src/modules/self-provenance/historical-ingestion/custody-gate.ts`,
+`src/modules/self-provenance/lib/guardian.ts`, `index.ts`,
+`src/modules/software/truth-owner-transfer.ts`,
+tests `__tests__/truth-owner-transfer.test.ts`,
+`self-provenance/__tests__/guardian-custody.test.ts`, `guardian.test.ts`.
+Corrections: an unread remote tree now reports `unknown`, never `diverged`; the durable
+last-successful-backup timestamp advances only when the event actually persisted; an
+`already_present` custody claim without a recorded observation is refused; every counted
+review must carry authority basis, provenance reference and time; unratified dissent is
+preserved as evidence rather than acting as a silent veto, while a ratified dissent blocks;
+the constituted-panel requirement accepts evidenced constitution and otherwise stays
+fail-closed; truth-owner transfer distinguishes `transferred` from
+`duplicated_not_transferred`.
+Command: `bunx vitest run src/modules/software src/modules/self-provenance
+src/modules/holonarchy src/atlas` → 39 files / 559 tests passed. `bunx tsgo --noEmit` clean.
+
+## Slice 8 — extraction readiness + final report — COMPLETE
+Files: `src/modules/software/extraction-readiness.ts`,
+`__tests__/extraction-readiness.test.ts` (18 files / 239 tests passed in
+`bunx vitest run src/modules/software`).
+
+---
+
+# Final report
+
+## A. CURRENT ATLAS ROLE
+Atlas is the constitutional orchestration layer and substrate: identity, events,
+relationships, evidence, stewardship. It also still physically hosts HTC hub domain
+code (`fused_pending_extraction`) and a bounded Diamond console. It is not a CRM and
+not the canonical owner of HomeFlow product truth.
+
+## B. SHOULD REMAIN IN ATLAS
+entity-core identity, event spine, relationships, permissions vocabulary, provenance
+and evidence envelopes, continuity, epistemic standing, reconciliation, the Holon
+template registry (187 templates), Saint Nick knowledge distribution, Threshold
+Guardian doctrine, shared integration contracts, topology/catalogue, observer and
+projection infrastructure.
+
+## C. SHOULD EVENTUALLY LEAVE
+Hubs (HTC domain workflows), Diamond Security Suite (bounded console only), and the
+CropZero SDK candidate. HomeFlow has already left; only its Atlas-side seam remains.
+
+## D. SHARED CONTRACT SURFACE
+`homeflow-boundary/v1`, `AtlasHostContract/v1`, the read-only `atlas-provider`
+contract, the event/provenance envelopes, and the curated `src/index.ts` library
+boundary (default-deny).
+
+## E. CURRENT CONTRADICTIONS (ranked)
+1. Hub domain truth and Atlas substrate share one database and one auth surface.
+2. Ethical Review Panel and Traffic remain `unresolved_but_guarded` with no
+   independent standing record.
+3. `src/atlas/index.ts` is classed `deprecated` yet is still the internal barrel.
+4. The cohesion-inventory suite fails on missing 2026-08-28 migration files
+   (pre-existing, unrelated to this pass).
+
+## F. EXTRACTION READINESS
+HomeFlow low risk (already independent, repository observed, production deployment a
+typed absence); Diamond moderate (no repository yet, deferred successor must not
+travel); Hubs high (no boundary, no repository, no independent database or auth).
+Twenty-field detail lives in `src/modules/software/extraction-readiness.ts`.
+
+## G. SELF-HOSTING READINESS
+Not attempted. Would require an independent database and auth per extracted product,
+a custody/deployment flow that does not rely on the Lovable project surface, and a
+rollback/DR plan anchored on the immutable custody commit.
+
+## H. DEFERRED WORK
+seed.diamond-runtime-expansion; seed.wearable-hud-ar; post-migration graph
+simulation; the constituted independent review panel; Hubs boundary separation;
+publication and GitHub synchronisation.
+
+## I. NO-CLAIMS
+This pass extracted nothing, published nothing, deployed nothing, created no
+repository, mutated no GitHub state, ran no schema migration, promoted no deferred
+seed, expanded no permission or runtime authority, reclassified no A1-A1 identity,
+created no new truth store, and rewrote no history. Readiness is assessment, not
+permission.
