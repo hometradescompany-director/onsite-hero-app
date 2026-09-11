@@ -16,6 +16,10 @@ import {
 } from "../bounded-identity/derive";
 import type { HolonCore } from "../bounded-identity/types";
 
+function absenceOf(f: { kind: string; absence?: string }): string | undefined {
+  return f.kind === "known" ? undefined : f.absence;
+}
+
 const relationIds = new Set(RELATIONSHIPS.map((r) => r.id));
 
 function allCores(): HolonCore[] {
@@ -44,19 +48,19 @@ describe("schema silence never becomes never-existed", () => {
     for (const holon of HOLONS) {
       const core = holonCoreFromHolonRecord(holon);
       if (core.parentHubRef.kind !== "known") {
-        expect(core.parentHubRef.absence).not.toBe("never-existed");
-        expect(core.parentHubRef.absence).toBe("status-unknown");
+        expect(absenceOf(core.parentHubRef)).not.toBe("never-existed");
+        expect(absenceOf(core.parentHubRef)).toBe("status-unknown");
       }
     }
     for (const subject of SUBJECTS) {
       const core = holonCoreFromSubject(subject);
-      expect(core.parentHubRef.absence).toBe("status-unknown");
+      expect(absenceOf(core.parentHubRef)).toBe("status-unknown");
     }
   });
 
   it("reserves never-existed for the root Hub, which genuinely has no parent", () => {
     const hub = holonCoreFromHubCore(HUB_CORES[0]!);
-    expect(hub.parentHubRef.absence).toBe("never-existed");
+    expect(absenceOf(hub.parentHubRef)).toBe("never-existed");
   });
 });
 

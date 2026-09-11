@@ -14,7 +14,7 @@ import {
   isEmissionEligible,
   isRecordable,
 } from "../historical-ingestion/types";
-import { REHEARSAL_LIMITS } from "@/modules/holonarchy/rehearsal/types";
+import { POST_STATE_SIMULATION_STATUS } from "@/modules/holonarchy/rehearsal/types";
 
 const ZONES: ObservationZone[] = ["internal", "external", "boundary"];
 
@@ -79,7 +79,8 @@ describe("historical reconstruction does not borrow governance Accepted semantic
 
 describe("full post-migration simulation stays explicitly deferred", () => {
   it("declares the limit rather than implying a simulation exists", () => {
-    expect(REHEARSAL_LIMITS.join(" ")).toMatch(/not implemented/i);
-    expect(REHEARSAL_LIMITS.join(" ")).toMatch(/post-migration/i);
+    expect(POST_STATE_SIMULATION_STATUS.status).toBe("deferred");
+    expect(POST_STATE_SIMULATION_STATUS.statement).toMatch(/not implemented/i);
+    expect(POST_STATE_SIMULATION_STATUS.statement).toMatch(/post-migration/i);
   });
 });
