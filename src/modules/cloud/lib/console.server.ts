@@ -63,7 +63,10 @@ export async function writeBudgetSettings(
   patch: Partial<CloudBudgetSettings>,
   actorUserId: string | null = null,
 ): Promise<CloudBudgetSettings> {
-  const errors = validateBudgetSettings(patch);
+  // Validate the EFFECTIVE settings (current row + patch), so a partial patch is
+  // never judged against unrelated defaults and cross-field rules stay truthful.
+  const current = await readBudgetSettings(supabase);
+  const errors = validateBudgetSettings({ ...current, ...patch });
   if (errors.length > 0) throw new Error(errors.join(" "));
   const { data: existing } = await supabase.from("cloud_budget_settings").select("id").limit(1).maybeSingle();
   if (!existing) {

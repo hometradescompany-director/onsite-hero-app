@@ -454,6 +454,15 @@ function BudgetPanel({
                 size="sm"
                 disabled={saving}
                 onClick={async () => {
+                  const values = [credit, daily, monthly, ceiling, threshold].map(Number);
+                  if (values.some((v) => !Number.isFinite(v) || v < 0)) {
+                    toast.error("Every budget value must be a non-negative number.");
+                    return;
+                  }
+                  if (Number(daily) > Number(monthly)) {
+                    toast.error("Daily budget cannot exceed the monthly budget.");
+                    return;
+                  }
                   setSaving(true);
                   await onSave({
                     promotional_credit_aud: Number(credit),
