@@ -5,7 +5,8 @@
 
 import { cloudError, classifyGoogleFailure } from "../../errors";
 import { redactedExcerpt } from "../../redaction";
-import { accessToken, projectId } from "./auth.server";
+import { accessToken, authMethodInUse, projectId } from "./auth.server";
+import { gatewayAvailable, gatewayFetch } from "./gateway.server";
 import { HEALTH_CHECK_SQL } from "../../bigquery-schema";
 import type { WarehouseProvider, WarehouseQuery, WarehouseResult } from "../types";
 import { enforceWarehouseQuery, noteSpend } from "../../lib/enforcement.server";
