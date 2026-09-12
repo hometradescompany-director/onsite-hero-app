@@ -175,7 +175,7 @@ export const CLOUD_INTEGRATIONS: CloudIntegrationDefinition[] = [
     optionalEnvVars: ["GOOGLE_DRIVE_USE_CLOUD_IDENTITY", AUTH_ENV],
     serviceAccountId: "atlas-drive-readonly",
     iamRoles: [],
-    monthlyBudgetAud: 0,
+    monthlyBudgetAud: 1,
     humanApprovalAboveAud: 1,
     manualConsoleSteps: [
       "APIs & Services → enable 'Google Drive API'.",
