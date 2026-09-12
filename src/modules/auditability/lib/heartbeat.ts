@@ -6,6 +6,11 @@
 // that same ladder, lifted out of the device registry so there is one
 // derivation rather than two.
 //
+// Historical note: "Heartbeat V4" was a structural mnemonic for the
+// four-chamber recognition pattern, not semantic versioning. It must not be
+// normalised to v4.0, auto-incremented, or treated as a release boundary. See
+// mem://doctrine/heartbeat-v4.
+//
 // Pure. No storage, no I/O, no clock ownership — `now` is always passed in so
 // the derivation is testable and replayable.
 
