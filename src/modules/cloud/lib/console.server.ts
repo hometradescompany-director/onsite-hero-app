@@ -238,6 +238,22 @@ const PROVIDERS: Partial<Record<CloudServiceKey, ModelProvider | WarehouseProvid
   cloud_storage: cloudStorageProvider,
 };
 
+/**
+ * Services with no ModelProvider/Warehouse/ObjectStore shape but a genuine,
+ * cheap read-only reachability probe. Loaded lazily: no credential is touched
+ * unless a check actually runs.
+ */
+const DIRECT_PROBES: Partial<Record<CloudServiceKey, () => Promise<{ ok: boolean; latencyMs: number; detail: string }>>> = {
+  secret_manager: async () => {
+    const m = await import("../providers/google/secretmanager.server");
+    return m.secretManagerHealthCheck();
+  },
+  google_drive: async () => {
+    const m = await import("../../provenance-intake/drive-readonly.server");
+    return m.driveHealthCheck();
+  },
+};
+
 export interface HealthOutcome {
   service_key: CloudServiceKey;
   ok: boolean;
