@@ -126,7 +126,9 @@ function toMetadata(raw: Record<string, unknown>): DriveFileMetadata {
  */
 export async function driveHealthCheck(): Promise<{ ok: boolean; latencyMs: number; detail: string }> {
   const started = Date.now();
-  if (!keyEnvVar()) return { ok: false, latencyMs: 0, detail: "missing_credentials" };
+  if (!keyEnvVar() && !gatewayAvailable("google_drive")) {
+    return { ok: false, latencyMs: 0, detail: "missing_credentials" };
+  }
   try {
     const res = await get("/about", { fields: "user(displayName)" });
     if (!res.ok) fail(res, await res.text());
