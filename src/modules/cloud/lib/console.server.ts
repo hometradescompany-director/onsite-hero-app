@@ -256,7 +256,27 @@ export async function runHealthCheck(
 
   let outcome: HealthOutcome;
   const provider = PROVIDERS[serviceKey];
-  if (!provider) {
+  const directProbe = DIRECT_PROBES[serviceKey];
+  if (directProbe) {
+    try {
+      const r = await directProbe();
+      outcome = {
+        service_key: serviceKey,
+        ok: r.ok,
+        latencyMs: r.latencyMs,
+        detail: redact(r.detail),
+        errorCode: r.ok ? null : r.detail,
+      };
+    } catch (e) {
+      outcome = {
+        service_key: serviceKey,
+        ok: false,
+        latencyMs: null,
+        detail: isCloudError(e) ? `${e.detail.code} (${e.detail.stage})` : redact(String(e)).slice(0, 200),
+        errorCode: isCloudError(e) ? e.detail.code : "unknown",
+      };
+    }
+  } else if (!provider) {
     // Cloud Run and Maps are checked by configuration presence, not by a call.
     const env = envMap(def);
     const missing = def.requiredEnvVars.filter((n) => !env[n]);
