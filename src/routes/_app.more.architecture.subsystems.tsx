@@ -94,10 +94,11 @@ function SubsystemMapPage() {
 
   return (
     <main className="space-y-6 p-4 sm:p-6">
-      <SectionHeader
-        title="Subsystem map"
-        description="Derived from the repository, joined to the governed classification. Inspection only — this page changes nothing."
-      />
+      <SectionHeader eyebrow="Architecture" title="Subsystem map" />
+      <p className="px-1 text-xs text-muted-foreground">
+        Derived from the repository, joined to the governed classification. Inspection only — this page changes
+        nothing.
+      </p>
 
       <HtcCard>
         <h2 className="text-sm font-semibold">Derivation provenance</h2>
@@ -133,7 +134,9 @@ function SubsystemMapPage() {
         <div className="mt-2 grid gap-1 text-sm">
           <KV label="Unresolved classifications">{unresolvedClass.length ? unresolvedClass.map((s) => s.path).join(", ") : "none"}</KV>
           <KV label="Unresolved spine layers">{unresolvedSpine.length ? unresolvedSpine.map((s) => s.path).join(", ") : "none"}</KV>
-          <KV label="Unresolved dependency edges" value={badEdges.length ? badEdges.map((e) => `${e.from}→${e.to}`).join(", ") : "none"} />
+          <KV label="Unresolved dependency edges">
+            {badEdges.length ? badEdges.map((e) => `${e.from} to ${e.to}`).join(", ") : "none"}
+          </KV>
           <KV label="Dangling declarations">{dangling.length ? dangling.map((s) => s.path).join(", ") : "none"}</KV>
           <KV label="Finer-grained declarations">{String(finer.length)}</KV>
         </div>
