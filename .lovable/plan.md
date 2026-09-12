@@ -1,55 +1,70 @@
-# Atlas consolidation — remaining slices (1 remainder, 4, 5, 6, 7, 8)
+# Restore Atlas Git continuity without another blind reconciliation
 
-Head at planning time: `3498e6477240db0e88223119fcf7126ad37bf5c7`.
+## Confirmed state
 
-## Governing-definition recovery (blocking check)
+- Current Lovable HEAD: `61f6c039432bf2fce1946d85fc96cdc08eaa3627` with 1,480 tracked files.
+- GitHub `hometradescompany-director/atlas` `main`: `e1b90869cd7e540bfc14d63945c62e35a131219b`, created by merged PR #10 on 2026-09-11.
+- The Lovable checkout has only Lovable private-storage remotes; no GitHub remote is attached.
+- The GitHub API connection is healthy and linked as `hometradescompany-director`. That proves API access only; it does not provide Lovable’s native two-way code sync.
+- GitHub does not contain the current Lovable HEAD, and Lovable does not contain GitHub’s current merge commit. The histories are genuinely diverged.
+- The August custody commit `da09f23d…` exists in Lovable, but GitHub cannot compare it to current `main`; the restored GitHub snapshot did not preserve a shared Git ancestry.
+- No repository webhook is visible through the GitHub API. This is supporting evidence, not proof of how Lovable internally implements sync.
 
-Located and treated as governing:
+## Plan
 
-- Consolidation record: `docs/integration/atlas-consolidation-2026-09-11.md` (slices 2, 3, 5-part, and rehearsal work).
-- Completed-slice receipts: Diamond `RC-DIAMOND-001` / `RC-DIAMOND-002`, deferred-seed register, `src/library/boundary.ts`, `roadmap.md`.
+### 1. Stop the waste
 
-NOT located anywhere in the repository or in the archived plans:
+- Make no Atlas code, database, deployment, publication, connector, or GitHub changes while the transport is broken.
+- Do not reconnect the GitHub API connector; it is already healthy and is not the failed system.
+- Do not run another broad reconciliation yet.
 
-- the A/B/C/D/E subsystem-classification rubric,
-- the 20-field extraction-readiness schema,
-- the A–I report structure.
+### 2. Escalate the native-sync fault with a precise evidence packet
 
-They exist only inside the earlier chat brief, not as stored definitions. Per the execution rules I will not invent replacements. Two options, your call:
+Prepare one concise Lovable support report containing:
 
-- **(a)** You paste the three definitions; I use them verbatim.
-- **(b)** I proceed and mark Slice 1 remainder, the 20-field maps and the A–I report as blocked with typed absence `cannot_locate_governing_definition`, completing slices 4, 5, 6, 7 and the non-schema parts of 8.
+- project ID and Atlas repository;
+- current Lovable and GitHub heads above;
+- proof that the project remote still points only to Lovable private storage;
+- proof that the GitHub API connection succeeds;
+- the repeated disconnect history since the organisation/repository transition;
+- the impact: GitHub PRs and roughly 500 subsequent Lovable parses have accumulated on separate histories.
 
-Everything below assumes (a) unless you choose (b).
+The requested remedy is restoration of the project’s **native Lovable ↔ GitHub repository binding**, not another API-connector reinstall.
 
-## Slice order and deliverables
+### 3. Preserve both sides before reconnection
 
-### Slice 1 remainder — subsystem classification + dependency map
-New `src/modules/architecture/` (derived, not hand-listed): per-module record with classification, owner spine layer, dependency edges derived from imports, and typed absence where classification is unresolved. Read-only inspection route. Tests: every `src/modules/*` entry classified, no unresolved silently defaulted, dependency edges resolve to real modules.
+- Treat Lovable HEAD and GitHub `main` as separate immutable inputs.
+- Record branch heads, tree inventories, changed paths, PR lineage, and timestamps without modifying either side.
+- Keep the existing custody and mirror evidence historical; do not rewrite it to imply shared ancestry.
 
-### Slice 4 — HomeFlow canonical evidence projection
-Extend the existing evidence-intake module into a canonical projection carrying: repository identity, GitHub remote, Lovable project/source, deployment embodiment, observed-vs-declared standing, historical failed searches preserved as history only, an explicit rule that a Lovable URL cannot satisfy a Git remote, and the standalone + embedded boundary. Before writing, re-observe the GitHub account through the connector; if a HomeFlow repository is now directly observed, current truth is the observation and the old "no adequate match" becomes a historical search record. Tests cover each of those eight facts.
+### 4. Reconcile once, only after the native binding is restored
 
-### Slice 5 remainder — Saint Nick
-Split recipient **disposition** (`accepted` / `deferred` / `rejected_with_reason` / `outstanding` / `not_applicable`) from **activation** (`pending` / `activated` / `failed` / `not_applicable`). `sealDistribution` fails closed when a development claims `accepted` without an acceptance-decision declaration and provenance. Preserve the `recovered_external_not_mounted` fixture status. Add an ingestion contract only if it needs no fabricated rows; otherwise record it as a typed absence.
+- Build one path-level three-way reconciliation from the last provable equivalent content snapshot, not from assumed commit ancestry.
+- Classify each difference as Lovable-only, GitHub-only, equivalent, or conflicting.
+- Preserve Atlas canonical boundaries and all GitHub PR provenance.
+- Resolve conflicts in bounded slices with focused tests; no wholesale overwrite in either direction.
 
-### Slice 6 remainder — HolonCore invariants
-Verify each invariant against current code and fix only the unresolved ones: derived-projection HolonCore, schema silence ≠ never-existed, no self-parenting root Hub, zero capability ≠ authority, every `*RelationRefs` resolves, observer subject separate from epistemic source, live boundary events observable, retrospective reconstruction never presented as native observation, historical reconstruction using `recordable` / `admissible_as_derived` / `emission_eligible` rather than governance `Accepted`, and post-migration simulation still explicitly deferred. Each invariant gets a test.
+### 5. Prove bidirectional continuity before resuming normal work
 
-### Slice 7 — custody and Guardian
-Custody provenance model for Git/Lovable: unknown tree resolves to `unknown`, never `diverged`; failed event persistence cannot advance a durable-success timestamp; a dry run cannot claim `already_present` without observation; truth-owner transfer is distinguished from simultaneous duplication. Guardian reviews gain reviewer identity, authority basis, timestamp, disposition, provenance reference and independence/conflict state; dissent is retained as evidence without becoming a permanent veto unless separately ratified; constituted-panel evidence is representable. No ownership change, no runtime authority.
+Run two harmless canaries:
 
-### Slice 8 — platform assessment and final report
-Hubs platform assessment (generic operations platform vs sector profile), 20-field extraction-readiness maps for Hubs, HomeFlow and Diamond, vendor-neutral self-hosting assessment separating ordinary backend runtime from AI inference compute, Lovable → Git → runtime custody flow, rollback/DR requirements, and the final A–I report with explicit no-claims.
+1. A Lovable-side documentation-only change must appear in GitHub with attributable history.
+2. A GitHub documentation-only PR merge must appear back in Lovable.
 
-## Validation gate (after every slice)
+Then verify the connection again after a delay/session boundary. Atlas development resumes only after both directions pass.
 
-Focused tests → relevant regression suite (Holonarchy / Saint Nick / Software / Contracts / library) → `tsgo --noEmit`, with exact pass/fail/skip counts and files changed recorded in the continuation checkpoint at `docs/integration/atlas-consolidation-2026-09-11.md`. Green continues automatically; red stops that slice with the reason and continues only where later slices do not depend on it.
+### 6. Add monitoring, not a replacement sync system
 
-## Hard stops
+After transport works, extend the existing read-only GitHub inspection/custody surface to report:
 
-No extraction (Hubs, CropZero, Media Forge included), no publish, no deploy, no GitHub mutation or sync, no schema migration, no permission or runtime-authority expansion, no promotion of deferred seeds, no A1-A1 reclassification. GitHub is read-only observation; repository absence is never inferred from a failed search.
+- last observed Lovable and GitHub heads;
+- divergence age and direction;
+- last successful bidirectional canary;
+- typed `sync_unknown` / `sync_degraded` state;
+- a clear human escalation action.
 
-## Final output
+It must not push, pull, merge, force-update, or become a parallel source of truth.
 
-A `Slice | Completed | Files changed | Tests | Deferred items` table, marking Completed only where the deliverables actually exist in code or documents.
+## Hard stop
+
+If Lovable cannot restore the native repository binding, stop after the evidence packet and preservation snapshot. Do not spend credits rebuilding Git sync inside Atlas or performing another reconciliation that cannot remain synchronized.
