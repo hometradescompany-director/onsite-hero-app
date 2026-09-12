@@ -228,3 +228,125 @@ repository, mutated no GitHub state, ran no schema migration, promoted no deferr
 seed, expanded no permission or runtime authority, reclassified no A1-A1 identity,
 created no new truth store, and rewrote no history. Readiness is assessment, not
 permission.
+
+---
+
+# CORRECTIVE CHECKPOINT — 2026-09-12
+
+The report above is preserved unedited. It contained three statements that are
+no longer true, and one that was never adequately grounded. This checkpoint
+corrects them by appending, never by deletion. Where the earlier text and this
+text disagree, this text governs and the earlier text stands as history.
+
+## Correction table
+
+| # | Earlier statement | Status | Correction | Evidence |
+|---|---|---|---|---|
+| 1 | Subsystem inventory hand-maintained in `src/atlas/subsystems.ts` | Insufficiently grounded | Inventory is now generated from the real source tree and joined to the governed classification; unresolved states are typed, never defaulted | `scripts/architecture/generate-module-inventory.mts`, `src/atlas/generated/module-inventory.ts` (64 nodes, 86 edges), `src/atlas/subsystem-map.ts`, route `/more/architecture/subsystems` |
+| 2 | Diamond: "no repository and no Lovable project"; `githubRepositoryEvidence: UNKNOWN` | Contradicted | Repository directly observed; earlier absences preserved as historical | `src/modules/software/diamond-evidence.ts`, updated `extraction-readiness.ts` |
+| 3 | Section G self-hosting: "Not attempted" | Contradicted | Replaced by a vendor-neutral, non-executing assessment across 28 areas and two scopes | `src/modules/software/self-hosting-assessment.ts` |
+| 4 | Custody recorded as a single lineage | Contradicted | Four observations recorded separately across two surfaces, with the cross-surface relationship typed as an unknown gap | `src/modules/software/custody-observations.ts` |
+
+## Commits and custody
+
+- Starting repository HEAD: `f278c0a68c09bec13b7889e61ff7b7873d60e782`
+- Prior report HEAD: `e62818b5c355f453ba8123918499873b12da3ea0` (historical)
+- Earlier Lovable-reported commit: `5590a94548b1e2e7c1bdd7982e892cf72e3db4cd` (historical)
+- Current Lovable-reported commit: `f278c0a68c09bec13b7889e61ff7b7873d60e782`
+
+The git surface and the Lovable surface report an identical identifier at the
+same instant. That is recorded as identifier equality only. No tree comparison
+was performed, no transformation between the surfaces was observed, and the
+relationship remains a **typed unknown gap**. It is neither divergence nor
+equivalence.
+
+## Diamond evidence
+
+Directly observed 2026-09-11, revalidated 2026-09-12 through the connected
+GitHub API: private `hometradescompany-director/diamond-security-suite`,
+id `1364813057`, default branch `main`, clone
+`https://github.com/hometradescompany-director/diamond-security-suite.git`,
+code search indexed.
+
+The repository's existence implies **nothing else**. No Lovable project, no
+deployment, no database, no auth surface, no production readiness. It does not
+promote `seed.diamond-runtime-expansion`, which remains deferred and
+fail-closed. Repository contents were not inspected, so the claim that the suite
+starts from Atlas-side Diamond code remains *declared*, not observed.
+
+---
+
+# CORRECTED A–I REPORT — 2026-09-12
+
+**A · Scope executed.** Corrections 1–5 only, inside Atlas. No extraction, no
+deployment, no publication, no schema migration, no permission or runtime
+expansion, no deferred promotion, no A1-A1 reclassification, no conversion of
+the 187 templates, no new truth store.
+
+**B · Subsystem inventory and dependency map.** `src/modules/*` is enumerated
+from disk (59 directories) plus six architectural roots, 64 nodes and 86
+resolved `@/` import edges. Each node carries an A–E class, spine layer, truth
+owner, interface mode and rationale, or an explicit unresolved marker.
+Cross-class edges are derived, not asserted. Prohibited crossings (secrets,
+gateway, epistemic middleware, provenance intake) remain `internal_only`. The
+generator is deterministic and supports `--check`; drift is detectable.
+
+**C · Boundaries.** Atlas remains authoritative for every declaration it sends
+outward; bounded products remain authoritative for their own domain truth on
+inbound edges. No connection grants permission.
+
+**D · Extraction readiness.** Hubs, HomeFlow and Diamond each carry all 20
+fields. HomeFlow's repository is observed; Hubs' remains a typed `unknown`;
+Diamond's is now observed with its prior absence preserved. No system was
+extracted.
+
+**E · Perspective and identity locks.** A1-A1 remains active, provisional and
+perspective-dependent; the derived map does not mention, resolve or absorb it.
+The 187 professional identities remain templates with no `authority` or
+`runtime` field. Both are covered by regression tests.
+
+**F · Custody.** Four separate observations, two surfaces, one typed unknown
+gap. The immutable 2026-08-29 custody snapshot is untouched and no backup
+timestamp was advanced.
+
+**G · Self-hosting assessment.** *(Replaces "Not attempted".)* Assessed across
+28 areas — CPU, GPU, RAM, storage, database, object storage, containers,
+workers, secrets, backups, restore, network, TLS, DNS, auth, authorization,
+observability, logs, metrics, traces, pipeline, custody, receipts, rollback, DR,
+RPO, RTO, and development-versus-production ownership — for two scopes, the
+Atlas substrate and bounded products. Ordinary hosting, API serving, background
+workers, model inference and model training are held apart as five distinct
+workload classes; nothing in the Atlas substrate currently requires accelerators
+because inference is reached through a managed gateway rather than operated.
+
+Hardest for the substrate: database, auth, authorization, restore verification,
+disaster recovery. Hardest for products: database, auth, dev-versus-production
+ownership, source custody — because no bounded product owns an independent
+database, auth surface or deployment today, so self-hosting a product begins
+with separation, not with servers. Unowned areas (restore verification, metrics,
+traces, custody, DR, RPO, RTO, dev-vs-prod) are recorded as *unresolved* rather
+than assigned by inference; RPO and RTO are unstated, and unstated is not zero.
+No vendor is named, no cost is given, nothing was provisioned, and feasibility
+is not permission.
+
+**H · Contradictions resolved and outstanding.** Resolved: Diamond repository
+absence, Section G, custody single-lineage, hand-maintained inventory.
+Outstanding and deliberately unresolved: the repository/Lovable custody gap;
+`src/atlas`, `src/contracts`, `src/cropzero`, `src/library`,
+`src/modules/cellular-dbms`, `src/modules/companions`, `src/shared` and
+`src/witness` carry typed-unresolved spine layers; the Diamond lineage claim is
+declared rather than observed; Ethical Review Panel and Traffic remain
+`unresolved_but_guarded`.
+
+**I · Highest-value next action.** Close the custody gap honestly: perform and
+record one verified comparison between the git surface and the Lovable surface —
+tree-level, not identifier-level — so that "same commit" becomes "same content,
+observed". Until then no backup, mirror or extraction decision has a proven
+foundation. This requires an explicit human decision before any sync occurs.
+
+## Hard stops honoured
+
+No GitHub mutation, no extraction, no deployment, no publication, no schema
+migration, no permission or runtime expansion, no deferred-seed promotion, no
+A1-A1 reclassification, no 187-agent conversion, no new truth store, no
+duplicate product truth, no fabricated evidence, no history rewritten.
