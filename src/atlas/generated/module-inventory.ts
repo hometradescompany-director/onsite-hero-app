@@ -14,7 +14,7 @@ import type { InventoryEdge, InventoryNode } from "../inventory-types";
 export const GENERATOR = "scripts/architecture/generate-module-inventory.mts";
 
 export const INVENTORY_NODES: readonly InventoryNode[] = [
-  { path: "src/atlas", fileCount: 41 },
+  { path: "src/atlas", fileCount: 44 },
   { path: "src/contracts", fileCount: 15 },
   { path: "src/cropzero", fileCount: 43 },
   { path: "src/library", fileCount: 2 },
@@ -70,7 +70,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/services", fileCount: 10 },
   { path: "src/modules/settings", fileCount: 2 },
   { path: "src/modules/skill-diagnostics", fileCount: 8 },
-  { path: "src/modules/software", fileCount: 55 },
+  { path: "src/modules/software", fileCount: 61 },
   { path: "src/modules/steward", fileCount: 8 },
   { path: "src/modules/steward-induction", fileCount: 6 },
   { path: "src/modules/steward-research", fileCount: 72 },
@@ -82,6 +82,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
 
 export const INVENTORY_EDGES: readonly InventoryEdge[] = [
   { from: "src/atlas", to: "src/modules/consoles", occurrences: 1 },
+  { from: "src/atlas", to: "src/modules/holons", occurrences: 1 },
   { from: "src/atlas", to: "src/modules/registry", occurrences: 2 },
   { from: "src/atlas", to: "src/modules/software", occurrences: 2 },
   { from: "src/contracts", to: "src/modules/gateway", occurrences: 4 },
