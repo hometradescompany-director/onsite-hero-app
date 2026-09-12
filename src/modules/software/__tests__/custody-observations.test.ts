@@ -43,7 +43,7 @@ describe("custody observations", () => {
   it("keeps the cross-surface relationship a typed unknown gap", () => {
     expect(unknownGaps().length).toBeGreaterThan(0);
     expect(CUSTODY_GAP_STATEMENT).toContain("typed unknown gap");
-    expect(CUSTODY_GAP_STATEMENT).toContain("not itself proof");
+    expect(CUSTODY_GAP_STATEMENT).toContain("Nothing here asserts");
   });
 
   it("does not read identifier equality as proven transformation", () => {
