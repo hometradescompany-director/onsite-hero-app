@@ -138,19 +138,24 @@ export const DIAMOND_READINESS: ExtractionReadiness = {
   provenanceDependencies: ["RC-DIAMOND-001 (bounded)", "RC-DIAMOND-002 (readiness, not permission)"],
   uiDependencies: ["shared Atlas UI primitives"],
   runtimeDependencies: ["Atlas runtime; no autonomous scheduling, no third-party targets"],
-  lovableProjectRelationship: "No separate Lovable project yet.",
-  githubRepositoryEvidence: UNKNOWN,
-  deploymentEvidence: "Served by Atlas only.",
+  lovableProjectRelationship:
+    "No separate Lovable project observed. Typed absence — a GitHub repository does not imply a Lovable embodiment.",
+  githubRepositoryEvidence:
+    "Directly observed 2026-09-11, revalidated 2026-09-12: private hometradescompany-director/diamond-security-suite, id 1364813057, default branch main, clone https://github.com/hometradescompany-director/diamond-security-suite.git, code search indexed. Earlier 'no repository' records (2026-09-10) are preserved as historical in DIAMOND_HISTORICAL_ABSENCES and no longer govern.",
+  deploymentEvidence:
+    "Served by Atlas only. No independent deployment observed or declared for the suite — typed absence. A repository is source custody, not a running system.",
   blockersToIndependentOperation: [
-    "no repository and no Lovable project",
+    "no Lovable project and no independent deployment observed for the suite",
+    "no independent database or auth surface",
     "deferred runtime expansion must remain deferred and unexported",
     "Guardian doctrine is Atlas-canonical and may only be consumed, not copied as truth",
+    "repository contents unobserved, so the Atlas-code lineage remains declared rather than proven",
   ],
-  candidateFutureRepoName: "diamond-security-suite",
+  candidateFutureRepoName: "diamond-security-suite (repository already exists, observed 2026-09-12)",
   extractionRiskScore: "moderate",
-  rollbackStrategy: "No extraction attempted; the bounded console stays in Atlas and the deferred seed stays guarded regardless of any future repository.",
+  rollbackStrategy: "No extraction attempted; the bounded console stays in Atlas and the deferred seed stays guarded regardless of the repository's existence.",
   minimumConditionForSafeExtraction:
-    "A created repository, an explicit human promotion decision for anything beyond the bounded interface, and a transfer judgement that leaves Guardian doctrine canonically with Atlas.",
+    "An explicit human promotion decision for anything beyond the bounded interface, an independent database and auth surface, and a transfer judgement that leaves Guardian doctrine canonically with Atlas. The repository alone satisfies none of these.",
 };
 
 export const EXTRACTION_READINESS: Readonly<Record<"hubs" | "homeflow" | "diamond", ExtractionReadiness>> = {
