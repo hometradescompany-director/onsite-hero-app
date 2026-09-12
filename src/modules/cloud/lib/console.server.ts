@@ -122,13 +122,15 @@ export async function ensureIntegrationRows(supabase: Sb): Promise<CloudIntegrat
 }
 
 function envMap(def: CloudIntegrationDefinition): Record<string, boolean> {
-  const all = [...def.requiredEnvVars, ...def.optionalEnvVars];
+  const all = [...def.requiredEnvVars, ...(def.gatewayEnvVars ?? []), ...def.optionalEnvVars];
   return Object.fromEntries(envPresence(all).map((e) => [e.name, e.present]));
 }
 
 function deriveStatus(def: CloudIntegrationDefinition, row: CloudIntegrationRow | null, env: Record<string, boolean>): ConnectionStatus {
   if (row && !row.enabled) return "disabled";
-  const missing = def.requiredEnvVars.some((n) => !env[n]);
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway = gateway.length > 0 && gateway.every((n) => env[n]);
+  const missing = !viaGateway && def.requiredEnvVars.some((n) => !env[n]);
   if (missing) return "not_configured";
   if (!row?.last_test_at) return "configured";
   return row.last_error ? "failing" : "healthy";

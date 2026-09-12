@@ -54,7 +54,8 @@ export const CLOUD_INTEGRATIONS: CloudIntegrationDefinition[] = [
     authMethod: "service_account_key",
     requiredApis: [{ service: "bigquery.googleapis.com", label: "BigQuery API", manual: true }],
     requiredEnvVars: [PROJECT_ENV, AUTH_ENV],
-    optionalEnvVars: ["BIGQUERY_LOCATION", "BIGQUERY_DATASET_PREFIX"],
+    gatewayEnvVars: [PROJECT_ENV, "LOVABLE_API_KEY", "BIGQUERY_API_KEY"],
+    optionalEnvVars: ["LOVABLE_API_KEY", "BIGQUERY_API_KEY", "BIGQUERY_LOCATION", "BIGQUERY_DATASET_PREFIX"],
     serviceAccountId: "atlas-bigquery-worker",
     iamRoles: [
       { role: "roles/bigquery.jobUser", purpose: "Run query jobs billed to the Atlas project", scope: "write" },
@@ -172,7 +173,8 @@ export const CLOUD_INTEGRATIONS: CloudIntegrationDefinition[] = [
     authMethod: "service_account_key",
     requiredApis: [{ service: "drive.googleapis.com", label: "Google Drive API", manual: true }],
     requiredEnvVars: ["GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON"],
-    optionalEnvVars: ["GOOGLE_DRIVE_USE_CLOUD_IDENTITY", AUTH_ENV],
+    gatewayEnvVars: ["LOVABLE_API_KEY", "GOOGLE_DRIVE_API_KEY"],
+    optionalEnvVars: ["LOVABLE_API_KEY", "GOOGLE_DRIVE_API_KEY", "GOOGLE_DRIVE_USE_CLOUD_IDENTITY", AUTH_ENV],
     serviceAccountId: "atlas-drive-readonly",
     iamRoles: [],
     monthlyBudgetAud: 1,
@@ -239,7 +241,10 @@ export function setupProgress(
   envPresent: Record<string, boolean>,
   tested: boolean,
 ): number {
-  const total = def.requiredEnvVars.length + 1;
-  const have = def.requiredEnvVars.filter((n) => envPresent[n]).length + (tested ? 1 : 0);
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway = gateway.length > 0 && gateway.every((n) => envPresent[n]);
+  const names = viaGateway ? gateway : def.requiredEnvVars;
+  const total = names.length + 1;
+  const have = names.filter((n) => envPresent[n]).length + (tested ? 1 : 0);
   return total === 0 ? 1 : Math.min(1, have / total);
 }

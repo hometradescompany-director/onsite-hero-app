@@ -65,6 +65,12 @@ export interface CloudIntegrationDefinition {
   authMethod: AuthMethod;
   requiredApis: RequiredApi[];
   requiredEnvVars: string[];
+  /**
+   * Alternative satisfaction path: when every one of these is present, the
+   * capability is reachable through the Lovable connector gateway and the
+   * service-account requirement above does not apply.
+   */
+  gatewayEnvVars?: string[];
   optionalEnvVars: string[];
   serviceAccountId: string;
   iamRoles: IamRolePlan[];
