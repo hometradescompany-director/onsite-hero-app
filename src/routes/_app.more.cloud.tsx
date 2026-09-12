@@ -17,11 +17,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import {
   Cloud, Database, Server, HardDrive, MapPin, Activity, ShieldCheck,
-  CircleDollarSign, TriangleAlert, CheckCircle2, XCircle, Loader2,
+  CircleDollarSign, TriangleAlert, CheckCircle2, XCircle, Loader2, KeyRound, FolderSearch, Radar,
 } from "lucide-react";
 import {
   getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
-  testCloudIntegration, testCloudModelCall, testCloudQuery,
+  testCloudIntegration, testCloudModelCall, testCloudQuery, runCloudConnectivitySweep,
   allRequiredApis, SERVICE_BOUNDARIES, STORAGE_ZONES, BIGQUERY_ARCHITECTURE,
   guidanceQueue, overallReadiness, outstandingSecrets,
   type CloudServiceKey, type ConnectionStatus, type CloudBudgetSettings,
@@ -47,6 +47,8 @@ const ICONS: Record<string, typeof Cloud> = {
   bigquery: Database,
   cloud_run: Server,
   cloud_storage: HardDrive,
+  secret_manager: KeyRound,
+  google_drive: FolderSearch,
   google_maps: MapPin,
 };
 
@@ -71,6 +73,7 @@ function CloudConsole() {
   const test = useServerFn(testCloudIntegration);
   const modelTest = useServerFn(testCloudModelCall);
   const queryTest = useServerFn(testCloudQuery);
+  const sweepFn = useServerFn(runCloudConnectivitySweep);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["cloud-overview"],
@@ -90,6 +93,15 @@ function CloudConsole() {
     onSuccess: (r) => {
       if (r.ok) toast.success(`${r.service_key}: ${r.detail}`);
       else toast.error(`${r.service_key}: ${r.detail}`);
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const sweepMutation = useMutation({
+    mutationFn: () => sweepFn({}),
+    onSuccess: (r) => {
+      toast.success(`Sweep complete: ${r.summary.callable} probed, ${r.summary.blocked} blocked.`);
       invalidate();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -156,6 +168,59 @@ function CloudConsole() {
         onEnable={(serviceKey) => toggleMutation.mutate({ serviceKey, enabled: true })}
         onTest={(serviceKey) => testMutation.mutate(serviceKey)}
       />
+
+      <SectionHeader
+        className="px-4 mt-6"
+        title="Connectivity sweep"
+        eyebrow="Presence, cheap probes and typed blockers — no credential value is ever returned"
+      />
+      <div className="px-4">
+        <HtcCard>
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                Probes every declared integration whose configuration is present. Anything missing stays
+                fail-closed and is reported by name.
+              </p>
+              <Button
+                size="sm"
+                disabled={sweepMutation.isPending}
+                onClick={() => sweepMutation.mutate()}
+              >
+                {sweepMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radar className="h-4 w-4" />}
+                <span className="ml-2">Run sweep</span>
+              </Button>
+            </div>
+            {sweepMutation.data && (
+              <div className="space-y-2">
+                {sweepMutation.data.items.map((item) => (
+                  <div key={item.serviceKey} className="rounded-lg border border-border p-3">
+                    <div className="flex items-center gap-2">
+                      {item.health?.ok ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-muted-foreground" />
+                      )}
+                      <span className="font-medium text-sm">{item.name}</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {item.credentialPresence} · {item.probe.replace(/_/g, " ")}
+                      </span>
+                    </div>
+                    {item.health && (
+                      <p className="text-xs text-muted-foreground mt-1">{item.health.detail}</p>
+                    )}
+                    {item.blockers.length > 0 && (
+                      <ul className="text-xs text-amber-400 mt-1 list-disc pl-4">
+                        {item.blockers.map((b) => <li key={b}>{b}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </HtcCard>
+      </div>
 
       <TokenCalculatorCard
         settings={settings}
