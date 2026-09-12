@@ -35,6 +35,11 @@ function presence(def: CloudIntegrationDefinition, env: Record<string, boolean>)
   missingEnv: string[];
   credentialPresence: CredentialPresence;
 } {
+  const gateway = def.gatewayEnvVars ?? [];
+  const gatewaySatisfied = gateway.length > 0 && gateway.every((n) => env[n]);
+  if (gatewaySatisfied) {
+    return { presentEnv: [...gateway], missingEnv: [], credentialPresence: "complete" };
+  }
   const presentEnv = def.requiredEnvVars.filter((n) => env[n]);
   const missingEnv = def.requiredEnvVars.filter((n) => !env[n]);
   const credentialPresence: CredentialPresence =
