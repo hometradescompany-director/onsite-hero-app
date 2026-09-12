@@ -111,3 +111,16 @@ export const inspectReadOnlyQuery = createServerFn({ method: "POST" })
     const { inspectReadOnly } = await import("../providers/read-only-inspect");
     return inspectReadOnly(data.sql);
   });
+
+/**
+ * Read-only connectivity sweep across every declared integration. Probes only
+ * where configuration is present; returns presence, health and typed blockers.
+ * Never returns a credential value.
+ */
+export const runCloudConnectivitySweep = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const m = await import("./console.server");
+    await m.requireCloudAdmin(context.supabase as never, context.userId);
+    return m.runConnectivitySweep(context.supabase as never, context.userId);
+  });
