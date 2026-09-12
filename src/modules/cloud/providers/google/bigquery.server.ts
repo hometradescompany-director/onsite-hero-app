@@ -100,25 +100,36 @@ export const bigQueryProvider: WarehouseProvider = {
       dryRun: Boolean(q.dryRun),
       worstCaseAud: estimateBigQueryCostAud(q.maxBytesBilled),
     });
-    const token = await accessToken();
+    // Transport preference: a directly configured Google identity first, then
+    // the already-linked Lovable connector gateway. Neither widens authority.
+    const useGateway = authMethodInUse() === "none" && gatewayAvailable("bigquery");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), q.timeoutMs);
     try {
-      const res = await fetch(
-        `https://bigquery.googleapis.com/bigquery/v2/projects/${projectId()}/queries`,
-        {
-          method: "POST",
-          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-          body: JSON.stringify({
-            query: q.sql,
-            useLegacySql: false,
-            dryRun: q.dryRun ?? false,
-            maximumBytesBilled: String(maxBytesBilled),
-            timeoutMs: Math.min(q.timeoutMs, 30_000),
-          }),
-          signal: controller.signal,
-        },
-      );
+      const path = `/bigquery/v2/projects/${projectId()}/queries`;
+      const body = JSON.stringify({
+        query: q.sql,
+        useLegacySql: false,
+        dryRun: q.dryRun ?? false,
+        maximumBytesBilled: String(maxBytesBilled),
+        timeoutMs: Math.min(q.timeoutMs, 30_000),
+      });
+      const res = useGateway
+        ? await gatewayFetch("bigquery", path, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body,
+            signal: controller.signal,
+          })
+        : await fetch(`https://bigquery.googleapis.com${path}`, {
+            method: "POST",
+            headers: {
+              authorization: `Bearer ${await accessToken()}`,
+              "content-type": "application/json",
+            },
+            body,
+            signal: controller.signal,
+          });
 
       if (!res.ok) {
         const text = await res.text();
