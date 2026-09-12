@@ -144,7 +144,11 @@ export function buildIntegrationViews(rows: CloudIntegrationRow[]): CloudIntegra
     return {
       definition: def,
       row,
-      envStatus: [...def.requiredEnvVars, ...def.optionalEnvVars].map((name) => ({
+      // Gateway names are shown as present-but-not-required so a connector-backed
+      // path reads honestly instead of looking unconfigured.
+      envStatus: [
+        ...new Set([...def.requiredEnvVars, ...(def.gatewayEnvVars ?? []), ...def.optionalEnvVars]),
+      ].map((name) => ({
         name,
         present: Boolean(env[name]),
         required: def.requiredEnvVars.includes(name),
@@ -794,13 +798,25 @@ export async function runConnectivitySweep(
   for (const def of CLOUD_INTEGRATIONS) {
     const assessment = assessIntegrationConnectivity(def, envMap(def));
     const view = views.find((v) => v.definition.key === def.key);
+    const enabled = Boolean(view?.row?.enabled);
+    // Steward disablement is governance, not transport. A present credential
+    // never overrides it, and the sweep never flips the runtime row.
+    const governed = !enabled
+      ? {
+          ...assessment,
+          blockers: [
+            ...assessment.blockers,
+            "disabled in the Atlas cloud console — a steward must enable this integration before any probe runs",
+          ],
+        }
+      : assessment;
     const health =
-      assessment.probe === "callable"
+      enabled && assessment.probe === "callable"
         ? await runHealthCheck(supabase, def.key, actorUserId)
         : null;
     items.push({
-      ...assessment,
-      enabled: Boolean(view?.row?.enabled),
+      ...governed,
+      enabled,
       status: health ? (health.ok ? "healthy" : "failing") : (view?.status ?? "not_configured"),
       health,
     });
