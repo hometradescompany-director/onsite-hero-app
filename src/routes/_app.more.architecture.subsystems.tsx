@@ -72,15 +72,12 @@ function Row({ s }: { s: MappedSubsystem }) {
         <span className="text-muted-foreground">{s.name}</span>
       </div>
       <div className="mt-2 grid gap-1 sm:grid-cols-2">
-        <KV label="Spine layer" value={s.spineLayer} />
-        <KV label="Truth owner" value={s.truthOwner} />
-        <KV label="Interface" value={s.interfaceMode} />
-        <KV label="Files observed" value={String(s.fileCount)} />
-        <KV label="Depends on" value={s.dependsOn.length ? s.dependsOn.map((e) => e.to).join(", ") : "none observed"} />
-        <KV
-          label="Depended on by"
-          value={s.dependedOnBy.length ? s.dependedOnBy.map((e) => e.from).join(", ") : "none observed"}
-        />
+        <KV label="Spine layer">{s.spineLayer}</KV>
+        <KV label="Truth owner">{s.truthOwner}</KV>
+        <KV label="Interface">{s.interfaceMode}</KV>
+        <KV label="Files observed">{String(s.fileCount)}</KV>
+        <KV label="Depends on">{s.dependsOn.length ? s.dependsOn.map((e) => e.to).join(", ") : "none observed"}</KV>
+        <KV label="Depended on by">{s.dependedOnBy.length ? s.dependedOnBy.map((e) => e.from).join(", ") : "none observed"}</KV>
       </div>
       {s.rationale !== UNRESOLVED && <p className="mt-2 text-xs text-muted-foreground">{s.rationale}</p>}
     </div>
@@ -105,10 +102,10 @@ function SubsystemMapPage() {
       <HtcCard>
         <h2 className="text-sm font-semibold">Derivation provenance</h2>
         <div className="mt-2 grid gap-1 text-sm">
-          <KV label="Generator" value={DERIVATION_PROVENANCE.generator} />
-          <KV label="Regenerate" value={DERIVATION_PROVENANCE.regenerateCommand} />
-          <KV label="Drift check" value={DERIVATION_PROVENANCE.driftCheckCommand} />
-          <KV label="Standing" value={DERIVATION_PROVENANCE.standing} />
+          <KV label="Generator">{DERIVATION_PROVENANCE.generator}</KV>
+          <KV label="Regenerate">{DERIVATION_PROVENANCE.regenerateCommand}</KV>
+          <KV label="Drift check">{DERIVATION_PROVENANCE.driftCheckCommand}</KV>
+          <KV label="Standing">{DERIVATION_PROVENANCE.standing}</KV>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{DERIVATION_PROVENANCE.method}</p>
         <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
@@ -134,11 +131,11 @@ function SubsystemMapPage() {
       <HtcCard>
         <h2 className="text-sm font-semibold">Unresolved findings</h2>
         <div className="mt-2 grid gap-1 text-sm">
-          <KV label="Unresolved classifications" value={unresolvedClass.length ? unresolvedClass.map((s) => s.path).join(", ") : "none"} />
-          <KV label="Unresolved spine layers" value={unresolvedSpine.length ? unresolvedSpine.map((s) => s.path).join(", ") : "none"} />
+          <KV label="Unresolved classifications">{unresolvedClass.length ? unresolvedClass.map((s) => s.path).join(", ") : "none"}</KV>
+          <KV label="Unresolved spine layers">{unresolvedSpine.length ? unresolvedSpine.map((s) => s.path).join(", ") : "none"}</KV>
           <KV label="Unresolved dependency edges" value={badEdges.length ? badEdges.map((e) => `${e.from}→${e.to}`).join(", ") : "none"} />
-          <KV label="Dangling declarations" value={dangling.length ? dangling.map((s) => s.path).join(", ") : "none"} />
-          <KV label="Finer-grained declarations" value={String(finer.length)} />
+          <KV label="Dangling declarations">{dangling.length ? dangling.map((s) => s.path).join(", ") : "none"}</KV>
+          <KV label="Finer-grained declarations">{String(finer.length)}</KV>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           Unresolved is a typed state, not a default. Nothing here is treated as class A, B, C, D or E until it is
