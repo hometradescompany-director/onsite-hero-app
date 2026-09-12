@@ -2,7 +2,7 @@
   "meta": {
     "name": "Atlas Project",
     "package": "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-1890a12131ad",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "46f822938518acec460b86b975c9df4e935889291dcb41f6428d9e4fb3a5e1ca",
+      "#enrichment": "de4ee2c724726ffd7ef933765f1957502b539a6dfcd96e44ecb00934978f22a8",
       ".agents/skills/system-architect/SKILL.md": "a4dc75d2df390526621a428f641219b4",
       ".github/workflows/cloud-coverage-gate.yml": "07388a17f5e0e870baa0560da70ca535",
       ".github/workflows/cohesion-baseline.yml": "a5f45380a30edb3d685f7b5a87111c65",
@@ -26,7 +26,9 @@
       ".github/workflows/steward-research-tests.yml": "c5714a55a2c0058f6bd6ecfee344c3ea",
       ".gitignore": "7a674c45078c31d172a7f5611279e518",
       ".lovable/mcp/manifest.json": "2cee89530305ce1992c4e95503249fdc",
+      ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
       ".lovable/plan/atlas-chatgpt-codex-plugin-repo-grounded-readiness-map-2026-08-29.md": "f27976d4880ee2618ae5c3e6e5df498d",
+      ".lovable/plan/atlas-consolidation-library-boundary-hardening-extraction-re-2026-09-10.md": "64d5abe0e91c9c19a3582bd6b3068135",
       ".lovable/plan/atlas-gateway-the-customs-gate-2026-08-04.md": "c01e60636cc9b953796d678228ac60ac",
       ".lovable/plan/atlas-homeflow-architecture-restoration-phase-1-inspection-2026-08-07.md": "df8ea5d625703b612b5ff92d7dec154f",
       ".lovable/plan/atlas-steward-inspection-report-and-first-slice-proposal-2026-08-03.md": "095c887cf47904e9748f79b9efa8de61",
@@ -35,6 +37,7 @@
       ".lovable/plan/ci-gate-read-only-normalization-suite-2026-08-06.md": "cceb72f5942345d8b45f3f53de6cd6ed",
       ".lovable/plan/close-the-diamond-reconciliation-then-prepare-for-github-syn-2026-09-10.md": "2860ed80d2addfb8c1b84c39d5b92a36",
       ".lovable/plan/companions-continuity-numbering-culture-loading-and-the-hall-2026-08-05.md": "a62850a2932711c10f2326ba7a58443f",
+      ".lovable/plan/correct-the-google-cloud-connection-pass-2026-09-12.md": "50244cdbaf910b693d5da3bb7954d295",
       ".lovable/plan/expand-the-bigquery-read-only-allowlist-coverage-2026-08-05.md": "ff101e02c9a2437ce41337787ea5ae47",
       ".lovable/plan/final-integration-pass-atlas-entry-map-hub-companions-2026-08-05.md": "085c433c6caf0df32580f6215994693a",
       ".lovable/plan/fruit-maturity-then-the-scoring-api-2026-08-06.md": "65025547765cddc74e971bed82ded6b7",
@@ -43,12 +46,14 @@
       ".lovable/plan/implementing-the-doctrines-slice-1-incubation-slice-2-heartb-2026-08-05.md": "2372ffd3ab671412144a6b7b0e51a254",
       ".lovable/plan/read-only-guard-unicode-and-encoding-equivalence-tests-2026-08-06.md": "7bf66c79b981d036e2dbfd9e17c87f00",
       ".lovable/plan/reconnection-pass-github-frozen-prs-google-cloud-2026-08-22.md": "00822dfdba7131a24dca4e5ecf2bc511",
+      ".lovable/plan/restore-atlas-git-continuity-without-another-blind-reconcili-2026-09-12.md": "49393c6b599cbc7d76455612f4539124",
       ".lovable/plan/restore-quote-acceptance-deliver-the-verification-code-2026-08-05.md": "c72471cd1f224665154f34d3c1967a3b",
       ".lovable/plan/sql-normalization-tests-for-the-bigquery-read-only-guard-2026-08-05.md": "ab0c42bac93b2392906d8c86900121ed",
       ".lovable/plan/steward-indoctrination-atlas-threshold-ritual-2026-08-04.md": "2086ea18f9e249641c3e16e37d1dd4dc",
       ".lovable/plan/token-calculator-input-fingerprint-on-the-cloud-page-2026-08-30.md": "aecdb577d414501de4f871c6b64f3c62",
       ".lovable/plan/universal-auditability-the-spiral-core-2026-08-05.md": "54b7d1873341219bad597a3f85b66bc8",
       ".lovable/project.json": "c8624bc3fa80a54f017d34d702071bc4",
+      ".lovable/sources.yaml": "5fd6523c145638df3f2fcfd110718f4d",
       ".prettierignore": "69c18b9bda92dd6cdce6a71e13b070b3",
       ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
       "LICENSE.md": "39607e030154155b4525259945adae4e",
@@ -60,6 +65,7 @@
       "docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md": "2282fa9cf6d6043bd838b88b0de9a76c",
       "docs/integration/architecture-federation-pass-2026-08-28.md": "d65470d5b05b9c4181c2cd855d33f1e7",
       "docs/integration/architecture-security-pass-2026-08-28b.md": "7cef01834be285e5a2c372c361dce3fa",
+      "docs/integration/atlas-consolidation-2026-09-11.md": "dee012d5c6f5cf4e22bad24f08a0be1f",
       "docs/integration/companions-to-holons-reconciliation-2026-08-29.md": "87d40f59e8b3f119bfda61dc5a92c549",
       "docs/integration/deferred-seed-register-2026-09-08.md": "b6d8a7bb31854038a135262e4f0e5dac",
       "docs/integration/diamond-state-reconciliation-2026-09-10.md": "2382614bbf0cd91257c558ff525c67df",
@@ -111,13 +117,14 @@
       "mem/doctrine/epistemic-stewardship-incubation.md": "c0b56634d6c0efb4b91d1f86dd24bad5",
       "mem/doctrine/four-layers.md": "58acbb4a6f17c66a15fadcfd6b343963",
       "mem/doctrine/fractal-sovereignty.md": "13673362a37f77e1617b4e0fd470663a",
+      "mem/doctrine/heartbeat-v4.md": "0f30156316923ce1da544cced990d151",
       "mem/doctrine/hub-genesis.md": "a6e98fd063276d1b9c1bfcb8805dfddc",
       "mem/doctrine/identity-coherence-budget.md": "a9932c923c86b75623c8f00b85b5453c",
       "mem/doctrine/identity-parentage-stewardship-ownership.md": "411176c63d48130157f4360d6f360787",
       "mem/doctrine/open-contradictions.md": "dee1bdda361d22c2d99b4e206a862465",
       "mem/doctrine/preserve-the-path.md": "eb8617bae9d342eb2b385943b9cedf0d",
       "mem/doctrine/protocol-debt.md": "23f30f3a7aee34e4576775a2135a987c",
-      "mem/doctrine/recursive-auditability.md": "5c0e56642aad58d32e99ab1735c4bfb0",
+      "mem/doctrine/recursive-auditability.md": "8f19a3fc5603fddd0cb94849354d0192",
       "mem/doctrine/rediscovery-review-4.md": "4c023abdbd9d001b7d49976d458cf890",
       "mem/doctrine/regeneration-review-2.md": "5f871d04d4ee997f2fb225dc0973baf4",
       "mem/doctrine/regulatory-transformation-representation.md": "1012d61cfcea6d4fd3eb6c7704ef1cec",
@@ -136,7 +143,7 @@
       "mem/features/diamond-security-seed.md": "8c16774e75582f136af0300b0930d69c",
       "mem/features/mythic-senate.md": "f097a9ec4af45535cc0ca631de57a4ef",
       "mem/features/skill-garden.md": "3668d4f5fa9399e4861d33e2b94b63ca",
-      "mem/index.md": "b6304d242c17794c258ad4d79ad0c01f",
+      "mem/index.md": "32e475c34b9c58cfc36f38fb55351e62",
       "mem/migrations/inventory.json": "063fd528aae33e3eb1102bbcde08cb84",
       "mem/protocols/developmental-provenance.md": "6a4e2682d914bf2be8818ead6cd07e50",
       "mem/protocols/incubation.md": "d7962911d0f70cf810bf42eea8fff059",
@@ -147,7 +154,8 @@
       "public/robots.txt": "fb702897dc76546ee3b73f144915335c",
       "public/witness-icon-192.png": "b0b77a9fb5a54bbf079509fe82d63d02",
       "public/witness-icon-512.png": "7e7ec9f6713efff01dcba9ee260c2e1f",
-      "roadmap.md": "a5e6b0a99b8d8e7e3bcf45f95ebfb6c7",
+      "roadmap.md": "4b3fe93608de19046ea27873466ae45d",
+      "scripts/architecture/generate-module-inventory.mts": "d89a19b96366092e7dabd578268fbc51",
       "scripts/assert-security-suite.mjs": "a1e9f1b7dd3c6678c80c8a9e496bf1cf",
       "scripts/assert-test-floor.mjs": "776f6c5bc0a0ab9d36c1caf3afee9011",
       "scripts/cohesion/dashboard.d.mts": "7dd09abe63389e4823413acfc2f1cf28",
@@ -162,12 +170,15 @@
       "scripts/registry-mirror-dryrun.mts": "b55813a41169363279bfb51c0125966a",
       "scripts/secret-census.mjs": "a87dda36da4ea2395f188ab0c8f84934",
       "src/atlas/COMPARISON.md": "2014eb43c9e8e0e3d788077f755325b2",
+      "src/atlas/__tests__/subsystem-map.test.ts": "2c57781443af8d18c2608ab2b2b1ee73",
+      "src/atlas/__tests__/subsystems.test.ts": "e75693096a92341240850deb00429640",
       "src/atlas/candidate-ladder.ts": "c5a5ceb5229e06fe6bdb39c8c44863ec",
       "src/atlas/classification.ts": "59597703f5e0f84fa5f79cfbbb4b261b",
       "src/atlas/comparison.ts": "d0744f46babda228a0435e9024885360",
       "src/atlas/core.ts": "46e3370eb13a74b4df9d83c793fe5e06",
       "src/atlas/derivation-schema.ts": "a1bfc35962808162da49e67d301bcb7a",
       "src/atlas/derivation-share.ts": "9f83f673c5e479c0579258e650dde62d",
+      "src/atlas/generated/module-inventory.ts": "7c8f8c3ac78779ffb59172ac325ecb5a",
       "src/atlas/genesis.ts": "69b38c8bb2e052bd0b313c72adaa6017",
       "src/atlas/home/__tests__/atlas-home-attention.test.ts": "97dcc0eba3496ecdf568fb80ae29969e",
       "src/atlas/home/__tests__/atlas-home-layers.test.ts": "c74ee865293fa419d41f037d57a77c07",
@@ -192,12 +203,15 @@
       "src/atlas/industries/healthcare.ts": "6996ebc3be3d214b8542d2ed854e5453",
       "src/atlas/industries/htc.ts": "4173646188c36b3387e80d3c9d163f04",
       "src/atlas/industries/property-stewardship.ts": "3f073dbdfea90845eac40f9136a7846a",
+      "src/atlas/inventory-types.ts": "f3cec7c1b3986d2cc23b9659d1367289",
       "src/atlas/manifest.ts": "b17862b88d6768ad1bedbfa8e8888003",
       "src/atlas/nexus.ts": "a1f830b521ed0525193299268dbea397",
       "src/atlas/projection-node-detail.ts": "384092cdaf5f1349df714fe04f61fe8f",
       "src/atlas/projection-tree.ts": "2884fd74c5ec86fc28d2e9c6f0917bbd",
       "src/atlas/shell/AtlasContext.tsx": "77ee226b0778e38b93bdcfc8f0d5b4a0",
       "src/atlas/shell/return-path.ts": "f3915f0412d447db1287dfe84b4dd9e8",
+      "src/atlas/subsystem-map.ts": "94d0cafa5500e19c349121b5b15d250c",
+      "src/atlas/subsystems.ts": "d19bc3b8d81fc51cdc73eb84c7a0335d",
       "src/atlas/trace-graph.ts": "6164dc64cdbedf31dd89763ef6d00978",
       "src/atlas/types.ts": "cb1b34089efb6adba30ae29c1bf853bd",
       "src/components/AddTaskDialog.tsx": "2acce21d301940bd522c9dae1e5dc45f",
@@ -375,6 +389,7 @@
       "src/features/integrations/twilio.ts": "d0eb69dd57dfc40a27fa49c1a2ca6c9f",
       "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
       "src/hooks/use-theme.tsx": "9446f523d8d999a1a45164049c47fb56",
+      "src/index.ts": "91f952403a358ea379b19225fe8be1e2",
       "src/integrations/lovable/index.ts": "2b281422ef62231e654f8668addb90a5",
       "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
       "src/integrations/supabase/auth-middleware.ts": "33dfc13f37a37f6397e66d67eb63644d",
@@ -442,6 +457,8 @@
       "src/lib/template-library.ts": "9645767447bf61ecb2bb8a2676c305fb",
       "src/lib/templates.ts": "2b818d04c4eacfe6bb8fc8ff3b7a5dee",
       "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/library/__tests__/boundary.test.ts": "b0f1c777591b9f01c48b69aed903cf65",
+      "src/library/boundary.ts": "84ebd089239f4feac1c7241ad1f8dbc2",
       "src/modules/ARCHITECTURE.md": "96a055f996dd910459513c456b0c1f9d",
       "src/modules/assemblies/index.ts": "c0f8ffacab865be8ca3b4d98af277c75",
       "src/modules/assemblies/lib/list.functions.ts": "d296993dbdd55b668796a1cd9dc63ad3",
@@ -454,35 +471,40 @@
       "src/modules/auditability/lib/body.server.ts": "ab7dd3ac13b2514aa3d94bdb2a91d2c0",
       "src/modules/auditability/lib/event-standing.ts": "17d73524b19e40fe34787b7d757324cb",
       "src/modules/auditability/lib/heartbeat-transitions.ts": "7ae141ca7ff378dd96d7dae4564a0e77",
-      "src/modules/auditability/lib/heartbeat.ts": "fa36e8d101c3932dcc93decea32604b9",
+      "src/modules/auditability/lib/heartbeat.ts": "ac6147e43b99bfc48dd523d4ec4e87db",
       "src/modules/auditability/types.ts": "bd4948a3b817b7a494ffb88133dccc5b",
       "src/modules/business-rules/index.ts": "9b2a69d8f00cccad60bf520adc82a683",
       "src/modules/business-rules/registry.ts": "a1ff6573aead7040941a44ff52ffc3bd",
       "src/modules/cellular-dbms/index.ts": "8793056e01b97635023afc4d26a43d73",
       "src/modules/cellular-dbms/registry.ts": "5561e7fc0bee79a33fc752efb595bf7d",
       "src/modules/cellular-dbms/types.ts": "b77ce8fc54afc2ebd2f0e5f60c132863",
+      "src/modules/cloud/__tests__/connectivity.test.ts": "c182d351194eb56b12c9cede41820b96",
       "src/modules/cloud/__tests__/coverage-gate.test.ts": "4182471925eda1ff64a8fdadd5965272",
+      "src/modules/cloud/__tests__/sweep-governance.test.ts": "409e629ec8dd8ae860d7995057fbde6a",
       "src/modules/cloud/__tests__/token-estimate.test.ts": "fd088c82eff937c6dc299419ac00583d",
       "src/modules/cloud/bigquery-schema.ts": "6ffc458e5cc654a5323f78b66732b651",
       "src/modules/cloud/budgets.ts": "b243d8a21236e38f33fc1991e2d08cfd",
       "src/modules/cloud/cloud.test.ts": "4b1aac576409082c10474712edd2f026",
       "src/modules/cloud/cloudrun.ts": "b32156bd1865fc61702eca863d9633c5",
+      "src/modules/cloud/connectivity.ts": "027687c31a9438e29814a358f0af8a7a",
       "src/modules/cloud/errors.ts": "62b31f843005164750193d16061b649f",
-      "src/modules/cloud/index.ts": "a398dddba02580f7df5c96846a3d707f",
+      "src/modules/cloud/index.ts": "e030e8fa0356349461e6ee3e799918b9",
       "src/modules/cloud/lib/budget-source.server.ts": "957b893435109e33c735288bf60742bf",
       "src/modules/cloud/lib/cloud-audit-e2e.test.ts": "ed0f819a5a0ba460b3ff7b8a9fcd7949",
       "src/modules/cloud/lib/cloud-events.server.ts": "09e9c134141c837631f5edcc3da4a675",
-      "src/modules/cloud/lib/cloud.functions.ts": "1e78f8ee91be5316936df1f8806111a4",
-      "src/modules/cloud/lib/console.server.ts": "351433aeb406d25c3a05d5c612d0a401",
+      "src/modules/cloud/lib/cloud.functions.ts": "cca1cdae623145411a9a7f39ba4b754c",
+      "src/modules/cloud/lib/console.server.ts": "f23205c224756c47043a9461a31aea02",
       "src/modules/cloud/lib/enforcement.server.ts": "ffce5bb5efb7a0cdd606acc2dffa0bbb",
       "src/modules/cloud/lib/enforcement.test.ts": "fd3fe454ddcfc28a9ef37520c2bcf272",
       "src/modules/cloud/lib/refusal-emissions.test.ts": "48a44c4f0c3a8e404f03b43ac3af1d67",
-      "src/modules/cloud/manifest.ts": "a2fbc4e3c3755046fad1539a04761799",
+      "src/modules/cloud/manifest.ts": "2ec4ac0dba9c37ee64553e18ec666e48",
       "src/modules/cloud/providers/READ-ONLY-GUARD.md": "69f3664dca6da3a34163dec5dee4104f",
       "src/modules/cloud/providers/__tests__/read-only-inspect.test.ts": "527f75afdd786c4c204d719a06ef9dc2",
       "src/modules/cloud/providers/adapter-suite.test.ts": "1ea8951d97bf726226aae00c1ff83e40",
       "src/modules/cloud/providers/google/auth.server.ts": "58e3e76318f72e3bc1873150e2a744f0",
-      "src/modules/cloud/providers/google/bigquery.server.ts": "a2208ecab304c2f83a9da46cb0bc7c4e",
+      "src/modules/cloud/providers/google/bigquery.server.ts": "0952bfee3c47a99ed7035fbaac551f65",
+      "src/modules/cloud/providers/google/gateway.server.ts": "f6f63608b6ae87432fcd5bd4b4923829",
+      "src/modules/cloud/providers/google/secretmanager.server.ts": "14a2b1cd271a88c20bd7faca67903ad5",
       "src/modules/cloud/providers/google/storage.server.ts": "6784f4824862ac6bdb880d82d67db230",
       "src/modules/cloud/providers/google/vertex.server.ts": "202452362649c42b2d201220def9e6c0",
       "src/modules/cloud/providers/read-only-audit.test.ts": "84fffdb2fe2556b0c85436b1038038e4",
@@ -505,7 +527,7 @@
       "src/modules/cloud/setup-guide.ts": "339ca9153f728f80e3f867921a12fea4",
       "src/modules/cloud/storage-layout.ts": "4288664080669a43b0c2ef9c734d1b29",
       "src/modules/cloud/token-estimate.ts": "e94dcbecea96a6ec6b913ea0ced71623",
-      "src/modules/cloud/types.ts": "eccedf01087a64a0f31554f4b8733a11",
+      "src/modules/cloud/types.ts": "6d3461fa7bb8fcd518b755124d9fc36e",
       "src/modules/cohesion/__tests__/dashboard.test.ts": "d87ba16c435244567c759f310448cfe0",
       "src/modules/cohesion/__tests__/rights-boundary.test.ts": "11a90799c8f9d142aeea4ece163bc58c",
       "src/modules/cohesion/__tests__/validate.test.ts": "6c2fe14bfa6dffe17375e65d465315b1",
@@ -558,6 +580,7 @@
       "src/modules/constitution/DOCTRINE.md": "13b5bff5c0b6c1764d83a3b69775f85d",
       "src/modules/constitution/__tests__/a1-a1-perspective-lock.test.ts": "8e1c0e7df8800fe530deae9bdb0e1a08",
       "src/modules/constitution/__tests__/constitution.test.ts": "91848ac3548fa61207a87fe7b71bd4ec",
+      "src/modules/constitution/__tests__/topology-vs-perspective.test.ts": "1e04ea410bf76ae90b037609adc010cb",
       "src/modules/constitution/index.ts": "55047b11ac1fc00b9906751b7e021386",
       "src/modules/constitution/lib/accountability.ts": "16477bdc58971128f53cf3d7db0f8e52",
       "src/modules/constitution/lib/ecology.ts": "1fc141a2958c870c30e26d05ef6c5a56",
@@ -641,7 +664,7 @@
       "src/modules/devices/types.ts": "d8eb57ac99cb0e4b749a2639bd04ce11",
       "src/modules/diamond/DOCTRINE.md": "ee7ee2590b3b9ce782b06a9c2285c598",
       "src/modules/diamond/__tests__/approvals.test.ts": "023685b6c59d74599651ca59ffb11c54",
-      "src/modules/diamond/__tests__/expansion-receipt.test.ts": "440080a3d1969884af758f5efc9ea49a",
+      "src/modules/diamond/__tests__/expansion-receipt.test.ts": "238718622f1e80187f410caa686bf9e1",
       "src/modules/diamond/__tests__/guardian.test.ts": "ab3758a750c3f9b4c9cd2e2287fb4b79",
       "src/modules/diamond/__tests__/implementation-receipt.test.ts": "6cd83f70067f81dc311287c594ec0f79",
       "src/modules/diamond/__tests__/roles.test.ts": "28cdcbd59b80a272d73e48411b300472",
@@ -656,7 +679,7 @@
       "src/modules/diamond/lib/expansion-receipt.ts": "3c3fca6d89c71e79676d3c1a02f0bae9",
       "src/modules/diamond/lib/findings.ts": "d778cf51fd73adf0d2cce7d38805fe83",
       "src/modules/diamond/lib/guardian.ts": "7cf3cd89d10187ed9bfd075465bec48d",
-      "src/modules/diamond/lib/implementation-receipt.ts": "a12075bc3e3523f34a660eb717f7fea0",
+      "src/modules/diamond/lib/implementation-receipt.ts": "832dcc3a8de42b21417c6c155096a90d",
       "src/modules/diamond/lib/notifications.server.ts": "899ce75d3e2eb43ad6fcb318e17dc511",
       "src/modules/diamond/lib/notifications.ts": "cf81cbe286ec6a1cbe1d8a8db72721fa",
       "src/modules/diamond/lib/probes.ts": "2098b14bdbe6e0c570833469b83123df",
@@ -749,11 +772,13 @@
       "src/modules/holonarchy/__tests__/__snapshots__/rehearsal.test.ts.snap": "f186885e12a92059706fb0524bbb346c",
       "src/modules/holonarchy/__tests__/bounded-identity-ratification.test.ts": "566876c25b70b6cfc90e7917fc723354",
       "src/modules/holonarchy/__tests__/bounded-identity.test.ts": "af8b57aadb6bc8004cfc82558c6eecf2",
-      "src/modules/holonarchy/__tests__/identity-register.test.ts": "e79795260ffa1ad8d048013acf818360",
+      "src/modules/holonarchy/__tests__/consolidation-2026-09-11.test.ts": "c43a40480115a199c9df53e0e9585605",
+      "src/modules/holonarchy/__tests__/holon-core-invariants.test.ts": "c3e2ff064fbbd4fa981476a3a8f9ae4a",
+      "src/modules/holonarchy/__tests__/identity-register.test.ts": "fb880a25f50b098fbb5570f0e9ff8257",
       "src/modules/holonarchy/__tests__/reconciliation.test.ts": "fc2b0ec2c860ded020fbff567774a929",
       "src/modules/holonarchy/__tests__/rehearsal.test.ts": "328d8fd8c3daea8f32d60960c0a5e16d",
-      "src/modules/holonarchy/__tests__/seed-register.test.ts": "21052865e170214b5966e1b471cdc99e",
-      "src/modules/holonarchy/bounded-identity/derive.ts": "4dfa4b9c6a2b848f6ccb3f90cd3e17f2",
+      "src/modules/holonarchy/__tests__/seed-register.test.ts": "31e2f5089e510b9522e7b6d399c05526",
+      "src/modules/holonarchy/bounded-identity/derive.ts": "1afcac94ebd21601eace5435319ce3ef",
       "src/modules/holonarchy/bounded-identity/digest.ts": "b7090dfd7f20cba35d574c87d46abda9",
       "src/modules/holonarchy/bounded-identity/harness.ts": "858eb31ba84a7917c1f01e91608db1cb",
       "src/modules/holonarchy/bounded-identity/identities.ts": "86c8ce302db067b2db9e36a800b941fd",
@@ -766,27 +791,27 @@
       "src/modules/holonarchy/discriminator.ts": "f7fa83d1bd8ece7371982d02662676b3",
       "src/modules/holonarchy/holons.ts": "d72a9a3e2155bc06ddcbec3cdf2f5eed",
       "src/modules/holonarchy/index.ts": "a2d66dd2d2764f65dc03a06dd1b732d0",
-      "src/modules/holonarchy/ledger.ts": "e9319fc325be23c1f4858d9dbabe813c",
+      "src/modules/holonarchy/ledger.ts": "f15e0a18b13dfa010e1c96525b1147b3",
       "src/modules/holonarchy/migration.ts": "a8cfa811cef05689615e91d1e6fbea07",
       "src/modules/holonarchy/projections.ts": "19daf4692b97164ef16b8e783303a331",
-      "src/modules/holonarchy/rehearsal/context.ts": "f7c2470e63ae8820ef14df3263921ef9",
+      "src/modules/holonarchy/rehearsal/context.ts": "c28519da71cdae7abf16cb90ca1e6055",
       "src/modules/holonarchy/rehearsal/engine.ts": "df30a7a6301d65c99199118e7e4d9941",
       "src/modules/holonarchy/rehearsal/fixtures.ts": "e8f92704396b2f6eaf113c93441c4538",
-      "src/modules/holonarchy/rehearsal/hard-stops.ts": "f73596ec114f0989f8320667dedfb6b8",
+      "src/modules/holonarchy/rehearsal/hard-stops.ts": "d2ff025837d35102618c20be9797cde7",
       "src/modules/holonarchy/rehearsal/index.ts": "c6f017406804120a7e2c4ba2ba62dc1e",
       "src/modules/holonarchy/rehearsal/ordering.ts": "dbba8501a036cf3bff630006370cb923",
-      "src/modules/holonarchy/rehearsal/orphans.ts": "4bba649c0fe87ee2928c12e571ca9ae8",
+      "src/modules/holonarchy/rehearsal/orphans.ts": "fecd21ffafb96e8afe4896a94deda03a",
       "src/modules/holonarchy/rehearsal/types.ts": "43d0068dbf804b3e4047c748e2044b56",
       "src/modules/holonarchy/relationships.ts": "020cb4452ca7bfb93e5917a84135d596",
-      "src/modules/holonarchy/seeds/coverage.ts": "36b3244306d3f3120e50de44bfdde9d4",
-      "src/modules/holonarchy/seeds/identities.ts": "361cdaeaef0229647423ed497557728f",
-      "src/modules/holonarchy/seeds/index.ts": "cf50bb997fd068f7479ce20148539fa4",
+      "src/modules/holonarchy/seeds/coverage.ts": "77da1116628dd4dbe973f5a82742cee0",
+      "src/modules/holonarchy/seeds/identities.ts": "e3ecc81d959ebd700411eee928c8b310",
+      "src/modules/holonarchy/seeds/index.ts": "4b736585c22ab30382abf7348f8fc0ae",
       "src/modules/holonarchy/seeds/promotions.ts": "31f597d113d5b40ddeac79d864fd134c",
-      "src/modules/holonarchy/seeds/register.ts": "d4539d323ce0e57de27044753e5d22ca",
-      "src/modules/holonarchy/seeds/types.ts": "61ed072792b76cd97ece492d50c7568b",
+      "src/modules/holonarchy/seeds/register.ts": "b4d4eeaadb3eb3933cf202170b8ea6c4",
+      "src/modules/holonarchy/seeds/types.ts": "81c899fe2d5035295385e02b4e2788ef",
       "src/modules/holonarchy/services.ts": "69a78af0e4a6071ce3679f7da5fcc130",
       "src/modules/holonarchy/subjects.ts": "dae11c3459f60157f6c52aac161fae58",
-      "src/modules/holonarchy/types.ts": "b83ab0c8d8ecb5769c635454aecd7cc7",
+      "src/modules/holonarchy/types.ts": "3048fe04210ca5c28f0e04c590a8bfbb",
       "src/modules/holons/__tests__/holons-authority-seam.test.ts": "483d9d80aa822f7eacf406815efc2ab4",
       "src/modules/holons/__tests__/holons-permission-breadth.test.ts": "0e1cec03a99f9e18a88829b7b36283f3",
       "src/modules/holons/__tests__/holons-reconciliation.test.ts": "84c59c9cd46d30158cefcba042ebfde5",
@@ -894,7 +919,7 @@
       "src/modules/provenance-intake/capture-time.ts": "55957b0a55bedf21992a681286c44602",
       "src/modules/provenance-intake/custody.server.ts": "aefa4aebf7ed4b792041286e795b6920",
       "src/modules/provenance-intake/drive-readonly.contract.ts": "9a43ea29a3a6ebf0ac69bae2389fc1dd",
-      "src/modules/provenance-intake/drive-readonly.server.ts": "b321344bb498ece281ecb982faffa6b1",
+      "src/modules/provenance-intake/drive-readonly.server.ts": "fa49bd2cdf4d53b77161b545bde268fb",
       "src/modules/provenance-intake/index.ts": "395d05ff9e2d92085d10b93fae91031a",
       "src/modules/provenance-intake/manifest.ts": "db624f27f460a73b7145a3c1200782c9",
       "src/modules/provenance-intake/object-naming.ts": "fe19004e9a7f1bec722d8299a2bc96fb",
@@ -934,25 +959,27 @@
       "src/modules/saint-nick/DOCTRINE.md": "2b1783a706709a398543cc4ba7975239",
       "src/modules/saint-nick/__tests__/__snapshots__/reconciliation-part-two.test.ts.snap": "917d1b672603a018a1be321531fef873",
       "src/modules/saint-nick/__tests__/__snapshots__/wisdom-projection.snapshot.test.ts.snap": "10c0c4848b733957cc191b53a3d3cfde",
-      "src/modules/saint-nick/__tests__/receipts-audit.test.ts": "a654bc9053f4e34f59cede33a92dc76c",
+      "src/modules/saint-nick/__tests__/disposition.test.ts": "582b9ef1eb05c60eb9385297b3d37918",
+      "src/modules/saint-nick/__tests__/receipts-audit.test.ts": "8b46eca30814e4e24562d8e776d4a3bf",
       "src/modules/saint-nick/__tests__/reconciliation-part-two.test.ts": "d9460609703a3c56c1022119f3262feb",
-      "src/modules/saint-nick/__tests__/saint-nick.test.ts": "347f76924351cb81a7de2489f9c36293",
-      "src/modules/saint-nick/__tests__/sleigh.test.ts": "a6dd9daa101694cc4139617b9097e65d",
+      "src/modules/saint-nick/__tests__/saint-nick.test.ts": "d96902cce1d6ee0f0becfdb31a7029a6",
+      "src/modules/saint-nick/__tests__/sleigh.test.ts": "75b72092e6a91201052933a6ee7fecd8",
       "src/modules/saint-nick/__tests__/synthetic-corpus.test.ts": "a9a6be099db5d0347e52ed0717991edb",
-      "src/modules/saint-nick/__tests__/wisdom-distribution.test.ts": "0a0a6ffbb4a3408605f90a0cf7dc616a",
-      "src/modules/saint-nick/__tests__/wisdom-eligibility.test.ts": "1bfc47998106cd006262046fbcc3218a",
+      "src/modules/saint-nick/__tests__/wisdom-distribution.test.ts": "9a6c2d1e708ec59bb1bb0ee922438cde",
+      "src/modules/saint-nick/__tests__/wisdom-eligibility.test.ts": "87ad319847c792b99057222da32e2270",
       "src/modules/saint-nick/__tests__/wisdom-projection.snapshot.test.ts": "3b15eaa142471dd052f6c133cdb8c9fc",
-      "src/modules/saint-nick/index.ts": "a358caeb8f7b5a17e9e07873dcc423bf",
+      "src/modules/saint-nick/index.ts": "3049c04c201c44a148fff62e74f772b3",
       "src/modules/saint-nick/lib/chimney.ts": "6b755f4164f20627bfa9faee45d38148",
-      "src/modules/saint-nick/lib/distribution.ts": "52952da1486e2447be8c4ebba141ae25",
-      "src/modules/saint-nick/lib/eligibility.ts": "08982a271f14f42c9ecb4d9b972e2a5f",
+      "src/modules/saint-nick/lib/disposition.ts": "52a33a78aa7a99a29c8c7e5304f53703",
+      "src/modules/saint-nick/lib/distribution.ts": "d7d488f968dd7e1b220bbeff1969ea11",
+      "src/modules/saint-nick/lib/eligibility.ts": "dd515b14d502073b07a089203ffa6f27",
       "src/modules/saint-nick/lib/package.ts": "af128ebe46c4364532f4e14e6c77f37b",
-      "src/modules/saint-nick/lib/receipts-audit.ts": "6d3f48ae834634cea215a3690756131c",
+      "src/modules/saint-nick/lib/receipts-audit.ts": "507b62a4ae5bb2a03689a321d6d36f03",
       "src/modules/saint-nick/lib/source-registry.ts": "f071497ba8affb002d2d8d204525fe3a",
       "src/modules/saint-nick/lib/synthetic-corpus.ts": "2a36ae8a528e1b9a907a68a74b05994b",
       "src/modules/saint-nick/lib/wisdom-eligibility.ts": "5557362aefecc3b11eef4413947f7bd5",
-      "src/modules/saint-nick/lib/wisdom.ts": "073f0271bf3746a4e3def02a33541d1c",
-      "src/modules/saint-nick/types.ts": "809a67d6caf17aaa9bc2f4a61995f7fd",
+      "src/modules/saint-nick/lib/wisdom.ts": "3bec6e4956a3b1589770daa110e97e95",
+      "src/modules/saint-nick/types.ts": "2c795c9253b4f26ebc9e740f81b6e10e",
       "src/modules/secrets/__tests__/secret-bootstrap.test.ts": "2b41ccbc0e104b1b81a54ae21bcb30b0",
       "src/modules/secrets/cloud-provision.server.ts": "ce67e349ade62b8e1819ea86d95a96fe",
       "src/modules/secrets/index.ts": "802dcb7b2af60f7ac8162e9fabf2fd61",
@@ -972,23 +999,25 @@
       "src/modules/security/__tests__/restricted-surface.test.ts": "98efc6d052e47009e09cab789419a699",
       "src/modules/security/portal-token-surface.ts": "0aef20837e31aa482fbe1e10ec0f1251",
       "src/modules/security/restricted-surface.ts": "40d14f1a8bf30c837b505da47ed46480",
-      "src/modules/self-provenance/__tests__/guardian.test.ts": "aa10726aa19de0e0ec841688a4789216",
-      "src/modules/self-provenance/__tests__/historical-ingestion.test.ts": "21c1dc1e889340db8bd6f9d39d1bf987",
-      "src/modules/self-provenance/historical-ingestion/calibration.ts": "634b9cca91c107b5be40d0c2e0c0f2f3",
+      "src/modules/self-provenance/__tests__/guardian-custody.test.ts": "32083df494e72c27711b1030a7f69e7a",
+      "src/modules/self-provenance/__tests__/guardian.test.ts": "a4b43daa4d9b5c4a3ff899b5cfdf615e",
+      "src/modules/self-provenance/__tests__/historical-ingestion.test.ts": "4f25f411be775b6bf85fdc2eb88c3a42",
+      "src/modules/self-provenance/__tests__/observer-semantics.test.ts": "addb5aa2ed1a5e7b74afc4ed64d1e03e",
+      "src/modules/self-provenance/historical-ingestion/calibration.ts": "fdc6ac58f628483f0840b35195cfdd14",
       "src/modules/self-provenance/historical-ingestion/classify.ts": "4eb8742a8b27629a4d4c1e29e3c92a73",
-      "src/modules/self-provenance/historical-ingestion/custody-gate.ts": "fa93ad5821f7b3d8b71daa527375eea5",
-      "src/modules/self-provenance/historical-ingestion/emission.ts": "c7b0288479eed68e5726768e37c88051",
+      "src/modules/self-provenance/historical-ingestion/custody-gate.ts": "7aced44078ac6b86467dc25b9879c84c",
+      "src/modules/self-provenance/historical-ingestion/emission.ts": "66810443b2a42e90150c6dd0cb8e174a",
       "src/modules/self-provenance/historical-ingestion/index.ts": "dbe3f5df41330eb2bc06b74542abdc25",
       "src/modules/self-provenance/historical-ingestion/ingest.server.ts": "0cf108d23b2fde21703cb8e47d359ebe",
       "src/modules/self-provenance/historical-ingestion/interpreter.server.ts": "312d2fb009f96a7f662dff8d7c7e56f7",
       "src/modules/self-provenance/historical-ingestion/interpreter.ts": "0a5bfc104acf9062fd1e7a9239150172",
       "src/modules/self-provenance/historical-ingestion/pipeline.ts": "bf225c3f39c574e84f01afd13acb16b3",
       "src/modules/self-provenance/historical-ingestion/privacy.ts": "c70dfac14c69729da878673f5c535761",
-      "src/modules/self-provenance/historical-ingestion/projection.ts": "2ad062dce1b152eac56457d98edbbfb9",
-      "src/modules/self-provenance/historical-ingestion/reconcile.ts": "fb6ab45b990b5c59dddd0c8fd5d000cb",
-      "src/modules/self-provenance/historical-ingestion/types.ts": "b9762aaa5fc079fb092f49b3e449e7ed",
-      "src/modules/self-provenance/index.ts": "b2bcffd576877b29c8b42780f7dfbd59",
-      "src/modules/self-provenance/lib/guardian.ts": "431e1f9b8f70ecaf72c400db5e39100e",
+      "src/modules/self-provenance/historical-ingestion/projection.ts": "1f9aa29b25050583fe42585ba63c1477",
+      "src/modules/self-provenance/historical-ingestion/reconcile.ts": "c7bca944036eb653d08c4cc9a1b30f26",
+      "src/modules/self-provenance/historical-ingestion/types.ts": "601c293c499e8f62fa8a2e5106763773",
+      "src/modules/self-provenance/index.ts": "aaa3a61e4a2c8837979248b7b114345c",
+      "src/modules/self-provenance/lib/guardian.ts": "2d813ab62f349708c68a9a57a7cc4e02",
       "src/modules/self-provenance/types.ts": "ced9d2ef655d7a3c86d69fdb8852715a",
       "src/modules/services/components/ServiceCard.tsx": "56e5f171d5ccc50ed4d5c447973d2aed",
       "src/modules/services/components/ServiceDetailView.tsx": "ae8ac2831f9e2e856ea5b526f2f446c5",
@@ -1011,23 +1040,32 @@
       "src/modules/skill-diagnostics/run-history.ts": "74b401307181d2bad79e62eb6ab1709e",
       "src/modules/skill-diagnostics/types.ts": "41d0bda00e09d8fc0ea5fdb060788b42",
       "src/modules/software/__tests__/attribution-lineage.test.ts": "0e3c9269295c83efba18033ce2889c3a",
+      "src/modules/software/__tests__/custody-observations.test.ts": "c72ded6f7958032ab3c1bfff3a78e18f",
+      "src/modules/software/__tests__/diamond-evidence.test.ts": "204acfd42c4119e390e7ccbb7277f4c7",
       "src/modules/software/__tests__/event-identity.test.ts": "84d5d9e8a8eee5ff30be7771e4cbe4e6",
-      "src/modules/software/__tests__/evidence-intake.test.ts": "1e09632bb868a0757ae700961cdf5c59",
+      "src/modules/software/__tests__/evidence-intake.test.ts": "d6d46c7810126f1898f62a4b73d4a32f",
+      "src/modules/software/__tests__/extraction-readiness.test.ts": "73a5d0e5c8a49ef4b6625b38e0b61f0c",
       "src/modules/software/__tests__/federation-registry.test.ts": "c72fc8a6421a6e8612f0d1ce7e6d8bb1",
       "src/modules/software/__tests__/github-watch.test.ts": "159fa6f0a24d90beb6e19e153fa190be",
+      "src/modules/software/__tests__/homeflow-evidence.test.ts": "4fe1fe7bf65c1f0126fedd25f22e8245",
       "src/modules/software/__tests__/identity-ontology.test.ts": "19cdcc0367dbbf61da438b14520a6de0",
       "src/modules/software/__tests__/library-presentation.test.ts": "0972845f6e5127b076e6eb69fbc664c0",
       "src/modules/software/__tests__/library.test.ts": "44a22970efe164bac7b120c0ca49fc6c",
       "src/modules/software/__tests__/ontology-non-inference.test.ts": "c5a122f878db6bf24d9f05be6b5430f3",
       "src/modules/software/__tests__/relation-evidence.test.ts": "7e56c3dc3c1b81a7843bd9e5c6522161",
+      "src/modules/software/__tests__/self-hosting-assessment.test.ts": "622bd4bbb3f0393c317c1dea2bb20970",
       "src/modules/software/__tests__/stewardship-authority.test.ts": "eafe7fdf2c2d6b80f3487c1fc16c2852",
       "src/modules/software/__tests__/stewardship-lifecycle.test.ts": "d312c41cd704ac304072531dfea8d50f",
       "src/modules/software/__tests__/stewardship-transition.test.ts": "eaf99f01bb20a7fe99143204c7db1e7b",
       "src/modules/software/__tests__/transmission.test.ts": "5c112512beca94683ccc0034c5de22b3",
+      "src/modules/software/__tests__/truth-owner-transfer.test.ts": "c54372ff932edd9fafbcf6e6e509e1e2",
       "src/modules/software/causality.ts": "86858710f79fc2016f3eefd6974bee69",
+      "src/modules/software/custody-observations.ts": "e5314dc20a0f48f8019bb077f79ed712",
+      "src/modules/software/diamond-evidence.ts": "b9fe3c664b1922d3d63ce1f614ebf42f",
       "src/modules/software/entry-detail.ts": "fe7e510a80a4cd6af13ed1c344ccd942",
       "src/modules/software/event-identity.ts": "fc8e80f954516682263f1b1c3a1a6fc5",
-      "src/modules/software/evidence-intake.ts": "247efd971191ade528391901bd863deb",
+      "src/modules/software/evidence-intake.ts": "1906b99829420e8266330f997175dbae",
+      "src/modules/software/extraction-readiness.ts": "5ea7528602df17c04436bfee2b4af751",
       "src/modules/software/federation.ts": "649394aa509be329ef0b27f8f5004be2",
       "src/modules/software/github-diagnostics.ts": "508bfcf7c2f5972aba12262b41f2dd59",
       "src/modules/software/github-inspect.functions.ts": "a8354ad62a00d66bbd7a8911d6c21f0a",
@@ -1035,8 +1073,8 @@
       "src/modules/software/github-mirror/__tests__/mirror.test.ts": "d19c896b3db08833eafa340cf40b5fa3",
       "src/modules/software/github-mirror/custody.ts": "7483e99b696ea9f8614a4a8e7767bac7",
       "src/modules/software/github-mirror/mirror.functions.ts": "24c8b628081e92f283d18e4591ec76e4",
-      "src/modules/software/github-mirror/mirror.server.ts": "a94266175299725c43a96da5ce129b6a",
-      "src/modules/software/github-mirror/mirror.ts": "6d919fac0984ff7a7eeb2887cfdc924f",
+      "src/modules/software/github-mirror/mirror.server.ts": "22cb18345e79b33266ab7aa762781166",
+      "src/modules/software/github-mirror/mirror.ts": "84e8a8dc6ffa9e8c16c035fdcbc67659",
       "src/modules/software/github-redact.ts": "b371e79f78c359035972c8e66357f9cd",
       "src/modules/software/github-report-html.ts": "fc14778765c18dafae78792cae940d4d",
       "src/modules/software/github-share.functions.ts": "adf97f99ce690ef655bba5aa939e1a48",
@@ -1044,6 +1082,7 @@
       "src/modules/software/github-watch.functions.ts": "7a8d7ead365f3b5becdc4ec92fa76c0b",
       "src/modules/software/github-watch.server.ts": "23570a2c0d9f137975266468e73c6c44",
       "src/modules/software/github-watch.ts": "91ae7040dbffb0cb9db77dca0520be0a",
+      "src/modules/software/homeflow-evidence.ts": "a758745246e28b659b31fd256ea81aa7",
       "src/modules/software/identity-ontology.ts": "e7bc4d36d5afb5110a35a0afa6b91f74",
       "src/modules/software/legacy-contradictions.ts": "2650b46f02968bae515af6cbaa395373",
       "src/modules/software/library-manifest.ts": "6ab0def430f050749b2f521261d4693f",
@@ -1054,10 +1093,12 @@
       "src/modules/software/relation-evidence.ts": "f77b89e7179a47f79352200f3fe34c42",
       "src/modules/software/saved-searches.ts": "564cc1e10ba2ac51e5187f00b9650b8c",
       "src/modules/software/search.ts": "5542ccabba56b7c1e3567aaa2907e990",
+      "src/modules/software/self-hosting-assessment.ts": "cf3efb7879800af9a3899b887be04953",
       "src/modules/software/stewardship-authority.ts": "afd220da71538170e3ab6ba06adebe1a",
       "src/modules/software/stewardship-lifecycle.ts": "070a63ff168dfa26feec4b5fee2182fe",
       "src/modules/software/stewardship-transition.ts": "d0bb7ad15c6cd085ee08b52b33ffaf0f",
       "src/modules/software/transmission.ts": "5986f17f0e1a70964abc5731ec1b0f9c",
+      "src/modules/software/truth-owner-transfer.ts": "0c012dd197e7cb17ec9edadc4e4a0fd2",
       "src/modules/software/types.ts": "c0afebb9a55eeb63801c86c9d636922c",
       "src/modules/steward-induction/DOCTRINE.md": "575556ea1083461b7a2d6ae4b44aec03",
       "src/modules/steward-induction/__tests__/readiness.test.ts": "b8339b76c7608a8035160bab45e2ba40",
@@ -1170,7 +1211,7 @@
       "src/modules/trade-assistant/tools/improve-quote-wording/prompt.ts": "5db11778b9ab729b728ec45e4e6fc9df",
       "src/modules/trade-assistant/tools/improve-quote-wording/server.functions.ts": "2d2d6cc522bd31b4b54bc3872a084930",
       "src/modules/trade-assistant/tools/improve-quote-wording/types.ts": "bc7a6407416c7624071b53b75346c605",
-      "src/routeTree.gen.ts": "6f75163316fedad11d99a354a46d6eb0",
+      "src/routeTree.gen.ts": "d8a87d361ab31355bf4984d6f56e4a3c",
       "src/router.tsx": "8f905e713b0eba7fa8148b7995a708c9",
       "src/routes/[.]lovable.oauth.consent.tsx": "337c44a917da83482adf5a9ae3c6a3f6",
       "src/routes/[.mcp]/invoke-tool/$tool.ts": "2cc296128352d61d70726e7428ef5ca5",
@@ -1183,8 +1224,9 @@
       "src/routes/_app.jobs.$id.tsx": "5dae5da396d788230b482af8679fc296",
       "src/routes/_app.jobs.index.tsx": "a89cd94c57e3a1c21a226db79b722b0a",
       "src/routes/_app.more.architecture.reconciliation.tsx": "9dbfb4faa1ae624805bce84b066d2d7a",
+      "src/routes/_app.more.architecture.subsystems.tsx": "833de174b9712872fea933156fabe738",
       "src/routes/_app.more.assemblies.tsx": "2eb12862e46f479fed521512a3c9b696",
-      "src/routes/_app.more.cloud.tsx": "ea3ada4adf66a64ceb4bbb3c8574a848",
+      "src/routes/_app.more.cloud.tsx": "00d0789fced51aca8ead72a3667fd276",
       "src/routes/_app.more.communications.tsx": "0cdb9c1c76094e3972ed9e689b435696",
       "src/routes/_app.more.consoles.$consoleId.tsx": "d7b2790243a0c3753b4e83d428dc75ad",
       "src/routes/_app.more.consoles.index.tsx": "840b05de63a0df24ca66260f0497d2cb",
@@ -1256,7 +1298,7 @@
       "src/routes/_app.more.software.doc-provenance.tsx": "f441a41a11e76fdc463a8771a231b12b",
       "src/routes/_app.more.software.entry.$entryId.tsx": "e4b77c70a00663a843afbfbbcd3d867a",
       "src/routes/_app.more.software.events.tsx": "fc03d1e8d0353dc4af4c9037631e0aed",
-      "src/routes/_app.more.software.evidence.tsx": "3b49d9137f5ecbf445d29abe3a71ef80",
+      "src/routes/_app.more.software.evidence.tsx": "8b4d3a1d4427e3098120c5210046af01",
       "src/routes/_app.more.software.federation.tsx": "c2ee7902959b66c7ebef57357b008f6a",
       "src/routes/_app.more.software.github.tsx": "0face3da1ae68874b39aeba74799f115",
       "src/routes/_app.more.software.index.tsx": "fcaef66b3a1d6617e17d985b8a13d0af",
@@ -1662,53 +1704,6 @@
   },
   "components": [
     {
-      "name": "AtlasContextProvider",
-      "file": "src/atlas/shell/AtlasContext",
-      "import_path": ""
-    },
-    {
-      "name": "AddTaskDialog",
-      "file": "src/components/AddTaskDialog",
-      "import_path": ""
-    },
-    {
-      "name": "AddTemplateDialog",
-      "file": "src/components/AddTemplateDialog",
-      "import_path": "",
-      "props": [
-        {
-          "name": "kind",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "onOpenChange",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "AppShell",
-      "file": "src/components/AppShell",
-      "import_path": ""
-    },
-    {
-      "name": "CommandPalette",
-      "file": "src/components/CommandPalette",
-      "import_path": ""
-    },
-    {
-      "name": "FloatingAddButton",
-      "file": "src/components/FloatingAddButton",
-      "import_path": ""
-    },
-    {
       "name": "PageHeader",
       "file": "src/components/PageHeader",
       "import_path": ""
@@ -1721,61 +1716,6 @@
     {
       "name": "ThemeToggle",
       "file": "src/components/ThemeToggle",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasBreadcrumb",
-      "file": "src/components/atlas/AtlasBreadcrumb",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasShell",
-      "file": "src/components/atlas/AtlasShell",
-      "import_path": ""
-    },
-    {
-      "name": "HubIcon",
-      "file": "src/components/atlas/HubSwitcher",
-      "import_path": ""
-    },
-    {
-      "name": "HubSwitcher",
-      "file": "src/components/atlas/HubSwitcher",
-      "import_path": ""
-    },
-    {
-      "name": "IncubationPostureCard",
-      "file": "src/components/atlas/IncubationPostureCard",
-      "import_path": ""
-    },
-    {
-      "name": "IncubationWorkflowCard",
-      "file": "src/components/atlas/IncubationWorkflowCard",
-      "import_path": ""
-    },
-    {
-      "name": "NexusCoreCard",
-      "file": "src/components/atlas/NexusCoreCard",
-      "import_path": ""
-    },
-    {
-      "name": "NodeDetailPanel",
-      "file": "src/components/atlas/NodeDetailPanel",
-      "import_path": ""
-    },
-    {
-      "name": "ProjectionTreeView",
-      "file": "src/components/atlas/ProjectionTreeView",
-      "import_path": ""
-    },
-    {
-      "name": "SpineRail",
-      "file": "src/components/atlas/SpineRail",
-      "import_path": ""
-    },
-    {
-      "name": "SpineStageDetail",
-      "file": "src/components/atlas/SpineRail",
       "import_path": ""
     },
     {
@@ -1814,306 +1754,390 @@
       ]
     },
     {
-      "name": "TraceGraphView",
-      "file": "src/components/atlas/TraceGraphView",
-      "import_path": ""
-    },
-    {
-      "name": "StandingBadge",
-      "file": "src/components/atlas/home/AtlasHomeViews",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasSpatialView",
-      "file": "src/components/atlas/home/AtlasHomeViews",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasOperationalView",
-      "file": "src/components/atlas/home/AtlasHomeViews",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasHomeLegend",
-      "file": "src/components/atlas/home/AtlasHomeViews",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasAttentionQueue",
-      "file": "src/components/atlas/home/AtlasHomeViews",
-      "import_path": ""
-    },
-    {
-      "name": "AtlasSpatialStage",
-      "file": "src/components/atlas/home/AtlasSpatialStage",
-      "import_path": ""
-    },
-    {
-      "name": "Chippy",
-      "file": "src/components/chippy/Chippy",
-      "import_path": ""
-    },
-    {
-      "name": "ReadOnlyInspectorPanel",
-      "file": "src/components/cloud/ReadOnlyInspectorPanel",
-      "import_path": ""
-    },
-    {
-      "name": "TokenCalculatorCard",
-      "file": "src/components/cloud/TokenCalculatorCard",
+      "name": "Badge",
+      "file": "src/components/ui/badge.tsx",
       "import_path": "",
       "props": [
         {
-          "name": "settings",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "spentTodayAud",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "spentThisMonthAud",
-          "type": "number",
-          "required": true
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "secondary",
+            "destructive",
+            "outline"
+          ],
+          "default": "default"
         }
       ]
     },
     {
-      "name": "AuditTrailDrawer",
-      "file": "src/components/cosmos/AuditTrailDrawer",
+      "name": "Button",
+      "file": "src/components/ui/button.tsx",
       "import_path": "",
       "props": [
         {
-          "name": "node",
-          "type": "any",
-          "required": true
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
         },
         {
-          "name": "universe",
-          "type": "any"
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "icon"
+          ],
+          "default": "default"
         },
         {
-          "name": "onJump",
-          "type": "function"
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "CosmosSearchPanel",
-      "file": "src/components/cosmos/CosmosSearchPanel",
-      "import_path": "",
-      "props": [
-        {
-          "name": "open",
+          "name": "asChild",
           "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        },
-        {
-          "name": "universe",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "onJump",
-          "type": "function",
-          "required": true
+          "default": "false"
         }
       ]
     },
     {
-      "name": "CosmosView",
-      "file": "src/components/cosmos/CosmosView",
+      "name": "Command",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandDialog",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandInput",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandList",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandEmpty",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandGroup",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandItem",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandShortcut",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "CommandSeparator",
+      "file": "src/components/ui/command.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Dialog",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogPortal",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogOverlay",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTrigger",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogClose",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogContent",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogHeader",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogFooter",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTitle",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DialogDescription",
+      "file": "src/components/ui/dialog.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenu",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuTrigger",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuContent",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuItem",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuCheckboxItem",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuRadioItem",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuLabel",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSeparator",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuShortcut",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuGroup",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuPortal",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSub",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSubContent",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuSubTrigger",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "DropdownMenuRadioGroup",
+      "file": "src/components/ui/dropdown-menu.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Input",
+      "file": "src/components/ui/input.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Label",
+      "file": "src/components/ui/label.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Popover",
+      "file": "src/components/ui/popover.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverTrigger",
+      "file": "src/components/ui/popover.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverContent",
+      "file": "src/components/ui/popover.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "PopoverAnchor",
+      "file": "src/components/ui/popover.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Select",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectGroup",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectValue",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectTrigger",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectContent",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectLabel",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectItem",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectSeparator",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectScrollUpButton",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SelectScrollDownButton",
+      "file": "src/components/ui/select.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Sheet",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": "",
       "props": [
         {
-          "name": "map",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "path",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "onDescend",
-          "type": "function"
-        },
-        {
-          "name": "onSelect",
-          "type": "function",
-          "required": true
-        },
-        {
-          "name": "selectedId",
-          "type": "string"
-        },
-        {
-          "name": "layer",
-          "type": "any",
-          "default": "none"
-        },
-        {
-          "name": "healthByNodeId",
-          "type": "any"
-        },
-        {
-          "name": "orbits",
-          "type": "any"
-        },
-        {
-          "name": "onSelectOrbit",
-          "type": "function"
-        },
-        {
-          "name": "selectedOrbitId",
-          "type": "string"
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "default": "right"
         }
       ]
     },
     {
-      "name": "DenialAlertSubscribePanel",
-      "file": "src/components/cosmos/DenialAlertSubscribePanel",
-      "import_path": "",
-      "props": [
-        {
-          "name": "nodeId",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "nodeLabel",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "scope",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "stages",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "initialStage",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "OrbitTimelineInspector",
-      "file": "src/components/cosmos/OrbitTimelineInspector",
-      "import_path": "",
-      "props": [
-        {
-          "name": "orbit",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "LiveRunStream",
-      "file": "src/components/diamond/LiveRunStream",
+      "name": "SheetPortal",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "MaturityPanel",
-      "file": "src/components/epistemic/MaturityPanel",
-      "import_path": "",
-      "props": [
-        {
-          "name": "title",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "subtitle",
-          "type": "string"
-        },
-        {
-          "name": "assessment",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "predictionsMade",
-          "type": "number"
-        },
-        {
-          "name": "confidence",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "structurallyComplete",
-          "type": "boolean"
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "default": "rounded-xl border border-border bg-background/40 px-3 py-2.5"
-        }
-      ]
-    },
-    {
-      "name": "EyesHud",
-      "file": "src/components/eyes/EyesHud",
+      "name": "SheetOverlay",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "BoundedIdentityPanel",
-      "file": "src/components/holonarchy/BoundedIdentityPanel",
+      "name": "SheetTrigger",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "ReconciliationClaimsPanel",
-      "file": "src/components/holonarchy/ReconciliationClaimsPanel",
+      "name": "SheetClose",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "RehearsalPanel",
-      "file": "src/components/holonarchy/RehearsalPanel",
+      "name": "SheetContent",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "DeliveryMetricsPanel",
-      "file": "src/components/homeflow/DeliveryMetricsPanel",
+      "name": "SheetHeader",
+      "file": "src/components/ui/sheet.tsx",
       "import_path": ""
     },
     {
-      "name": "HomeflowSyncPanel",
-      "file": "src/components/homeflow/HomeflowSyncPanel",
+      "name": "SheetFooter",
+      "file": "src/components/ui/sheet.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SheetTitle",
+      "file": "src/components/ui/sheet.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "SheetDescription",
+      "file": "src/components/ui/sheet.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Slider",
+      "file": "src/components/ui/slider.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Switch",
+      "file": "src/components/ui/switch.tsx",
+      "import_path": ""
+    },
+    {
+      "name": "Textarea",
+      "file": "src/components/ui/textarea.tsx",
       "import_path": ""
     },
     {
       "name": "MetricCard",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": "",
       "props": [
         {
@@ -2156,7 +2180,7 @@
     },
     {
       "name": "ModuleCard",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": "",
       "props": [
         {
@@ -2197,732 +2221,87 @@
     },
     {
       "name": "StatusPill",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "HealthScoreIndicator",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "WarningPanel",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "EmptyState",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "LoadingState",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "SearchBar",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "FilterBar",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "StickyActionBar",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "SideDrawer",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "TimelineItem",
-      "file": "src/components/htc-ui",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "ListRow",
-      "file": "src/components/htc-ui",
-      "import_path": ""
-    },
-    {
-      "name": "EventStream",
-      "file": "src/components/htc/EventStream",
-      "import_path": "",
-      "props": [
-        {
-          "name": "limit",
-          "type": "number",
-          "default": "8"
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "default": "flex items-center justify-between mb-3"
-        }
-      ]
-    },
-    {
-      "name": "HtcCard",
-      "file": "src/components/htc/HtcCard",
-      "import_path": "",
-      "props": [
-        {
-          "name": "variant",
-          "type": "enum",
-          "values": [
-            "glass",
-            "elevated",
-            "quiet",
-            "flat"
-          ],
-          "default": "quiet"
-        },
-        {
-          "name": "interactive",
-          "type": "boolean"
-        },
-        {
-          "name": "breathing",
-          "type": "boolean"
-        }
-      ]
-    },
-    {
-      "name": "LivePulse",
-      "file": "src/components/htc/LivePulse",
-      "import_path": "",
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "Live"
-        },
-        {
-          "name": "tone",
-          "type": "enum",
-          "values": [
-            "primary",
-            "success",
-            "warning",
-            "info"
-          ],
-          "default": "primary"
-        },
-        {
-          "name": "className",
-          "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "SectionHeader",
-      "file": "src/components/htc/SectionHeader",
-      "import_path": "",
-      "props": [
-        {
-          "name": "eyebrow",
-          "type": "string"
-        },
-        {
-          "name": "title",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "action",
-          "type": "object"
-        },
-        {
-          "name": "live",
-          "type": "boolean"
-        },
-        {
-          "name": "right",
-          "type": "any"
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "default": "min-w-0"
-        }
-      ]
-    },
-    {
-      "name": "WisdomReceiptsPanel",
-      "file": "src/components/saint-nick/WisdomReceiptsPanel",
-      "import_path": ""
-    },
-    {
-      "name": "ChainTimeline",
-      "file": "src/components/software/ChainTimeline",
-      "import_path": ""
-    },
-    {
-      "name": "GithubWatchPanel",
-      "file": "src/components/software/GithubWatchPanel",
-      "import_path": ""
-    },
-    {
-      "name": "HtmlReportPreviewDialog",
-      "file": "src/components/software/HtmlReportPreviewDialog",
-      "import_path": "",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        },
-        {
-          "name": "html",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "filename",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "redacted",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "onDownload",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "OntologyAuditTimeline",
-      "file": "src/components/software/OntologyAuditTimeline",
-      "import_path": ""
-    },
-    {
-      "name": "SoftwareMap",
-      "file": "src/components/software/SoftwareMap",
-      "import_path": ""
-    },
-    {
-      "name": "SoftwareRegistrySearch",
-      "file": "src/components/software/SoftwareRegistrySearch",
-      "import_path": ""
-    },
-    {
-      "name": "StewardshipContinuityPanel",
-      "file": "src/components/software/StewardshipContinuityPanel",
+      "file": "src/components/htc-ui.tsx",
       "import_path": ""
     },
     {
       "name": "Chip",
-      "file": "src/components/software/primitives",
+      "file": "src/components/software/primitives.tsx",
       "import_path": ""
     },
     {
       "name": "FieldValue",
-      "file": "src/components/software/primitives",
+      "file": "src/components/software/primitives.tsx",
       "import_path": ""
     },
     {
       "name": "HealthGrid",
-      "file": "src/components/software/primitives",
+      "file": "src/components/software/primitives.tsx",
       "import_path": ""
     },
     {
       "name": "MockedBadge",
-      "file": "src/components/software/primitives",
+      "file": "src/components/software/primitives.tsx",
       "import_path": ""
     },
     {
       "name": "NextPressure",
-      "file": "src/components/software/primitives",
-      "import_path": ""
-    },
-    {
-      "name": "AnswerConsole",
-      "file": "src/components/steward-research/AnswerConsole",
-      "import_path": "",
-      "props": [
-        {
-          "name": "missionId",
-          "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "MissionViews",
-      "file": "src/components/steward-research/MissionViews",
-      "import_path": "",
-      "props": [
-        {
-          "name": "missionId",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "paused",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "identities",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "sources",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "claims",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "unknowns",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "models",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "candidates",
-          "type": "object",
-          "required": true
-        },
-        {
-          "name": "evidence",
-          "type": "object",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "MissionWorkspace",
-      "file": "src/components/steward-research/MissionWorkspace",
-      "import_path": ""
-    },
-    {
-      "name": "EvidenceView",
-      "file": "src/components/steward-research/views/EvidenceView",
-      "import_path": ""
-    },
-    {
-      "name": "GraphView",
-      "file": "src/components/steward-research/views/GraphView",
-      "import_path": ""
-    },
-    {
-      "name": "MapView",
-      "file": "src/components/steward-research/views/MapView",
-      "import_path": ""
-    },
-    {
-      "name": "TimelineView",
-      "file": "src/components/steward-research/views/TimelineView",
-      "import_path": ""
-    },
-    {
-      "name": "Badge",
-      "file": "src/components/ui/badge",
-      "import_path": "",
-      "props": [
-        {
-          "name": "variant",
-          "type": "enum",
-          "values": [
-            "default",
-            "secondary",
-            "destructive",
-            "outline"
-          ],
-          "default": "default"
-        }
-      ]
-    },
-    {
-      "name": "Button",
-      "file": "src/components/ui/button",
-      "import_path": "",
-      "props": [
-        {
-          "name": "variant",
-          "type": "enum",
-          "values": [
-            "default",
-            "destructive",
-            "outline",
-            "secondary",
-            "ghost",
-            "link"
-          ],
-          "default": "default"
-        },
-        {
-          "name": "size",
-          "type": "enum",
-          "values": [
-            "default",
-            "sm",
-            "lg",
-            "icon"
-          ],
-          "default": "default"
-        },
-        {
-          "name": "asChild",
-          "type": "boolean",
-          "default": "false"
-        }
-      ]
-    },
-    {
-      "name": "Command",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandDialog",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandInput",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandList",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandEmpty",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandGroup",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandItem",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandShortcut",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "CommandSeparator",
-      "file": "src/components/ui/command",
-      "import_path": ""
-    },
-    {
-      "name": "Dialog",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogPortal",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogOverlay",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogTrigger",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogClose",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogContent",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogHeader",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogFooter",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogTitle",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DialogDescription",
-      "file": "src/components/ui/dialog",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenu",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuTrigger",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuContent",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuItem",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuCheckboxItem",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuRadioItem",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuLabel",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuSeparator",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuShortcut",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuGroup",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuPortal",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuSub",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuSubContent",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuSubTrigger",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "DropdownMenuRadioGroup",
-      "file": "src/components/ui/dropdown-menu",
-      "import_path": ""
-    },
-    {
-      "name": "Input",
-      "file": "src/components/ui/input",
-      "import_path": ""
-    },
-    {
-      "name": "Label",
-      "file": "src/components/ui/label",
-      "import_path": ""
-    },
-    {
-      "name": "Popover",
-      "file": "src/components/ui/popover",
-      "import_path": ""
-    },
-    {
-      "name": "PopoverTrigger",
-      "file": "src/components/ui/popover",
-      "import_path": ""
-    },
-    {
-      "name": "PopoverContent",
-      "file": "src/components/ui/popover",
-      "import_path": ""
-    },
-    {
-      "name": "PopoverAnchor",
-      "file": "src/components/ui/popover",
-      "import_path": ""
-    },
-    {
-      "name": "Select",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectGroup",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectValue",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectTrigger",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectContent",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectLabel",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectItem",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectSeparator",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectScrollUpButton",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "SelectScrollDownButton",
-      "file": "src/components/ui/select",
-      "import_path": ""
-    },
-    {
-      "name": "Sheet",
-      "file": "src/components/ui/sheet",
-      "import_path": "",
-      "props": [
-        {
-          "name": "side",
-          "type": "enum",
-          "values": [
-            "top",
-            "bottom",
-            "left",
-            "right"
-          ],
-          "default": "right"
-        }
-      ]
-    },
-    {
-      "name": "SheetPortal",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetOverlay",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetTrigger",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetClose",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetContent",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetHeader",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetFooter",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetTitle",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "SheetDescription",
-      "file": "src/components/ui/sheet",
-      "import_path": ""
-    },
-    {
-      "name": "Slider",
-      "file": "src/components/ui/slider",
-      "import_path": ""
-    },
-    {
-      "name": "Switch",
-      "file": "src/components/ui/switch",
-      "import_path": ""
-    },
-    {
-      "name": "Textarea",
-      "file": "src/components/ui/textarea",
+      "file": "src/components/software/primitives.tsx",
       "import_path": ""
     },
     {
       "name": "VirtualList",
-      "file": "src/components/virtual",
+      "file": "src/components/virtual.tsx",
       "import_path": "",
       "props": [
         {
@@ -2939,12 +2318,12 @@
     },
     {
       "name": "VirtualCardList",
-      "file": "src/components/virtual",
+      "file": "src/components/virtual.tsx",
       "import_path": ""
     },
     {
       "name": "VirtualGrid",
-      "file": "src/components/virtual",
+      "file": "src/components/virtual.tsx",
       "import_path": "",
       "props": [
         {
@@ -2971,7 +2350,7 @@
     },
     {
       "name": "VirtualTable",
-      "file": "src/components/virtual",
+      "file": "src/components/virtual.tsx",
       "import_path": "",
       "props": [
         {
@@ -2992,7 +2371,7 @@
     },
     {
       "name": "VirtualTimeline",
-      "file": "src/components/virtual",
+      "file": "src/components/virtual.tsx",
       "import_path": "",
       "props": [
         {
@@ -3004,475 +2383,7 @@
     },
     {
       "name": "KnowledgeContractError",
-      "file": "src/contracts/atlas-knowledge/v1/index",
-      "import_path": ""
-    },
-    {
-      "name": "HeuristicGeometryDetector",
-      "file": "src/cropzero/adapters/detectors/heuristic-detector",
-      "import_path": ""
-    },
-    {
-      "name": "CanvasRenderer",
-      "file": "src/cropzero/index",
-      "import_path": ""
-    },
-    {
-      "name": "CropZeroError",
-      "file": "src/cropzero/protocol/errors",
-      "import_path": ""
-    },
-    {
-      "name": "AuthProvider",
-      "file": "src/features/auth/AuthProvider",
-      "import_path": ""
-    },
-    {
-      "name": "GoogleSignInButton",
-      "file": "src/features/auth/GoogleSignInButton",
-      "import_path": ""
-    },
-    {
-      "name": "Constants",
-      "file": "src/integrations/supabase/types",
-      "import_path": ""
-    },
-    {
-      "name": "CloudError",
-      "file": "src/modules/cloud/errors",
-      "import_path": ""
-    },
-    {
-      "name": "BanterControls",
-      "file": "src/modules/companions/components/BanterControls",
-      "import_path": ""
-    },
-    {
-      "name": "GalleryBanter",
-      "file": "src/modules/companions/components/GalleryBanter",
-      "import_path": ""
-    },
-    {
-      "name": "PersonaChat",
-      "file": "src/modules/companions/components/PersonaChat",
-      "import_path": ""
-    },
-    {
-      "name": "PortraitFrame",
-      "file": "src/modules/companions/components/PortraitFrame",
-      "import_path": "",
-      "props": [
-        {
-          "name": "persona",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "default": "glass w-full overflow-hidden rounded-2xl border border-border/60 p-1 transition-transform duration-500 ease-out will-change-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        },
-        {
-          "name": "onSummon",
-          "type": "function"
-        },
-        {
-          "name": "plaque",
-          "type": "boolean",
-          "default": "true"
-        },
-        {
-          "name": "eager",
-          "type": "boolean",
-          "default": "false"
-        }
-      ]
-    },
-    {
-      "name": "CosmosConsole",
-      "file": "src/modules/cosmos/components/CosmosConsole",
-      "import_path": ""
-    },
-    {
-      "name": "PendingVerificationCard",
-      "file": "src/modules/customer-portal/components/PendingVerificationCard",
-      "import_path": ""
-    },
-    {
-      "name": "PortalHeroStage",
-      "file": "src/modules/customer-portal/components/PortalHeroStage",
-      "import_path": ""
-    },
-    {
-      "name": "PropertyHealthRing",
-      "file": "src/modules/customer-portal/components/PropertyHealthRing",
-      "import_path": ""
-    },
-    {
-      "name": "PropertySystemsMap",
-      "file": "src/modules/customer-portal/components/PropertySystemsMap",
-      "import_path": ""
-    },
-    {
-      "name": "QuoteActionRail",
-      "file": "src/modules/customer-portal/components/QuoteActionRail",
-      "import_path": ""
-    },
-    {
-      "name": "RequestChangesDialog",
-      "file": "src/modules/customer-portal/components/QuoteDialogs",
-      "import_path": ""
-    },
-    {
-      "name": "AcceptDialog",
-      "file": "src/modules/customer-portal/components/QuoteDialogs",
-      "import_path": ""
-    },
-    {
-      "name": "DeclineDialog",
-      "file": "src/modules/customer-portal/components/QuoteDialogs",
-      "import_path": ""
-    },
-    {
-      "name": "QuoteInstanceCard",
-      "file": "src/modules/customer-portal/components/QuoteInstanceCard",
-      "import_path": ""
-    },
-    {
-      "name": "QuotePortalHero",
-      "file": "src/modules/customer-portal/components/QuotePortalHero",
-      "import_path": ""
-    },
-    {
-      "name": "ImportLegacyCustomerDialog",
-      "file": "src/modules/customers/components/ImportLegacyCustomerDialog",
-      "import_path": ""
-    },
-    {
-      "name": "HubConsole",
-      "file": "src/modules/dashboard/components/HubConsole",
-      "import_path": ""
-    },
-    {
-      "name": "DecayAuditLog",
-      "file": "src/modules/devices/components/DecayAuditLog",
-      "import_path": ""
-    },
-    {
-      "name": "DeviceAlertRules",
-      "file": "src/modules/devices/components/DeviceAlertRules",
-      "import_path": ""
-    },
-    {
-      "name": "LivenessThresholdSettings",
-      "file": "src/modules/devices/components/LivenessThresholdSettings",
-      "import_path": ""
-    },
-    {
-      "name": "ReviewPanel",
-      "file": "src/modules/document-intake/components/ReviewPanel",
-      "import_path": ""
-    },
-    {
-      "name": "UploadDropzone",
-      "file": "src/modules/document-intake/components/UploadDropzone",
-      "import_path": ""
-    },
-    {
-      "name": "AttachmentsPanel",
-      "file": "src/modules/entity-core/components/AttachmentsPanel",
-      "import_path": ""
-    },
-    {
-      "name": "LinkOrCreateDialog",
-      "file": "src/modules/entity-core/components/LinkOrCreateDialog",
-      "import_path": ""
-    },
-    {
-      "name": "NotesPanel",
-      "file": "src/modules/entity-core/components/NotesPanel",
-      "import_path": ""
-    },
-    {
-      "name": "RelationshipsPanel",
-      "file": "src/modules/entity-core/components/RelationshipsPanel",
-      "import_path": ""
-    },
-    {
-      "name": "EntityContractError",
-      "file": "src/modules/entity-core/lib/external-map",
-      "import_path": ""
-    },
-    {
-      "name": "EventContractError",
-      "file": "src/modules/gateway/lib/event-ingest",
-      "import_path": ""
-    },
-    {
-      "name": "GatewayRefusal",
-      "file": "src/modules/gateway/lib/pipeline.server",
-      "import_path": ""
-    },
-    {
-      "name": "HolonTemplateCard",
-      "file": "src/modules/holons/components/HolonTemplateCard",
-      "import_path": ""
-    },
-    {
-      "name": "HomeflowSyncRuntime",
-      "file": "src/modules/homeflow-sync/runtime",
-      "import_path": ""
-    },
-    {
-      "name": "EnvelopeError",
-      "file": "src/modules/integration/homeflow/envelope",
-      "import_path": ""
-    },
-    {
-      "name": "EventFeed",
-      "file": "src/modules/intelligence/components/EventFeed",
-      "import_path": ""
-    },
-    {
-      "name": "PillarKpiGrid",
-      "file": "src/modules/intelligence/components/PillarKpiGrid",
-      "import_path": ""
-    },
-    {
-      "name": "TopEventNames",
-      "file": "src/modules/intelligence/components/TopEventNames",
-      "import_path": ""
-    },
-    {
-      "name": "IpArchiveCard",
-      "file": "src/modules/ip-archive/components/IpArchiveCard",
-      "import_path": ""
-    },
-    {
-      "name": "IpArchiveDashboard",
-      "file": "src/modules/ip-archive/components/IpArchiveDashboard",
-      "import_path": ""
-    },
-    {
-      "name": "IpArchiveDetailView",
-      "file": "src/modules/ip-archive/components/IpArchiveDetailView",
-      "import_path": ""
-    },
-    {
-      "name": "IpArchiveFilterBar",
-      "file": "src/modules/ip-archive/components/IpArchiveFilterBar",
-      "import_path": ""
-    },
-    {
-      "name": "PermissionButton",
-      "file": "src/modules/permissions/components/PermissionButton",
-      "import_path": "",
-      "props": [
-        {
-          "name": "permission",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "onAction",
-          "type": "function",
-          "required": true
-        },
-        {
-          "name": "children",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "entityType",
-          "type": "string"
-        },
-        {
-          "name": "entityId",
-          "type": "string"
-        },
-        {
-          "name": "approvalReason",
-          "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "PermissionGate",
-      "file": "src/modules/permissions/components/PermissionGate",
-      "import_path": "",
-      "props": [
-        {
-          "name": "permission",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "children",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "fallback",
-          "type": "function"
-        },
-        {
-          "name": "approvalHint",
-          "type": "any"
-        }
-      ]
-    },
-    {
-      "name": "PropertyAssetsTab",
-      "file": "src/modules/properties/components/PropertyAssetsTab",
-      "import_path": "",
-      "props": [
-        {
-          "name": "propertyId",
-          "type": "string",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "ResearcherModeBanner",
-      "file": "src/modules/research-access/components/ResearcherModeBanner",
-      "import_path": ""
-    },
-    {
-      "name": "ServiceCard",
-      "file": "src/modules/services/components/ServiceCard",
-      "import_path": "",
-      "props": [
-        {
-          "name": "service",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "onClick",
-          "type": "function"
-        },
-        {
-          "name": "selected",
-          "type": "boolean"
-        }
-      ]
-    },
-    {
-      "name": "ServiceDetailView",
-      "file": "src/modules/services/components/ServiceDetailView",
-      "import_path": ""
-    },
-    {
-      "name": "ServicePricingSummary",
-      "file": "src/modules/services/components/ServicePricingSummary",
-      "import_path": ""
-    },
-    {
-      "name": "ServiceSopSection",
-      "file": "src/modules/services/components/ServiceSopSection",
-      "import_path": ""
-    },
-    {
-      "name": "LibraryManifestError",
-      "file": "src/modules/software/library-manifest",
-      "import_path": ""
-    },
-    {
-      "name": "RetrievalRefusedError",
-      "file": "src/modules/steward-research/lib/fetch-adapter-errors",
-      "import_path": ""
-    },
-    {
-      "name": "LatchInvariantViolation",
-      "file": "src/modules/steward-research/lib/transport-latch",
-      "import_path": ""
-    },
-    {
-      "name": "TransportLatch",
-      "file": "src/modules/steward-research/lib/transport-latch",
-      "import_path": ""
-    },
-    {
-      "name": "AIAssistantPlaceholder",
-      "file": "src/modules/supplier-hub/components/AIAssistantPlaceholder",
-      "import_path": ""
-    },
-    {
-      "name": "PowerPassLaunchPanel",
-      "file": "src/modules/supplier-hub/components/PowerPassLaunchPanel",
-      "import_path": ""
-    },
-    {
-      "name": "ProcurementDashboard",
-      "file": "src/modules/supplier-hub/components/ProcurementDashboard",
-      "import_path": ""
-    },
-    {
-      "name": "SuppliersList",
-      "file": "src/modules/supplier-hub/components/SuppliersList",
-      "import_path": ""
-    },
-    {
-      "name": "VendorCommsPanel",
-      "file": "src/modules/supplier-hub/components/VendorCommsPanel",
-      "import_path": ""
-    },
-    {
-      "name": "WishlistBoard",
-      "file": "src/modules/supplier-hub/components/WishlistBoard",
-      "import_path": ""
-    },
-    {
-      "name": "ImproveQuoteWordingDialog",
-      "file": "src/modules/trade-assistant/tools/improve-quote-wording/ImproveQuoteWordingDialog",
-      "import_path": "",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "onClose",
-          "type": "function",
-          "required": true
-        },
-        {
-          "name": "original",
-          "type": "any",
-          "required": true
-        },
-        {
-          "name": "context",
-          "type": "any"
-        },
-        {
-          "name": "onAccept",
-          "type": "function",
-          "required": true
-        }
-      ]
-    },
-    {
-      "name": "Recorder",
-      "file": "src/witness/index",
-      "import_path": ""
-    },
-    {
-      "name": "WitnessError",
-      "file": "src/witness/protocol/errors",
-      "import_path": ""
-    },
-    {
-      "name": "MemoryStore",
-      "file": "src/witness/storage/index",
-      "import_path": ""
-    },
-    {
-      "name": "IndexedDbStore",
-      "file": "src/witness/storage/index",
+      "file": "src/contracts/atlas-knowledge/v1/index.ts",
       "import_path": ""
     }
   ]
