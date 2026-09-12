@@ -145,9 +145,21 @@ export function unresolvedSpineLayers(): MappedSubsystem[] {
   return SUBSYSTEM_MAP.filter((s) => s.spineLayer === UNRESOLVED);
 }
 
-/** Declared classifications whose path is not an observed inventory node. */
+/**
+ * Declarations finer-grained than a node (a file or sub-directory inside one).
+ * Legitimate: they refine a node rather than contradicting it.
+ */
+export function finerGrainedDeclarations(): Subsystem[] {
+  return SUBSYSTEMS.filter(
+    (s) => !nodePaths.has(s.path) && [...nodePaths].some((n) => s.path.startsWith(`${n}/`)),
+  );
+}
+
+/** Declared classifications that point at no observed path at all. Must be empty. */
 export function danglingClassifications(): Subsystem[] {
-  return SUBSYSTEMS.filter((s) => !nodePaths.has(s.path));
+  return SUBSYSTEMS.filter(
+    (s) => !nodePaths.has(s.path) && ![...nodePaths].some((n) => s.path.startsWith(`${n}/`)),
+  );
 }
 
 /** Derived edges that fail to resolve to a real inventory node. Must be empty. */

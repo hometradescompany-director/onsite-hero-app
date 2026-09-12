@@ -130,6 +130,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Default-deny admission rule for the workspace contract." },
 
   // ---------------- B · shared portable contract ----------------
+  { path: "src/contracts", name: "Contract root", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Root of every versioned Atlas-governed contract; consumable elsewhere, canonically governed here." },
   { path: "src/contracts/atlas-host-contract.v1.ts", name: "AtlasHostContract/v1", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Narrow guest capability boundary. First guest: Alice Chess." },
   { path: "src/contracts/homeflow-boundary", name: "homeflow-boundary/v1", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
