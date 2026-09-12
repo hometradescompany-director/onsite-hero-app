@@ -8,6 +8,7 @@
 import { cloudError, classifyGoogleFailure } from "../cloud/errors";
 import { redactedExcerpt } from "../cloud/redaction";
 import { scopedAccessToken } from "../cloud/providers/google/auth.server";
+import { gatewayAvailable, gatewayFetch } from "../cloud/providers/google/gateway.server";
 import { DRIVE_READONLY_SCOPE, type DriveReadOnlyAdapter } from "./drive-readonly.contract";
 import type { DriveFileMetadata } from "./types";
 
@@ -18,7 +19,7 @@ const FIELDS = "id,name,mimeType,size,createdTime,modifiedTime,md5Checksum";
 
 export interface DriveAuthPosture {
   configured: boolean;
-  keySource: "dedicated" | "shared_cloud_identity" | "none";
+  keySource: "dedicated" | "shared_cloud_identity" | "connector_gateway" | "none";
   /** Non-secret identity only. Key material is never read out of this module. */
   serviceIdentityEmail: string | null;
   detail: string;
@@ -38,6 +39,15 @@ function keyEnvVar(): string | null {
 /** Discloses presence and the client_email only — never key contents. */
 export function driveAuthPosture(): DriveAuthPosture {
   const env = keyEnvVar();
+  if (!env && gatewayAvailable("google_drive")) {
+    return {
+      configured: true,
+      keySource: "connector_gateway",
+      serviceIdentityEmail: null,
+      detail:
+        "Reached through the linked Lovable Google Drive connector. Read-only; no service-account key is held by Atlas.",
+    };
+  }
   if (!env) {
     return {
       configured: false,
@@ -78,9 +88,15 @@ async function token(): Promise<string> {
 }
 
 async function get(path: string, query: Record<string, string>): Promise<Response> {
-  const url = `${API}${path}?${new URLSearchParams(query).toString()}`;
+  const qs = new URLSearchParams(query).toString();
   // GET only. This adapter issues no other HTTP method, ever.
-  return fetch(url, { method: "GET", headers: { authorization: `Bearer ${await token()}` } });
+  if (!keyEnvVar() && gatewayAvailable("google_drive")) {
+    return gatewayFetch("google_drive", `/drive/v3${path}?${qs}`, { method: "GET" });
+  }
+  return fetch(`${API}${path}?${qs}`, {
+    method: "GET",
+    headers: { authorization: `Bearer ${await token()}` },
+  });
 }
 
 function fail(res: Response, text: string): never {
