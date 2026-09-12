@@ -52,7 +52,20 @@ describe("extraction readiness", () => {
 
   it("keeps unproven repository evidence as a typed absence, not a denial", () => {
     expect(EXTRACTION_READINESS.hubs.githubRepositoryEvidence).toBe(UNKNOWN);
-    expect(EXTRACTION_READINESS.diamond.githubRepositoryEvidence).toBe(UNKNOWN);
+  });
+
+  it("records the directly observed Diamond repository as current evidence", () => {
+    const d = EXTRACTION_READINESS.diamond;
+    expect(d.githubRepositoryEvidence).not.toBe(UNKNOWN);
+    expect(d.githubRepositoryEvidence).toContain("hometradescompany-director/diamond-security-suite");
+    expect(d.githubRepositoryEvidence).toContain("1364813057");
+    expect(d.githubRepositoryEvidence).toContain("historical");
+  });
+
+  it("does not let the Diamond repository imply a Lovable project or a deployment", () => {
+    const d = EXTRACTION_READINESS.diamond;
+    expect(d.lovableProjectRelationship).toMatch(/typed absence/i);
+    expect(d.deploymentEvidence).toMatch(/typed absence/i);
   });
 
   it("keeps the deferred Diamond successor out of any extraction", () => {
