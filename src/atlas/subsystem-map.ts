@@ -155,10 +155,19 @@ export function finerGrainedDeclarations(): Subsystem[] {
   );
 }
 
+/**
+ * Declarations at the source root, outside any inventoried node. Only the
+ * curated workspace barrel qualifies; anything else is a dangling declaration.
+ */
+export const ROOT_DECLARATIONS = ["src/index.ts"] as const;
+
 /** Declared classifications that point at no observed path at all. Must be empty. */
 export function danglingClassifications(): Subsystem[] {
   return SUBSYSTEMS.filter(
-    (s) => !nodePaths.has(s.path) && ![...nodePaths].some((n) => s.path.startsWith(`${n}/`)),
+    (s) =>
+      !nodePaths.has(s.path) &&
+      !(ROOT_DECLARATIONS as readonly string[]).includes(s.path) &&
+      ![...nodePaths].some((n) => s.path.startsWith(`${n}/`)),
   );
 }
 
