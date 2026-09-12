@@ -71,3 +71,7 @@ expected to go. As above, so below.
   `src/components/atlas/spiral-geometry.ts`.
 - Mounted at the universal registry level on the Horizon hero, and reusable at
   any lower level with that body's own payload.
+
+## Historical name clarification
+
+The earlier label **Heartbeat V4** is a structural mnemonic for the four-chamber recognition pattern through which a generated pulse was identified as a heartbeat. It is not semantic versioning, must not be normalised to `v4.0`, and must not be auto-incremented. The executable successor is the universal heartbeat liveness ladder defined in this article. See `mem://doctrine/heartbeat-v4`.
