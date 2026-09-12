@@ -1,45 +1,24 @@
-# Recover Atlas Git continuity via a new repository, preserving the old history
+# Correct the Google Cloud connection pass
 
-## Confirmed state
+## Confirmed current state
 
-- Lovable support confirmed the binding to `hometradescompany-director/atlas` cannot be restored — by anyone, including engineering. The only supported path is connecting this project to a **new** repository via Project Settings → Git.
-- The new repo will not carry the old repo's commit history. That history is not lost: it lives in `hometradescompany-director/atlas` and can be carried into the new repo with ordinary git.
-- Both heads remain preserved and untouched (Lovable `61f6c039…`, old GitHub main `e1b90869…`), with the evidence bundle already archived.
+- **BigQuery:** Jarrod's existing OAuth connection is available and accessible, but not linked to Atlas.
+- **Google Drive:** Two existing OAuth connections are available and accessible, but neither is linked to Atlas.
+- **Google Maps:** Already linked to Atlas through the managed connector.
+- The earlier pass checked only Atlas runtime secret names. That was insufficient and produced the wrong overall conclusion about the Google connections already established in Lovable.
 
-## Plan
+## Execution
 
-### 1. Create the new binding (user action, one click)
+1. Link the existing BigQuery connection to this Atlas project through Lovable's connection flow.
+2. Open the Google Drive connection flow so Jarrod can select the intended existing Drive connection; link that connection read-only.
+3. Verify each linked connection with one bounded, non-destructive request:
+   - BigQuery: authentication/project metadata or a no-scan query capability check.
+   - Drive: account metadata or a one-item metadata listing only.
+   - Maps: retain the already-linked connection and verify its existing configuration without exposing keys.
+4. Wire the verified connector paths into Atlas's existing cloud health owners only. Do not create another connector, health, secret, budget, or truth system.
+5. Report the exact outcome immediately. Stop on the first real permission or provider blocker rather than spending credits investigating unrelated Google services.
 
-- Connect this project to a new GitHub repository: Project Settings → Git (or the "+" menu) → Connect → Create Repository.
-- I cannot click this for you — it is a UI action on your GitHub authorisation. Everything after it, I can do.
+## Hard limits
 
-### 2. Preserve the old repo as legacy
-
-- Rename `hometradescompany-director/atlas` to `atlas-legacy` (or archive it read-only). It keeps every PR, review, and commit exactly as-is. Nothing is deleted or rewritten.
-
-### 3. Carry the old history into the new repo
-
-- Clone the new Lovable-managed repo locally.
-- Add the old repo as a second remote and push its full history in as a branch (`legacy/main`) plus tags.
-- The old repo's ~1 month of PR lineage becomes permanently visible inside the new repo's history — no orphan repo to maintain.
-
-### 4. One bounded reconciliation, then done forever
-
-- Merge `legacy/main` into the new repo's `main` using the content-based three-way classification already planned (Lovable-only / GitHub-only / equivalent / conflicting), preserving all PR provenance and Atlas canonical boundaries.
-- Push the merge. Lovable's two-way sync pulls it back into this project automatically.
-- This is the **last** reconciliation — once both histories share one repo, drift cannot recur.
-
-### 5. Prove continuity, then add monitoring
-
-- Two canaries: a Lovable-side doc change appears in GitHub; a GitHub PR merge appears back in Lovable.
-- Extend the existing read-only GitHub custody/watch surface to report heads, divergence, and last canary — no parallel sync system.
-
-## What this does NOT do
-
-- No code changes to Atlas itself beyond the merge resolution.
-- No loss of old history, PRs, or reviews.
-- No replacement sync system; we use Lovable's native binding, just on a fresh repo.
-
-## Hard stop
-
-If step 1's connect flow fails or the new repo doesn't accept the legacy history push, stop and report — no force-pushes, no history rewrites, no wholesale overwrites.
+- No GitHub work, reconciliation, publication, deployment, schema changes, IAM changes, bulk ingestion, paid workload, or secret-value exposure.
+- Do not claim Vertex AI, Cloud Storage, Cloud Run, or Secret Manager are connected merely because BigQuery, Drive, or Maps are connected. Those services remain separate and will be reported separately without another broad investigation.
