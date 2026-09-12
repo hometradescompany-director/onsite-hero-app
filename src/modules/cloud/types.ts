@@ -11,6 +11,8 @@ export type CloudServiceKey =
   | "bigquery"
   | "cloud_run"
   | "cloud_storage"
+  | "secret_manager"
+  | "google_drive"
   | "google_maps";
 
 export type ConnectionStatus =
@@ -50,7 +52,14 @@ export interface CloudIntegrationDefinition {
   name: string;
   provider: CloudProvider;
   /** Which Atlas capability interface this satisfies. */
-  capability: "model" | "warehouse" | "compute" | "object_store" | "geospatial";
+  capability:
+    | "model"
+    | "warehouse"
+    | "compute"
+    | "object_store"
+    | "geospatial"
+    | "secret_store"
+    | "provenance_source";
   description: string;
   region: string;
   authMethod: AuthMethod;

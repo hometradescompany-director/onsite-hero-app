@@ -43,7 +43,14 @@ export type {
 export {
   getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
   testCloudIntegration, testCloudModelCall, testCloudQuery, inspectReadOnlyQuery,
+  runCloudConnectivitySweep,
 } from "./lib/cloud.functions";
+export {
+  assessConnectivity, assessIntegrationConnectivity, summariseConnectivity,
+} from "./connectivity";
+export type {
+  IntegrationConnectivity, ConnectivitySummary, CredentialPresence, ProbeEligibility,
+} from "./connectivity";
 export { inspectReadOnly } from "./providers/read-only-inspect";
 export type {
   ReadOnlyInspection, GuardMatch, GuardView, InspectionTransforms,

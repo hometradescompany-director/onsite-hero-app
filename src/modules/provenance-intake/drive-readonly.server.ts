@@ -104,6 +104,26 @@ function toMetadata(raw: Record<string, unknown>): DriveFileMetadata {
   };
 }
 
+/**
+ * Cheapest safe proof of authentication: one bounded GET of the caller's own
+ * Drive identity. No folder scan, no file content, no write verb.
+ */
+export async function driveHealthCheck(): Promise<{ ok: boolean; latencyMs: number; detail: string }> {
+  const started = Date.now();
+  if (!keyEnvVar()) return { ok: false, latencyMs: 0, detail: "missing_credentials" };
+  try {
+    const res = await get("/about", { fields: "user(displayName)" });
+    if (!res.ok) fail(res, await res.text());
+    return { ok: true, latencyMs: Date.now() - started, detail: "drive.readonly authentication ok" };
+  } catch (e) {
+    const detail =
+      typeof e === "object" && e !== null && "detail" in e
+        ? String((e as { detail: { code: string } }).detail.code)
+        : redactedExcerpt(String(e), 120);
+    return { ok: false, latencyMs: Date.now() - started, detail };
+  }
+}
+
 export const driveReadOnly: DriveReadOnlyAdapter = {
   async listFolder(folderId: string, pageSize = 100): Promise<DriveFileMetadata[]> {
     const res = await get("/files", {
