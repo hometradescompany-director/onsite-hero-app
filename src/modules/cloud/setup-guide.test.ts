@@ -75,4 +75,27 @@ describe("cloud setup guidance", () => {
     expect(r.awaitingCredentials).toBe(1);
     expect(outstandingSecrets(views).length).toBe(def.requiredEnvVars.length);
   });
+
+  it("treats a fully present connector gateway as satisfying credentials", () => {
+    const gatewayDef = CLOUD_INTEGRATIONS.find((d) => (d.gatewayEnvVars ?? []).length > 0)!;
+    const gatewayView: CloudIntegrationView = {
+      definition: gatewayDef,
+      row: null,
+      envStatus: [
+        ...new Set([...gatewayDef.requiredEnvVars, ...(gatewayDef.gatewayEnvVars ?? [])]),
+      ].map((name) => ({
+        name,
+        // Mirrors console.server.ts: gateway names present, required-only names absent.
+        present: (gatewayDef.gatewayEnvVars ?? []).includes(name),
+        required: gatewayDef.requiredEnvVars.includes(name),
+      })),
+      setupProgress: 0,
+      status: "configured",
+    };
+    const g = guideIntegration(gatewayView);
+    expect(g.nextAction.kind).toBe("enable_integration");
+    expect(g.missingSecrets).toEqual([]);
+    expect(g.steps.find((s) => s.id === "credentials")?.state).toBe("done");
+    expect(outstandingSecrets([gatewayView])).toEqual([]);
+  });
 });

@@ -67,7 +67,14 @@ function stepStates(...flags: boolean[]): SetupStepState[] {
 export function guideIntegration(view: CloudIntegrationView): IntegrationGuidance {
   const def = view.definition;
   const missingSecrets = view.envStatus.filter((e) => e.required && !e.present).map((e) => e.name);
-  const credentialsReady = missingSecrets.length === 0;
+  // A fully present connector-gateway set satisfies credentials just as the
+  // service-account path does; the operator must not be asked for a key they
+  // do not need.
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway =
+    gateway.length > 0 &&
+    gateway.every((name) => view.envStatus.find((e) => e.name === name)?.present);
+  const credentialsReady = missingSecrets.length === 0 || viaGateway;
   const enabled = Boolean(view.row?.enabled);
   const proven = Boolean(view.row?.last_success_at);
   const failing = Boolean(view.row?.last_error) && !proven;
@@ -88,9 +95,11 @@ export function guideIntegration(view: CloudIntegrationView): IntegrationGuidanc
     {
       id: "credentials",
       label: credentialsReady ? "Credentials present" : `Supply ${missingSecrets.length} secret(s)`,
-      detail: credentialsReady
-        ? `${def.requiredEnvVars.length} required value(s) detected. Values are never read by this console.`
-        : `Missing: ${missingSecrets.join(", ")}.`,
+      detail: viaGateway
+        ? "Satisfied through the linked Lovable connector; no service-account key is required. Values are never read by this console."
+        : credentialsReady
+          ? `${def.requiredEnvVars.length} required value(s) detected. Values are never read by this console.`
+          : `Missing: ${missingSecrets.join(", ")}.`,
       state: states[1] ?? "pending",
       manual: true,
     },
@@ -155,7 +164,7 @@ export function guideIntegration(view: CloudIntegrationView): IntegrationGuidanc
     };
   }
 
-  return { key: def.key, name: def.name, percent, nextAction, steps, missingSecrets };
+  return { key: def.key, name: def.name, percent, nextAction, steps, missingSecrets: viaGateway ? [] : missingSecrets };
 }
 
 /** The whole estate, most urgent first. Ties keep manifest order. */
