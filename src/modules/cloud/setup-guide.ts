@@ -164,7 +164,7 @@ export function guideIntegration(view: CloudIntegrationView): IntegrationGuidanc
     };
   }
 
-  return { key: def.key, name: def.name, percent, nextAction, steps, missingSecrets };
+  return { key: def.key, name: def.name, percent, nextAction, steps, missingSecrets: viaGateway ? [] : missingSecrets };
 }
 
 /** The whole estate, most urgent first. Ties keep manifest order. */
