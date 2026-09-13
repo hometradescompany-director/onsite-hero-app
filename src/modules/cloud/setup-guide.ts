@@ -95,9 +95,11 @@ export function guideIntegration(view: CloudIntegrationView): IntegrationGuidanc
     {
       id: "credentials",
       label: credentialsReady ? "Credentials present" : `Supply ${missingSecrets.length} secret(s)`,
-      detail: credentialsReady
-        ? `${def.requiredEnvVars.length} required value(s) detected. Values are never read by this console.`
-        : `Missing: ${missingSecrets.join(", ")}.`,
+      detail: viaGateway
+        ? "Satisfied through the linked Lovable connector; no service-account key is required. Values are never read by this console."
+        : credentialsReady
+          ? `${def.requiredEnvVars.length} required value(s) detected. Values are never read by this console.`
+          : `Missing: ${missingSecrets.join(", ")}.`,
       state: states[1] ?? "pending",
       manual: true,
     },
