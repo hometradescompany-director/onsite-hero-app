@@ -82,9 +82,13 @@ describe("cloud setup guidance", () => {
       definition: gatewayDef,
       row: null,
       envStatus: [
-        ...gatewayDef.requiredEnvVars.map((name) => ({ name, present: false, required: true })),
-        ...(gatewayDef.gatewayEnvVars ?? []).map((name) => ({ name, present: true, required: false })),
-      ],
+        ...new Set([...gatewayDef.requiredEnvVars, ...(gatewayDef.gatewayEnvVars ?? [])]),
+      ].map((name) => ({
+        name,
+        // Mirrors console.server.ts: gateway names present, required-only names absent.
+        present: (gatewayDef.gatewayEnvVars ?? []).includes(name),
+        required: gatewayDef.requiredEnvVars.includes(name),
+      })),
       setupProgress: 0,
       status: "configured",
     };
