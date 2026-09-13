@@ -67,7 +67,14 @@ function stepStates(...flags: boolean[]): SetupStepState[] {
 export function guideIntegration(view: CloudIntegrationView): IntegrationGuidance {
   const def = view.definition;
   const missingSecrets = view.envStatus.filter((e) => e.required && !e.present).map((e) => e.name);
-  const credentialsReady = missingSecrets.length === 0;
+  // A fully present connector-gateway set satisfies credentials just as the
+  // service-account path does; the operator must not be asked for a key they
+  // do not need.
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway =
+    gateway.length > 0 &&
+    gateway.every((name) => view.envStatus.find((e) => e.name === name)?.present);
+  const credentialsReady = missingSecrets.length === 0 || viaGateway;
   const enabled = Boolean(view.row?.enabled);
   const proven = Boolean(view.row?.last_success_at);
   const failing = Boolean(view.row?.last_error) && !proven;
