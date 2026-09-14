@@ -114,7 +114,7 @@ function CouncilPage() {
     <div className="space-y-5 pb-16">
       <PageHeader
         title="Council"
-        description="Several seats answer the same question at one table. Advisory only — a seat here holds no authority over Atlas, the repository or anything outside it."
+        subtitle="Several seats answer the same question at one table. Advisory only — a seat here holds no authority over Atlas, the repository or anything outside it."
       />
 
       <HtcCard>
