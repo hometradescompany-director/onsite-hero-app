@@ -124,6 +124,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Host runtime and cloud posture facts; Atlas-internal." },
   { path: "src/modules/cosmos", name: "Cosmos telemetry / orbit events", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Host observation surface over the event spine." },
+  { path: "src/modules/council", name: "Council/v0 advisory table", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Advisory multi-seat table. Seats hold no authority; one evidenced transport, the rest typed absences." },
   { path: "src/atlas", name: "Atlas manifest, hubs, projections", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Hub manifest and industry projections. src/atlas/index.ts is a deprecated internal barrel (see E)." },
   { path: "src/library", name: "Library boundary", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
