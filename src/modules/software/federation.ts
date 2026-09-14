@@ -219,27 +219,58 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     standalone: {
       state: "implemented",
       entry: k("Lovable project 995593f6", decl("workspace topology")),
-      contract: u("not-yet-declared", "Which federation contract would World Weaver speak?"),
-      evidence: [{ source: "workspace topology (project exists)", kind: "human" }],
+      contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
+      evidence: [
+        { source: "workspace topology (project exists)", kind: "human" },
+        { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
+      ],
     },
     atlasMount: {
-      state: "unavailable",
-      entry: u("never-existed"),
-      contract: u("not-yet-declared"),
-      evidence: [],
-      note: "No seam exists in this repository; a future federation partner, nothing more.",
+      state: "declared",
+      entry: u(
+        "not-yet-declared",
+        "No Atlas receiving endpoint exists; a mount route would only follow an authorised transport.",
+      ),
+      contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
+      evidence: [
+        { source: "src/contracts/forge-media-handoff/v1/index.ts", kind: "code" },
+        { source: "src/contracts/forge-media-handoff/__tests__/contract.test.ts", kind: "test" },
+        { source: "docs/integration/world-weaver-federation-declaration-2026-09-14.md", kind: "doc" },
+      ],
+      note:
+        "Declared only. The evidence envelope exists in Atlas and the producer capability is observed in the separate product; no endpoint, webhook, token or transport has been built, so the edge is not implemented and not tested.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
-    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
-    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("cannot-locate"),
-    compatibility: u("not-yet-declared"),
+    provenance: {
+      attribution: k(
+        "Opaque artifact references and typed standing only; no raw media, prompt text or PII crosses.",
+        src("src/contracts/forge-media-handoff/v1/index.ts"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [
+        "Superseded 2026-09-14: the earlier claim that no seam of any kind exists. The ForgeMediaHandoff/v1 contract is present in Atlas; the transport still is not.",
+      ],
+    },
+    eventHandoff: {
+      contracts: ["ForgeMediaHandoff/v1"],
+      direction: "inbound",
+      idempotency: u("not-yet-declared", "Idempotency is undefined until a transport exists."),
+    },
+    health: u("status-unknown", "No transport exists, so no health can be observed."),
+    compatibility: k(
+      "ForgeMediaHandoff/v1 unchanged by this pass; contract suite green.",
+      src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
+    ),
     releaseStatus: "unknown",
     lineage: [],
-    uncertainty: ["Federation intent is declared only; no implemented seam."],
+    uncertainty: [
+      "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
+      "Forge-side producer capability was observed in project 995593f6 (commit 656cb62), not re-verified in this pass.",
+      "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
