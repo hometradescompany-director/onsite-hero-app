@@ -95,6 +95,7 @@ import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twil
 import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
 import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
 import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accept.$token'
+import { Route as AppMoreArchitectureCampaignIdentitiesRouteImport } from './routes/_app.more.architecture.campaign-identities'
 import { Route as AppMoreArchitectureReconciliationRouteImport } from './routes/_app.more.architecture.reconciliation'
 import { Route as AppMoreArchitectureSubsystemsRouteImport } from './routes/_app.more.architecture.subsystems'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
@@ -604,6 +605,12 @@ const ResearchAcceptTokenRoute = ResearchAcceptTokenRouteImport.update({
   path: '/research/accept/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppMoreArchitectureCampaignIdentitiesRoute =
+  AppMoreArchitectureCampaignIdentitiesRouteImport.update({
+    id: '/more/architecture/campaign-identities',
+    path: '/more/architecture/campaign-identities',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMoreArchitectureReconciliationRoute =
   AppMoreArchitectureReconciliationRouteImport.update({
     id: '/more/architecture/reconciliation',
@@ -1082,6 +1089,7 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
+  '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
@@ -1237,6 +1245,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
+  '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
@@ -1398,6 +1407,7 @@ export interface FileRoutesById {
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/_app/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/_app/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/_app/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
@@ -1559,6 +1569,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/more/'
     | '/quotes/'
+    | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
     | '/more/architecture/subsystems'
     | '/more/consoles/$consoleId'
@@ -1714,6 +1725,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/more'
     | '/quotes'
+    | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
     | '/more/architecture/subsystems'
     | '/more/consoles/$consoleId'
@@ -1874,6 +1886,7 @@ export interface FileRouteTypes {
     | '/_app/jobs/'
     | '/_app/more/'
     | '/_app/quotes/'
+    | '/_app/more/architecture/campaign-identities'
     | '/_app/more/architecture/reconciliation'
     | '/_app/more/architecture/subsystems'
     | '/_app/more/consoles/$consoleId'
@@ -2593,6 +2606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchAcceptTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/more/architecture/campaign-identities': {
+      id: '/_app/more/architecture/campaign-identities'
+      path: '/more/architecture/campaign-identities'
+      fullPath: '/more/architecture/campaign-identities'
+      preLoaderRoute: typeof AppMoreArchitectureCampaignIdentitiesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/architecture/reconciliation': {
       id: '/_app/more/architecture/reconciliation'
       path: '/more/architecture/reconciliation'
@@ -3258,6 +3278,7 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppMoreArchitectureCampaignIdentitiesRoute: typeof AppMoreArchitectureCampaignIdentitiesRoute
   AppMoreArchitectureReconciliationRoute: typeof AppMoreArchitectureReconciliationRoute
   AppMoreArchitectureSubsystemsRoute: typeof AppMoreArchitectureSubsystemsRoute
   AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
@@ -3336,6 +3357,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppMoreArchitectureCampaignIdentitiesRoute:
+    AppMoreArchitectureCampaignIdentitiesRoute,
   AppMoreArchitectureReconciliationRoute:
     AppMoreArchitectureReconciliationRoute,
   AppMoreArchitectureSubsystemsRoute: AppMoreArchitectureSubsystemsRoute,

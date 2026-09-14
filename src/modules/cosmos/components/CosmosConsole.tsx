@@ -33,6 +33,8 @@ import {
   type CosmosOrbit,
   type HealthSeverity,
 } from "@/modules/cosmos";
+import { buildCampaignCosmos } from "@/modules/cosmos/campaign-overlay";
+import { CAMPAIGN_ROOT } from "@/modules/software/campaign-identity";
 import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
 
 const LAYERS: Array<{
@@ -75,13 +77,27 @@ const LIGHT_LABEL: Record<CosmosNode["luminosity"], string> = {
 
 export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelectEntity?: (sel: { kind: string; id: string; label: string }) => void }) {
   const nav = useNavigate();
-  const map = useMemo(() => buildCosmos(), []);
-  const [path, setPath] = useState<CosmosNode[]>([map.universe]);
+  const canonical = useMemo(() => buildCosmos(), []);
+  // Opt-in lens. The canonical domain view stays the default and is never
+  // replaced — the campaign view regroups the same bodies, nothing more.
+  const [grouping, setGrouping] = useState<"domain" | "campaign">("domain");
+  const map = useMemo(
+    () => (grouping === "campaign" ? buildCampaignCosmos(canonical) : canonical),
+    [grouping, canonical],
+  );
+  const [path, setPath] = useState<CosmosNode[]>([canonical.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
   const [layer, setLayer] = useState<CosmosLayer>("none");
   const [searchOpen, setSearchOpen] = useState(false);
   const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
   const [audited, setAudited] = useState<CosmosNode | null>(null);
+
+  // Switching lens returns to the root of that lens; nothing else is reset.
+  useEffect(() => {
+    setPath([map.universe]);
+    setSelected(null);
+    setOrbit(null);
+  }, [map]);
 
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
@@ -180,6 +196,41 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
               )}
             </span>
           ))}
+        </div>
+
+        {/* grouping lens — canonical domains, or the campaign-identity lens */}
+        <div className="space-y-1.5">
+          <div className="flex gap-2">
+            {(
+              [
+                { id: "domain", label: "Domains", hint: "Canonical Atlas spine — the source of truth." },
+                {
+                  id: "campaign",
+                  label: "Campaign identities",
+                  hint: `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical.`,
+                },
+              ] as const
+            ).map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setGrouping(g.id)}
+                aria-pressed={grouping === g.id}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  grouping === g.id
+                    ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
+                    : "surface border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Compass className="h-3.5 w-3.5" />
+                {g.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {grouping === "domain"
+              ? "Canonical Atlas spine — the source of truth."
+              : `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical; bodies with no declared campaign identity appear under Unassigned.`}
+          </p>
         </div>
 
         {/* health overlay switch */}
