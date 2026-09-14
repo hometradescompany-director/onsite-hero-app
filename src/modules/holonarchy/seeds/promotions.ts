@@ -92,6 +92,24 @@ export const SEED_PROMOTION_RECEIPTS: readonly SeedPromotionReceipt[] = [
     statement:
       "The bounded Diamond interface inside Atlas is authorised preview functionality and is recorded under its own identity, seed.diamond-bounded-interface. The earlier receipt PROM-DIAMOND-2026-09-08 is preserved unedited as history; it is re-attributed in scope, not deleted. seed.diamond-runtime-expansion returns to deferred standing with no runtime authorisation.",
   },
+  {
+    id: "PROM-COUNCIL-2026-09-14",
+    seedId: "seed.council-v0",
+    decidedAt: "2026-09-14",
+    decisionActor: "Jarrod Cobb",
+    continuingSteward: "Endless Technologies",
+    source: "User-authored authorisation, 2026-09-14",
+    scope: "bounded_actionable_interface",
+    withheld: [
+      "Any authority over Atlas, the repository, deployment or security actions",
+      "Any provider, credential or transport beyond the already-evidenced Lovable AI Gateway path",
+      "Activation or reinterpretation of seed.ethical-review-panel or seed.mythic-senate, which are different things and stay exactly as they are",
+      "Data mutation, impersonation, spending beyond existing Cloud budget controls",
+      "Any binding for a seat name that the repository does not already evidence",
+    ],
+    statement:
+      "Council/v0 is authorised as a separately recorded bounded implementation: an advisory table of provider-independent seats with one evidenced live transport. It is NOT a promotion of any deferred seed and is not equivalent to the Ethical Review Panel or the Mythic Senate. Seats without an evidenced transport remain declared or unavailable and cannot emit a reply.",
+  },
 ] as const;
 
 export function promotionForSeed(seedId: string): SeedPromotionReceipt | undefined {

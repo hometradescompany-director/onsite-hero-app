@@ -65,6 +65,7 @@ export const SPINE_LAYER: Readonly<Record<string, SpineLayer>> = {
   "src/modules/knowledge": "intelligence",
   "src/modules/skill-diagnostics": "intelligence",
   "src/modules/cost-review": "intelligence",
+  "src/modules/council": "intelligence",
   // Communication
   "src/modules/communications": "communication",
   "src/modules/trade-assistant": "communication",
