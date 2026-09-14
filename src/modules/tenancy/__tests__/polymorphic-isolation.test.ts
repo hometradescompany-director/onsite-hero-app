@@ -62,8 +62,10 @@ describe("polymorphic entity_* isolation", () => {
   });
 });
 
-describe("polymorphic resolver keeps Atlas-global entities unscoped", () => {
-  const resolver = sql.match(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.entity_organisation_id[\s\S]*?\$\$;/i)?.[0] ?? "";
+describe("polymorphic resolver recognises only business-owned kinds", () => {
+  // Last definition wins — that is the one live in the database.
+  const defs = [...sql.matchAll(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.entity_scope\b[\s\S]*?\$\$;/gi)].map((m) => m[0]);
+  const resolver = defs[defs.length - 1] ?? "";
 
   it("exists and is security definer with a pinned search_path", () => {
     expect(resolver).not.toBe("");
@@ -77,17 +79,18 @@ describe("polymorphic resolver keeps Atlas-global entities unscoped", () => {
     }
   });
 
-  it("returns a typed NULL (no business owner) for every other kind", () => {
-    expect(resolver).toMatch(/ELSE[\s\S]*_org\s*:=\s*NULL/i);
-    // Shared catalogs and Atlas-wide registries must never appear as branches.
+  it("never treats an unrecognised kind as Atlas-global", () => {
+    expect(resolver).toMatch(/ELSE[\s\S]*'unsupported_kind'/i);
     for (const kind of ["material", "supplier", "assembly", "holon", "software", "research"]) {
       expect(resolver.toLowerCase(), kind).not.toContain(`when '${kind}'`);
     }
   });
 
-  it("treats unowned rows as visible rather than hidden", () => {
-    const pred = sql.match(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.entity_in_active_org[\s\S]*?\$\$;/i)?.[0] ?? "";
-    expect(pred).toMatch(/IS\s+NULL\s+THEN\s+true/i);
+  it("hides rather than shares a row whose scope cannot be resolved", () => {
+    const preds = [...sql.matchAll(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.entity_in_active_org\b[\s\S]*?\$\$;/gi)].map((m) => m[0]);
+    const pred = preds[preds.length - 1] ?? "";
+    expect(pred).not.toMatch(/IS\s+NULL\s+THEN\s+true/i);
+    expect(pred).toMatch(/ELSE\s+false/i);
     expect(pred).toMatch(/active_organisation_id\(\s*auth\.uid\(\)\s*\)/i);
   });
 });

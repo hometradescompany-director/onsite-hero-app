@@ -23,3 +23,12 @@
 - Applying any registry manifest correction from the dry-run report.
 - Promoting any HomeFlow intake draft into canonical declarations.
 - AR glasses embodiment, Threshold Guardian runtime, Diamond runtime/commercial expansion.
+
+## P0 polymorphic scope hardening (2026-09-15)
+
+- [x] Make entity scope resolution fail closed: unknown/unsupported/missing/unresolved
+      must never be equivalent to Atlas-global.
+- [x] Preserve `legacy_customer` lineage by resolving through the canonical customer id.
+- [x] Relationship write guard must refuse unresolved endpoints, service-role included.
+- [x] Focused regression coverage + live verification of the nine stated cases.
+- [ ] (Paused, next turn) Finish the three synthetic fixture book loads.

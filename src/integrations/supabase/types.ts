@@ -7212,6 +7212,13 @@ export type Database = {
         Args: { _id: string; _kind: string }
         Returns: string
       }
+      entity_scope: {
+        Args: { _id: string; _kind: string }
+        Returns: {
+          organisation_id: string
+          status: string
+        }[]
+      }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
         Returns: {
