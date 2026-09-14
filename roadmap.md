@@ -32,3 +32,14 @@
 - [x] Relationship write guard must refuse unresolved endpoints, service-role included.
 - [x] Focused regression coverage + live verification of the nine stated cases.
 - [ ] (Paused, next turn) Finish the three synthetic fixture book loads.
+
+## P0 identity-integrity hardening (2026-09-15)
+
+- [x] Ledger truth verification: null or dangling targets are typed stale, never success.
+- [x] Resolve-before-create for customer / property / customer↔property, org-scoped only.
+- [x] `adopted_existing` decision recorded with evidence in the existing ledger fields.
+- [x] Dry-run mode with zero writes and per-record decisions.
+- [x] Focused tests (17) + typecheck.
+- [ ] (Held, requires authority) TestBrush dry-run report — parsed payload not present in
+      this environment; recorded as a typed absence.
+- [ ] (Held, requires authority) Live reconciliation of the 42 customer pairs.

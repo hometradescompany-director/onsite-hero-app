@@ -449,3 +449,90 @@ verified path. `customers/properties/leads/document_uploads.organisation_id`
 remain nullable in the schema (no null rows today); tightening them is identity
 work, not scope work. Duplicate customer/property reconciliation, temporal column
 repair and the three fixture book loads are deliberately untouched.
+
+---
+
+## 14. P0 identity-integrity hardening (2026-09-15, appended)
+
+**Finding (independent, read-only inspection).** Under organisation
+`testbrush-painting` the live database holds 84 customers: 42 UUIDv5 rows all
+stamped `2026-04-30 14:00:00Z`, created by an earlier out-of-repository loader
+that wrote **no ledger rows**, and 42 UUIDv4 rows created later by the tracked
+importer and mapped `migrated` in `migration_entity_map`. All 42 names pair
+across the two cohorts. The original cohort carries the 42 `customer_properties`
+edges and the leads; the mapped cohort carries no downstream references. The 42
+fixture property mappings are `failed` with null targets (they collided with the
+then-global `properties_address_hash_uniq`, since replaced by the org-scoped
+index), and every dependent mapping is `needs_review` with a null target.
+
+**Root cause.** Two defects in `import.server.ts`:
+
+1. *Ledger absence was read as database absence.* With no ledger row for a
+   source id, every record planned as `insert`, so a canonical customer that
+   already existed was duplicated rather than adopted.
+2. *Ledger rows were trusted without verification.* `planFixtureImport` compared
+   only `source_id` + checksum, so a row whose `new_record_id` is null — or
+   whose target has since been deleted — still counted as "known".
+
+**Superseded assumption.** Section 5's statement that a ledger row for a source
+id is sufficient evidence that the record was imported is
+**[SUPERSEDED by §14, 2026-09-15]**. It is retained above as history. A ledger
+row is now evidence only when it names a row that still exists.
+
+**Hardening (code only — no live row, ledger row or migration was changed).**
+
+| File | Change |
+| --- | --- |
+| `src/modules/tenancy/ingestion/resolve.ts` | New, pure. Reuses entity-core's email/phone/name normalisation and mirrors `public.normalize_address` for `properties.address_hash`. Tiered customer resolution (email → phone → name+address), property resolution by org-scoped address identity, customer↔property edge resolution from both resolved ends. Several plausible candidates = `ambiguous`, never a pick. |
+| `src/modules/tenancy/ingestion/import.server.ts` | `verifyLedger()` — a mapping is canonical only when `new_record_id` is non-null and the row exists; anything else is typed `stale_mapping` and re-planned. Resolve-before-create for customer / property / customer_property; a unique match is recorded as `adopted_existing` with its evidence in `absence_reason`. Adopted ids feed downstream relationship resolution. `dryRun` performs every check and writes nothing. `ok` is false whenever any decision is stale, ambiguous, unresolved or reconcile-required. Per-record `decisions[]` added to the result. |
+| `src/modules/tenancy/ingestion/import.functions.ts` | `dryRunSyntheticFixture` — admin-only, same validation and resolution, zero writes. `importSyntheticFixture` unchanged in contract. |
+| `src/modules/tenancy/__tests__/identity-integrity.test.ts` | New, 17 cases (see below). |
+
+No new table, registry or event family. The existing
+`migration_entity_map` trigger keeps emitting whatever it already emitted;
+`adopted_existing` is a `migration_status` value on the existing text column.
+
+**Dry-run API shape.**
+
+```ts
+importFixture(client, payload, { authorised: true, dryRun: true })
+// → { ok, dry_run: true, fixture_id, organisation_id?, plan,
+//     inserted, adopted, skipped,
+//     stale_mappings: [{ source_id, target_table, reason }],
+//     reconcile_required: [{ source_id, reason }],
+//     absences: [{ source_id, reason }],
+//     decisions: [{ source_id, type, target_table, decision,
+//                   canonical_id, candidates?, matched_on?, reason? }] }
+```
+`decision` is one of `insert | skip_idempotent | adopt_existing | stale_mapping |
+ambiguous_match | unresolved_relationship | reconcile_required | unsupported`.
+
+**Tests (149 tenancy tests pass; types clean).** Null-target ledger row is not
+idempotent success; unsupported rows stay a typed absence rather than stale; a
+mapping whose target is gone is `stale_mapping`; an existing canonical customer
+is adopted with no insert; twin candidates refuse as `ambiguous_match`; the
+resolver never sees another organisation's rows; a property is adopted by
+org-scoped address identity; an existing edge is adopted from both ends; adopted
+ids satisfy downstream relationship resolution; a dry run records zero writes of
+any kind; unresolved ⇒ `ok=false`; the clean first-import path still works.
+
+**Typed absence.** The parsed TBP payload is not present in this environment
+(the working files lived in a sandbox `/tmp` that no longer exists), so the
+TestBrush dry-run report could not be produced this turn. The machinery to
+produce it exists and is admin-callable; the report itself is recorded as
+*not-yet-produced*, not estimated.
+
+**Not done, deliberately.** No customer merged, archived or deleted; no
+TestBrush ledger row rewritten; no fixture re-imported; no temporal column
+touched. `public.resolve_or_create_property_ex` still carries
+`ON CONFLICT (address_hash)`, which names a constraint replaced by the
+org-scoped `properties_org_address_hash_uniq`; it is reported here rather than
+changed, because altering it is live behaviour.
+
+**Rollback.** Revert the three ingestion files and delete the new test file. The
+importer then returns to trusting ledger rows and inserting duplicates, so this
+is a deliberate regression rather than a neutral revert.
+
+**Next safe action.** An explicitly authorised dry-run turn: supply the parsed
+TBP payload, run `dryRunSyntheticFixture`, and review the 42 customer pairs plus
+properties and edges before any adoption is written.
