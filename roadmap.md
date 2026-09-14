@@ -26,9 +26,9 @@
 
 ## P0 polymorphic scope hardening (2026-09-15)
 
-- [ ] Make entity scope resolution fail closed: unknown/unsupported/missing/unresolved
+- [x] Make entity scope resolution fail closed: unknown/unsupported/missing/unresolved
       must never be equivalent to Atlas-global.
-- [ ] Preserve `legacy_customer` lineage by resolving through the canonical customer id.
-- [ ] Relationship write guard must refuse unresolved endpoints, service-role included.
-- [ ] Focused regression coverage + live verification of the nine stated cases.
+- [x] Preserve `legacy_customer` lineage by resolving through the canonical customer id.
+- [x] Relationship write guard must refuse unresolved endpoints, service-role included.
+- [x] Focused regression coverage + live verification of the nine stated cases.
 - [ ] (Paused, next turn) Finish the three synthetic fixture book loads.

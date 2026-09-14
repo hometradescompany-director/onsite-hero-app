@@ -376,3 +376,67 @@ blocked by the regression suite — the intended direction of travel.
 Unchanged from §10: load the three parsed fixture payloads, verify per-book
 counts, and run the signed-in A-vs-B leakage proof. The guards now also make
 that load self-policing.
+
+## §13 — P0 polymorphic scope hardening (independent finding, 2026-09-15)
+
+**Finding (live evidence, accepted):** `entity_organisation_id` returned NULL for
+four different situations — null input, unsupported kind, missing row, and a real
+row whose organisation could not be resolved — and `entity_in_active_org` read
+every one of those NULLs as "Atlas-global, therefore visible". The relationship
+trigger inherited the same ambiguity through `assert_same_organisation`'s NULL
+filtering, so an edge with an unresolvable endpoint was accepted.
+
+**Invariant now enforced:** unknown, unsupported, missing or unresolved is never
+equivalent to Atlas-global. Absence is typed, and unknown fails closed.
+
+**Changed (one migration, no new table, registry or event stream):**
+
+- `public.entity_scope(text, uuid) -> TABLE(status text, organisation_id uuid)` —
+  new typed resolver. Status ∈ `scoped | global | unsupported_kind | missing_row |
+  unresolved_owner | null_input`. `global` exists as an explicit, deliberately
+  empty extension point; no entity kind is recognised as Atlas-global today.
+- `public.entity_organisation_id(text, uuid)` — signature preserved; now delegates
+  and returns a uuid only for `scoped`. Every existing policy and caller is
+  unchanged.
+- `public.entity_in_active_org(text, uuid)` — signature preserved; true only for
+  `global`, or `scoped` matching the caller's active organisation. Everything else
+  is false, returned rather than raised, so ordinary reads do not error.
+- `public.guard_entity_relationship_org()` — refuses an endpoint that is not
+  `scoped`/`global` with `check_violation` and a stated reason, then still refuses
+  cross-organisation edges. Trigger path, so the privileged importer is bound.
+- Legacy lineage preserved: `to_kind='legacy_customer'` resolves through the
+  canonical customer with the same id; if that customer is gone, it fails closed.
+
+Grants: `entity_scope` revoked from PUBLIC/anon, granted to authenticated +
+service_role (same pattern as the other scope helpers); the guard stays uncallable
+from the API surface.
+
+**Verification (live, probes rolled back):**
+
+| Case | Result |
+| --- | --- |
+| known entity in active org | `scoped` + that organisation |
+| known entity in a different org | `scoped` + the other organisation (predicate false) |
+| unknown kind | `unsupported_kind`, never global |
+| supported kind, nonexistent uuid | `missing_row` |
+| supported row with null organisation | `unresolved_owner` |
+| both `imported_from_legacy` edges | legacy and canonical resolve to the same organisation |
+| cross-org relationship insert | refused (`check_violation`) |
+| unknown-kind endpoint / missing endpoint / unresolved endpoint | refused, service-role path included |
+| existing edges | all 7 revalidate; a same-organisation edge is still accepted |
+
+Tests: `src/modules/tenancy/__tests__/fail-closed-scope.test.ts` (new, 14 cases,
+asserts the *final* replayed definition so a later migration cannot restore
+"NULL means visible"); `polymorphic-isolation.test.ts` updated where it asserted
+the superseded semantics. 132 tenancy tests pass; types clean.
+
+**Rollback (security-preserving):** re-`CREATE OR REPLACE` the previous bodies of
+the three helpers and the guard. Doing so re-opens the NULL-as-global surface, so
+it is a deliberate regression, not a neutral revert.
+
+**Still ambiguous / not done this turn:** no canonical Atlas-global entity kind
+exists, so the `global` branch is an unexercised extension point rather than a
+verified path. `customers/properties/leads/document_uploads.organisation_id`
+remain nullable in the schema (no null rows today); tightening them is identity
+work, not scope work. Duplicate customer/property reconciliation, temporal column
+repair and the three fixture book loads are deliberately untouched.
