@@ -40,6 +40,10 @@ export interface FixturePayload {
 export const TARGET_TABLE: Record<FixtureRecordType, string | null> = {
   customer: "customers",
   property: "properties",
+  // The ownership edge between a customer and a property. Carried as its own
+  // record so the relationship is stated once, by source ID, rather than
+  // duplicated as copied address fields on every downstream record.
+  customer_property: "customer_properties",
   lead: "leads",
   quote: "quotes",
   job: "jobs",
