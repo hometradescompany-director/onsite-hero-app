@@ -75,13 +75,27 @@ const LIGHT_LABEL: Record<CosmosNode["luminosity"], string> = {
 
 export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelectEntity?: (sel: { kind: string; id: string; label: string }) => void }) {
   const nav = useNavigate();
-  const map = useMemo(() => buildCosmos(), []);
-  const [path, setPath] = useState<CosmosNode[]>([map.universe]);
+  const canonical = useMemo(() => buildCosmos(), []);
+  // Opt-in lens. The canonical domain view stays the default and is never
+  // replaced — the campaign view regroups the same bodies, nothing more.
+  const [grouping, setGrouping] = useState<"domain" | "campaign">("domain");
+  const map = useMemo(
+    () => (grouping === "campaign" ? buildCampaignCosmos(canonical) : canonical),
+    [grouping, canonical],
+  );
+  const [path, setPath] = useState<CosmosNode[]>([canonical.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
   const [layer, setLayer] = useState<CosmosLayer>("none");
   const [searchOpen, setSearchOpen] = useState(false);
   const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
   const [audited, setAudited] = useState<CosmosNode | null>(null);
+
+  // Switching lens returns to the root of that lens; nothing else is reset.
+  useEffect(() => {
+    setPath([map.universe]);
+    setSelected(null);
+    setOrbit(null);
+  }, [map]);
 
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
