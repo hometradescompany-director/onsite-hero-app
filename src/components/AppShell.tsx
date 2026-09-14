@@ -3,6 +3,7 @@ import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { OrganisationSwitcher } from "@/modules/tenancy/components/OrganisationSwitcher";
 import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { Chippy } from "@/components/chippy/Chippy";
@@ -35,6 +36,7 @@ export function AppShell() {
         <div className="max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
           <div className="flex items-center gap-1.5 pr-1">
             <HubSwitcher />
+            <OrganisationSwitcher />
           </div>
           <Button
             asChild
