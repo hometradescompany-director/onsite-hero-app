@@ -7188,6 +7188,10 @@ export type Database = {
     Functions: {
       active_organisation_id: { Args: { _user_id: string }; Returns: string }
       allocate_entity_number: { Args: { _culture: string }; Returns: number }
+      assert_same_organisation: {
+        Args: { _orgs: string[] }
+        Returns: undefined
+      }
       communication_in_active_org: {
         Args: { _communication_id: string }
         Returns: boolean
@@ -7199,6 +7203,14 @@ export type Database = {
       document_upload_in_active_org: {
         Args: { _document_id: string }
         Returns: boolean
+      }
+      entity_in_active_org: {
+        Args: { _id: string; _kind: string }
+        Returns: boolean
+      }
+      entity_organisation_id: {
+        Args: { _id: string; _kind: string }
+        Returns: string
       }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
