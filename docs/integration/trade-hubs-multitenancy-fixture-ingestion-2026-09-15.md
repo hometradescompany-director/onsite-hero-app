@@ -317,11 +317,17 @@ does not depend on RLS.
 
 ### Not accidentally tenant-scoped
 
-`NULL` from the resolver means *unowned*, and `entity_in_active_org` returns
-`true` for it. Atlas-global entities (holons, software registry, research,
-doctrine, council) and shared trade catalogues (materials, suppliers,
-assemblies, equipment, labour tasks) therefore keep exactly their previous
-visibility. Only kinds with a proven business root are confined.
+**[SUPERSEDED by §13, 2026-09-15 — retained as history, not as current truth.]**
+
+> `NULL` from the resolver means *unowned*, and `entity_in_active_org` returns
+> `true` for it. Atlas-global entities (holons, software registry, research,
+> doctrine, council) and shared trade catalogues (materials, suppliers,
+> assemblies, equipment, labour tasks) therefore keep exactly their previous
+> visibility. Only kinds with a proven business root are confined.
+
+Correction: this made unsupported, missing and unresolved entities fail *open*.
+Scope is now typed and fails closed; no Atlas-global kind is recognised today,
+and the `global` branch of `entity_scope` is an explicit empty extension point.
 
 ### Changes
 
