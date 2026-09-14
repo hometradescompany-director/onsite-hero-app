@@ -49,3 +49,19 @@ extraction-readiness, holonarchy seeds and identity register, provenance
 intake, secrets, the Google Cloud pass, subsystem map, library boundary and six
 routes) exist only here. They reach GitHub only through an explicitly approved
 push; none has been performed.
+
+## Push to main — 2026-09-14
+
+Authorised by Jarrod Cobb. Pushed the Lovable-only work to
+`hometradescompany-director/atlas` main.
+
+- Parent: `b64fab92b791334ddb838317a718c3f52d184f37` (PR #15 merge).
+- New head: `4a04b09b38c5d61b43683d5eba2ee1fde945ab99` (fast-forward, no force).
+- 212 paths written: 148 added, 64 updated. Nothing deleted.
+- Content covers self-provenance, custody and extraction readiness, holonarchy
+  seeds and identity register, provenance intake, secrets census, the Google
+  Cloud pass, the subsystem map, the library boundary, the World Weaver
+  campaign-identity declaration, Council/v0 and six routes.
+- Re-read after the push: GitHub and the Lovable working tree now agree on
+  every tracked path except `.lovable/plan.md`, which exists only on GitHub and
+  was deliberately left untouched.
