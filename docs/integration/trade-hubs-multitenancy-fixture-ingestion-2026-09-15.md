@@ -307,7 +307,9 @@ does not depend on RLS.
 - **Knows** — `public.entity_organisation_id(kind, id)` reads the canonical
   roots (`customers`, `properties`, `leads`, `document_uploads`) and derives the
   rest (`job`/`quote`/`invoice`/`communication` via customer, `asset` via
-  property). Every other kind resolves to `NULL` = *no business owner*.
+   property). Every other kind resolves to `NULL` = *no business owner*.
+   **[SUPERSEDED by §13, 2026-09-15]** — that reading conflated four different
+   situations; `NULL` no longer means "global", and unknown now fails closed.
 - **Emits** — no new events. Refusals surface as `check_violation` errors at the
   write, which is the honest signal; nothing is auto-repaired.
 - **Relationships** — ownership is still derived through existing roots. No
@@ -315,18 +317,24 @@ does not depend on RLS.
 
 ### Not accidentally tenant-scoped
 
-`NULL` from the resolver means *unowned*, and `entity_in_active_org` returns
-`true` for it. Atlas-global entities (holons, software registry, research,
-doctrine, council) and shared trade catalogues (materials, suppliers,
-assemblies, equipment, labour tasks) therefore keep exactly their previous
-visibility. Only kinds with a proven business root are confined.
+**[SUPERSEDED by §13, 2026-09-15 — retained as history, not as current truth.]**
+
+> `NULL` from the resolver means *unowned*, and `entity_in_active_org` returns
+> `true` for it. Atlas-global entities (holons, software registry, research,
+> doctrine, council) and shared trade catalogues (materials, suppliers,
+> assemblies, equipment, labour tasks) therefore keep exactly their previous
+> visibility. Only kinds with a proven business root are confined.
+
+Correction: this made unsupported, missing and unresolved entities fail *open*.
+Scope is now typed and fails closed; no Atlas-global kind is recognised today,
+and the `global` branch of `entity_scope` is an explicit empty extension point.
 
 ### Changes
 
 | Object | Change |
 | --- | --- |
 | `entity_organisation_id(text, uuid)` | New resolver, `SECURITY DEFINER`, pinned `search_path`, granted to `authenticated` + `service_role` only |
-| `entity_in_active_org(text, uuid)` | New predicate; unowned ⇒ visible, owned ⇒ active organisation only |
+| `entity_in_active_org(text, uuid)` | New predicate; unowned ⇒ visible, owned ⇒ active organisation only — *superseded by §13: unowned/unknown ⇒ false* |
 | `entity_notes`, `entity_attachments`, `entity_attributes`, `entity_tags` | Blanket `is_staff` policies replaced with active-organisation-scoped `FOR ALL` policies (USING **and** WITH CHECK) |
 | `entity_relationships` | Same, with **both** ends of the edge checked |
 | `assert_same_organisation(VARIADIC uuid[])` | Refuses a record spanning two real owners; ignores `NULL` sides |
@@ -361,7 +369,8 @@ aborted transaction:
 migration corpus and asserts: no `is_staff` policy survives on a polymorphic
 table without `entity_in_active_org`; reads and `WITH CHECK` writes are both
 scoped; both edge ends are checked; the resolver branches only on business
-kinds and returns `NULL` otherwise; Atlas-global and catalogue kinds never
+kinds and returns `NULL` otherwise (*the "NULL is visible" assertion was
+removed in §13*); Atlas-global and catalogue kinds never
 appear as branches; every guarded table carries the trigger; the guard refuses
 rather than repairs; and the guard function is not role-conditional.
 
