@@ -98,7 +98,7 @@ export interface ScopeVerdict {
  */
 export function urlInScope(scope: TargetScope, rawUrl: string): ScopeVerdict {
   const parsed = parseAndNormalise(rawUrl);
-  if (parsed.reason) return { inScope: false, reason: parsed.reason };
+  if (!parsed.url) return { inScope: false, reason: parsed.reason };
   const url = parsed.url;
 
   const port = explicitPort(url);
