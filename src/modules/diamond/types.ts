@@ -297,13 +297,22 @@ export interface DiamondActionInput {
   envelopeState?: EnvelopeState;
   /** Global operator kill switch. */
   emergencyStop?: boolean;
+  /** Run the action belongs to; approvals are bound to a single run. */
+  runId?: string;
 }
 
 export interface TierApproval {
   runId: string;
+  /**
+   * Target the approval is bound to. An empty string means no binding was
+   * recorded, which the Guardian refuses rather than treating as "any target".
+   */
+  targetId: string;
   tier: ConsequenceTier;
   approvedByUserId: string;
   approvedAt: string;
+  /** ISO expiry. A malformed or past value fails closed. */
+  expiresAt: string;
   reason: string;
   /** Typed confirmation phrase for the higher rungs. */
   confirmationPhrase?: string;
