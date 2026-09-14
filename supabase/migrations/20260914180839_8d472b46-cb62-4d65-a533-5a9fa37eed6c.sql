@@ -1,0 +1,1 @@
+ALTER TABLE public.migration_batches ADD CONSTRAINT migration_batches_fixture_id_key UNIQUE (fixture_id);
