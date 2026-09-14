@@ -198,6 +198,41 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
           ))}
         </div>
 
+        {/* grouping lens — canonical domains, or the campaign-identity lens */}
+        <div className="space-y-1.5">
+          <div className="flex gap-2">
+            {(
+              [
+                { id: "domain", label: "Domains", hint: "Canonical Atlas spine — the source of truth." },
+                {
+                  id: "campaign",
+                  label: "Campaign identities",
+                  hint: `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical.`,
+                },
+              ] as const
+            ).map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setGrouping(g.id)}
+                aria-pressed={grouping === g.id}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  grouping === g.id
+                    ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
+                    : "surface border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Compass className="h-3.5 w-3.5" />
+                {g.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {grouping === "domain"
+              ? "Canonical Atlas spine — the source of truth."
+              : `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical; bodies with no declared campaign identity appear under Unassigned.`}
+          </p>
+        </div>
+
         {/* health overlay switch */}
         <div className="space-y-2">
           <div className="flex gap-2 overflow-x-auto pb-1">
