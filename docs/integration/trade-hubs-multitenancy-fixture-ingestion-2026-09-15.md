@@ -307,7 +307,9 @@ does not depend on RLS.
 - **Knows** — `public.entity_organisation_id(kind, id)` reads the canonical
   roots (`customers`, `properties`, `leads`, `document_uploads`) and derives the
   rest (`job`/`quote`/`invoice`/`communication` via customer, `asset` via
-  property). Every other kind resolves to `NULL` = *no business owner*.
+   property). Every other kind resolves to `NULL` = *no business owner*.
+   **[SUPERSEDED by §13, 2026-09-15]** — that reading conflated four different
+   situations; `NULL` no longer means "global", and unknown now fails closed.
 - **Emits** — no new events. Refusals surface as `check_violation` errors at the
   write, which is the honest signal; nothing is auto-repaired.
 - **Relationships** — ownership is still derived through existing roots. No
