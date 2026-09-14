@@ -200,3 +200,95 @@ founder holding all three memberships, and confirm zero cross-tenant visibility.
 Only then consider the one-time Trade Hubs remix/extraction. Property Hubs are
 not created in this pass, Atlas is not remixed, HomeFlow is untouched, and
 nothing was pushed to GitHub.
+
+## 11. Independent verification finding and closure (same day)
+
+An independent live-database check, run while the first pass was still
+executing, correctly found that the operating proof was **not yet isolated**:
+the first migration scoped the ten tables reachable in one hop from the roots,
+but Trade Hub *leaf* tables still carried blanket `is_staff` policies —
+`messages` (`msg_staff_all`) among them. That finding is accepted; the earlier
+"no global staff bypass remains" statement was true only of the ten tables
+listed in §4, not of the wider domain.
+
+### Bounded FK-graph audit
+
+The foreign-key graph reachable from `customers` / `properties` / `leads` /
+`jobs` / `quotes` / `invoices` was enumerated from `pg_constraint` and each leaf
+classified as business-owned or not. Migration `20260914163801_…` closed every
+business-owned leaf:
+
+| Derivation | Tables |
+| --- | --- |
+| through `customers` | messages, job_documents, maintenance_records, recurring_schedules, inspiration_requests, communication_sync_state |
+| through `communications` | communication_links |
+| through `jobs` | job_costs |
+| through `quotes` | quote_actions, quote_line_items, line_item_comments, quote_versions, quote_snapshots, quote_module_instances |
+| through `quote_module_instances` | quote_module_option_selections |
+| through `invoices` | invoice_reminder_log |
+| through `properties` | property_assets, property_components |
+| through `document_uploads` | receipt_items |
+| direct organisation column (independent roots) | customers, properties, leads, document_uploads, invoice_reminder_policies, migration_batches, migration_entity_map |
+
+New traversal helpers (only where a reusable traversal was genuinely missing):
+`job_in_active_org`, `quote_in_active_org`, `invoice_in_active_org`,
+`property_in_active_org`, `communication_in_active_org`,
+`quote_instance_in_active_org`, `document_upload_in_active_org` — all
+`SECURITY DEFINER`, `search_path = public`, execute revoked from PUBLIC/anon and
+granted to `authenticated` and `service_role` in the same migration.
+
+Two tables received a direct organisation column because ownership cannot be
+derived: `document_uploads` (intake arrives before it is filed against a
+customer/job/quote/invoice/property — every relation is nullable) and
+`invoice_reminder_policies` (per-business configuration with no relation at
+all). Both were backfilled to the legacy organisation, as were all existing
+`migration_batches` and `migration_entity_map` rows.
+
+### Import ledger
+
+`migration_batches` and `migration_entity_map` are now scoped by
+`in_active_org(organisation_id)` for authenticated staff. Staff in organisation
+A can no longer browse or mutate organisation B's import ledger. The import path
+itself continues to run admin-only through `supabaseAdmin`, which is unaffected
+by RLS by design.
+
+### Deliberately not touched
+
+Atlas-wide research, Diamond, gateway, holonarchy, roles/permissions, and shared
+catalogues (`quote_modules`, `module_options`, `module_option_groups`,
+`quote_module_items`, `material_catalog`, `labour_tasks`, `assemblies`,
+`equipment`, `suppliers`, `cost_history`) keep their existing policies: none was
+proven business-owned in this audit. `entity_notes` / `entity_attachments` /
+`entity_attributes` / `entity_relationships` are polymorphic
+(`entity_kind` + `entity_id`) with no FK to traverse — **typed absence**: they
+remain a known unscoped staff surface and need either a derivation function per
+entity kind or a direct organisation column. That is the largest outstanding
+isolation gap and is recorded here rather than silently closed.
+
+### Verification (live)
+
+| Check | Result |
+| --- | --- |
+| Domain tables audited | 33 |
+| Tables with an active-organisation-scoped policy | 33 |
+| Staff policies still unscoped in the domain | **0** |
+| Customer self-access policies on reworked tables | 14, intact |
+| `document_uploads` / `migration_batches` / `migration_entity_map` rows without an organisation | 0 / 0 / 0 |
+
+### Regression tests
+
+`src/modules/tenancy/__tests__/tenant-isolation.test.ts` (71 tests) replays the
+whole migration corpus in order, tracks the surviving policy set per table, and
+fails if any business-owned table ends up with an `is_staff` policy lacking an
+active-organisation predicate — for reads and for `WITH CHECK` write paths
+alike. It also asserts customer self-access survives, the ledger stays scoped,
+and that only the seven genuine independent roots carry a direct organisation
+column. A future migration re-introducing a blanket staff policy breaks this
+test.
+
+### Standing after closure
+
+Direct table access is now organisation-scoped across the audited domain, with
+the polymorphic `entity_*` surface named as an open gap. The end-to-end
+signed-in A-vs-B proof still runs when the fixture payloads land (§10); the
+proof is not called isolated until then.
