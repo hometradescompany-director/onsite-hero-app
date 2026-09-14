@@ -33,6 +33,8 @@ import {
   type CosmosOrbit,
   type HealthSeverity,
 } from "@/modules/cosmos";
+import { buildCampaignCosmos } from "@/modules/cosmos/campaign-overlay";
+import { CAMPAIGN_ROOT } from "@/modules/software/campaign-identity";
 import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
 
 const LAYERS: Array<{
