@@ -3,7 +3,7 @@
   "generated_from": {
     "branch": "codex/implement-cohesion-provenance-baseline",
     "corpus": "supabase/migrations/*.sql",
-    "migration_count": 75,
+    "migration_count": 76,
     "generated_at": "2026-08-17T16:35:00Z"
   },
   "interpretation": {
@@ -3145,6 +3145,34 @@
       "evidence": [
         "Observed SQL: supabase/migrations/20260914162312_a6395ce4-4c59-4ff1-8035-cfaf96e73f4b.sql",
         "Git blob: 329ac36c2c16120add53042a173bdc7fef382e48",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0076",
+      "path": "supabase/migrations/20260914163801_f1e3be68-1fc1-4d31-8a97-bf14230cffb1.sql",
+      "git_blob_sha": "594eec11467f2c09defc791ea9fdf1159df22ee6",
+      "timestamp": "2026-09-14T16:38:01Z",
+      "purpose": "scope remaining Trade Hub leaf tables and the import ledger to the caller's active organisation; add relationship traversal helpers; add organisation_id to document_uploads and invoice_reminder_policies",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914163801_f1e3be68-1fc1-4d31-8a97-bf14230cffb1.sql",
+        "Git blob: 594eec11467f2c09defc791ea9fdf1159df22ee6",
         "Objects derived by parsing the migration text at inventory time."
       ],
       "absence_kind": "none",
