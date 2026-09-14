@@ -112,8 +112,8 @@ function CampaignIdentitiesPage() {
         {CAMPAIGN_IDENTITIES.map((identity) => (
           <HtcCard key={identity.id}>
             <SectionHeader
+              eyebrow={`${identity.character} · ${identity.members.length} declared members`}
               title={identity.label}
-              subtitle={`${identity.character} · ${identity.members.length} declared members`}
             />
             <p className="mb-2 text-xs text-muted-foreground">{identity.blurb}</p>
             <div>
@@ -125,7 +125,7 @@ function CampaignIdentitiesPage() {
         ))}
 
         <HtcCard>
-          <SectionHeader title="Invariants" subtitle="Enforced by tests" />
+          <SectionHeader eyebrow="Enforced by tests" title="Invariants" />
           <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
             {CAMPAIGN_IDENTITY_INVARIANTS.map((inv) => (
               <li key={inv}>{inv}</li>
