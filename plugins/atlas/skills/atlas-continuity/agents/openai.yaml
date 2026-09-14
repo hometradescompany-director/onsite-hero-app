@@ -1,0 +1,20 @@
+interface:
+  display_name: atlas continuity
+  short_description: 'OpenAI-side continuity layer for this user''s long-running work.
+    Use when ChatGPT must recall, recover, continue, reconcile, or act on prior conversations,
+    projects, files, decisions, corrections, codenames, research threads, or ongoing
+    work; when the user refers indirectly, remembers wording/project/date/spelling
+    imperfectly, or when current work risks losing provenance or breaking an existing
+    Atlas boundary. Treat authorized history as a reinterpretable event log: recover
+    by identity, event, relationship, time, provenance, correction, permission, and
+    typed absence; build a bounded current-state projection without rewriting history.
+    For Atlas architecture/code changes, also apply the bundled System Architect gate.'
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

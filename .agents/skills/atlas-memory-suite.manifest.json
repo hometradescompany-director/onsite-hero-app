@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "atlas.skill-deployment/v1",
+  "suite": "atlas-memory-suite",
+  "version": "0.2.0",
+  "standing": "draft-installed",
+  "target": "atlas-windows",
+  "source": {
+    "repository": "hometradescompany-director/skills-foundry",
+    "commit": "dc18f6b89ba5edac21c42766d0332a695a49f07f",
+    "branch": "feature/atlas-memory-suite",
+    "pullRequest": "https://github.com/hometradescompany-director/skills-foundry/pull/1"
+  },
+  "installedAt": "2026-09-11",
+  "installedPath": ".agents/skills",
+  "activation": {
+    "state": "staged",
+    "activeRuntimePath": ".workspace/skills",
+    "note": "Repository installation preserves the bundle. Activation remains a distinct Lovable/Atlas workspace transition."
+  },
+  "skills": [
+    "atlas-working-memory",
+    "atlas-episodic-memory",
+    "atlas-semantic-memory",
+    "atlas-procedural-memory",
+    "atlas-memory-witness",
+    "semantic-gravity",
+    "atlas-heartbeat",
+    "atlas-continuity"
+  ],
+  "invariants": [
+    "Skills Foundry remains canonical.",
+    "Atlas receives only the atlas-windows embodiment.",
+    "Installed copies are replaced through versioned export, never independently edited.",
+    "Memory Witness is distinct from the existing tamper-evident field Witness package.",
+    "Heartbeat derives liveness from the existing Atlas event timeline and auditability heartbeat.",
+    "Incubation remains governed by src/modules/incubation and is not duplicated as a skill.",
+    "Semantic Gravity compresses representations only when decision, provenance, contradiction and recovery tests survive."
+  ],
+  "validation": {
+    "foundryStructuralTests": "not_run",
+    "atlasRuntimeTests": "not_run",
+    "standing": "pending-current-head-gates",
+    "note": "Eight-skill refresh from merged Causality Gundam source; rerun Atlas gates before merge."
+  }
+}

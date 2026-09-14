@@ -1,0 +1,35 @@
+{
+  "name": "atlas",
+  "version": "0.1.0",
+  "description": "Atlas continuity and provenance-aware workflows for ChatGPT and Codex, backed by the existing Atlas MCP surface when connected.",
+  "author": {
+    "name": "Home Trades Co Pty Ltd",
+    "url": "https://hometradesco.com.au"
+  },
+  "homepage": "https://hometradesco.com.au",
+  "repository": "https://github.com/hometradescompany-director/atlas",
+  "keywords": [
+    "atlas",
+    "continuity",
+    "provenance",
+    "governance",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Atlas",
+    "shortDescription": "Continuity, provenance and governed action",
+    "longDescription": "Recover prior work by identity, event, relationship, time, evidence, correction and authority; preserve typed absence instead of inventing missing history; and, once the existing Atlas MCP server is registered, use signed-in Atlas tools without duplicating the underlying system.",
+    "developerName": "Home Trades Co Pty Ltd",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://hometradesco.com.au",
+    "defaultPrompt": [
+      "Use Atlas to recover the current state of this work, including what changed and what evidence governs now.",
+      "Use Atlas to inspect the relevant operational history and preserve provenance and authority boundaries before acting."
+    ]
+  }
+}
