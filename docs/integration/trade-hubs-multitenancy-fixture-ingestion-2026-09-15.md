@@ -334,7 +334,7 @@ and the `global` branch of `entity_scope` is an explicit empty extension point.
 | Object | Change |
 | --- | --- |
 | `entity_organisation_id(text, uuid)` | New resolver, `SECURITY DEFINER`, pinned `search_path`, granted to `authenticated` + `service_role` only |
-| `entity_in_active_org(text, uuid)` | New predicate; unowned ⇒ visible, owned ⇒ active organisation only |
+| `entity_in_active_org(text, uuid)` | New predicate; unowned ⇒ visible, owned ⇒ active organisation only — *superseded by §13: unowned/unknown ⇒ false* |
 | `entity_notes`, `entity_attachments`, `entity_attributes`, `entity_tags` | Blanket `is_staff` policies replaced with active-organisation-scoped `FOR ALL` policies (USING **and** WITH CHECK) |
 | `entity_relationships` | Same, with **both** ends of the edge checked |
 | `assert_same_organisation(VARIADIC uuid[])` | Refuses a record spanning two real owners; ignores `NULL` sides |
@@ -369,7 +369,8 @@ aborted transaction:
 migration corpus and asserts: no `is_staff` policy survives on a polymorphic
 table without `entity_in_active_org`; reads and `WITH CHECK` writes are both
 scoped; both edge ends are checked; the resolver branches only on business
-kinds and returns `NULL` otherwise; Atlas-global and catalogue kinds never
+kinds and returns `NULL` otherwise (*the "NULL is visible" assertion was
+removed in §13*); Atlas-global and catalogue kinds never
 appear as branches; every guarded table carries the trigger; the guard refuses
 rather than repairs; and the guard function is not role-conditional.
 
