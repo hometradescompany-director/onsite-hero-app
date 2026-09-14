@@ -325,6 +325,54 @@ export const SEED_REGISTER: SeedRecord[] = [
     transitionReceipt: absent("never-existed"),
     notes: "Skill tooling seed; alignment not established at this head.",
   },
+  {
+    id: "seed.council-v0",
+    name: "Council/v0 — multi-seat advisory table",
+    aliases: ["council-v0"],
+    sourceRecords: [
+      ev(
+        "e.seed.council.authorisation",
+        "docs/integration/council-v0-implementation-receipt-2026-09-14.md",
+        "Human authorisation for a bounded advisory council, recorded with its live/declared/unavailable standing.",
+        "declared",
+      ),
+      ev(
+        "e.seed.council.module",
+        "src/modules/council/index.ts",
+        "Council/v0 module: seats, transcript, bounded fan-out, one evidenced transport.",
+      ),
+      ev(
+        "e.seed.council.route",
+        "src/routes/_app.more.council.tsx",
+        "A live route renders the council table.",
+      ),
+      ev(
+        "e.seed.council.tests",
+        "src/modules/council/__tests__/council.test.ts",
+        "Tests cover seat refusal, authority, partial results and transcript provenance.",
+      ),
+    ],
+    standing: "established",
+    runtimeCeiling: "bounded_implementation",
+    observedImplementation: declared("src/modules/council", {
+      source: "src/modules/council/index.ts",
+      confidence: "observed",
+      at: "2026-09-14",
+    }),
+    alignment: "aligned_implemented",
+    predecessor: absent(
+      "not-yet-declared",
+      "Council/v0 descends from no deferred seed. It is a separately authorised implementation.",
+    ),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: declared("PROM-COUNCIL-2026-09-14", {
+      source: "src/modules/holonarchy/seeds/promotions.ts",
+      confidence: "observed",
+      at: "2026-09-14",
+    }),
+    notes:
+      "NON-EQUIVALENCE: Council/v0 is not seed.ethical-review-panel and not seed.mythic-senate. Both keep their standing unchanged and are neither activated nor reinterpreted by this record. Council/v0 is an advisory table of provider-independent seats; exactly one seat has an evidenced transport, the rest are declared or unavailable. Membership grants no authority over Atlas, the repository, deployment, security actions or data.",
+  },
 ];
 
 export function seedById(id: string): SeedRecord | undefined {
