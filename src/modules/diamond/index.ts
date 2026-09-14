@@ -3,12 +3,13 @@
 
 export * from "./types";
 export { evaluateDiamondAction, TIER_APPROVAL } from "./lib/guardian";
-export { PROBES, PROBE_BY_ID, PASSIVE_BASELINE, totalRequestCost } from "./lib/probes";
+export { PROBES, PROBE_BY_ID, PASSIVE_BASELINE, totalRequestCost, validateProbeCompleteness } from "./lib/probes";
 export {
   canTransition,
   clampConfidence,
   reportedSeverity,
   severityRank,
+  permittedNextStandings,
   STANDING_TRANSITIONS,
   CONFIDENCE_CEILING,
 } from "./lib/findings";

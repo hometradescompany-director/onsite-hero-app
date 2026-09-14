@@ -61,7 +61,7 @@ function decision(
   return { permitted, approvalLevel, refusals, satisfied, constrained, reason };
 }
 
-export function evaluateDiamondAction(input: DiamondActionInput): DiamondDecision {
+export function evaluateDiamondAction(input: DiamondActionInput, nowMs = Date.now()): DiamondDecision {
   const operatorRefusals: string[] = [];
   const agentRefusals: string[] = [];
   const satisfied: string[] = [];
@@ -187,17 +187,48 @@ export function evaluateDiamondAction(input: DiamondActionInput): DiamondDecisio
     if (!approval) {
       agentRefusals.push(`Tier '${input.tier}' requires recorded human approval before it may be attempted.`);
     } else {
+      // --- tier binding ---
       if (approval.tier !== input.tier) {
         agentRefusals.push(
           `Approval was granted for '${approval.tier}' and cannot authorise '${input.tier}'. Approvals do not escalate.`,
         );
       }
+      // --- operator binding ---
       if (approval.approvedByUserId !== input.actors.operatorUserId) {
         agentRefusals.push("The approval on file was granted to a different operator.");
       }
+      // --- run binding ---
+      if (input.runId && approval.runId !== input.runId) {
+        agentRefusals.push(
+          `Approval is bound to run '${approval.runId}' and cannot be replayed for run '${input.runId}'.`,
+        );
+      }
+      // --- target binding: null-target widening and target mismatch ---
+      if (!approval.targetId) {
+        agentRefusals.push("Approval carries no target binding; approvals without a target identity are refused to prevent widening.");
+      } else if (input.target && approval.targetId !== input.target.id) {
+        agentRefusals.push(
+          `Approval is bound to target '${approval.targetId}' and cannot authorise actions against '${input.target.id}'.`,
+        );
+      }
+      // --- timestamp validation: parse failures fail closed ---
+      const issuedMs = Date.parse(approval.approvedAt);
+      const expiresMs = Date.parse(approval.expiresAt);
+      if (Number.isNaN(issuedMs)) {
+        agentRefusals.push("Approval issue timestamp is malformed; malformed approvals fail closed.");
+      } else if (issuedMs > nowMs) {
+        agentRefusals.push("Approval is future-dated; it cannot be used before its stated issue time.");
+      }
+      if (Number.isNaN(expiresMs)) {
+        agentRefusals.push("Approval expiry timestamp is malformed; malformed approvals fail closed.");
+      } else if (expiresMs <= nowMs) {
+        agentRefusals.push(`Approval expired at ${approval.expiresAt}. A fresh approval is required.`);
+      }
+      // --- reason ---
       if (!approval.reason || approval.reason.trim().length < 8) {
         agentRefusals.push("An approval without a stated reason is not an approval.");
       }
+      // --- typed confirmation ---
       if (
         approvalLevel === "human_approval_with_typed_confirmation" &&
         approval.confirmationPhrase !== REQUIRED_CONFIRMATION_PHRASE

@@ -65,4 +65,12 @@ describe("Diamond tier approvals", () => {
     expect(activeApproval(rows, { tier: "authenticated_probe", targetId: "t1" })?.id).toBe("a1");
     expect(activeApproval(rows, { tier: "simulated_exploit", targetId: "t1" })).toBeNull();
   });
+
+  it("refuses a row with no target binding to prevent null-target widening", () => {
+    const rows = [row({ target_id: null })];
+    // A null-target row must never match any target query.
+    expect(activeApproval(rows, { tier: "authenticated_probe", targetId: "t1" })).toBeNull();
+    // Even without a target filter, a null-target row must not surface.
+    expect(activeApproval(rows, { tier: "authenticated_probe" })).toBeNull();
+  });
 });

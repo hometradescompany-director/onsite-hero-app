@@ -142,10 +142,41 @@ export interface ProbeDefinition {
   requestCost: number;
   /** Path this probe reads, relative to the target origin. */
   path: string;
+  /**
+   * What a positive (non-absent) observation looks like — what the probe
+   * expects to see when the control is in place. Recorded with every result.
+   */
+  expectedEvidence: string;
+  /**
+   * What the absence of a response means for this probe — distinguishes
+   * "never existed" from "not reachable" from "actively blocked".
+   * See AbsenceKind (Preserve the Path, C17).
+   */
+  absenceSemantics: string;
   /** What a failure means, in remediation terms. */
   remediation: string;
   severityIfFailed: FindingSeverity;
   reversible: true;
+}
+
+// ------------------------------------------------------------------ retests
+
+/**
+ * A recorded retest of a remediated finding. Diamond preserves all retests —
+ * including failed and inconclusive ones — so the full evidence trail is
+ * inspectable. A single passing retest does not erase prior failures.
+ */
+export interface RetestRecord {
+  /** Run that performed the retest. */
+  retestRunId: string;
+  /** ISO timestamp the retest completed. */
+  retestAt: string;
+  /** Whether the fix held, did not hold, or could not be determined. */
+  outcome: "pass" | "fail" | "inconclusive";
+  /** What was observed during the retest. Never a response body. */
+  observation: string;
+  /** Optional operator note recorded alongside the retest. */
+  notes?: string;
 }
 
 export type ProbeOutcome = "pass" | "fail" | "inconclusive" | "refused" | "aborted";
@@ -204,6 +235,13 @@ export interface DiamondFinding {
   remediation: string;
   /** Reproduction steps, only for confirmed findings. */
   reproduction: string | null;
+  /**
+   * Retest records, ordered oldest-first. Diamond preserves all retests —
+   * including failed and inconclusive ones. The most recent record with
+   * outcome "pass" is the one that supports verified_fixed, but prior
+   * failures and inconclusive retests remain visible.
+   */
+  retests?: RetestRecord[];
 }
 
 // ----------------------------------------------------------------- envelopes
