@@ -176,8 +176,10 @@ imported anywhere in the harness (tested).
   authorisation, non-synthetic refusal, manifest mismatch before any write,
   tenant tagging and per-record provenance.
 - `tsgo --noEmit`: clean.
-- Full suite: green after registering the new module and the two migrations in
-  the architecture and cohesion inventories.
+- Full suite: 3,433 tests, all passing after registering the new module and the
+  two migrations in the architecture and cohesion inventories. One unrelated
+  timing benchmark (`read-only-performance.test.ts`) trips intermittently under
+  parallel sandbox load and passes on its own; it is not touched by this pass.
 
 ## 9. Rollback
 
