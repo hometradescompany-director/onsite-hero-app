@@ -1,0 +1,10 @@
+REVOKE ALL ON FUNCTION public.is_org_member(uuid, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.active_organisation_id(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.in_active_org(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.customer_in_active_org(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.set_active_organisation(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_org_member(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.active_organisation_id(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.in_active_org(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.customer_in_active_org(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.set_active_organisation(uuid) TO authenticated, service_role;

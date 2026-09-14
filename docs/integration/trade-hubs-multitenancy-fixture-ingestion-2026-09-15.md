@@ -1,0 +1,202 @@
+# Trade Hubs — multi-tenancy spine and fixture ingestion seam
+
+Campaign 1 operating-proof slice. Atlas Lovable project only. No GitHub push, no
+publication, no HomeFlow or Atlas Harmony Hub change, no remix or extraction.
+
+## 1. Pre-write architecture gate
+
+### What already existed (inspected at Lovable HEAD + live schema)
+
+- **No tenancy of any kind.** Searches for organisation/organization, tenant,
+  business, account, workspace, membership and active-context found matches only
+  in Atlas narrative/registry modules (`src/modules/software`, `holonarchy`,
+  `council`, `constitution`) — none in the operational Trade Hub domain, and no
+  such column or table in the database.
+- **Operational tables** (`customers`, `properties`, `customer_properties`,
+  `leads`, `jobs`, `quotes`, `invoices`, `invoice_payments`, `job_photos`,
+  `communications`) each carried exactly two kinds of policy: a blanket
+  `is_staff(auth.uid())` ALL policy, and a customer self-access policy derived
+  through `customers.user_id`. Staff access was therefore global by construction.
+- **Roles/permissions already exist**: `app_role` enum, `user_roles`
+  (with unused `scope_type`/`scope_id`), `roles`, `permissions`,
+  `role_permissions`, `has_role`, `is_staff`, `has_permission`.
+- **Import machinery already exists**: `migration_batches` and
+  `migration_entity_map` (unique on `old_table_name, old_record_id,
+  new_table_name`), staff-managed, plus a `/more/legacy-import` screen.
+- **Event spine already exists**: `system_events` (name, pillar, actor_user_id,
+  cell_kind, cell_id, payload, occurred_at, dedup_key).
+- No cross-tenant platform-admin capability existed. None was invented.
+
+### The four questions
+
+1. **What owns the new state?** `src/modules/tenancy` owns *trade-business
+   account identity*, membership and the active-business context — nothing else.
+   It does not own CRM records and does not own Atlas identity
+   (`src/modules/software/registry.ts` remains the Atlas software registry).
+2. **What does it know/read?** Existing `app_role`/`user_roles` for role
+   compatibility, `customers` for derived ownership, the existing migration
+   ledger for provenance, and the existing `system_events` spine. It copies no
+   permission blob and duplicates no CRM field.
+3. **What events does it emit?** `organisation.context.switched` on the existing
+   spine, emitted inside `set_active_organisation`. Import lifecycle is recorded
+   as ledger state (`migration_batches.status`) rather than as a second spine.
+4. **What relationships does it maintain?** `organisation_memberships`
+   (user ↔ organisation, role, state); `organisation_active_context`
+   (user → one organisation); `organisation_id` on the three independent roots
+   only. Jobs, quotes, invoices, payments, photos and messages hold **no**
+   organisation column — ownership is derived through their customer.
+
+## 2. Ownership / relationship model
+
+```
+organisations (business identity, synthetic flag, fixture ref, period)
+  ├── organisation_memberships (user_id, role, state)
+  ├── organisation_active_context (one active organisation per user)
+  ├── customers.organisation_id     ─┐ independent roots carrying ownership
+  ├── properties.organisation_id     │
+  └── leads.organisation_id         ─┘
+
+jobs / quotes / invoices / communications  → via customer_id
+invoice_payments                           → via invoice → customer
+job_photos                                 → via job → customer
+customer_properties                        → via customer
+```
+
+Derivation helper: `public.customer_in_active_org(uuid)`. Direct helper:
+`public.in_active_org(uuid)`. Both return false without a validated active
+context, so the default is fail-closed.
+
+## 3. Migrations and files
+
+Migrations applied to this project:
+
+- `20260914162229_…` — organisations, organisation_memberships,
+  organisation_active_context (+ GRANTs, RLS, policies, updated_at triggers);
+  `is_org_member`, `active_organisation_id`, `in_active_org`,
+  `customer_in_active_org`, `set_active_organisation`; ownership columns and
+  indexes on customers/properties/leads; legacy backfill; reworked operational
+  policies; fixture columns on `migration_batches` and `migration_entity_map`.
+- `20260914162312_…` — execute grants on the five tenancy functions restricted
+  to `authenticated` and `service_role` (revoked from PUBLIC/anon).
+
+Files added:
+
+- `src/modules/tenancy/types.ts`, `fixtures.ts`
+- `src/modules/tenancy/ingestion/contract.ts`, `import.server.ts`, `import.functions.ts`
+- `src/modules/tenancy/lib/tenancy.functions.ts`
+- `src/modules/tenancy/components/OrganisationSwitcher.tsx`
+- `src/modules/tenancy/__tests__/tenancy.test.ts`, `fixture-ingestion.test.ts`
+
+Files changed: `src/components/AppShell.tsx` (switcher mounted in the top bar),
+`src/atlas/subsystems.ts` + `subsystem-map.ts` + regenerated
+`src/atlas/generated/module-inventory.ts`, `mem/migrations/inventory.json`
+(73 → 75 migrations).
+
+## 4. Policy changes and verification
+
+Replaced blanket staff policies with tenant-context-scoped equivalents on all
+ten operational tables. Customer self-access policies were preserved verbatim
+(`properties` and `customer_properties` self-read were re-created identically
+because their staff clause shared the policy).
+
+Live verification (`information_schema` / `pg_policies`):
+
+| Check | Result |
+| --- | --- |
+| Operational staff policies still using bare `is_staff` with no tenant scope | **0** |
+| Tenant-scoped operational policies | **10** |
+| Tenancy functions present | **5** |
+| Fixture columns on `migration_batches` / `migration_entity_map` | **8 / 5** |
+| Active contexts backed by an active membership | **2 of 2** |
+| Customers / properties / leads without an organisation | **0 / 0 / 0** |
+
+No global staff bypass remains, and no platform-admin bypass was introduced.
+
+## 5. Legacy backfill state
+
+One organisation `home-trades-co` ("Home Trades Co") was created and every
+pre-existing customer, property and lead was assigned to it. Every existing
+staff user received an active membership and that organisation as their starting
+context. No ID was rewritten, nothing was deleted, and no history was replaced.
+
+## 6. Fixture manifests registered — rows NOT loaded
+
+Registered in `src/modules/tenancy/fixtures.ts` (declarations only):
+
+| Fixture | Seed | Business | Prefix | cust/leads/jobs/quotes/inv/pay/photo/msg/time |
+| --- | --- | --- | --- | --- |
+| TBP-90D-2026-05-01 | 260501 | TestBrush Painting & Decorating | TBP-* | 42/58/34/58/34/49/117/122/214 |
+| TFP-90D-2026-05-01 | 260502 | TestFlow Plumbing & Gas | TFP-* | 59/91/72/91/71/77/256/235/103 |
+| TBM-90D-2026-05-01 | 260503 | TestBuilt Property Maintenance | TBM-* | 48/73/51/73/50/70/182/164/97 |
+
+All synthetic, Australia/Brisbane, AUD, 10% GST, 2026-05-01 → 2026-07-31.
+
+**No detailed fixture rows have been loaded.** `FIXTURE_ROWS_LOADED = false`.
+No fixture organisation exists in the database yet — the harness creates it on
+first authorised import. These three books are **not** identified with the older,
+unrecovered solo-painter / fencer / three-ute-plumber corpus; that corpus remains
+unrecovered.
+
+Import behaviour: admin-only server function `importSyntheticFixture`; refuses
+any payload not marked `synthetic: true`; refuses any payload that disagrees with
+its registered manifest **before** touching an operational table; upserts one
+organisation per `fixture_id` and one batch per `fixture_id`; idempotent by
+`(source_id, checksum)` in `migration_entity_map`; a changed payload is recorded
+as `needs_review` with a reason and never creates a second entity; original
+`occurred_at` is preserved separately from ingestion time; no outbound path is
+imported anywhere in the harness (tested).
+
+## 7. Typed absences / unresolved questions
+
+- **Time entries** — no honest representation exists. `labour_tasks` is a
+  task-definition catalogue, not a time ledger. All 414 fixture time entries
+  across the three books will be recorded as `migration_status = 'unsupported'`
+  with a reason. Open question: should a per-job time ledger exist at all, or do
+  these rows belong to a future Property/Trade Hub extraction?
+- **Photo evidence without bytes** — metadata is preserved and an absence reason
+  recorded. No storage object is created and no image is invented.
+- **Shared property addresses across organisations** — `properties` now carries
+  a direct owning organisation, so the same street address serviced by two
+  businesses becomes two rows. Open question: is a shared address registry with
+  per-tenant links wanted later?
+- **Live two-tenant leakage test** — policy shape is verified and the
+  fail-closed default is proven, but an end-to-end signed-in A-vs-B read test
+  needs two real memberships and real rows. That runs when the fixture payloads
+  land (see §9). Not claimed as done.
+- `user_roles.scope_type` / `scope_id` remain unused; scoped roles were not
+  inferred from them.
+
+## 8. Tests / typecheck / suite
+
+- New: 20 focused tests (6 tenancy, 14 ingestion) — active-context switching,
+  membership refusal, exact manifest validation for TBP/TFP/TBM, idempotent
+  rerun with zero inserts, changed-payload refusal with a recorded reason,
+  time entries as typed absence, evidence-without-bytes absence, occurrence
+  times preserved, no outbound dispatch path imported, fail-closed without
+  authorisation, non-synthetic refusal, manifest mismatch before any write,
+  tenant tagging and per-record provenance.
+- `tsgo --noEmit`: clean.
+- Full suite: 3,433 tests, all passing after registering the new module and the
+  two migrations in the architecture and cohesion inventories. One unrelated
+  timing benchmark (`read-only-performance.test.ts`) trips intermittently under
+  parallel sandbox load and passes on its own; it is not touched by this pass.
+
+## 9. Rollback
+
+Rollback restores the *previous* behaviour only by widening access, so it is not
+a safe default. The security-preserving path is forward: to undo the fixture
+work, delete the synthetic organisations and their cascaded memberships and
+ledger rows — the legacy organisation, its backfill and all provenance stay
+intact. Do **not** drop the tenant-scoped policies to "fix" a visibility
+problem; set or repair the caller's active context instead. Ledger rows in
+`migration_entity_map` are never deleted on rerun, so provenance survives any
+re-import.
+
+## 10. Next safe action
+
+Load the three parsed fixture payloads through `importSyntheticFixture`, verify
+the expected counts per book, run the live two-tenant leakage check with a
+founder holding all three memberships, and confirm zero cross-tenant visibility.
+Only then consider the one-time Trade Hubs remix/extraction. Property Hubs are
+not created in this pass, Atlas is not remixed, HomeFlow is untouched, and
+nothing was pushed to GitHub.

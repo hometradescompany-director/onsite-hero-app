@@ -76,6 +76,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/steward-induction", fileCount: 6 },
   { path: "src/modules/steward-research", fileCount: 72 },
   { path: "src/modules/supplier-hub", fileCount: 14 },
+  { path: "src/modules/tenancy", fileCount: 9 },
   { path: "src/modules/trade-assistant", fileCount: 8 },
   { path: "src/shared", fileCount: 6 },
   { path: "src/witness", fileCount: 24 },
