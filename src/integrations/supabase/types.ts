@@ -1398,6 +1398,7 @@ export type Database = {
           job_id: string | null
           kind: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type: string | null
+          organisation_id: string | null
           original_filename: string | null
           property_id: string | null
           quote_id: string | null
@@ -1424,6 +1425,7 @@ export type Database = {
           job_id?: string | null
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
+          organisation_id?: string | null
           original_filename?: string | null
           property_id?: string | null
           quote_id?: string | null
@@ -1450,6 +1452,7 @@ export type Database = {
           job_id?: string | null
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
+          organisation_id?: string | null
           original_filename?: string | null
           property_id?: string | null
           quote_id?: string | null
@@ -1464,6 +1467,13 @@ export type Database = {
           vendor_name?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "document_uploads_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "document_uploads_property_id_fkey"
             columns: ["property_id"]
@@ -3138,6 +3148,7 @@ export type Database = {
           min_balance: number
           name: string
           offsets_days: number[]
+          organisation_id: string | null
           template_body: string
           updated_at: string
         }
@@ -3151,6 +3162,7 @@ export type Database = {
           min_balance?: number
           name: string
           offsets_days?: number[]
+          organisation_id?: string | null
           template_body: string
           updated_at?: string
         }
@@ -3164,10 +3176,19 @@ export type Database = {
           min_balance?: number
           name?: string
           offsets_days?: number[]
+          organisation_id?: string | null
           template_body?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "invoice_reminder_policies_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
@@ -7167,8 +7188,16 @@ export type Database = {
     Functions: {
       active_organisation_id: { Args: { _user_id: string }; Returns: string }
       allocate_entity_number: { Args: { _culture: string }; Returns: number }
+      communication_in_active_org: {
+        Args: { _communication_id: string }
+        Returns: boolean
+      }
       customer_in_active_org: {
         Args: { _customer_id: string }
+        Returns: boolean
+      }
+      document_upload_in_active_org: {
+        Args: { _document_id: string }
         Returns: boolean
       }
       has_permission: {
@@ -7187,12 +7216,14 @@ export type Database = {
         Returns: boolean
       }
       in_active_org: { Args: { _org_id: string }; Returns: boolean }
+      invoice_in_active_org: { Args: { _invoice_id: string }; Returns: boolean }
       is_org_member: {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
       is_researcher: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      job_in_active_org: { Args: { _job_id: string }; Returns: boolean }
       merge_customers: {
         Args: { _source: string; _target: string }
         Returns: Json
@@ -7262,6 +7293,15 @@ export type Database = {
           _token: string
         }
         Returns: Json
+      }
+      property_in_active_org: {
+        Args: { _property_id: string }
+        Returns: boolean
+      }
+      quote_in_active_org: { Args: { _quote_id: string }; Returns: boolean }
+      quote_instance_in_active_org: {
+        Args: { _instance_id: string }
+        Returns: boolean
       }
       research_event_feed: {
         Args: { _limit?: number; _offset?: number }
