@@ -47,6 +47,14 @@ export interface ReportRunDetail {
     observation: string;
     remediation: string;
     reproduction: string | null;
+    /** Retest records, oldest-first. Preserved even when outcome is fail/inconclusive. */
+    retests?: {
+      retest_run_id: string;
+      retest_at: string;
+      outcome: string;
+      observation: string;
+      notes?: string;
+    }[];
   }[];
   refusals: { intent: string; tier: string; constrained: string; reason: string; refusals: string[]; created_at: string }[];
   events: { name: string; occurred_at: string; payload: unknown }[];
@@ -150,7 +158,37 @@ ${row("Finished", detail.run.finished_at ?? "—")}
 <h3>Operator attestations</h3>${att || `<p class="muted">No attestation is recorded for this target.</p>`}
 <h3>Refusals</h3>${refs}
 <h3>Provenance</h3>${events}
+${renderRunFindings(detail.findings)}
 </section>`;
+}
+
+function renderRunFindings(findings: ReportRunDetail["findings"]): string {
+  if (!findings.length) return `<h3>Findings</h3><p class="muted">No findings recorded against this run.</p>`;
+  const rows = findings
+    .map((f) => {
+      const retestHtml =
+        f.retests && f.retests.length > 0
+          ? `<ul class="retests">${f.retests
+              .map(
+                (r) =>
+                  `<li class="retest-${esc(r.outcome)}"><b>${esc(r.outcome)}</b> — ${esc(r.observation)} <span class="muted">(${esc(r.retest_at.slice(0, 10))}${r.notes ? ` · ${esc(r.notes)}` : ""})</span></li>`,
+              )
+              .join("")}</ul>`
+          : `<p class="muted">No retest evidence recorded.</p>`;
+      return `<article class="finding sev-${esc(f.severity)}">
+  <header>
+    <span class="badge">${esc(f.severity)}</span>
+    <h3>${esc(f.title)}</h3>
+    <span class="badge standing-${esc(f.standing)}">${esc(f.standing.replace(/_/g, " "))}</span>
+  </header>
+  <p><b>Observed.</b> ${esc(f.observation)}</p>
+  <p class="remedy"><b>Remediation.</b> ${esc(f.remediation)}</p>
+  <p class="muted">Probe ${esc(f.probe_id)} · confidence ${esc(Math.round(f.confidence * 100))}%</p>
+  <details><summary class="muted">Retest evidence (${f.retests?.length ?? 0})</summary>${retestHtml}</details>
+</article>`;
+    })
+    .join("\n");
+  return `<h3>Findings (${findings.length})</h3>${rows}`;
 }
 
 export function buildDiamondReportHtml(report: PrePublicationReport): string {
@@ -182,6 +220,14 @@ export function buildDiamondReportHtml(report: PrePublicationReport): string {
   .finding header { display: flex; align-items: center; gap: 8px; }
   .finding h3 { margin: 0; }
   .badge { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; border: 1px solid #cfd6de; border-radius: 999px; padding: 1px 8px; }
+  .standing-verified_fixed { background: #eefaf1; border-color: #9ad9ae; color: #14663a; }
+  .standing-remediated, .standing-remediation_pending { background: #fffbea; border-color: #f0c050; color: #7a5000; }
+  .standing-confirmed_vulnerability { background: #fdecec; border-color: #e3a5a5; color: #8c1c1c; }
+  .retest-pass { color: #14663a; }
+  .retest-fail { color: #8c1c1c; }
+  .retest-inconclusive { color: #7a5000; }
+  ul.retests { margin: 4px 0; padding-left: 16px; font-size: 12px; }
+  details summary { cursor: pointer; }
   .sev-critical, .sev-high { border-left-color: #c0392b; }
   .sev-medium { border-left-color: #d68910; }
   .sev-low, .sev-info { border-left-color: #7f8c8d; }

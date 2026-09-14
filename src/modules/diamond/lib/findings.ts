@@ -3,7 +3,7 @@
 // Observation, suspicion and confirmation are different facts. Diamond never
 // lets a probe result promote itself, and never reports certainty.
 
-import type { FindingSeverity, FindingStanding } from "../types";
+import type { FindingSeverity, FindingStanding, RetestRecord } from "../types";
 
 /** Permitted transitions. Anything absent from this map is refused. */
 export const STANDING_TRANSITIONS: ReadonlyMap<FindingStanding, readonly FindingStanding[]> = new Map([
@@ -26,7 +26,7 @@ export interface TransitionVerdict {
 export function canTransition(
   from: FindingStanding,
   to: FindingStanding,
-  opts: { hasReproduction?: boolean; hasRetestEvidence?: boolean } = {},
+  opts: { hasReproduction?: boolean; hasRetestEvidence?: boolean; retestRecord?: RetestRecord } = {},
 ): TransitionVerdict {
   const allowed = STANDING_TRANSITIONS.get(from) ?? [];
   if (!allowed.includes(to)) {
@@ -39,18 +39,41 @@ export function canTransition(
       reason: "Confirmation requires recorded reproduction evidence. A suspicion is not a confirmation.",
     };
   }
-  if (to === "verified_fixed" && !opts.hasRetestEvidence) {
-    return {
-      ok: false,
-      requiresHuman: false,
-      reason: "A fix is verified only by a recorded retest, not by a claim that it was fixed.",
-    };
+  if (to === "verified_fixed") {
+    // Accept either the legacy boolean or a typed RetestRecord.
+    const hasEvidence = opts.hasRetestEvidence || (opts.retestRecord !== undefined);
+    if (!hasEvidence) {
+      return {
+        ok: false,
+        requiresHuman: false,
+        reason: "A fix is verified only by a recorded retest, not by a claim that it was fixed.",
+      };
+    }
+    // A failed or inconclusive retest preserves the evidence but does not
+    // allow the transition to verified_fixed: the finding must remain
+    // remediated until a passing retest is recorded.
+    if (opts.retestRecord && opts.retestRecord.outcome !== "pass") {
+      return {
+        ok: false,
+        requiresHuman: false,
+        reason: `Retest outcome was '${opts.retestRecord.outcome}' — the fix has not yet held. Evidence is preserved; the finding stays at '${from}'.`,
+      };
+    }
   }
   return {
     ok: true,
     requiresHuman: to === "confirmed_vulnerability" || to === "refuted",
     reason: `'${from}' → '${to}' is a permitted transition.`,
   };
+}
+
+/**
+ * Return every valid next standing from the current one. Useful for operator
+ * UI rendering — the console can show exactly which transitions are open
+ * without guessing.
+ */
+export function permittedNextStandings(from: FindingStanding): readonly FindingStanding[] {
+  return STANDING_TRANSITIONS.get(from) ?? [];
 }
 
 /**

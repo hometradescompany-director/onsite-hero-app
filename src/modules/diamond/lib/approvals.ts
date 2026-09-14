@@ -99,8 +99,10 @@ export function activeApproval(
   const matches = rows.filter(
     (r) =>
       r.tier === opts.tier &&
+      // Rows without a target binding are refused to prevent null-target widening.
+      r.target_id !== null &&
       approvalStanding(r, now) === "active" &&
-      (!opts.targetId || !r.target_id || r.target_id === opts.targetId),
+      (!opts.targetId || r.target_id === opts.targetId),
   );
   // A lower-tier approval never authorises a higher tier, so no widening here.
   return matches.sort((a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at))[0] ?? null;
@@ -109,9 +111,11 @@ export function activeApproval(
 export function toTierApproval(row: ApprovalRow, runId: string): TierApproval {
   return {
     runId,
+    targetId: row.target_id ?? "",
     tier: row.tier as ConsequenceTier,
     approvedByUserId: row.approved_by,
     approvedAt: row.created_at,
+    expiresAt: row.expires_at,
     reason: row.reason,
     ...(row.confirmation_phrase ? { confirmationPhrase: row.confirmation_phrase } : {}),
   };

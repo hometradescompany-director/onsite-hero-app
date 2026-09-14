@@ -7,8 +7,8 @@
 | Measure | Value |
 | --- | ---: |
 | Validator result | PASS |
-| Live migrations | 63 |
-| Inventoried migrations | 63 |
+| Live migrations | 73 |
+| Inventoried migrations | 73 |
 | Uninventoried migrations | 0 |
 | Orphaned inventory entries | 0 |
 | Unclassified detected contradictions | 0 |
@@ -17,7 +17,7 @@
 | Governed unresolved inquiries | 7 |
 | Open provenance debt | 61 |
 | Corroborated migration purposes | 2 |
-| Critical finding records | 13 |
+| Critical finding records | 15 |
 
 “Zero” applies only to contradictions detected by the declared corpus and validator. It does **not** claim that hidden, undiscovered, or future contradictions do not exist.
 

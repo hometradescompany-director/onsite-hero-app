@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  DEFAULT_ENVELOPE,
   MAX_PERMITTED_TIER,
   REQUIRED_CONFIRMATION_PHRASE,
   TIER_ORDER,
@@ -178,6 +179,64 @@ function OperatorConsole() {
           </p>
         )}
         {state.error && <p className="px-1 text-[12px] text-destructive">{(state.error as Error).message}</p>}
+
+        {/* Scope & envelope -------------------------------------------- */}
+        <HtcCard variant="glass" className="space-y-2 p-4">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Registered scope</h3>
+          {targets.length === 0 ? (
+            <p className="text-[12px] text-muted-foreground">No target is registered. Register a target before running any probe.</p>
+          ) : (
+            <div className="space-y-2">
+              {targets.map((t: any) => (
+                <div key={t.id} className={`rounded-lg border px-2.5 py-2 ${t.enabled ? "border-border/60 bg-card/40" : "border-destructive/30 bg-destructive/5"}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium">{t.label}</span>
+                    <Badge variant="outline" className={t.enabled ? "bg-primary/10 text-primary border-primary/30" : "bg-destructive/10 text-destructive border-destructive/30"}>
+                      {t.enabled ? "enabled" : "disabled"}
+                    </Badge>
+                  </div>
+                  {t.attestation && (
+                    <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                      Authority: {String(t.attestation?.basis ?? "—").replace(/_/g, " ")} · expires {when(t.attestation?.expires_at)}
+                    </p>
+                  )}
+                  {!t.attestation && (
+                    <p className="mt-0.5 text-[10.5px] text-amber-500">No attestation — this target cannot be assessed.</p>
+                  )}
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                    In scope: {(t.include_hosts ?? []).join(", ") || "—"}
+                    {(t.exclude_hosts ?? []).length > 0 && <> · Excluded: {t.exclude_hosts.join(", ")}</>}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Scope is exact-registered origins only. Discovery never widens scope, and exclusions always beat inclusions.
+          </p>
+        </HtcCard>
+
+        {/* Request envelope ----------------------------------------------- */}
+        <HtcCard variant="glass" className="space-y-2 p-4">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Request envelope (defaults)</h3>
+          <div className="space-y-0.5">
+            {[
+              ["Max requests per run", DEFAULT_ENVELOPE.maxRequests],
+              ["Max concurrency", DEFAULT_ENVELOPE.maxConcurrency],
+              ["Min interval between requests", `${DEFAULT_ENVELOPE.minIntervalMs} ms`],
+              ["Max run duration", `${DEFAULT_ENVELOPE.maxDurationMs / 1000} s`],
+              ["Max response bytes read", DEFAULT_ENVELOPE.maxResponseBytes],
+            ].map(([k, v]) => (
+              <div key={String(k)} className="flex items-center justify-between gap-2 rounded border border-border/40 bg-card/40 px-2 py-1">
+                <span className="text-[11.5px] text-muted-foreground">{k}</span>
+                <span className="text-[11.5px] font-medium tabular-nums">{String(v)}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Envelope limits are clamped down, never up. A caller cannot exceed the values above.
+          </p>
+        </HtcCard>
 
         {/* Tier ladder ---------------------------------------------------- */}
         <HtcCard variant="glass" className="space-y-2 p-4">
@@ -382,17 +441,22 @@ function OperatorConsole() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-[12.5px] font-medium">
-                      {targets.find((t) => t.id === r.target_id)?.label ?? "target removed"}
+                      {targets.find((t: any) => t.id === r.target_id)?.label ?? "target removed"}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">{r.reason}</p>
                   </div>
-                  <Badge variant="outline" className={r.status === "running" ? "bg-amber-500/15 text-amber-500 border-amber-500/30" : ""}>
+                  <Badge variant="outline" className={r.status === "running" ? "bg-amber-500/15 text-amber-500 border-amber-500/30" : r.status === "aborted" ? "bg-destructive/15 text-destructive border-destructive/30" : ""}>
                     {r.status}
                   </Badge>
                 </div>
                 <p className="mt-1 text-[10.5px] text-muted-foreground">
-                  {when(r.started_at)} · {r.requests_issued ?? 0} requests
+                  {when(r.started_at)} · {r.requests_issued ?? 0} requests · tier: {String(r.tier ?? "passive_observation").replace(/_/g, " ")}
                 </p>
+                {r.abort_reason && (
+                  <p className="mt-0.5 rounded bg-destructive/8 px-2 py-0.5 text-[10.5px] text-destructive">
+                    Abort: {r.abort_reason}
+                  </p>
+                )}
               </HtcCard>
             </Link>
           ))}

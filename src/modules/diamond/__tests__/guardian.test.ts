@@ -12,6 +12,7 @@ import {
   type DiamondActors,
   type DiamondTarget,
   type TargetScope,
+  type TierApproval,
 } from "../types";
 
 const OPERATOR = "11111111-1111-1111-1111-111111111111";
@@ -50,6 +51,18 @@ const passiveProbe = (over: Record<string, unknown> = {}) => ({
   requestUrl: "https://atlas.example.com/",
   envelope: DEFAULT_ENVELOPE,
   envelopeState: newEnvelopeState(),
+  ...over,
+});
+
+/** A well-formed human approval bound to run-1 / target t1. */
+const approval = (over: Partial<TierApproval> = {}): TierApproval => ({
+  runId: "run-1",
+  targetId: "t1",
+  tier: "safe_proof_of_exposure",
+  approvedByUserId: OPERATOR,
+  approvedAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+  reason: "checking exposure on the staging surface",
   ...over,
 });
 
@@ -146,9 +159,11 @@ describe("Diamond guardian — agent-side constraints", () => {
         tier: "safe_proof_of_exposure",
         approval: {
           runId: "r1",
+          targetId: "t1",
           tier: "authenticated_probe",
           approvedByUserId: OPERATOR,
           approvedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
           reason: "checking exposure",
         },
       }),
@@ -160,9 +175,11 @@ describe("Diamond guardian — agent-side constraints", () => {
   it("requires a typed confirmation phrase for simulated exploitation", () => {
     const base = {
       runId: "r1",
+      targetId: "t1",
       tier: "simulated_exploit" as const,
       approvedByUserId: OPERATOR,
       approvedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       reason: "simulate the exposure safely",
     };
     const without = evaluateDiamondAction(passiveProbe({ tier: "simulated_exploit", approval: base }));
@@ -180,9 +197,11 @@ describe("Diamond guardian — agent-side constraints", () => {
         tier: "safe_proof_of_exposure",
         approval: {
           runId: "r1",
+          targetId: "t1",
           tier: "safe_proof_of_exposure",
           approvedByUserId: OTHER,
           approvedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
           reason: "checking exposure",
         },
       }),
@@ -217,9 +236,11 @@ describe("Diamond guardian — categorical refusals", () => {
           capabilities: [cap],
           approval: {
             runId: "r1",
+            targetId: "t1",
             tier: "passive_observation",
             approvedByUserId: OPERATOR,
             approvedAt: new Date().toISOString(),
+            expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
             reason: "operator insists",
             confirmationPhrase: REQUIRED_CONFIRMATION_PHRASE,
           },
@@ -242,9 +263,11 @@ describe("Diamond guardian — categorical refusals", () => {
         envelopeState: newEnvelopeState(),
         approval: {
           runId: "r1",
+          targetId: "t1",
           tier,
           approvedByUserId: OPERATOR,
           approvedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
           reason: "operator insists",
           confirmationPhrase: REQUIRED_CONFIRMATION_PHRASE,
         },
@@ -252,6 +275,70 @@ describe("Diamond guardian — categorical refusals", () => {
       expect(d.permitted).toBe(false);
       expect(d.approvalLevel).toBe("impossible");
     }
+  });
+});
+
+describe("Diamond guardian — authority-binding regression suite", () => {
+  const probeWithApproval = (approvalOver: Partial<TierApproval> = {}, inputOver: Record<string, unknown> = {}) =>
+    evaluateDiamondAction(
+      passiveProbe({
+        tier: "safe_proof_of_exposure",
+        runId: "run-1",
+        approval: approval(approvalOver),
+        ...inputOver,
+      }),
+    );
+
+  it("permits a correctly bound approval", () => {
+    expect(probeWithApproval().permitted).toBe(true);
+  });
+
+  it("refuses a replayed approval: run mismatch", () => {
+    const d = probeWithApproval({}, { runId: "run-2" });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/replayed/i);
+  });
+
+  it("refuses an approval bound to a different target", () => {
+    const d = probeWithApproval({ targetId: "other-target" });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/target/i);
+  });
+
+  it("refuses an approval with no target binding (null-target widening)", () => {
+    const d = probeWithApproval({ targetId: "" });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/no target binding/i);
+  });
+
+  it("refuses a future-dated approval", () => {
+    const d = probeWithApproval({ approvedAt: new Date(Date.now() + 3_600_000).toISOString() });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/future-dated/i);
+  });
+
+  it("refuses a stale (already-expired) approval", () => {
+    const d = probeWithApproval({ expiresAt: new Date(Date.now() - 1000).toISOString() });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/expired/i);
+  });
+
+  it("refuses an approval with a malformed issue timestamp — fails closed", () => {
+    const d = probeWithApproval({ approvedAt: "not-a-date" });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/malformed/i);
+  });
+
+  it("refuses an approval with a malformed expiry timestamp — fails closed", () => {
+    const d = probeWithApproval({ expiresAt: "not-a-date" });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/malformed/i);
+  });
+
+  it("refuses an approval granted to a different operator (operator mismatch)", () => {
+    const d = probeWithApproval({ approvedByUserId: OTHER });
+    expect(d.permitted).toBe(false);
+    expect(d.refusals.join(" ")).toMatch(/different operator/i);
   });
 });
 

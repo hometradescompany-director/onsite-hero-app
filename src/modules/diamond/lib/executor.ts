@@ -9,6 +9,7 @@
 import { abortRun, checkEnvelope, clampEnvelope, newEnvelopeState, noteRequestFinished, noteRequestStarted } from "./envelope";
 import { evaluateDiamondAction } from "./guardian";
 import { PROBE_BY_ID, PROBES, totalRequestCost } from "./probes";
+import { sameOrigin } from "./scope";
 import type {
   DiamondActors,
   DiamondDecision,
@@ -195,6 +196,8 @@ export interface RunPlan {
   probeIds: ProbeId[];
   envelope: RunEnvelope;
   emergencyStop: boolean;
+  /** When true every probe is refused: discovery is never authorisation. */
+  discoveredByAgent?: boolean;
 }
 
 /**
@@ -257,7 +260,18 @@ export async function executeRun(
 
   for (const probeId of plan.probeIds) {
     const probe = PROBE_BY_ID.get(probeId);
-    if (!probe) continue;
+    if (!probe) {
+      // Unknown probes fail closed: emit inconclusive rather than silently
+      // skipping, so the absence of a result is never mistaken for a pass.
+      await emitResult({
+        probeId,
+        outcome: "inconclusive",
+        observation: `No definition found for probe '${probeId}'; treated as inconclusive rather than guessed.`,
+        absenceKind: "unknown",
+        durationMs: 0,
+      });
+      continue;
+    }
     const requestUrl = new URL(probe.path, plan.origin).toString();
 
     // Wait out the rate limit first, so the Guardian evaluates a state that
@@ -276,6 +290,7 @@ export async function executeRun(
       envelope,
       envelopeState: state,
       emergencyStop: plan.emergencyStop,
+      discoveredByAgent: plan.discoveredByAgent,
     });
 
     if (!decision.permitted) {
@@ -305,7 +320,20 @@ export async function executeRun(
         redirect: probe.id === "https.enforced" ? "manual" : "follow",
         signal: controller.signal,
       });
-      settled = { ...interpret(probe, res, requestUrl), durationMs: Date.now() - started };
+      // Redirect containment: if the fetcher followed a redirect, the final
+      // URL must remain within the same origin as the requested URL.
+      // Redirects must never silently widen scope to a different origin.
+      if (res.finalUrl && res.finalUrl !== requestUrl && !sameOrigin(res.finalUrl, requestUrl)) {
+        settled = {
+          probeId,
+          outcome: "inconclusive",
+          observation: `Redirect escape detected: the request to '${requestUrl}' was redirected to '${res.finalUrl}', which is a different origin. Redirects do not grant scope. The probe was stopped before the cross-origin destination was evaluated.`,
+          absenceKind: "rejected",
+          durationMs: Date.now() - started,
+        };
+      } else {
+        settled = { ...interpret(probe, res, requestUrl), durationMs: Date.now() - started };
+      }
     } catch (e) {
       settled = {
         probeId,
