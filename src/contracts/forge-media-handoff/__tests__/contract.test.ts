@@ -34,7 +34,7 @@ describe("ForgeMediaHandoff/v1", () => {
   });
 
   it("preserves typed unknown evidence rather than inventing completeness", () => {
-    const handoff = validHandoff();
+    const handoff = validHandoff() as any;
     handoff.manifestDigest = { kind: "unknown", reason: "digest is computed outside Forge" };
     handoff.recordedAt = { kind: "unknown", reason: "producer timestamp not supplied" };
     expect(validateForgeMediaHandoff(handoff)).toEqual([]);

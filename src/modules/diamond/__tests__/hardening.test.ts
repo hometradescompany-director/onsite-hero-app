@@ -79,7 +79,7 @@ describe("Unknown probes fail closed", () => {
   });
 
   it("validateProbeCompleteness flags an unregistered probe id", () => {
-    const missing = validateProbeCompleteness({ id: "made.up.probe", title: "x" });
+    const missing = validateProbeCompleteness({ id: "made.up.probe", title: "x" } as any);
     expect(missing.some((m) => m.includes("unregistered"))).toBe(true);
   });
 
@@ -328,9 +328,11 @@ describe("Categorical refusals are preserved", () => {
       envelopeState: newEnvelopeState(),
       approval: {
         runId: "r1",
+        targetId: "t1",
         tier: "active_exploit",
         approvedByUserId: OPERATOR,
         approvedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         reason: "test",
       },
     });
