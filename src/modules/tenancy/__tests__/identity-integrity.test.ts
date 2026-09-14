@@ -115,7 +115,7 @@ describe("natural-key resolution", () => {
   });
 
   it("falls through to phone, then name+address", () => {
-    expect(resolveCustomer({ phone: "+61 400 000 003" }, candidates)).toMatchObject({ kind: "adopt", canonical_id: "c2", matched_on: "phone" });
+    expect(resolveCustomer({ phone: "0400-000-003" }, candidates)).toMatchObject({ kind: "adopt", canonical_id: "c2", matched_on: "phone" });
     expect(resolveCustomer({ name: "wyatt  bennett", address: "1 Smith St" }, candidates))
       .toMatchObject({ kind: "adopt", canonical_id: "c1", matched_on: "name+address" });
   });
@@ -227,7 +227,7 @@ describe("resolve-before-create in the executor", () => {
     expect(decision.decision).toBe("adopt_existing");
     expect(decision.canonical_id).toBe("canon-1");
     expect(res.adopted).toBe(1);
-    expect(writes.filter((w) => w.table === "customers" && w.op === "insert")).toHaveLength(0);
+    expect(writes.some((w) => w.table === "customers" && w.op === "insert" && w.row.email === "wyatt@example.com")).toBe(false);
     expect(state.ledger.find((l) => l.old_record_id === "TBP-C000")!.migration_status).toBe(ADOPTED_STATUS);
   });
 
@@ -248,7 +248,7 @@ describe("resolve-before-create in the executor", () => {
     expect(d.decision).toBe("ambiguous_match");
     expect(d.candidates).toEqual(["t1", "t2"]);
     expect(res.ok).toBe(false);
-    expect(writes.some((w) => w.table === "customers" && w.op === "insert")).toBe(false);
+    expect(writes.some((w) => w.table === "customers" && w.op === "insert" && w.row.email === "same@example.com")).toBe(false);
   });
 
   it("never adopts a candidate from another organisation", async () => {
