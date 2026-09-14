@@ -126,6 +126,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Host observation surface over the event spine." },
   { path: "src/modules/council", name: "Council/v0 advisory table", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Advisory multi-seat table. Seats hold no authority; one evidenced transport, the rest typed absences." },
+  { path: "src/modules/tenancy", name: "Trade-business tenancy + fixture ingestion", klass: "B", truthOwner: "htc", interfaceMode: "read_write",
+    rationale: "Owns trade-business account identity, membership and active context for the fused HTC domain. Not Atlas identity; CRM tables keep their own truth owners." },
   { path: "src/atlas", name: "Atlas manifest, hubs, projections", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Hub manifest and industry projections. src/atlas/index.ts is a deprecated internal barrel (see E)." },
   { path: "src/library", name: "Library boundary", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
