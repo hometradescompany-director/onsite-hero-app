@@ -9,7 +9,7 @@
 import { findManifest, type FixtureCounts, type FixtureManifest } from "../fixtures";
 
 export type FixtureRecordType =
-  | "customer" | "property" | "lead" | "quote" | "job"
+  | "customer" | "property" | "customer_property" | "lead" | "quote" | "job"
   | "invoice" | "payment" | "message" | "photo_evidence" | "time_entry";
 
 export interface FixtureRecord {
