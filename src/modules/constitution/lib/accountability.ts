@@ -1,5 +1,12 @@
-// C16 §§9–10 — Responsibility follows authority; duty to refuse requires
+// C16 §§8–10 — Responsibility follows authority; duty to refuse requires
 // material protection.
+//
+// Governance maxim: "The greater the power, the heavier the proof."
+// Power does not purchase discretion from accountability; it purchases a
+// larger obligation to it. "Proof" here means the burden of justification,
+// auditability, traceability and evidence carried by consequential authority.
+// It does not lower the evidentiary threshold for accusing an actor of
+// wrongdoing and does not create a presumption of guilt.
 //
 // Domain-scoped and revisable by construction. There is deliberately no
 // aggregate person score in this module, and no way to derive one: the
@@ -77,6 +84,7 @@ export function assessAccountability(input: AccountabilityInput): Accountability
   }
   if (authority >= 0.5) {
     refusedDefences.push("No corporate structure may interrupt the chain of accountability.");
+    refusedDefences.push("The greater the power, the heavier the proof.");
   }
   if (direct === 1) refusedDefences.push("Employment is not moral immunity.");
 
@@ -84,7 +92,8 @@ export function assessAccountability(input: AccountabilityInput): Accountability
     tier === "none_assessed"
       ? `No knowledge, authority or direct action established in domain '${input.domain}'. Nothing to assess.`
       : `Accountability in domain '${input.domain}' scales with authority (${authority.toFixed(2)}), ` +
-        `knowledge (${knowledge.toFixed(2)}), concealment and capacity to stop the harm.` +
+        `knowledge (${knowledge.toFixed(2)}), concealment and capacity to stop the harm. ` +
+        `As authority rises, so does the burden of justification, auditability and evidence for consequential decisions.` +
         (dutyToRefuseEnforceable
           ? " Duty to refuse is enforceable: material protections are in place."
           : ` Duty to refuse is NOT enforceable — missing ${missingProtections.length} material protection(s); ` +

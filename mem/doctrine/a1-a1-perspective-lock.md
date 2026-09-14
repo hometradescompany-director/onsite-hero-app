@@ -56,8 +56,35 @@ classification document must state that A1-A1 remains active and
 perspective-dependent, or explicitly record its resolution with authority and
 provenance. Silent omission is not resolution.
 
+## Active regeneration probes
+
+The **Protocol-Integration Dyad** is an incubation-only explanatory probe, not
+an A1-A1 resolution. It observes that a consequential meaning-to-action path can
+separate two responsibilities without requiring two permanent agents:
+
+- at macro scale, protocol / semantic surfaces can form the outward entity-facing
+  numerator where requests, meaning and ambiguity are expressed;
+- at micro scale, integration / execution can appear as the inward denominator
+  that binds a declared request to capability, permission and observed effects.
+
+That geometry is compatible with the locked macro / micro inversion, but
+compatibility is not identity. Nothing in this probe establishes that A1-A1
+*is* the dyad or changes its layer, classification, count, runtime, schema,
+authority or promotion standing.
+
+The probe is deliberately falsifiable. If repeated Atlas integrations do not
+regenerate the semantic / execution responsibility split, discard the probe
+without weakening this lock.
+
+See `mem/doctrine/protocol-integration-dyad-incubation.md` and
+`docs/integration/protocol-integration-dyad-research-2026-09-13.md`.
+
 ## Developmental provenance
 
 2026-08-28 — Recorded during a bounded reconciliation pass after the model was
 found to be present only as an incidental system-name mention in two change
 records, with no doctrine entry of its own. Preserves; ratifies nothing.
+
+2026-09-13 — Added the Protocol-Integration Dyad as a falsifiable regeneration
+probe only. The A1-A1 standing remains provisional / unresolved; no runtime,
+authority or classification was promoted.

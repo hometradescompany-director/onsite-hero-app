@@ -3,7 +3,7 @@
   "generated_from": {
     "branch": "codex/implement-cohesion-provenance-baseline",
     "corpus": "supabase/migrations/*.sql",
-    "migration_count": 63,
+    "migration_count": 73,
     "generated_at": "2026-08-17T16:35:00Z"
   },
   "interpretation": {
@@ -2983,6 +2983,112 @@
       "evidence": [
         "Observed SQL: supabase/migrations/20260825151644_d54d79f8-f5b9-42ea-8575-93033619ba06.sql",
         "Git blob: d45116aee20fd49871024f922cbccbb77f5f4900",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0071",
+      "path": "supabase/migrations/20260828144224_e5514b6c-0eb7-450f-a439-9f4d2bac2206.sql",
+      "git_blob_sha": "cc7eb4d9bb20a6ded031dc6b1506c1c272e4f5b9",
+      "timestamp": "2026-08-28T14:42:24Z",
+      "purpose": "create tables: integration_inbound_events, integration_outbox, integration_outbox_attempts; alter tables: integration_inbound_events, integration_outbox, integration_outbox_attempts; indexes: integration_inbound_events_correlation_idx, integration_inbound_events_received_idx, integration_outbox_ready_idx, integration_outbox_correlation_idx, integration_outbox_attempts_outbox_idx",
+      "objects": {
+        "create_tables": [
+          "integration_inbound_events",
+          "integration_outbox",
+          "integration_outbox_attempts"
+        ],
+        "alter_tables": [
+          "integration_inbound_events",
+          "integration_outbox",
+          "integration_outbox_attempts"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "integration_inbound_events_correlation_idx",
+          "integration_inbound_events_received_idx",
+          "integration_outbox_ready_idx",
+          "integration_outbox_correlation_idx",
+          "integration_outbox_attempts_outbox_idx"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260828144224_e5514b6c-0eb7-450f-a439-9f4d2bac2206.sql",
+        "Git blob: cc7eb4d9bb20a6ded031dc6b1506c1c272e4f5b9",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0072",
+      "path": "supabase/migrations/20260828200434_ea297544-4069-40d6-86f0-a2193a56ca32.sql",
+      "git_blob_sha": "e736a8d602f489076f9c34beeb7864e2845ac9cd",
+      "timestamp": "2026-08-28T20:04:34Z",
+      "purpose": "functions: enforce_quote_customer_decision; policies: quotes_customer_accept; triggers: enforce_quote_customer_decision",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "enforce_quote_customer_decision"
+        ],
+        "policies": [
+          "quotes_customer_accept"
+        ],
+        "triggers": [
+          "enforce_quote_customer_decision"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260828200434_ea297544-4069-40d6-86f0-a2193a56ca32.sql",
+        "Git blob: e736a8d602f489076f9c34beeb7864e2845ac9cd",
+        "Objects derived by parsing the migration text at inventory time."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0073",
+      "path": "supabase/migrations/20260828200504_b2457bf4-7189-450e-9769-64c545317002.sql",
+      "git_blob_sha": "e9a0178728384c38384e073003e29a648306f7e5",
+      "timestamp": "2026-08-28T20:05:04Z",
+      "purpose": "tighten execute grants: revoke execute on enforce_quote_customer_decision from public, anon, authenticated",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "enforce_quote_customer_decision"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260828200504_b2457bf4-7189-450e-9769-64c545317002.sql",
+        "Git blob: e9a0178728384c38384e073003e29a648306f7e5",
         "Objects derived by parsing the migration text at inventory time."
       ],
       "absence_kind": "none",

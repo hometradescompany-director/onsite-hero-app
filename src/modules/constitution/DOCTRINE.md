@@ -32,6 +32,25 @@ return a *judgement about a proposed action*; it never performs one.
 5. **Irreversibility inverts uncertainty.** For irreversible systems, *lower*
    evidence quality yields a *stronger* protection verdict.
 6. **Restraint fails closed.** Unknown action kinds are denied, not allowed.
+7. **The greater the power, the heavier the proof.** Consequential authority
+   carries a larger burden of justification, auditability, traceability and
+   evidence. This is an audit duty, not a presumption of guilt and not a lower
+   evidentiary threshold for accusations.
+
+## Accountability posture
+
+C16 deliberately treats power asymmetrically. Dignity is unconditional, but
+institutional authority, control over others, capacity to externalise risk,
+and capacity to prevent harm increase the obligation to explain and evidence
+consequential decisions.
+
+Power does not purchase discretion from accountability. It purchases a larger
+obligation to it.
+
+Corporate structure, institutional reputation, title, wealth and systemic
+importance never substitute for inspectable evidence. At the same time, Atlas
+must preserve its epistemic discipline: stronger scrutiny of power may raise
+the burden of justification, but it may never manufacture guilt.
 
 ## Deliberately not built in this slice
 
