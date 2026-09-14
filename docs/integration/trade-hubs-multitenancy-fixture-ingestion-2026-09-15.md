@@ -292,3 +292,87 @@ Direct table access is now organisation-scoped across the audited domain, with
 the polymorphic `entity_*` surface named as an open gap. The end-to-end
 signed-in A-vs-B proof still runs when the fixture payloads land (§10); the
 proof is not called isolated until then.
+
+---
+
+## 12. Polymorphic closure and database-level cross-organisation guards (2026-09-14)
+
+Closes the typed absence recorded in §11 and adds a write-time boundary that
+does not depend on RLS.
+
+### Pre-write gate
+
+- **Owns** — nothing new. No registry, table or column was added. Two
+  predicates and three guard routines extend the existing tenancy spine.
+- **Knows** — `public.entity_organisation_id(kind, id)` reads the canonical
+  roots (`customers`, `properties`, `leads`, `document_uploads`) and derives the
+  rest (`job`/`quote`/`invoice`/`communication` via customer, `asset` via
+  property). Every other kind resolves to `NULL` = *no business owner*.
+- **Emits** — no new events. Refusals surface as `check_violation` errors at the
+  write, which is the honest signal; nothing is auto-repaired.
+- **Relationships** — ownership is still derived through existing roots. No
+  `organisation_id` was sprayed onto a polymorphic table.
+
+### Not accidentally tenant-scoped
+
+`NULL` from the resolver means *unowned*, and `entity_in_active_org` returns
+`true` for it. Atlas-global entities (holons, software registry, research,
+doctrine, council) and shared trade catalogues (materials, suppliers,
+assemblies, equipment, labour tasks) therefore keep exactly their previous
+visibility. Only kinds with a proven business root are confined.
+
+### Changes
+
+| Object | Change |
+| --- | --- |
+| `entity_organisation_id(text, uuid)` | New resolver, `SECURITY DEFINER`, pinned `search_path`, granted to `authenticated` + `service_role` only |
+| `entity_in_active_org(text, uuid)` | New predicate; unowned ⇒ visible, owned ⇒ active organisation only |
+| `entity_notes`, `entity_attachments`, `entity_attributes`, `entity_tags` | Blanket `is_staff` policies replaced with active-organisation-scoped `FOR ALL` policies (USING **and** WITH CHECK) |
+| `entity_relationships` | Same, with **both** ends of the edge checked |
+| `assert_same_organisation(VARIADIC uuid[])` | Refuses a record spanning two real owners; ignores `NULL` sides |
+| `guard_entity_relationship_org` | BEFORE INSERT/UPDATE trigger on `entity_relationships` |
+| `guard_org_coherence` | BEFORE INSERT/UPDATE trigger on `jobs`, `quotes`, `invoices`, `communications`, `customer_properties`, `document_uploads`, `leads` |
+
+Guard routines have `EXECUTE` revoked from `PUBLIC`, `anon` and `authenticated`
+— they run as triggers only and are not part of the API surface.
+
+### Why triggers and not policies alone
+
+The fixture importer runs as `service_role` and bypasses RLS by design. A
+`BEFORE` trigger is role-independent, so stitching a Company A customer to a
+Company B property is refused for the importer exactly as for a signed-in
+staff member. The guard functions contain no role test — asserted in tests.
+
+### Verification (live, rolled back)
+
+Two synthetic organisations and a customer in each were created inside an
+aborted transaction:
+
+| Check | Result |
+| --- | --- |
+| Cross-organisation `entity_relationships` insert | refused (`check_violation`) |
+| Same-organisation `jobs` insert | accepted |
+| Rows left behind after rollback | 0 organisations, 0 customers |
+| New security-linter findings | 0 (remaining findings pre-date this pass) |
+
+### Regression tests
+
+`src/modules/tenancy/__tests__/polymorphic-isolation.test.ts` replays the
+migration corpus and asserts: no `is_staff` policy survives on a polymorphic
+table without `entity_in_active_org`; reads and `WITH CHECK` writes are both
+scoped; both edge ends are checked; the resolver branches only on business
+kinds and returns `NULL` otherwise; Atlas-global and catalogue kinds never
+appear as branches; every guarded table carries the trigger; the guard refuses
+rather than repairs; and the guard function is not role-conditional.
+
+### Rollback (security-preserving)
+
+Dropping the triggers restores prior write behaviour without weakening RLS.
+Restoring the old blanket `is_staff` policies would re-open the gap and is
+blocked by the regression suite — the intended direction of travel.
+
+### Next safe action
+
+Unchanged from §10: load the three parsed fixture payloads, verify per-book
+counts, and run the signed-in A-vs-B leakage proof. The guards now also make
+that load self-policing.
