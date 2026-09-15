@@ -1,0 +1,88 @@
+name: Campaign 1 retained baseline
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/campaign1-retained-baseline.yml'
+      - 'docs/integration/testbrush-zero-write-reconciliation-2026-09-15.md'
+      - 'docs/evidence/private-evidence-register-2026-09-15.md'
+      - 'docs/integration/atlas-continuity-activation-matrix-2026-09-15.md'
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact Atlas commit to verify
+        required: true
+        default: 6b8f903188d55e159da7203028791eb76ea7ed17
+
+permissions:
+  contents: read
+
+jobs:
+  retained-baseline:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_SHA: ${{ github.event.inputs.target_sha || '6b8f903188d55e159da7203028791eb76ea7ed17' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exact lockfile
+        run: npm ci
+
+      - name: Record runner and source identity
+        shell: bash
+        run: |
+          mkdir -p retained-evidence
+          {
+            echo "workflow_url=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "repository=${GITHUB_REPOSITORY}"
+            echo "requested_target_sha=${TARGET_SHA}"
+            echo "tested_sha=$(git rev-parse HEAD)"
+            echo "runner_name=${RUNNER_NAME}"
+            echo "runner_os=${RUNNER_OS}"
+            echo "runner_arch=${RUNNER_ARCH}"
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+          } | tee retained-evidence/run-metadata.txt
+
+      - name: Run retained verification commands
+        shell: bash
+        run: |
+          set +e
+          run_cmd() {
+            name="$1"; shift
+            printf '%s\n' "$*" > "retained-evidence/${name}.command.txt"
+            "$@" > "retained-evidence/${name}.log" 2>&1
+            code=$?
+            printf '%s\n' "$code" > "retained-evidence/${name}.exit-code.txt"
+            cat "retained-evidence/${name}.log"
+            return $code
+          }
+
+          failed=0
+          run_cmd tenancy npx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
+          run_cmd fixture_ingestion npx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
+          run_cmd identity_integrity npx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
+          run_cmd fail_closed_scope npx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
+          run_cmd polymorphic_isolation npx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
+          run_cmd tenant_isolation npx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
+          run_cmd migrations npm run check:protected-migrations || failed=1
+          run_cmd typecheck npx tsc --noEmit || failed=1
+          run_cmd build npm run build || failed=1
+          run_cmd full_suite npm test || failed=1
+          exit $failed
+
+      - name: Upload retained evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaign1-baseline-${{ env.TARGET_SHA }}
+          path: retained-evidence/
+          retention-days: 90

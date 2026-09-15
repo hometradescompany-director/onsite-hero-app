@@ -1,4 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -8,6 +9,10 @@ import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
 import { Chippy } from "@/components/chippy/Chippy";
 import { Button } from "@/components/ui/button";
+import {
+  applySecureDisplayForSurface,
+  resolveSecureDisplayAdapter,
+} from "@/modules/secure-display";
 import { toast } from "sonner";
 
 const tabs = [
@@ -27,6 +32,14 @@ function openPalette() {
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) => path.startsWith(to);
+
+  useEffect(() => {
+    const adapter = resolveSecureDisplayAdapter();
+    return applySecureDisplayForSurface(adapter, {
+      path,
+      product: path.split("/").filter(Boolean)[1] ?? "atlas",
+    });
+  }, [path]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">

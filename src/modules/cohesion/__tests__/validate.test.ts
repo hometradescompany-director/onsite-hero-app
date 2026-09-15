@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { loadMigrationInventory } from '../../../../scripts/cohesion/inventory.mjs'
 import { validateBaseline } from '../../../../scripts/cohesion/validate.mjs'
 
 function fixtureRoot(migrations: string[]) {
@@ -188,13 +189,12 @@ describe('validateBaseline constitutional boundaries', () => {
   })
 })
 
-
 describe('repository migration inventory', () => {
   it('inventories every live migration exactly once', () => {
     const rootDir = process.cwd()
-    const inventory = JSON.parse(
-      readFileSync(join(rootDir, 'mem', 'migrations', 'inventory.json'), 'utf8'),
-    ) as { entries: Array<{ path: string }> }
+    const inventory = loadMigrationInventory(rootDir) as {
+      entries: Array<{ path: string }>
+    }
     const migrationDir = join(rootDir, 'supabase', 'migrations')
     const livePaths = readdirSync(migrationDir)
       .filter((name) => name.endsWith('.sql'))
@@ -206,7 +206,6 @@ describe('repository migration inventory', () => {
     expect(new Set(inventoryPaths).size).toBe(inventoryPaths.length)
   })
 })
-
 
 describe('repository constitutional record', () => {
   it('preserves the seven standing inquiries and both distinct ladders', () => {

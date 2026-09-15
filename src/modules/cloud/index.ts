@@ -4,6 +4,7 @@ export * from "./types";
 export * from "./errors";
 export * from "./redaction";
 export * from "./budgets";
+export * from "./incubation";
 export {
   buildTokenEstimate, fingerprintCells, TOKEN_ESTIMATE_MODELS,
   FINGERPRINT_GRID, FINGERPRINT_PALETTE_SIZE,
