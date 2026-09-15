@@ -275,6 +275,20 @@ describe("deferred-seed evidence cannot be circular", () => {
     }
   });
 
+  it("classifies North Star and Mythic Registry as independently evidenced while standing stays unresolved", () => {
+    for (const id of ["seed.north-star", "seed.mythic-registry"]) {
+      const seed = seedById(id)!;
+      expect(seed.standing, id).toBe("unresolved_but_guarded");
+      expect(deferralEvidence(seed), id).toBe("independent");
+      expect(seed.sourceRecords.length, id).toBeGreaterThan(0);
+      expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), id).toBe(true);
+      expect(seed.runtimeCeiling, id).toBe("no_runtime");
+    }
+    for (const id of ["seed.north-star", "seed.mythic-registry"]) {
+      expect(unevidencedDeferrals().map((s) => s.id), id).not.toContain(id);
+    }
+  });
+
   it("keeps Ethical Review Panel and Traffic blocked without claiming deferred doctrine", () => {
     for (const id of ["seed.ethical-review-panel", "seed.traffic-hub-control"]) {
       const seed = seedById(id)!;
