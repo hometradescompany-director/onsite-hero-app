@@ -1,49 +1,70 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Boxes, Calculator, Compass, ExternalLink, FileText, LayoutGrid, Sparkles } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Boxes,
+  Braces,
+  Fingerprint,
+  GitBranch,
+  Landmark,
+  Network,
+  ScanSearch,
+  ShieldCheck,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { SpiralCore } from "@/components/atlas/SpiralCore";
-import { atlasSelfBody } from "@/modules/auditability/contract";
-
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Atlas — the living form of the holonarchy" },
+      { title: "Atlas — Continuity Infrastructure" },
       {
         name: "description",
         content:
-          "Atlas is an event-driven operating system for continuity: a living map of wholes within wholes, holding every state, phase and transition as identity, event, relationship and evidence.",
+          "Atlas governs identity, events, relationships and evidence across changing systems while keeping authority, provenance and product truth explicit.",
       },
-      { property: "og:title", content: "Atlas — the living form of the holonarchy" },
+      { property: "og:title", content: "Atlas — Continuity Infrastructure" },
       {
         property: "og:description",
-        content: "Wholes within wholes. Every state, phase and transition between them, held as one navigable map.",
+        content: "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://hometradesco.com.au/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://hometradesco.com.au/" }],
   }),
   component: IndexPage,
 });
 
-const LENSES = [
+const CAPABILITIES = [
   {
-    icon: Compass,
-    title: "Map",
-    body: "Every domain, registry, module and relation as a real body in space. Descend through the wholes until you reach the thing itself.",
+    icon: GitBranch,
+    title: "Continuity",
+    body: "Carry identity and consequence through change without reducing a system to its latest snapshot.",
   },
   {
-    icon: LayoutGrid,
-    title: "Hub",
-    body: "The present tense of a whole: what is live, what is changing, what needs attention and what happens next.",
+    icon: Network,
+    title: "Federation",
+    body: "Connect independent products through versioned contracts while their canonical truth remains where it belongs.",
   },
   {
-    icon: Sparkles,
-    title: "Holons",
-    body: "The occupational identity layer, formerly published as Companions — how Atlas reasons, challenges and keeps knowledge from dying with the individual who earned it.",
+    icon: ShieldCheck,
+    title: "Governance",
+    body: "Make permissions, boundaries and reconciliation explicit. A connection never grants authority by itself.",
   },
+  {
+    icon: ScanSearch,
+    title: "Provenance & evidence",
+    body: "Keep claims attributable, preserve prior states and leave unknowns typed instead of filling gaps with certainty.",
+  },
+];
+
+const FEDERATED_SYSTEMS = [
+  { label: "Independent products", detail: "Product truth stays bounded" },
+  { label: "Guest systems", detail: "Narrow capabilities only" },
+  { label: "HomeFlow", detail: "Independent spatial product" },
+  { label: "Hubs", detail: "Operational domains" },
 ];
 
 function IndexPage() {
@@ -58,153 +79,174 @@ function IndexPage() {
         : { to: "/login" as const, label: "Sign in" };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      {/* Ambient field — soft light, depth, no imagery dependency */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[140px]" />
-        <div className="absolute bottom-[-18rem] right-[-10rem] h-[34rem] w-[34rem] rounded-full bg-accent/20 blur-[130px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,transparent_0%,hsl(var(--background)/0.85)_75%)]" />
-      </div>
-
-      <header className="relative z-10 safe-top">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-          <span className="text-sm font-semibold tracking-[0.28em] uppercase">Atlas</span>
+    <div className="min-h-screen overflow-hidden bg-background text-foreground">
+      <header className="safe-top relative z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="Atlas home"
+          >
+            <span className="grid h-7 w-7 place-items-center border border-primary/40 text-primary">
+              <Braces className="h-3.5 w-3.5" aria-hidden />
+            </span>
+            <span>Atlas</span>
+          </Link>
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Page sections">
+            <a className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#architecture">
+              Architecture
+            </a>
+            <a className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#principles">
+              Principles
+            </a>
+          </nav>
           <div className="flex items-center gap-2">
             <Link
               to="/more/software"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
+              className="hidden items-center gap-1.5 px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             >
-              <Boxes className="h-3.5 w-3.5" />
+              <Boxes className="h-3.5 w-3.5" aria-hidden />
               Software Hub
             </Link>
-            <Link
-              to={primary.to}
-              className="rounded-xl border border-border/60 bg-card/40 px-3.5 py-2 text-[12px] font-semibold backdrop-blur-xl transition hover:bg-card/70"
-            >
-              {loading ? "…" : primary.label}
-            </Link>
+            <Button asChild size="sm">
+              <Link to={primary.to}>{loading ? "Loading…" : primary.label}</Link>
+            </Button>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-24">
-        <section className="grid items-center gap-10 pt-10 md:grid-cols-[1.15fr_0.85fr] md:pt-20">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              The living form of the holonarchy
-            </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-              An atlas is a navigable collection of maps.
-              <span className="block text-muted-foreground">So is every living system.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Wholes sit inside wholes. Atlas holds that holonarchy as it actually moves — every
-              state, every phase, and every transition between them — as identity, event,
-              relationship and evidence rather than rows in a form.
-            </p>
+      <main>
+        <section className="relative isolate border-b border-border/60">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(to_right,hsl(var(--border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.25)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]" />
+          <div className="mx-auto grid min-h-[42rem] max-w-6xl items-center gap-12 px-5 py-20 md:min-h-[46rem] md:grid-cols-[1.15fr_0.85fr] lg:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase text-primary">
+                Atlas infrastructure
+              </p>
+              <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
+                Continuity infrastructure for the web.
+              </h1>
+              <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+                Atlas governs identity, events, relationships and evidence across changing systems,
+                while keeping authority, provenance and product truth boundaries explicit.
+              </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to={primary.to}
-                className="group inline-flex items-center gap-2 rounded-xl gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition active:scale-[0.98]"
-              >
-                {loading ? "Loading…" : primary.label}
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/explore/tree"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
-              >
-                Explore the projection tree
-              </Link>
-              <Link
-                to="/more/software"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/40 px-5 py-3 text-sm font-semibold backdrop-blur-xl transition hover:bg-card/70"
-              >
-                Open the Software Hub
-              </Link>
-
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" className="group">
+                  <Link to={primary.to}>
+                    {loading ? "Loading…" : primary.label}
+                    <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <a href="#architecture">
+                    View architecture
+                    <ArrowDown aria-hidden />
+                  </a>
+                </Button>
+              </div>
+            </p>
             </div>
-          </div>
 
-          {/* Atlas auditing itself, at the universal registry level. The same
-              body shape repeats at every level below: inward arms read toward
-              origin, outward arms toward consequence. */}
-          <div className="flex flex-col items-center gap-3">
-            <SpiralCore body={atlasSelfBody()} size={300} direction="inward" />
-            <p className="max-w-[18rem] text-center text-[11px] leading-relaxed text-muted-foreground">
-              <span className="font-semibold text-foreground">Atlas · universal registry.</span>{" "}
-              Inward arms read toward origin, outward arms toward consequence. Event and
-              relationship timelines are unobserved here — the public door holds no data.
-            </p>
+            <div className="relative mx-auto w-full max-w-md" aria-label="Atlas boundary model">
+              <div className="absolute left-1/2 top-1/2 h-px w-[72%] -translate-x-1/2 bg-border" aria-hidden />
+              <div className="absolute left-1/2 top-1/2 h-[72%] w-px -translate-y-1/2 bg-border" aria-hidden />
+              <div className="relative grid aspect-square grid-cols-2 gap-5 p-2 sm:gap-8 sm:p-5">
+                {FEDERATED_SYSTEMS.map((system) => (
+                  <div key={system.label} className="flex min-w-0 flex-col justify-between border border-border bg-background/95 p-4 shadow-sm">
+                    <Network className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    <div className="mt-8">
+                      <p className="text-sm font-semibold">{system.label}</p>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{system.detail}</p>
+                    </div>
+                  </div>
+                ))}
+                <div className="absolute left-1/2 top-1/2 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center border border-primary/60 bg-background text-center shadow-glow sm:h-36 sm:w-36">
+                  <Fingerprint className="h-5 w-5 text-primary" aria-hidden />
+                  <p className="mt-2 text-sm font-semibold">Atlas</p>
+                  <p className="mt-1 max-w-24 text-[10px] leading-4 text-muted-foreground">Constitutional layer</p>
+                </div>
+              </div>
+              <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
+                Versioned contracts cross boundaries. Authority does not.
+              </p>
+            </div>
           </div>
         </section>
 
+        <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-20 md:py-28">
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <div className="grid gap-8 md:grid-cols-[0.75fr_1.25fr] md:gap-16">
+              <div>
+                <p className="text-xs font-semibold uppercase text-primary">Architecture</p>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">A host for boundaries, not a container for every truth.</h2>
+              </div>
+              <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
+                {[
+                  ["Identity", "Stable identity survives renames, moves and changing implementations."],
+                  ["Event spine", "Meaningful transitions remain attributable and replayable."],
+                  ["Governed contracts", "Versioned interfaces declare capabilities, compatibility and limits."],
+                  ["Gateway boundaries", "Every crossing keeps source, permission and consequence visible."],
+                ].map(([title, body]) => (
+                  <article key={title} className="bg-background p-6">
+                    <p className="text-sm font-semibold">{title}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <section className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3">
-          {LENSES.map((l) => {
-            const Icon = l.icon;
+        <section className="py-20 md:py-28" aria-labelledby="capabilities-heading">
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <p className="text-xs font-semibold uppercase text-primary">Capabilities</p>
+            <h2 id="capabilities-heading" className="mt-4 max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">Preserve continuity without collapsing independence.</h2>
+            <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-4">
+          {CAPABILITIES.map((capability) => {
+            const Icon = capability.icon;
             return (
               <article
-                key={l.title}
-                className="glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
+                key={capability.title}
+                className="min-h-64 bg-background p-6"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
+                <span className="grid h-9 w-9 place-items-center border border-border text-primary">
+                  <Icon className="h-4 w-4" aria-hidden />
                 </span>
-                <h2 className="mt-4 text-base font-semibold">{l.title}</h2>
-                <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">{l.body}</p>
+                <h3 className="mt-12 text-lg font-semibold">{capability.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{capability.body}</p>
               </article>
             );
           })}
+            </div>
+          </div>
         </section>
 
-        <section className="mt-16 grid gap-4 md:grid-cols-2">
-          <a
-            href="https://docs.google.com/document/d/1a2blSGAEQRt52kK2mmoVkO5UpeNot1JWT_C9oi-Wx20/edit?usp=drivesdk"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
-          >
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-              <FileText className="h-5 w-5" />
-            </span>
-            <h2 className="mt-4 flex items-center gap-1.5 text-base font-semibold">
-              Endless Technologies — Full Business Plan v2.0
-              <ExternalLink className="h-3.5 w-3.5 text-muted-foreground transition group-hover:text-foreground" />
-            </h2>
-            <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
-              31 August 2026 · current master plan. External document — opens in a new tab.
-            </p>
-          </a>
-          <Link
-            to="/more/cloud"
-            hash="token-calculator"
-            className="group glass rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-glow"
-          >
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Calculator className="h-5 w-5" />
-            </span>
-            <h2 className="mt-4 flex items-center gap-1.5 text-base font-semibold">
-              Token Calculator
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-            </h2>
-            <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
-              Local token, cost and budget-verdict estimate with a deterministic input fingerprint —
-              the same calculator that lives on the Cloud page.
-            </p>
-          </Link>
+        <section id="principles" className="scroll-mt-20 border-y border-border/60 bg-card/20 py-20 md:py-28">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 md:grid-cols-[0.6fr_1.4fr] lg:px-8">
+            <div className="flex items-start gap-3 text-primary">
+              <Landmark className="mt-0.5 h-5 w-5" aria-hidden />
+              <p className="text-xs font-semibold uppercase">Principles</p>
+            </div>
+            <div>
+              <p className="max-w-3xl text-2xl font-medium leading-snug sm:text-3xl">
+                Relationships before objects. Events before state. Preserve enough of the path to explain the present.
+              </p>
+              <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+                Evidence keeps its source. Products keep their authority. Unknown remains unknown until observation supports a stronger claim.
+              </p>
+            </div>
+          </div>
         </section>
 
-        <section className="mt-16 rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-xl md:mt-24">
-          <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">The principle</p>
-          <p className="mt-3 max-w-2xl text-lg leading-snug md:text-xl">
-            Relationships before objects. Events before state. Enough of the path preserved to
-            explain the present. A whole is never only its latest snapshot — it is every phase it
-            passed through to get here.
-          </p>
-        </section>
       </main>
+
+      <footer className="border-t border-border/60">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
+          <p className="font-medium text-foreground">Atlas by Endless Technologies</p>
+          <p>Continuity, boundaries and evidence.</p>
+        </div>
+      </footer>
     </div>
   );
 }
