@@ -51,3 +51,20 @@ authorised by this pass.
 
 Delete `src/modules/holonarchy/seeds/`, its test and this document. Nothing
 else references them, so the restored tree is identical.
+
+---
+
+## Append-only correction — 2026-09-15 (Compass lineage reconciliation)
+
+The "Declared future embodiment" line recorded in the Diamond receipt of
+2026-09-10 — that no project named Diamond Security Suite existed — is
+**superseded**, not erased. Project `bec95c8f-0369-45c6-80bb-9dfb0fea11ba`
+exists in the workspace as **Diamond Shield Suite**. The federation registry now
+carries that id with `standalone: declared`.
+
+Recognition grants nothing. The Atlas mount stays `unavailable`, capability
+lists stay empty, truth ownership stays `unresolved`, and
+`seed.diamond-runtime-expansion` remains **deferred**. The project's contents
+are uninspected and recorded as a typed absence.
+
+Evidence: `docs/integration/compass-lineage-reconciliation-2026-09-15.md`.
