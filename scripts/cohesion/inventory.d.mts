@@ -4,7 +4,7 @@ export interface MigrationInventory {
     migration_count: number;
     shards: string[];
   };
-  entries: Record<string, unknown>[];
+  entries: unknown[];
   [key: string]: unknown;
 }
 
