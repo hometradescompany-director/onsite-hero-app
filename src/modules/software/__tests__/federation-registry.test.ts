@@ -8,6 +8,9 @@ import {
 } from "@/modules/software/federation";
 import { PRODUCT_FEDERATION_CONTRACT } from "@/contracts/product-federation/v0";
 
+// Reconciled 2026-09-15 against live workspace topology: 12 workspace projects
+// plus Diamond Shield Suite, which the registry previously recorded as
+// never-existed. Display names drifted on two ids; the ids are the identity.
 const LOVABLE_PROJECT_IDS: Record<string, string> = {
   atlas: "d387b620-9214-499c-9e87-1890a12131ad",
   homeflow: "bf557339-512f-4d4a-bd60-035578465ed6",
@@ -18,6 +21,10 @@ const LOVABLE_PROJECT_IDS: Record<string, string> = {
   "mythic-companions": "3bf0067a-15dc-4a8e-b246-935d307bcbc6",
   "atlas-harmony-hub": "9daa321e-f5ed-4dfc-a51e-7ca72ae5680c",
   "hub-architect-helper": "7560b936-c217-4100-bfe3-c0492b41c5fe",
+  "diamond-security-suite": "bec95c8f-0369-45c6-80bb-9dfb0fea11ba",
+  "alice-compass": "f9506b3e-8ccb-48cf-8f2e-fb3dfdb34f05",
+  "alice-compass-legacy": "a11ac23f-ef21-4fc4-8c10-01c7644e3777",
+  "causal-trajectory": "a722b468-b318-4190-aee9-503455604c8b",
 };
 
 describe("federation registry", () => {
