@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { loadMigrationInventory } from './inventory.mjs'
 import { validateBaseline } from './validate.mjs'
 
 export function renderDashboard(result, baseline) {
@@ -99,7 +100,8 @@ ${errors.length ? errors.map((e) => `- [${e.code}] ${e.message}${e.ref ? ` (\`${
 
 ## Authoritative records
 
-- [Migration inventory](../mem/migrations/inventory.json)
+- [Migration inventory base](../mem/migrations/inventory.json)
+- [Migration inventory continuation — 2026-09-14](../mem/migrations/inventory-continuation-2026-09-14.json)
 - [Standing inquiry ledger](../mem/doctrine/contradiction-ledger.json)
 - [Baseline cohesion record](../mem/changes/ACR-2026-0001-baseline.json)
 - [Critical finding dispositions](../mem/changes/critical-findings.json)
@@ -114,7 +116,7 @@ function readJson(path) {
 export function loadBaseline(rootDir) {
   return {
     rootDir,
-    inventory: readJson(join(rootDir, 'mem/migrations/inventory.json')),
+    inventory: loadMigrationInventory(rootDir),
     contradictions: readJson(join(rootDir, 'mem/doctrine/contradiction-ledger.json')),
     findings: readJson(join(rootDir, 'mem/changes/critical-findings.json')),
     records: readJson(join(rootDir, 'mem/changes/ACR-2026-0001-baseline.json')),

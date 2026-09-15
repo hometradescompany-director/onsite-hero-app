@@ -1,70 +1,82 @@
-# Canonical deferred-seed projection (v0.1) — 2026-09-08
+# Canonical deferred-seed projection (v0.1) — corrected 2026-09-15
 
-Status: **inspection only**. No migration, no schema change, no event, no
-permission, no runtime authority, no registry sync, no deployment, no merge.
+Status: **inspection and guard derivation only**. This register still grants no
+runtime, spending, deployment, migration or truth authority by itself.
 
-## What this is
+## Current architecture
 
-`src/modules/holonarchy/seeds/` is a projection over records that already
-exist at head `c70abd03df22e5d74344cc42c70252128839665a`:
+`src/modules/holonarchy/seeds/` is the canonical read-only projection over the
+seed records that already exist in repository evidence. The rehearsal guard is
+no longer a hand-copied literal list. `DEFERRED_SEEDS` is derived from the
+present seed register by `derivedDeferredSeedLiterals()` and therefore follows
+present standing rather than historical wording.
 
-- `mem/features/*` seed records,
-- the hand-copied `DEFERRED_SEEDS` literal set in
-  `src/modules/holonarchy/rehearsal/hard-stops.ts:13-17`,
-- observed module/route presence under `src/`.
+This closes the stale condition described by the original 2026-09-08 document:
+the register and the rehearsal guard are now one shared problem surface. If the
+register is incomplete, the derived guard is incomplete too. Coverage therefore
+exists to make that incompleteness visible rather than silently preserve two
+competing lists.
 
-It owns no truth. Every entry carries stable id, aliases (including the exact
-guard literals), source records, standing, runtime ceiling, observed
-implementation, predecessor, successor and transition receipt — each missing
-value as a typed absence reusing the Software Hub `Field` / `AbsenceKind`
-vocabulary. No second absence language was introduced.
+## Transition semantics
 
-## What it deliberately does not do
+Seed state and authority are deliberately separate.
 
-- It does not modify `DEFERRED_SEEDS`. The guard is unchanged and is still the
-  only thing the rehearsal evaluator reads.
-- It is not imported by any evaluator, route, server function or UI.
-- It asserts no promotion, merge or supersession. Presence of code is evidence
-  of code, never evidence of authorisation.
+- Promotion receipts preserve earlier human decisions and identity corrections.
+- `SeedTransitionRecord` now represents establishment, capability authorisation
+  and incubation authorisation explicitly.
+- Establishment never implies every capability is authorised.
+- Capability authorisation never implies execution, spending, deployment or
+  truth ownership beyond its listed scope.
+- A transition record is evidence of a human decision, not a runtime token.
 
-## Divergences recorded, not resolved
+Council/v0 is the first explicit split example: its establishment transition and
+its capability-authorisation transition are separate records. The Council may
+advise only through the bounded capabilities that are actually evidenced; seat
+membership or connectivity creates no new authority.
 
-| Seed | Written record | Observed | Alignment |
-| --- | --- | --- | --- |
-| Diamond runtime expansion | deferred (`mem/index.md:53`) | `src/modules/diamond/` exists | `divergent` |
-| Wearable / HUD | deferred (`mem/features/deferred-wearable-hud.md`) | `/more/eyes-hud` route + tests | `divergent` |
+## Google Cloud incubation
 
-Neither has a transition receipt. `seedCoverage()` reports both as
-`DIVERGENCE_WITHOUT_RECEIPT`. Resolution requires a human decision actor;
-this projection may not infer one.
+The accepted 2026-08-18 Google Cloud seed-incubation directive is now present in
+the canonical register as `seed.google-cloud-incubation`.
 
-## Coverage findings
+Its retained gates remain intact:
 
-`seedCoverage()` also reports `REGISTER_SEED_NOT_GUARDED` for every recorded
-seed the rehearsal guard does not name — including the wearable HUD, the Atlas
-knowledge contract, deferred Atlas scope, Mythic Senate and Skill Garden. A
-rehearsal touching those subjects would not currently fail closed. Replacing
-the hand-copied guard set with the register is a separate step and is **not**
-authorised by this pass.
+- no cloud execution merely because the incubation direction exists;
+- execution prerequisites remain fail-closed;
+- promotional credit is the spending envelope;
+- no cash spend beyond the verified credit envelope without explicit approval;
+- research output cannot self-promote into doctrine, truth or deployment state;
+- provenance, challenge, export and shutdown requirements remain part of the
+  incubation boundary.
+
+The repository already contains Cloud implementation, so the register records a
+visible divergence between the deferred incubation authority and observed Cloud
+code. That divergence is not an activation because the transition receipt still
+withholds execution and spending.
+
+## What this deliberately does not do
+
+- It does not infer permission from code presence.
+- It does not convert a relationship, connection or provider integration into
+  authority.
+- It does not rewrite historical receipts.
+- It does not activate unresolved or deferred seeds.
+- It does not let coverage findings mutate the register automatically.
+
+## Coverage
+
+`seedCoverage()` compares the canonical register with the derived rehearsal
+guard and reports:
+
+- guard literals with no register owner;
+- deferred or unresolved register entries that are not guarded;
+- divergences that lack a transition receipt.
+
+A current generated snapshot is recorded in
+`docs/integration/deferred-seed-coverage-2026-09-15.md`.
 
 ## Rollback
 
-Delete `src/modules/holonarchy/seeds/`, its test and this document. Nothing
-else references them, so the restored tree is identical.
-
----
-
-## Append-only correction — 2026-09-15 (Compass lineage reconciliation)
-
-The "Declared future embodiment" line recorded in the Diamond receipt of
-2026-09-10 — that no project named Diamond Security Suite existed — is
-**superseded**, not erased. Project `bec95c8f-0369-45c6-80bb-9dfb0fea11ba`
-exists in the workspace as **Diamond Shield Suite**. The federation registry now
-carries that id with `standalone: declared`.
-
-Recognition grants nothing. The Atlas mount stays `unavailable`, capability
-lists stay empty, truth ownership stays `unresolved`, and
-`seed.diamond-runtime-expansion` remains **deferred**. The project's contents
-are uninspected and recorded as a typed absence.
-
-Evidence: `docs/integration/compass-lineage-reconciliation-2026-09-15.md`.
+Revert the transition/register/documentation commits. Because the guard is
+derived from the register, rollback must restore the register and its tests as a
+single unit rather than editing a second hand-maintained literal set.

@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { loadMigrationInventory } from './inventory.mjs'
+
 const EVIDENCE_STANDINGS = new Set([
   'confirmed',
   'corroborated_inference',
@@ -492,7 +494,7 @@ function readJson(path) {
 function loadRepositoryBaseline(rootDir) {
   return {
     rootDir,
-    inventory: readJson(join(rootDir, 'mem', 'migrations', 'inventory.json')),
+    inventory: loadMigrationInventory(rootDir),
     contradictions: readJson(
       join(rootDir, 'mem', 'doctrine', 'contradiction-ledger.json'),
     ),

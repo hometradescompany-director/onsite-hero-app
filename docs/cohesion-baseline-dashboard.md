@@ -7,8 +7,8 @@
 | Measure | Value |
 | --- | ---: |
 | Validator result | PASS |
-| Live migrations | 73 |
-| Inventoried migrations | 73 |
+| Live migrations | 81 |
+| Inventoried migrations | 81 |
 | Uninventoried migrations | 0 |
 | Orphaned inventory entries | 0 |
 | Unclassified detected contradictions | 0 |
@@ -66,7 +66,8 @@ These are load-bearing governance, not backlog debt. No resolution quota or clos
 
 ## Authoritative records
 
-- [Migration inventory](../mem/migrations/inventory.json)
+- [Migration inventory base](../mem/migrations/inventory.json)
+- [Migration inventory continuation — 2026-09-14](../mem/migrations/inventory-continuation-2026-09-14.json)
 - [Standing inquiry ledger](../mem/doctrine/contradiction-ledger.json)
 - [Baseline cohesion record](../mem/changes/ACR-2026-0001-baseline.json)
 - [Critical finding dispositions](../mem/changes/critical-findings.json)

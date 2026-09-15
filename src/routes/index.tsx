@@ -26,13 +26,14 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Atlas — Continuity Infrastructure" },
       {
         property: "og:description",
-        content: "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
+        content:
+          "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
       },
-      { property: "og:url", content: "https://hometradesco.com.au/" },
+      { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://hometradesco.com.au/" }],
+    links: [{ rel: "canonical", href: "/" }],
   }),
   component: IndexPage,
 });
@@ -58,14 +59,21 @@ const CAPABILITIES = [
     title: "Provenance & evidence",
     body: "Keep claims attributable, preserve prior states and leave unknowns typed instead of filling gaps with certainty.",
   },
-];
+] as const;
 
 const FEDERATED_SYSTEMS = [
   { label: "Independent products", detail: "Product truth stays bounded" },
   { label: "Guest systems", detail: "Narrow capabilities only" },
-  { label: "HomeFlow", detail: "Independent spatial product" },
+  { label: "HomeFlow", detail: "Independent product truth" },
   { label: "Hubs", detail: "Operational domains" },
-];
+] as const;
+
+const ARCHITECTURE = [
+  ["Identity", "Stable identity survives renames, moves and changing implementations."],
+  ["Event spine", "Meaningful transitions remain attributable and replayable."],
+  ["Governed contracts", "Versioned interfaces declare capabilities, compatibility and limits."],
+  ["Gateway boundaries", "Every crossing keeps source, permission and consequence visible."],
+] as const;
 
 function IndexPage() {
   const { user, loading, isStaff, isCustomer } = useAuth();
@@ -92,14 +100,22 @@ function IndexPage() {
             </span>
             <span>Atlas</span>
           </Link>
+
           <nav className="hidden items-center gap-6 md:flex" aria-label="Page sections">
-            <a className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#architecture">
+            <a
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="#architecture"
+            >
               Architecture
             </a>
-            <a className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#principles">
+            <a
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="#principles"
+            >
               Principles
             </a>
           </nav>
+
           <div className="flex items-center gap-2">
             <Link
               to="/more/software"
@@ -117,13 +133,16 @@ function IndexPage() {
 
       <main>
         <section className="relative isolate border-b border-border/60">
-          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(to_right,hsl(var(--border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.25)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(to_right,hsl(var(--border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.25)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]"
+          />
           <div className="mx-auto grid min-h-[42rem] max-w-6xl items-center gap-12 px-5 py-20 md:min-h-[46rem] md:grid-cols-[1.15fr_0.85fr] lg:px-8">
             <div>
-              <p className="text-xs font-semibold uppercase text-primary">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                 Atlas infrastructure
               </p>
-              <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
+              <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
                 Continuity infrastructure for the web.
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
@@ -145,7 +164,6 @@ function IndexPage() {
                   </a>
                 </Button>
               </div>
-            </p>
             </div>
 
             <div className="relative mx-auto w-full max-w-md" aria-label="Atlas boundary model">
@@ -153,7 +171,10 @@ function IndexPage() {
               <div className="absolute left-1/2 top-1/2 h-[72%] w-px -translate-y-1/2 bg-border" aria-hidden />
               <div className="relative grid aspect-square grid-cols-2 gap-5 p-2 sm:gap-8 sm:p-5">
                 {FEDERATED_SYSTEMS.map((system) => (
-                  <div key={system.label} className="flex min-w-0 flex-col justify-between border border-border bg-background/95 p-4 shadow-sm">
+                  <div
+                    key={system.label}
+                    className="flex min-w-0 flex-col justify-between border border-border bg-background/95 p-4 shadow-sm"
+                  >
                     <Network className="h-4 w-4 text-muted-foreground" aria-hidden />
                     <div className="mt-8">
                       <p className="text-sm font-semibold">{system.label}</p>
@@ -164,7 +185,9 @@ function IndexPage() {
                 <div className="absolute left-1/2 top-1/2 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center border border-primary/60 bg-background text-center shadow-glow sm:h-36 sm:w-36">
                   <Fingerprint className="h-5 w-5 text-primary" aria-hidden />
                   <p className="mt-2 text-sm font-semibold">Atlas</p>
-                  <p className="mt-1 max-w-24 text-[10px] leading-4 text-muted-foreground">Constitutional layer</p>
+                  <p className="mt-1 max-w-24 text-[10px] leading-4 text-muted-foreground">
+                    Constitutional layer
+                  </p>
                 </div>
               </div>
               <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
@@ -178,16 +201,13 @@ function IndexPage() {
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
             <div className="grid gap-8 md:grid-cols-[0.75fr_1.25fr] md:gap-16">
               <div>
-                <p className="text-xs font-semibold uppercase text-primary">Architecture</p>
-                <h2 className="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">A host for boundaries, not a container for every truth.</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Architecture</p>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                  A host for boundaries, not a container for every truth.
+                </h2>
               </div>
               <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
-                {[
-                  ["Identity", "Stable identity survives renames, moves and changing implementations."],
-                  ["Event spine", "Meaningful transitions remain attributable and replayable."],
-                  ["Governed contracts", "Versioned interfaces declare capabilities, compatibility and limits."],
-                  ["Gateway boundaries", "Every crossing keeps source, permission and consequence visible."],
-                ].map(([title, body]) => (
+                {ARCHITECTURE.map(([title, body]) => (
                   <article key={title} className="bg-background p-6">
                     <p className="text-sm font-semibold">{title}</p>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
@@ -200,45 +220,51 @@ function IndexPage() {
 
         <section className="py-20 md:py-28" aria-labelledby="capabilities-heading">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
-            <p className="text-xs font-semibold uppercase text-primary">Capabilities</p>
-            <h2 id="capabilities-heading" className="mt-4 max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">Preserve continuity without collapsing independence.</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Capabilities</p>
+            <h2
+              id="capabilities-heading"
+              className="mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+            >
+              Preserve continuity without collapsing independence.
+            </h2>
             <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-4">
-          {CAPABILITIES.map((capability) => {
-            const Icon = capability.icon;
-            return (
-              <article
-                key={capability.title}
-                className="min-h-64 bg-background p-6"
-              >
-                <span className="grid h-9 w-9 place-items-center border border-border text-primary">
-                  <Icon className="h-4 w-4" aria-hidden />
-                </span>
-                <h3 className="mt-12 text-lg font-semibold">{capability.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">{capability.body}</p>
-              </article>
-            );
-          })}
+              {CAPABILITIES.map((capability) => {
+                const Icon = capability.icon;
+                return (
+                  <article key={capability.title} className="min-h-64 bg-background p-6">
+                    <span className="grid h-9 w-9 place-items-center border border-border text-primary">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <h3 className="mt-12 text-lg font-semibold">{capability.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{capability.body}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section id="principles" className="scroll-mt-20 border-y border-border/60 bg-card/20 py-20 md:py-28">
+        <section
+          id="principles"
+          className="scroll-mt-20 border-y border-border/60 bg-card/20 py-20 md:py-28"
+        >
           <div className="mx-auto grid max-w-6xl gap-8 px-5 md:grid-cols-[0.6fr_1.4fr] lg:px-8">
             <div className="flex items-start gap-3 text-primary">
               <Landmark className="mt-0.5 h-5 w-5" aria-hidden />
-              <p className="text-xs font-semibold uppercase">Principles</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em]">Principles</p>
             </div>
             <div>
               <p className="max-w-3xl text-2xl font-medium leading-snug sm:text-3xl">
-                Relationships before objects. Events before state. Preserve enough of the path to explain the present.
+                Relationships before objects. Events before state. Preserve enough of the path to
+                explain the present.
               </p>
               <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
-                Evidence keeps its source. Products keep their authority. Unknown remains unknown until observation supports a stronger claim.
+                Evidence keeps its source. Products keep their authority. Unknown remains unknown
+                until observation supports a stronger claim.
               </p>
             </div>
           </div>
         </section>
-
       </main>
 
       <footer className="border-t border-border/60">

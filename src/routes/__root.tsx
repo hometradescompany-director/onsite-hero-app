@@ -57,9 +57,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:site_name", content: "Atlas" },
       { property: "og:title", content: "Atlas — Continuity Infrastructure" },
-      { property: "og:description", content: "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries." },
+      {
+        property: "og:description",
+        content:
+          "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
+      },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hometradesco.com.au/" },
+      { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: [
@@ -70,15 +74,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@graph": [
             {
               "@type": "Organization",
-              name: "Home Trades Co",
-              alternateName: "HTC Hub",
-              url: "https://hometradesco.com.au/",
+              name: "Endless Technologies",
+              url: "/",
               logo: "/favicon.png",
             },
             {
               "@type": "WebSite",
               name: "Atlas",
-              url: "https://hometradesco.com.au/",
+              url: "/",
             },
           ],
         }),
@@ -95,9 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/witness-icon-192.png" },
-
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -118,7 +119,6 @@ const THEME_INIT_SCRIPT = `
   } catch (e) {}
 })();
 `;
-
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (

@@ -89,6 +89,7 @@ export const SPINE_LAYER: Readonly<Record<string, SpineLayer>> = {
   "src/modules/permissions": "steward",
   "src/modules/secrets": "steward",
   "src/modules/security": "steward",
+  "src/modules/secure-display": "steward",
   "src/modules/diamond": "steward",
   "src/modules/self-provenance": "steward",
   "src/modules/provenance-intake": "steward",

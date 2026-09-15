@@ -1,0 +1,185 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "fix/cohesion-migration-inventory",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 5,
+    "generated_at": "2026-09-15T01:02:00Z",
+    "continuation_of": "mem/migrations/inventory.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. Purpose statements in this continuation describe directly observable migration effects only; no doctrine causality is inferred.",
+    "open_debt": "No new causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0077",
+      "path": "supabase/migrations/20260914175347_488dfe28-5848-4510-a908-d034f7698bb5.sql",
+      "git_blob_sha": "bd3c1a9229857f5318370db65164be1c03d1304c",
+      "timestamp": "2026-09-14T17:53:47Z",
+      "purpose": "add polymorphic organisation resolution and active-organisation access checks; scope polymorphic entity policies to the active organisation; add database-level cross-organisation coherence guards for relationships and tenant-bearing records",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "entity_organisation_id",
+          "entity_in_active_org",
+          "assert_same_organisation",
+          "guard_entity_relationship_org",
+          "guard_record_org_coherence"
+        ],
+        "policies": [
+          "staff manage entity_notes in active org",
+          "staff manage entity_attachments in active org",
+          "staff manage entity_tags in active org",
+          "staff manage entity_attributes in active org",
+          "staff manage entity_relationships in active org"
+        ],
+        "triggers": [
+          "guard_entity_relationship_org",
+          "guard_org_coherence"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914175347_488dfe28-5848-4510-a908-d034f7698bb5.sql",
+        "Git blob: bd3c1a9229857f5318370db65164be1c03d1304c",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0078",
+      "path": "supabase/migrations/20260914175436_f5a28196-feca-4e2d-977b-251b117e4028.sql",
+      "git_blob_sha": "1c5973b8e7164a8a399791e937d343e9eca2be1b",
+      "timestamp": "2026-09-14T17:54:36Z",
+      "purpose": "revoke direct execute access from public, anon and authenticated roles on cross-organisation guard functions",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "guard_entity_relationship_org",
+          "guard_record_org_coherence",
+          "assert_same_organisation"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914175436_f5a28196-feca-4e2d-977b-251b117e4028.sql",
+        "Git blob: 1c5973b8e7164a8a399791e937d343e9eca2be1b",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0079",
+      "path": "supabase/migrations/20260914180839_8d472b46-cb62-4d65-a533-5a9fa37eed6c.sql",
+      "git_blob_sha": "215e3e04b31c04f2e03cadcac7dda3e55cbc325e",
+      "timestamp": "2026-09-14T18:08:39Z",
+      "purpose": "make migration_batches.fixture_id unique so a fixture identity cannot be represented by more than one migration batch",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "migration_batches"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914180839_8d472b46-cb62-4d65-a533-5a9fa37eed6c.sql",
+        "Git blob: 215e3e04b31c04f2e03cadcac7dda3e55cbc325e",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0080",
+      "path": "supabase/migrations/20260914181656_ed72cc41-57d9-43c9-85a4-4a9160cc3ef0.sql",
+      "git_blob_sha": "b6b5088d2b758dd9f415d01650d246e83ded411c",
+      "timestamp": "2026-09-14T18:16:56Z",
+      "purpose": "replace global property address-hash uniqueness with organisation-scoped uniqueness on organisation_id plus address_hash",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": [
+          "properties_address_hash_uniq",
+          "properties_org_address_hash_uniq"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914181656_ed72cc41-57d9-43c9-85a4-4a9160cc3ef0.sql",
+        "Git blob: b6b5088d2b758dd9f415d01650d246e83ded411c",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0081",
+      "path": "supabase/migrations/20260914210342_a09cb6f1-90a5-415f-910b-6a54b83830ed.sql",
+      "git_blob_sha": "3550d42d76a2d38745f4932fdeb5548d664c2ece",
+      "timestamp": "2026-09-14T21:03:42Z",
+      "purpose": "harden polymorphic entity scope with typed fail-closed resolution so unsupported, missing, unresolved or null references are not treated as Atlas-global; enforce scoped relationship writes and explicit execute grants",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "entity_scope",
+          "entity_organisation_id",
+          "entity_in_active_org",
+          "guard_entity_relationship_org"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20260914210342_a09cb6f1-90a5-415f-910b-6a54b83830ed.sql",
+        "Git blob: 3550d42d76a2d38745f4932fdeb5548d664c2ece",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}

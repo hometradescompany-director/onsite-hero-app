@@ -66,6 +66,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/research-access", fileCount: 5 },
   { path: "src/modules/saint-nick", fileCount: 21 },
   { path: "src/modules/secrets", fileCount: 9 },
+  { path: "src/modules/secure-display", fileCount: 2 },
   { path: "src/modules/security", fileCount: 10 },
   { path: "src/modules/self-provenance", fileCount: 20 },
   { path: "src/modules/services", fileCount: 10 },

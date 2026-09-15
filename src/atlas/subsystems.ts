@@ -102,6 +102,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Declares seams; performs no product work." },
   { path: "src/modules/security", name: "Security posture (Atlas-side)", klass: "A", truthOwner: "atlas", interfaceMode: "internal_only",
     rationale: "Atlas's own posture. Distinct from the Diamond product." },
+  { path: "src/modules/secure-display", name: "Secure Display capability", klass: "A", truthOwner: "atlas", interfaceMode: "internal_only",
+    rationale: "Provider-neutral display and capture-protection policy. Atlas owns intent and classification; platform shells own the enforcement mechanism." },
   { path: "src/modules/secrets", name: "Secret census", klass: "A", truthOwner: "atlas", interfaceMode: "internal_only",
     rationale: "Never crosses a boundary in any form." },
   { path: "src/modules/gateway", name: "Atlas gateway / customs gate", klass: "A", truthOwner: "atlas", interfaceMode: "internal_only",
