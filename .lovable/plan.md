@@ -1,167 +1,142 @@
-# P0 Identity-Integrity Inspection — TestBrush Fixture Cohort (read-only report)
+# Reconciliation pass — Atlas vs the Compass-era lineage
 
-No edits or database writes were made. Everything below is either read from the
-repository or from read-only queries.
+Investigation only. Nothing below has been changed. The output of the next turn
+would be declarations, records and tests — no data migration, no deletions, no
+renames of existing identities.
 
-## 1. What exists, and where
+## 1. What exists, and where ownership actually sits
 
-Importer and contract (the only fixture machinery in the repo):
+Atlas holds one account-level topology registry: `src/modules/software/federation.ts`
+(contract `src/contracts/product-federation/v0`, surface `/more/software/federation`,
+invariants pinned by `src/modules/software/__tests__/federation-registry.test.ts`).
+It declares **13 software identities across 9 Lovable projects**.
 
-- `src/modules/tenancy/ingestion/contract.ts` — record types, `TARGET_TABLE`,
-  `checksumOf` (FNV-1a), `planFixtureImport` (pure planner), manifest validation.
-- `src/modules/tenancy/ingestion/import.server.ts` — executor: upserts the
-  organisation and `migration_batches` row by `fixture_id`, reads prior
-  `migration_entity_map` rows, plans, inserts, writes ledger rows.
-- `src/modules/tenancy/ingestion/import.functions.ts` — the single admin-only
-  entry point (`importSyntheticFixture`), fail-closed, uses `supabaseAdmin`.
-- `src/modules/tenancy/fixtures.ts` — the three registered manifests.
-- Database: `resolve_or_create_property(_ex)`, `merge_customers(_source,_target)`,
-  `properties.address_hash` + org-scoped unique index
-  (`supabase/migrations/20260914181656_*.sql`), `migration_batches` /
-  `migration_entity_map` (extended by `20260914162229_*` and `20260914163801_*`).
+The workspace actually contains **Atlas plus 12 other projects**:
 
-Searched for and **not found anywhere in repo, migrations, modules, contracts,
-routes or scripts**: any UUIDv5 / deterministic-UUID generator, any namespace
-constant, any TestBrush seed migration, any second resolver. The only `TBP-`
-references are manifests, tests, and narrative registries
-(`src/modules/saint-nick/lib/source-registry.ts`, which still records the books
-as `recovered_external_not_mounted`). The earlier working scripts lived in
-`/tmp/fx` and are gone from this sandbox.
+| Workspace project | Federation registry | Ownership today |
+| --- | --- | --- |
+| Home Flow AI, Alice's Chess Companion, World Weaver, Mythic Companions, Atlas Harmony Hub, Founder's Compass | declared, ids match | product / historical / prototype as recorded |
+| Reaction Studio (`c649fc5e`) | declared as **"Reaction Canvas"** | same id, display name drifted |
+| Skills Foundry — Plugins, Web Hooks & Connectors (`7560b936`) | declared as **"Hub Architect Helper"**, `tooling` | same id, name and apparent scope drifted |
+| Diamond Shield Suite (`bec95c8f`) | `diamond-security-suite` records `lovableProjectId: never-existed` | **the project now exists**; the registry says it does not |
+| Causal Trajectory (`a722b468`, published) | **absent** | unclassified |
+| Alice Compass (`f9506b3e`) | **absent** | unclassified |
+| Alice's Compass (`a11ac23f`) | **absent** | unclassified |
 
-## 2. Live state (queried)
+Both Compass presentation projects are pure front ends: TanStack routes plus a
+`src/content/*.ts` declaration layer, a local `src/design-system`, **no Supabase,
+no migrations, no server functions**. They own no domain truth. `Alice's Compass`
+(891 files, 8 content files, explore/timeline/tour/evidence/deep-dive routes) is
+the earlier generation; `Alice Compass` (899 files) is the successor with a
+per-system route set (`atlas`, `a1a1`, `diamond`, `campaign-1`, `media-forge`,
+`tradie`, `customer`, `research`, `lens`).
 
-Organisation `testbrush-painting`:
+Founder's Compass is a different thing again — an operator cockpit, already
+declared `standalone_only`, host-side `AtlasSnapshotAdapter/v1` producer exists,
+no consumer observed.
 
-| cohort | n | created_at | mapped in ledger | has customer_properties | has leads |
-|---|---|---|---|---|---|
-| UUIDv5 | 42 | all exactly 2026-04-30 14:00:00Z | 0 | 42 | 32 |
-| UUIDv4 | 42 | 2026-09-14 18:09–18:10Z | 42 (`migrated`) | 0 | 0 |
+## 2. Contradictions and drift
 
-- All 42 names in the v5 cohort match a name in the v4 cohort (42/42 pairs).
-- Properties: 42 rows, all UUIDv5, all created 2026-04-30 14:00:00Z.
-- Downstream under this org: 58 leads, 42 customer_properties, 0 jobs,
-  0 quotes, 0 invoices, 0 communications.
-- Ledger for `TBP-90D-2026-05-01`: customers 42 `migrated` (targets exist,
-  0 stale); properties 42 `failed`, null target, reason
-  `duplicate key value violates unique constraint "properties_address_hash_uniq"`
-  (the pre-fix global constraint); customer_properties 42 `needs_review`
-  (`unresolved-relationship: property_id -> TBP-Pnnn is not mapped yet`);
-  leads 58, quotes 58, jobs 34, invoices 34, payments 49, attachments 117,
-  communications 122 — all `needs_review`, all null target; 214 `unsupported`
-  (time entries).
+Evidence-backed, from reading the snapshots against Atlas's own records:
 
-## 3. Causal chain the evidence supports
+1. **Registry undercount.** Three workspace projects have no federation
+   declaration at all. Absence here is currently silent, not typed.
+2. **Diamond contradiction.** `diamond-security-suite` claims
+   `never-existed` / `declared_planned`, but `Diamond Shield Suite` (`bec95c8f`)
+   is a real project. The declared-planned record and the deferred-seed posture
+   are now factually stale.
+3. **Display-name drift.** "Reaction Canvas" → Reaction Studio;
+   "Hub Architect Helper" → Skills Foundry. Same ids, so this is a naming
+   reconciliation, not a new identity.
+4. **Status inflation in Compass content.** `Alice's Compass/src/content/map.ts`
+   publishes `Property Hubs — Campaign 1 — BUILT` and `Tradie Onboarding — BUILT`.
+   Atlas project knowledge says Property Hubs must not be created; no such
+   Atlas-side implementation exists. Compass also marks the **Stewardship**
+   spine pillar `PLANNED` while the other four are `BUILT` — the spine is stated
+   as permanent in Atlas.
+5. **Terminology divergence.** Compass names "Media Forge / Campaign 2" and
+   "Campaign 3 / Research"; Atlas names World Weaver / Forge and has no campaign
+   numbering registry. Neither vocabulary should be erased; they need mapping.
+6. **Two live Compass generations.** Both are published surfaces of the same
+   narrative with different topologies — a duplicate-truth risk for outward
+   claims, not for domain data.
 
-1. An earlier, out-of-repository loader created the v5 cohort (customers,
-   properties, customer_properties, leads) with a pinned timestamp and
-   deterministic IDs. It wrote **no ledger rows**, so the importer has no
-   knowledge of it. The generator itself is not recoverable from this repo.
-2. The tracked importer ran later. Because `migration_entity_map` was empty for
-   this fixture, every record planned as `insert`.
-3. Customers inserted successfully — creating a **second canonical entity per
-   source identity** (the 42 v4 duplicates). The importer never asks whether a
-   canonical customer for that source identity already exists by any natural
-   key; absence from the ledger is treated as absence from the database.
-4. Properties hit the then-global `properties_address_hash_uniq` against the
-   pre-existing v5 rows and failed with null targets. The unique index has since
-   been made org-scoped, but the failed ledger rows were never revisited.
-5. Every record whose relationship resolves through a property (and then
-   everything downstream, since resolution is single-pass and in payload order)
-   fell to `needs_review` with a null target — so the whole tail of the book is
-   unloaded.
-6. `planFixtureImport` compares only `source_id` + checksum against ledger rows.
-   A ledger row whose `new_record_id` is null, or whose target row has since
-   been deleted, still counts as "known", so a rerun can report
-   `skip_idempotent`/`needs_review` for something that does not exist.
+## 3. Safely reusable
 
-Not supported by evidence (left as unknowns): who ran the v5 load and with what
-namespace/seed; whether v5 IDs are derived from the source IDs or from content;
-whether the v5 leads carry the same source identities as the 58 ledger lead
-rows (no ledger rows link them); whether the two cohorts differ in any field
-beyond identity (only names were compared).
+- The Compass **status vocabulary** (`LIVE / BUILT / DEMONSTRATED / PLANNED /
+  RESEARCH / VISION`, each with a written meaning) is a clean, honest maturity
+  ladder and maps onto Atlas edge/embodiment states.
+- The Compass **content-as-declaration** shape (`systems.ts`, `capabilities.ts`,
+  `map.ts`, `timeline.ts`) is already the same pattern Atlas uses in
+  `src/modules/software` and `src/atlas/manifest.ts`.
+- `Alice Compass` node/edge topology is a usable **outward projection** of the
+  federation registry — as a rendered lens, never as a second source.
+- Both are salvage-safe because they hold no database and no authority.
 
-## 4. Smallest extension (proposed, not implemented)
+## 4. What needs repair
 
-All of it lands inside the existing importer/contract/ledger — no new table, no
-new registry, no new event stream.
+- Federation registry: add the three missing identities, correct the Diamond
+  Shield Suite id, record both display-name changes as `supersedes` entries.
+- `federation-registry.test.ts` currently asserts exactly nine projects and
+  asserts Diamond's id is `unknown`; both pins must move with the evidence.
+- Compass-era claims that outrank reality (Property Hubs BUILT, Stewardship
+  PLANNED) need correction **at the source of the claim**, with the prior claim
+  preserved as superseded.
+- `docs/integration/deferred-seed-register-2026-09-08.md` and the Diamond
+  reconciliation receipt need an append-only corrective entry, not a rewrite.
 
-1. **Ledger truth check.** In `import.server.ts`, before planning, verify each
-   prior ledger row: a row only contributes to `canonicalBySourceId` and to the
-   idempotency set when `new_record_id` is non-null **and** the target row still
-   exists. Rows failing that become `stale_mapping` and are re-planned rather
-   than counted as success. `ImportResult.ok` must be false while any planned
-   operation is unresolved.
-2. **Resolve-before-create.** Add a per-type natural-key resolver step to the
-   executor, used only when no valid ledger mapping exists:
-   - property → existing `resolve_or_create_property_ex` (org-scoped
-     `address_hash`), which returns `created` so an adopted row is recorded
-     honestly;
-   - customer → the existing duplicate logic in
-     `src/modules/entity-core/lib/entities.functions.ts` (email → normalised
-     phone → normalised name), scoped to the fixture organisation;
-   - customer_property → existing (customer_id, property_id) edge.
-   A unique, high-confidence match is **adopted**: the ledger records the
-   existing canonical id with status `adopted_existing` and a stated reason.
-   Ambiguous or multiple matches refuse with `needs_review` — never a second
-   entity, never a silent merge.
-3. **Reason-typed reconciliation.** Keep refusal-not-repair, but distinguish
-   `stale_mapping`, `ambiguous_match`, `payload_changed`, `unresolved_relationship`
-   so a rerun can act on the first two without a human decision and still stop
-   on the last two.
-4. **Dry-run mode.** `importFixture(..., { dryRun: true })` executes planning,
-   ledger verification and natural-key resolution, writes nothing, and returns
-   the per-record decision table. This is what the reconciliation below uses.
+## 5. Untouched / deferred
 
-## 5. Focused tests (to add alongside)
+- Domain data: no customer, property, fixture, migration or ledger work. The
+  held TestBrush reconciliation stays held.
+- HomeFlow, Alice Chess, World Weaver, Founder's Compass internals — sovereign.
+- Diamond runtime authority: recognising that a project exists grants it
+  nothing. `seed.diamond-runtime-expansion` stays deferred.
+- No GitHub push in the reconciliation turn (the baseline was just aligned;
+  pushing is a separate authorised act).
+- Property Hubs still not created.
 
-In `src/modules/tenancy/__tests__/fixture-ingestion.test.ts` (fake client) plus
-a corpus-replay assertion:
+## 6. True replacement candidates
 
-- ledger row with null `new_record_id` does not count as idempotent success;
-- ledger row whose target has been deleted is re-planned as `stale_mapping`;
-- an existing canonical customer matching on email/phone/name is adopted, and
-  no insert is issued;
-- an existing property with the same org-scoped `address_hash` is adopted and
-  the dependent `customer_property` then resolves;
-- two equally-good candidate matches refuse with `ambiguous_match`;
-- adoption never crosses organisations (the DB trigger already refuses; the test
-  pins the importer refusing first);
-- dry-run writes nothing: zero `from(...).insert/upsert` calls;
-- `ok` is false whenever any operation is unresolved.
+**None.** No Compass project is architecturally unrecoverable.
 
-## 6. Non-destructive dry-run reconciliation plan (42 pairs + properties/links)
+- `Alice's Compass` (`a11ac23f`) is the only genuine candidate for
+  *supersession* — its successor `Alice Compass` covers the same ground with a
+  better topology. Recommended treatment: classify it `historical_artifact` /
+  `historical` with lineage pointing at `f9506b3e`, exactly as Atlas Harmony Hub
+  is handled. Preserved, not replaced, not deleted.
+- The Compass duplication is a **claim** problem, not a code problem; the fix is
+  one canonical outward claim source, not a rewrite.
 
-Read-only, in this order, producing an evidence table before anything changes:
+## 7. Cleanest reconciliation order
 
-1. **Pair table.** For each source id, list v5 candidate and v4 duplicate with
-   name/email/phone/address, field-by-field difference, and which side carries
-   downstream references (today: v5 has the links and leads, v4 has none).
-2. **Classify.** `identical` (adopt v5, retire v4), `v4-richer`,
-   `conflicting` (needs a human decision). Expect most pairs `identical`.
-3. **Property/link check.** Confirm each of the 42 fixture property source ids
-   maps to exactly one existing org-scoped `address_hash` row, and each
-   `TBP-CPnnn` edge already exists between the intended v5 customer and that
-   property.
-4. **Lead check.** Reconcile the 58 ledger lead rows against the 58 existing
-   leads by source identity; report any that cannot be matched as a typed
-   absence rather than reloading them.
-5. **Proposed action set (output only, executed in a later authorised turn):**
-   for each `identical` pair, rewrite the ledger's `new_record_id` to the v5
-   canonical id with reason `adopted_existing`, then retire the v4 row through
-   the existing `merge_customers(source, target)` — reuse, not a new merge path.
-   Properties: flip the 42 `failed` rows to the existing canonical ids.
-   Links/leads/downstream: re-run the importer in dry-run and confirm the tail
-   now resolves before any real run.
-6. **Rollback.** Nothing in the dry run changes state. The later execution is
-   ledger-first and uses the existing merge function, so its inverse is the
-   merge's own audit trail plus restoring the prior `new_record_id` values,
-   which the dry-run report captures verbatim.
+1. Record the pre-write architecture gate answers (owns / knows / emits /
+   relates) in the receipt — this pass adds declarations to an existing
+   registry, so the answer is "extend, own nothing new".
+2. Extend `federation.ts` with `alice-compass`, `alice-compass-legacy` and
+   `causal-trajectory`; correct `diamond-security-suite`'s project id; add
+   display-name `supersedes` notes for Reaction Studio and Skills Foundry.
+3. Update `federation-registry.test.ts` pins (project count, Diamond id) and add
+   cases: legacy Compass is `historical`, Compass projects own no domain truth,
+   recognition grants no authority.
+4. Add a maturity-status mapping (Compass vocabulary → federation edge states)
+   as a pure function beside the registry, so outward claims derive from the
+   registry instead of being re-typed.
+5. Append corrective entries to the deferred-seed register and the Diamond
+   reconciliation receipt.
+6. Write `docs/integration/compass-lineage-reconciliation-2026-09-15.md`:
+   evidence, contradictions, salvage, typed absences, rollback.
+7. Run the focused software/federation suite plus typecheck. Stop. GitHub push
+   and any Compass-side edit remain separate authorisations.
 
-## 7. Still ambiguous
+## Technical notes
 
-- The v5 generator's namespace/seed is unrecoverable from this repo; adoption
-  must therefore be by natural key, not by recomputing the id.
-- Whether the v5 cohort was itself authorised (it left no batch row).
-- Whether v5 leads correspond 1:1 to the book's lead source ids.
-- The other two books (TFP, TBM) have zero rows and zero ledger entries — they
-  are unaffected, but the same resolve-before-create gap applies to them.
+- Snapshots read this turn: `Alice Compass` commit `48971918`, `Alice's Compass`
+  commit `91bc23a9`, read-only, under `/tmp/cross-project`.
+- Unknowns left typed rather than guessed: Causal Trajectory's classification
+  (published, not inspected this turn); whether Skills Foundry is still
+  `tooling` or has grown into a product; whether Diamond Shield Suite contains
+  runtime capability or is a shell.
+- Identity → Event → Transformation → Evidence → Outcome is preserved: no
+  identity is renamed in place, every correction carries `supersedes`, and every
+  absence stays typed rather than silently filled.
