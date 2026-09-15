@@ -363,6 +363,33 @@ function IndexPage() {
         </section>
 
         <section
+          id="products"
+          className="scroll-mt-20 border-b border-border/60 py-20 md:py-28"
+          aria-labelledby="products-heading"
+        >
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              Products &amp; launch surfaces
+            </p>
+            <h2
+              id="products-heading"
+              className="mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+            >
+              Bounded products, federated through Atlas.
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Each surface keeps its own product truth. Atlas federates them through versioned
+              contracts — access follows each product's own boundaries.
+            </p>
+            <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+              {PRODUCTS.map((product) => (
+                <ProductCard key={product.name} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
           id="principles"
           className="scroll-mt-20 border-y border-border/60 bg-card/20 py-20 md:py-28"
         >
