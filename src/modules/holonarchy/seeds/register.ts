@@ -609,8 +609,12 @@ export const GUARD_SOURCE = "src/modules/holonarchy/rehearsal/hard-stops.ts";
 export type DeferralEvidence = "independent" | "unresolved_but_guarded" | "not_applicable";
 
 export function deferralEvidence(seed: SeedRecord): DeferralEvidence {
-  if (seed.standing === "unresolved_but_guarded") return "unresolved_but_guarded";
-  if (seed.standing !== "deferred") return "not_applicable";
+  if (seed.standing !== "deferred" && seed.standing !== "unresolved_but_guarded") {
+    return "not_applicable";
+  }
+  // Evidence quality is independent of standing: an unresolved_but_guarded
+  // seed may still carry legitimate independent source records recovered by
+  // reconciliation. Standing stays untouched; only the evidence class moves.
   const independent = seed.sourceRecords.filter((r) => !r.source.startsWith(GUARD_SOURCE));
   return independent.length > 0 ? "independent" : "unresolved_but_guarded";
 }
