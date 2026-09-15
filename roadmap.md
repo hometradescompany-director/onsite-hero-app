@@ -3,7 +3,6 @@
 ## Active
 
 - Enable Google Cloud for Atlas (Vertex, BigQuery, Cloud Storage, Cloud Run, Secret Manager, Drive, Maps) using existing connectors/secrets where possible.
-- [ ] Redesign the Atlas root landing page as a professional continuity-infrastructure front door; preserve auth-aware routing, validate desktop/mobile, and hold publication.
 
 
 ## This pass (2026-09-09, corrected scope)
