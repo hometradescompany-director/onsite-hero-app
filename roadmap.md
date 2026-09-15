@@ -43,3 +43,15 @@
 - [ ] (Held, requires authority) TestBrush dry-run report — parsed payload not present in
       this environment; recorded as a typed absence.
 - [ ] (Held, requires authority) Live reconciliation of the 42 customer pairs.
+
+## Compass lineage reconciliation (2026-09-15)
+
+- [x] Declare the three unregistered workspace projects with typed unknowns.
+- [x] Correct the Diamond Shield Suite project id; prior claim preserved as superseded.
+- [x] Record the Reaction Studio / Skills Foundry display-name drift by id.
+- [x] Compass maturity ladder mapped to federation edge states (derivation one-way).
+- [x] Federation + compass-status tests (245 in the software suite) and typecheck.
+- [ ] (Held, requires authority) Inspect Diamond Shield Suite and Causal Trajectory.
+- [ ] (Held, requires authority) Correct the Compass-side claims (Property Hubs BUILT,
+      Tradie Onboarding BUILT, Stewardship PLANNED) at their source.
+- [ ] (Held, requires authority) GitHub push of this reconciliation pass.
