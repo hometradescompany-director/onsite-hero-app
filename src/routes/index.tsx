@@ -4,12 +4,17 @@ import {
   ArrowRight,
   Boxes,
   Braces,
+  Building2,
   Fingerprint,
+  Globe,
   GitBranch,
+  Hammer,
+  Home,
   Landmark,
   Network,
   ScanSearch,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -107,6 +112,12 @@ function IndexPage() {
               href="#architecture"
             >
               Architecture
+            </a>
+            <a
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="#products"
+            >
+              Products
             </a>
             <a
               className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
