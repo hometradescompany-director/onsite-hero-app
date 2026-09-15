@@ -328,7 +328,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "reaction-canvas",
-    displayName: "Reaction Canvas",
+    displayName: "Reaction Studio",
     lovableProjectId: k("c649fc5e-deaf-457e-9240-ab0f3befe210", decl("workspace topology")),
     classification: "operator_tool",
     embodimentState: "standalone_only",
@@ -351,7 +351,13 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     capabilitiesConsumed: [],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
-    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
+    provenance: {
+      attribution: u("not-yet-declared"),
+      pseudonymousOnly: true,
+      supersedes: [
+        'Display name "Reaction Canvas" (registry, 2026-08-28). The workspace project c649fc5e is now named "Reaction Studio"; same id, same identity, name reconciled 2026-09-15.',
+      ],
+    },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("cannot-locate"),
     compatibility: u("not-yet-declared"),
@@ -453,7 +459,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "hub-architect-helper",
-    displayName: "Hub Architect Helper",
+    displayName: "Skills Foundry — Plugins, Web Hooks & Connectors",
     lovableProjectId: k("7560b936-c217-4100-bfe3-c0492b41c5fe", decl("workspace topology")),
     classification: "tooling",
     embodimentState: "tooling",
@@ -479,14 +485,18 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     provenance: {
       attribution: k("Lineage recorded toward the system-architect skill.", src(".agents/skills/system-architect/SKILL.md")),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        'Display name "Hub Architect Helper" (registry, 2026-08-28). Project 7560b936 is now named "Skills Foundry — Plugins, Web Hooks & Connectors"; same id, same identity, name reconciled 2026-09-15.',
+      ],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("status-unknown"),
     compatibility: u("never-existed"),
     releaseStatus: "not_released",
     lineage: ["precursor of .agents/skills/system-architect"],
-    uncertainty: [],
+    uncertainty: [
+      "Whether the project has grown past `tooling` into a product surface (skill harvesting, authoring, export) has not been inspected; the classification stays tooling until evidence says otherwise.",
+    ],
   },
   // ── Justified embodiments that have no Lovable project. IDs are absent,
   //    never fabricated. ────────────────────────────────────────────────
@@ -577,21 +587,25 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "diamond-security-suite",
-    displayName: "Diamond Security Suite",
-    lovableProjectId: u("never-existed", "Declared future project; not created in this pass."),
+    displayName: "Diamond Shield Suite",
+    // Corrected 2026-09-15: the project the 2026-09-10 declaration anticipated
+    // now exists in the workspace. Recognising it grants nothing: the standalone
+    // embodiment stays unavailable until its contents are inspected, and
+    // seed.diamond-runtime-expansion remains deferred.
+    lovableProjectId: k("bec95c8f-0369-45c6-80bb-9dfb0fea11ba", src("workspace topology 2026-09-15")),
     classification: "specialisation",
-    embodimentState: "declared_planned",
+    embodimentState: "standalone_only",
     canonicalTruthOwner: "unresolved",
     truthOwnerNote: u(
       "not-yet-declared",
       "Intended standalone embodiment carrying the existing bounded Diamond code forward; truth ownership transfers only on an explicit future decision.",
     ),
     standalone: {
-      state: "unavailable",
-      entry: u("never-existed", "No project, repository or deployment exists yet."),
+      state: "declared",
+      entry: k("Lovable project bec95c8f (Diamond Shield Suite)", src("workspace topology 2026-09-15")),
       contract: u("not-yet-declared"),
-      evidence: [],
-      note: "Declared intent only. A declared future embodiment grants nothing at runtime.",
+      evidence: [{ source: "workspace topology (project exists, not published)", kind: "human" }],
+      note: "The project exists. Its contents have not been inspected, so no capability, runtime or truth claim is made for it.",
     },
     atlasMount: {
       state: "unavailable",
@@ -610,16 +624,20 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
         decl("steward declaration 2026-09-10"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        'lovableProjectId unknown("never-existed", "Declared future project; not created in this pass.") and embodimentState declared_planned (2026-09-10). Superseded 2026-09-15: project bec95c8f exists in the workspace under the name "Diamond Shield Suite".',
+      ],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("never-existed"),
+    health: u("status-unknown"),
     compatibility: u("not-yet-declared"),
-    releaseStatus: "not_released",
+    releaseStatus: "unknown",
     lineage: ["Diamond bounded interface (seed.diamond-bounded-interface)"],
     uncertainty: [
+      "The project's contents are uninspected: whether it carries runtime capability or is an empty shell is unknown.",
       "Repository URL, deployment surface and edge status are undeclared.",
       "Whether deferred runtime expansion (seed.diamond-runtime-expansion) is ever authorised remains a separate human decision.",
+      'Display-name divergence: the steward declaration said "Diamond Security Suite"; the workspace project is "Diamond Shield Suite". Both are preserved rather than one being erased.',
     ],
   },
   {
@@ -714,6 +732,147 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       "Daodecimal equivalence has no in-repo mapping; it is typed cannot-locate.",
       "Whether durable contribution state (and therefore a table) is required is undecided.",
       "Alias vocabulary (Holonaki Library, Holonaki, Cobi Systems) remains unsettled research language.",
+    ],
+  },
+  // ── Outward claim surfaces and research instruments reconciled 2026-09-15.
+  //    These projects existed in the workspace but held no declaration; silent
+  //    absence is itself a drift, so they are declared with typed unknowns
+  //    rather than guessed states. None of them owns Atlas domain truth.
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "alice-compass",
+    displayName: "Alice Compass",
+    lovableProjectId: k("f9506b3e-8ccb-48cf-8f2e-fb3dfdb34f05", src("workspace topology 2026-09-15")),
+    classification: "operator_tool",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "product",
+    truthOwnerNote: k(
+      "An outward presentation and onboarding surface for Endless Technologies. It owns its narrative content only; it holds no database, no migrations and no server functions, so it cannot hold Atlas domain truth.",
+      src("cross-project snapshot: src/content/*.ts, zero supabase/migrations"),
+    ),
+    standalone: {
+      state: "implemented",
+      entry: k("Lovable project f9506b3e", src("workspace topology 2026-09-15")),
+      contract: u("never-existed"),
+      evidence: [
+        { source: "cross-project snapshot commit 48971918 (src/content/systems.ts, map.ts, capabilities.ts)", kind: "code" },
+      ],
+      note: "Content-as-declaration front end; successor generation to alice-compass-legacy.",
+    },
+    atlasMount: {
+      state: "unavailable",
+      entry: u("never-existed"),
+      contract: u("never-existed"),
+      evidence: [],
+      note: "No Atlas seam exists. Its claims about Atlas are narrative, not a federation edge.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: NO_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Claims are authored content, not derived from the federation registry; the maturity mapping in compass-status.ts records the intended correspondence without making either side authoritative over the other.",
+        src("src/modules/software/compass-status.ts"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    health: u("status-unknown"),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "unknown",
+    lineage: ["successor generation of Alice's Compass (Lovable project a11ac23f)"],
+    uncertainty: [
+      "Whether its published claims currently match the federation registry has not been re-verified since the 2026-09-15 snapshot.",
+      "Compass vocabulary (Campaign 2 / Campaign 3 / Media Forge) has no registry equivalent; the mapping in compass-status.ts covers maturity status only.",
+    ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "alice-compass-legacy",
+    displayName: "Alice's Compass",
+    lovableProjectId: k("a11ac23f-ef21-4fc4-8c10-01c7644e3777", src("workspace topology 2026-09-15")),
+    classification: "historical_artifact",
+    embodimentState: "historical",
+    canonicalTruthOwner: "external",
+    truthOwnerNote: k(
+      "Earlier generation of the same outward narrative. Preserved as historical evidence, not replaced and not deleted. It owns no domain truth.",
+      src("cross-project snapshot: src/content/*.ts, zero supabase/migrations"),
+    ),
+    standalone: {
+      state: "degraded",
+      entry: k("Lovable project a11ac23f", src("workspace topology 2026-09-15")),
+      contract: u("never-existed"),
+      evidence: [
+        { source: "cross-project snapshot commit 91bc23a9 (src/content/map.ts, timeline.ts, tour.ts)", kind: "code" },
+      ],
+      note: "Superseded by alice-compass; retained for provenance.",
+    },
+    atlasMount: {
+      state: "unavailable",
+      entry: u("never-existed"),
+      contract: u("never-existed"),
+      evidence: [],
+      note: "No Atlas seam exists.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: NO_AUTHORITY,
+    provenance: {
+      attribution: k("Preserved as the ancestor claim surface, not as an equivalent live product.", decl("reconciliation pass 2026-09-15")),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    health: u("status-unknown"),
+    compatibility: u("never-existed"),
+    releaseStatus: "unknown",
+    lineage: ["predecessor of Alice Compass (Lovable project f9506b3e)"],
+    uncertainty: [
+      'Its src/content/map.ts publishes "Property Hubs — BUILT" and "Tradie Onboarding — BUILT", which Atlas cannot evidence; and marks the Stewardship spine pillar PLANNED while the other four are BUILT. The claim is recorded here as a contradiction; correcting it is a Compass-side act and is not authorised in this pass.',
+      "Whether any content is uniquely held here and not carried into alice-compass has not been diffed.",
+    ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "causal-trajectory",
+    displayName: "Causal Trajectory",
+    lovableProjectId: k("a722b468-b318-4190-aee9-503455604c8b", src("workspace topology 2026-09-15")),
+    classification: "research_programme",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "product",
+    truthOwnerNote: u(
+      "not-yet-declared",
+      "Declared as a public research instrument on causal state transitions, provenance and nested systems. Its relationship to the Atlas event spine is unassessed, so no truth-ownership claim is made beyond its own content.",
+    ),
+    standalone: {
+      state: "implemented",
+      entry: k("https://causal-trajectory.lovable.app", src("workspace topology 2026-09-15")),
+      contract: u("not-yet-declared"),
+      evidence: [{ source: "workspace topology (project exists and is published)", kind: "human" }],
+    },
+    atlasMount: {
+      state: "unavailable",
+      entry: u("never-existed"),
+      contract: u("never-existed"),
+      evidence: [],
+      note: "No Atlas seam declared or implemented; the shared causality vocabulary is a resemblance, not an edge.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: NO_AUTHORITY,
+    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
+    health: u("status-unknown"),
+    compatibility: u("not-yet-declared"),
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    releaseStatus: "published",
+    lineage: [],
+    uncertainty: [
+      "Not inspected in this pass: whether it duplicates, extends or merely echoes the Atlas causality lens (/more/software/causality) is unknown.",
+      "Classification research_programme is provisional and rests on the project description alone.",
     ],
   },
 ];
