@@ -181,7 +181,7 @@ function ProductCard({ product }: { product: Product }) {
       {body}
     </a>
   ) : (
-    <Link key={product.name} to={product.href} className={cardClass}>
+    <Link key={product.name} to={product.href as "/login"} className={cardClass}>
       {body}
     </Link>
   );
