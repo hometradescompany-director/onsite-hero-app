@@ -328,7 +328,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "reaction-canvas",
-    displayName: "Reaction Canvas",
+    displayName: "Reaction Studio",
     lovableProjectId: k("c649fc5e-deaf-457e-9240-ab0f3befe210", decl("workspace topology")),
     classification: "operator_tool",
     embodimentState: "standalone_only",
@@ -351,7 +351,13 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     capabilitiesConsumed: [],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
-    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
+    provenance: {
+      attribution: u("not-yet-declared"),
+      pseudonymousOnly: true,
+      supersedes: [
+        'Display name "Reaction Canvas" (registry, 2026-08-28). The workspace project c649fc5e is now named "Reaction Studio"; same id, same identity, name reconciled 2026-09-15.',
+      ],
+    },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("cannot-locate"),
     compatibility: u("not-yet-declared"),
@@ -453,7 +459,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "hub-architect-helper",
-    displayName: "Hub Architect Helper",
+    displayName: "Skills Foundry — Plugins, Web Hooks & Connectors",
     lovableProjectId: k("7560b936-c217-4100-bfe3-c0492b41c5fe", decl("workspace topology")),
     classification: "tooling",
     embodimentState: "tooling",
@@ -479,14 +485,18 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     provenance: {
       attribution: k("Lineage recorded toward the system-architect skill.", src(".agents/skills/system-architect/SKILL.md")),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        'Display name "Hub Architect Helper" (registry, 2026-08-28). Project 7560b936 is now named "Skills Foundry — Plugins, Web Hooks & Connectors"; same id, same identity, name reconciled 2026-09-15.',
+      ],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("status-unknown"),
     compatibility: u("never-existed"),
     releaseStatus: "not_released",
     lineage: ["precursor of .agents/skills/system-architect"],
-    uncertainty: [],
+    uncertainty: [
+      "Whether the project has grown past `tooling` into a product surface (skill harvesting, authoring, export) has not been inspected; the classification stays tooling until evidence says otherwise.",
+    ],
   },
   // ── Justified embodiments that have no Lovable project. IDs are absent,
   //    never fabricated. ────────────────────────────────────────────────
@@ -577,21 +587,25 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "diamond-security-suite",
-    displayName: "Diamond Security Suite",
-    lovableProjectId: u("never-existed", "Declared future project; not created in this pass."),
+    displayName: "Diamond Shield Suite",
+    // Corrected 2026-09-15: the project the 2026-09-10 declaration anticipated
+    // now exists in the workspace. Recognising it grants nothing: the standalone
+    // embodiment stays unavailable until its contents are inspected, and
+    // seed.diamond-runtime-expansion remains deferred.
+    lovableProjectId: k("bec95c8f-0369-45c6-80bb-9dfb0fea11ba", src("workspace topology 2026-09-15")),
     classification: "specialisation",
-    embodimentState: "declared_planned",
+    embodimentState: "standalone_only",
     canonicalTruthOwner: "unresolved",
     truthOwnerNote: u(
       "not-yet-declared",
       "Intended standalone embodiment carrying the existing bounded Diamond code forward; truth ownership transfers only on an explicit future decision.",
     ),
     standalone: {
-      state: "unavailable",
-      entry: u("never-existed", "No project, repository or deployment exists yet."),
+      state: "declared",
+      entry: k("Lovable project bec95c8f (Diamond Shield Suite)", src("workspace topology 2026-09-15")),
       contract: u("not-yet-declared"),
-      evidence: [],
-      note: "Declared intent only. A declared future embodiment grants nothing at runtime.",
+      evidence: [{ source: "workspace topology (project exists, not published)", kind: "human" }],
+      note: "The project exists. Its contents have not been inspected, so no capability, runtime or truth claim is made for it.",
     },
     atlasMount: {
       state: "unavailable",
@@ -610,16 +624,20 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
         decl("steward declaration 2026-09-10"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        'lovableProjectId unknown("never-existed", "Declared future project; not created in this pass.") and embodimentState declared_planned (2026-09-10). Superseded 2026-09-15: project bec95c8f exists in the workspace under the name "Diamond Shield Suite".',
+      ],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("never-existed"),
+    health: u("status-unknown"),
     compatibility: u("not-yet-declared"),
-    releaseStatus: "not_released",
+    releaseStatus: "unknown",
     lineage: ["Diamond bounded interface (seed.diamond-bounded-interface)"],
     uncertainty: [
+      "The project's contents are uninspected: whether it carries runtime capability or is an empty shell is unknown.",
       "Repository URL, deployment surface and edge status are undeclared.",
       "Whether deferred runtime expansion (seed.diamond-runtime-expansion) is ever authorised remains a separate human decision.",
+      'Display-name divergence: the steward declaration said "Diamond Security Suite"; the workspace project is "Diamond Shield Suite". Both are preserved rather than one being erased.',
     ],
   },
   {
