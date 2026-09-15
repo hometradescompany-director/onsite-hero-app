@@ -80,6 +80,54 @@ const ARCHITECTURE = [
   ["Gateway boundaries", "Every crossing keeps source, permission and consequence visible."],
 ] as const;
 
+const PRODUCT_LIVE_BADGE =
+  "rounded-full border border-primary/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary";
+const PRODUCT_SOON_BADGE =
+  "rounded-full border border-border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+
+const PRODUCTS = [
+  {
+    campaign: "Campaign I",
+    icon: Home,
+    name: "HomeFlow",
+    status: "Live",
+    body: "Independent spatial design and renovation product, federated into Atlas with its own truth.",
+    href: "https://habitat-hacks.lovable.app",
+  },
+  {
+    campaign: "Campaign I",
+    icon: Hammer,
+    name: "Trades Hub",
+    status: "Live",
+    body: "The operational spine for trade businesses — jobs, quotes, invoices and properties. Sign in to enter.",
+    href: "/login",
+  },
+  {
+    campaign: "Campaign I",
+    icon: Building2,
+    name: "Property Hub",
+    status: "Coming soon",
+    body: "A property-centric operations surface. Not open for access yet.",
+  },
+  {
+    campaign: "Campaign II",
+    icon: Globe,
+    name: "Forge Media / World Weaver",
+    status: "Live",
+    body: "Standalone narrative and worldbuilding studio, federated through a declared handoff contract.",
+    href: "https://neural-forge-scape.lovable.app",
+  },
+  {
+    campaign: "Campaign II",
+    icon: Sparkles,
+    name: "Reality Generator",
+    status: "Coming soon",
+    body: "A universal interactive storyline and imagination generator, now in corpus development.",
+  },
+] as const;
+
+type Product = (typeof PRODUCTS)[number];
+
 function IndexPage() {
   const { user, loading, isStaff, isCustomer } = useAuth();
 
