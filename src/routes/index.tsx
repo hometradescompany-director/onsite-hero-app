@@ -281,7 +281,29 @@ function IndexPage() {
                     <ArrowDown aria-hidden />
                   </a>
                 </Button>
+                <Button asChild size="lg" variant="ghost" className="text-primary">
+                  <a
+                    href="https://endless-vision-guide.lovable.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Explore Alice Compass
+                    <ArrowUpRight aria-hidden />
+                  </a>
+                </Button>
               </div>
+              <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                <a
+                  href="https://endless-vision-guide.lovable.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Alice Compass
+                </a>{" "}
+                is an independent presentation surface — an interactive walkthrough of Atlas,
+                Campaign One and the wider Endless Technologies system.
+              </p>
             </div>
 
             <div className="relative mx-auto w-full max-w-md" aria-label="Atlas boundary model">
