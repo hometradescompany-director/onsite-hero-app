@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Boxes,
   Braces,
   Building2,
