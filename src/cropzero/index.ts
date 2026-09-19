@@ -27,6 +27,8 @@ export { HeuristicGeometryDetector, HEURISTIC_DETECTOR_ID } from "./adapters/det
 export type { Detector, DetectionResult, DetectionProposal } from "./adapters/detector";
 export { GENERIC_FRAMES, EXAMPLE_PLATFORM_PRESETS, customAspectFrame, explicitSizeFrame, presetFrames } from "./adapters/presets/generic-frames";
 export { planForExamplePlatform } from "./adapters/example-platform";
+export { planTargets } from "./adapters/integrate";
+export type { PlanTargetsRequest, PlanTargetsResponse, PlanTargetsOutcome } from "./adapters/integrate";
 export type { ExamplePlatformRequest, ExamplePlatformResponse } from "./adapters/example-platform";
 
 export { runConformanceSuite, referenceConformanceTarget, CONFORMANCE_FIXTURES } from "./conformance";

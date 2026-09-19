@@ -1,0 +1,40 @@
+{
+  "name": "cropzero",
+  "version": "0.1.0",
+  "description": "Semantic reframing protocol and deterministic reference planner. Plans crops from caller-supplied detections; never invents content.",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts",
+    "./sdk": "./sdk.ts",
+    "./protocol": "./protocol/index.ts",
+    "./core": "./core/index.ts",
+    "./adapters": "./adapters/index.ts",
+    "./render": "./render/index.ts",
+    "./conformance": "./conformance/index.ts",
+    "./benchmark": "./benchmark/index.ts"
+  },
+  "files": [
+    "index.ts",
+    "sdk.ts",
+    "protocol",
+    "core",
+    "render",
+    "adapters",
+    "conformance",
+    "benchmark",
+    "examples",
+    "README.md",
+    "EVALUATION.md"
+  ],
+  "dependencies": {},
+  "peerDependencies": {},
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}
