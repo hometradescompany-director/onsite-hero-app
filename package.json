@@ -33,7 +33,9 @@
     "check:protected-migrations": "node scripts/protected-migrations.mjs",
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "node scripts/secret-census.mjs",
-    "test:secrets": "vitest run src/modules/secrets"
+    "test:secrets": "vitest run src/modules/secrets",
+    "cropzero:pack": "node scripts/export-cropzero.mjs",
+    "test:cropzero": "vitest run src/cropzero"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
