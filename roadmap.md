@@ -3,6 +3,7 @@
 ## Active
 
 - Enable Google Cloud for Atlas (Vertex, BigQuery, Cloud Storage, Cloud Run, Secret Manager, Drive, Maps) using existing connectors/secrets where possible.
+- [ ] Rebuild the public Atlas homepage as the approved interactive systems chamber, isolated under `src/components/atlas-public/`; verify desktop, tablet, mobile, accessibility, fallback, and runtime behavior. No publish or push.
 
 
 ## This pass (2026-09-09, corrected scope)
