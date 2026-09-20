@@ -1,12 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   Boxes,
   Braces,
   Building2,
-  Fingerprint,
   Globe,
   GitBranch,
   Hammer,
@@ -19,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { AtlasPublicHero } from "@/components/atlas-public/AtlasPublicHero";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -65,13 +63,6 @@ const CAPABILITIES = [
     title: "Provenance & evidence",
     body: "Keep claims attributable, preserve prior states and leave unknowns typed instead of filling gaps with certainty.",
   },
-] as const;
-
-const FEDERATED_SYSTEMS = [
-  { label: "Independent products", detail: "Product truth stays bounded" },
-  { label: "Guest systems", detail: "Narrow capabilities only" },
-  { label: "HomeFlow", detail: "Independent product truth" },
-  { label: "Hubs", detail: "Operational domains" },
 ] as const;
 
 const ARCHITECTURE = [
@@ -251,92 +242,7 @@ function IndexPage() {
       </header>
 
       <main>
-        <section className="relative isolate border-b border-border/60">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(to_right,hsl(var(--border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.25)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]"
-          />
-          <div className="mx-auto grid min-h-[42rem] max-w-6xl items-center gap-12 px-5 py-20 md:min-h-[46rem] md:grid-cols-[1.15fr_0.85fr] lg:px-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                Atlas infrastructure
-              </p>
-              <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-                Continuity infrastructure for the web.
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Atlas governs identity, events, relationships and evidence across changing systems,
-                while keeping authority, provenance and product truth boundaries explicit.
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg" className="group">
-                  <Link to={primary.to}>
-                    {loading ? "Loading…" : primary.label}
-                    <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="#architecture">
-                    View architecture
-                    <ArrowDown aria-hidden />
-                  </a>
-                </Button>
-                <Button asChild size="lg" variant="ghost" className="text-primary">
-                  <a
-                    href="https://endless-vision-guide.lovable.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Explore Alice Compass
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                </Button>
-              </div>
-              <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                <a
-                  href="https://endless-vision-guide.lovable.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Alice Compass
-                </a>{" "}
-                is an independent presentation surface — an interactive walkthrough of Atlas,
-                Campaign One and the wider Endless Technologies system.
-              </p>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-md" aria-label="Atlas boundary model">
-              <div className="absolute left-1/2 top-1/2 h-px w-[72%] -translate-x-1/2 bg-border" aria-hidden />
-              <div className="absolute left-1/2 top-1/2 h-[72%] w-px -translate-y-1/2 bg-border" aria-hidden />
-              <div className="relative grid aspect-square grid-cols-2 gap-5 p-2 sm:gap-8 sm:p-5">
-                {FEDERATED_SYSTEMS.map((system) => (
-                  <div
-                    key={system.label}
-                    className="flex min-w-0 flex-col justify-between border border-border bg-background/95 p-4 shadow-sm"
-                  >
-                    <Network className="h-4 w-4 text-muted-foreground" aria-hidden />
-                    <div className="mt-8">
-                      <p className="text-sm font-semibold">{system.label}</p>
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{system.detail}</p>
-                    </div>
-                  </div>
-                ))}
-                <div className="absolute left-1/2 top-1/2 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center border border-primary/60 bg-background text-center shadow-glow sm:h-36 sm:w-36">
-                  <Fingerprint className="h-5 w-5 text-primary" aria-hidden />
-                  <p className="mt-2 text-sm font-semibold">Atlas</p>
-                  <p className="mt-1 max-w-24 text-[10px] leading-4 text-muted-foreground">
-                    Constitutional layer
-                  </p>
-                </div>
-              </div>
-              <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-                Versioned contracts cross boundaries. Authority does not.
-              </p>
-            </div>
-          </div>
-        </section>
+        <AtlasPublicHero primary={primary} loading={loading} />
 
         <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-20 md:py-28">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
