@@ -151,7 +151,7 @@ function ProductCard({ product }: { product: Product }) {
   );
 
   const cardClass =
-    "group flex min-h-56 flex-col bg-background p-6 text-left transition-colors duration-200 hover:bg-card/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+    "group flex min-h-52 flex-col bg-background p-5 text-left transition-colors duration-200 hover:bg-card/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-6";
 
   if (!isLive) {
     return (
@@ -244,18 +244,18 @@ function IndexPage() {
       <main>
         <AtlasPublicHero primary={primary} loading={loading} />
 
-        <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-20 md:py-28">
+        <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
-            <div className="grid gap-8 md:grid-cols-[0.75fr_1.25fr] md:gap-16">
-              <div>
+            <div className="grid gap-10 md:grid-cols-[0.78fr_1.22fr] md:items-start md:gap-14 lg:gap-20">
+              <div className="max-w-md">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Architecture</p>
-                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                   A host for boundaries, not a container for every truth.
                 </h2>
               </div>
               <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
                 {ARCHITECTURE.map(([title, body]) => (
-                  <article key={title} className="bg-background p-6">
+                  <article key={title} className="bg-background p-5 sm:p-6">
                     <p className="text-sm font-semibold">{title}</p>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
                   </article>
@@ -265,25 +265,25 @@ function IndexPage() {
           </div>
         </section>
 
-        <section className="py-20 md:py-28" aria-labelledby="capabilities-heading">
+        <section className="border-b border-border/60 py-16 md:py-24" aria-labelledby="capabilities-heading">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Capabilities</p>
             <h2
               id="capabilities-heading"
-              className="mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+              className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
             >
               Preserve continuity without collapsing independence.
             </h2>
-            <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-9 grid gap-px border border-border bg-border md:grid-cols-2 lg:mt-10 lg:grid-cols-4">
               {CAPABILITIES.map((capability) => {
                 const Icon = capability.icon;
                 return (
-                  <article key={capability.title} className="min-h-64 bg-background p-6">
+                  <article key={capability.title} className="min-h-56 bg-background p-5 sm:p-6">
                     <span className="grid h-9 w-9 place-items-center border border-border text-primary">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
-                    <h3 className="mt-12 text-lg font-semibold">{capability.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{capability.body}</p>
+                    <h3 className="mt-9 text-lg font-semibold">{capability.title}</h3>
+                    <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{capability.body}</p>
                   </article>
                 );
               })}
@@ -293,7 +293,7 @@ function IndexPage() {
 
         <section
           id="products"
-          className="scroll-mt-20 border-b border-border/60 py-20 md:py-28"
+          className="scroll-mt-20 border-b border-border/60 py-16 md:py-24"
           aria-labelledby="products-heading"
         >
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
@@ -302,7 +302,7 @@ function IndexPage() {
             </p>
             <h2
               id="products-heading"
-              className="mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+              className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
             >
               Bounded products, federated through Atlas.
             </h2>
@@ -310,7 +310,7 @@ function IndexPage() {
               Each surface keeps its own product truth. Atlas federates them through versioned
               contracts — access follows each product's own boundaries.
             </p>
-            <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-9 grid gap-px border border-border bg-border md:grid-cols-2 lg:mt-10 lg:grid-cols-3">
               {PRODUCTS.map((product) => (
                 <ProductCard key={product.name} product={product} />
               ))}
@@ -320,9 +320,9 @@ function IndexPage() {
 
         <section
           id="principles"
-          className="scroll-mt-20 border-y border-border/60 bg-card/20 py-20 md:py-28"
+          className="scroll-mt-20 border-b border-border/60 bg-card/10 py-16 md:py-24"
         >
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 md:grid-cols-[0.6fr_1.4fr] lg:px-8">
+          <div className="mx-auto grid max-w-6xl gap-7 px-5 md:grid-cols-[0.45fr_1.55fr] md:gap-12 lg:px-8">
             <div className="flex items-start gap-3 text-primary">
               <Landmark className="mt-0.5 h-5 w-5" aria-hidden />
               <p className="text-xs font-semibold uppercase tracking-[0.2em]">Principles</p>
@@ -332,7 +332,7 @@ function IndexPage() {
                 Relationships before objects. Events before state. Preserve enough of the path to
                 explain the present.
               </p>
-              <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+              <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground">
                 Evidence keeps its source. Products keep their authority. Unknown remains unknown
                 until observation supports a stronger claim.
               </p>
