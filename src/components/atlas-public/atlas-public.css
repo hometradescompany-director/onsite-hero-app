@@ -1,11 +1,10 @@
 .atlas-public-hero {
-  --atlas-line: color-mix(in oklab, var(--primary) 28%, transparent);
-  --atlas-glass: color-mix(in oklab, var(--background) 74%, transparent);
+  --atlas-line: color-mix(in oklab, var(--primary) 22%, transparent);
   position: relative;
   min-height: min(760px, calc(100svh - 88px));
   overflow: hidden;
   isolation: isolate;
-  background: var(--background);
+  background: color-mix(in oklab, var(--background) 94%, black);
 }
 
 .atlas-public-hero::before {
@@ -15,8 +14,8 @@
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, color-mix(in oklab, var(--background) 82%, transparent), transparent 34%, transparent 70%, color-mix(in oklab, var(--background) 68%, transparent)),
-    linear-gradient(180deg, transparent 55%, var(--background));
+    linear-gradient(90deg, color-mix(in oklab, var(--background) 91%, transparent), transparent 38%, transparent 73%, color-mix(in oklab, var(--background) 78%, transparent)),
+    linear-gradient(180deg, transparent 58%, color-mix(in oklab, var(--background) 94%, black));
 }
 
 .atlas-public-hero__scene,
@@ -65,9 +64,9 @@
   gap: 0.2rem;
   overflow-x: auto;
   padding: 0.35rem;
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 88%, transparent);
-  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  background: color-mix(in oklab, var(--background) 93%, transparent);
+  backdrop-filter: blur(12px);
   scrollbar-width: none;
 }
 
@@ -81,9 +80,9 @@
   gap: 0.55rem;
   padding-inline: 0.7rem;
   border: 1px solid transparent;
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--muted-foreground) 88%, transparent);
   font-size: 0.67rem;
-  font-weight: 650;
+  font-weight: 600;
   background: transparent;
   transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
@@ -106,18 +105,18 @@
   right: 0;
   bottom: 2rem;
   width: min(21rem, calc(100vw - 2.5rem));
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 92%, transparent);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 18px 48px color-mix(in oklab, black 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: color-mix(in oklab, var(--background) 96%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 42px color-mix(in oklab, black 24%, transparent);
 }
 
 .atlas-public-hero__panel::before {
   content: "";
   display: block;
   height: 1px;
-  width: 42%;
-  background: linear-gradient(90deg, var(--primary), transparent);
+  width: 28%;
+  background: var(--primary);
 }
 
 .atlas-public-hero__controls {
@@ -135,7 +134,7 @@
   background:
     linear-gradient(90deg, transparent 49.9%, var(--atlas-line) 50%, transparent 50.1%),
     linear-gradient(transparent 49.9%, var(--atlas-line) 50%, transparent 50.1%),
-    radial-gradient(circle at center, color-mix(in oklab, var(--primary) 16%, transparent), transparent 38%),
+    radial-gradient(circle at center, color-mix(in oklab, var(--primary) 11%, transparent), transparent 40%),
     var(--background);
 }
 
@@ -145,7 +144,7 @@
   aspect-ratio: 1;
   border: 1px solid var(--atlas-line);
   border-radius: 50%;
-  box-shadow: 0 0 70px color-mix(in oklab, var(--primary) 9%, transparent), inset 0 0 70px color-mix(in oklab, var(--primary) 6%, transparent);
+  box-shadow: 0 0 56px color-mix(in oklab, var(--primary) 7%, transparent);
 }
 
 .atlas-fallback__core,
@@ -162,7 +161,7 @@
   width: 7.4rem;
   height: 9.2rem;
   color: var(--foreground);
-  box-shadow: 0 0 50px color-mix(in oklab, var(--primary) 24%, transparent);
+  box-shadow: 0 0 38px color-mix(in oklab, var(--primary) 16%, transparent);
 }
 
 .atlas-fallback__core svg { width: 1.4rem; color: var(--primary); }
