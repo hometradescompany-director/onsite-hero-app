@@ -109,17 +109,17 @@ export function AtlasPublicHero({ primary, loading }: AtlasPublicHeroProps) {
 
       <div className="atlas-public-hero__content">
         <div className="atlas-public-hero__statement">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-primary">
             Atlas infrastructure / constitutional layer
           </p>
-          <h1 id="atlas-public-title" className="atlas-public-hero__title mt-5 font-semibold">
+          <h1 id="atlas-public-title" className="atlas-public-hero__title mt-4 font-semibold">
             Continuity infrastructure for changing systems.
           </h1>
-          <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+          <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
             Atlas governs identity, events, relationships and evidence while keeping authority,
             provenance and product truth boundaries explicit.
           </p>
-          <div className="mt-7 flex flex-wrap gap-2.5">
+          <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild size="lg" className="group">
               <Link to={primary.to}>
                 {loading ? "Loading…" : primary.label}
@@ -190,15 +190,15 @@ export function AtlasPublicHero({ primary, loading }: AtlasPublicHeroProps) {
             <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">{selected.eyebrow}</p>
+                  <p className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] text-primary">{selected.eyebrow}</p>
                   <h2 className="mt-2 text-xl font-semibold leading-tight">{selected.label}</h2>
                 </div>
-                <span className="shrink-0 border border-border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <span className="shrink-0 border border-border/80 bg-muted/20 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   {selected.access}
                 </span>
               </div>
               <p className="mt-4 text-sm leading-6 text-foreground/90">{selected.description}</p>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">{selected.detail}</p>
+              <p className="mt-2 font-mono text-[11px] leading-5 text-muted-foreground">{selected.detail}</p>
               <Button asChild className="mt-5 w-full justify-between">
                 <DestinationLink to={selected.to}>
                   {selected.action}

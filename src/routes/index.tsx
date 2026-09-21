@@ -73,9 +73,9 @@ const ARCHITECTURE = [
 ] as const;
 
 const PRODUCT_LIVE_BADGE =
-  "rounded-full border border-primary/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary";
+  "border border-primary/35 bg-primary/5 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-primary";
 const PRODUCT_SOON_BADGE =
-  "rounded-full border border-border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+  "border border-border/80 bg-muted/20 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground";
 
 const PRODUCTS = [
   {
@@ -128,12 +128,12 @@ function ProductCard({ product }: { product: Product }) {
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center border border-border text-primary">
+        <span className="grid h-9 w-9 shrink-0 place-items-center border border-border/70 bg-card/30 text-primary">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <span className={badgeClass}>{product.status}</span>
       </div>
-      <p className="mt-6 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="mt-6 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
         {product.campaign}
       </p>
       <h3 className="mt-1 text-lg font-semibold leading-snug">{product.name}</h3>
@@ -151,7 +151,7 @@ function ProductCard({ product }: { product: Product }) {
   );
 
   const cardClass =
-    "group flex min-h-52 flex-col bg-background p-5 text-left transition-colors duration-200 hover:bg-card/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-6";
+    "group flex min-h-52 flex-col bg-background/95 p-5 text-left transition-colors duration-200 hover:bg-card/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-6";
 
   if (!isLive) {
     return (
@@ -279,7 +279,7 @@ function IndexPage() {
                 const Icon = capability.icon;
                 return (
                   <article key={capability.title} className="min-h-56 bg-background p-5 sm:p-6">
-                    <span className="grid h-9 w-9 place-items-center border border-border text-primary">
+                    <span className="grid h-9 w-9 place-items-center border border-border/70 bg-card/30 text-primary">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <h3 className="mt-9 text-lg font-semibold">{capability.title}</h3>
