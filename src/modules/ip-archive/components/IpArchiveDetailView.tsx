@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { LucideIcon, ReactNode } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { ArrowLeft, Lightbulb, Wrench, Building2, Users, Crown, Tag, Calendar, FileText, Copy, Check, Box, FlaskConical, Bookmark, ArrowRightCircle } from "lucide-react";
 import type { IpArchiveItem, IpCategory } from "../types";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -186,8 +187,8 @@ function Section({
   children,
 }: {
   title: string;
-  icon: React.ElementType;
-  children: React.ReactNode;
+  icon: LucideIcon;
+  children: ReactNode;
 }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
@@ -200,7 +201,7 @@ function Section({
   );
 }
 
-function ActionButton({ label, icon: Icon }: { label: string; icon: React.ElementType }) {
+function ActionButton({ label, icon: Icon }: { label: string; icon: LucideIcon }) {
   return (
     <button className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background hover:bg-muted transition-colors py-3 text-sm font-medium text-muted-foreground">
       <Icon className="h-4 w-4" />
