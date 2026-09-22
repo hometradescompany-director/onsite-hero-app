@@ -149,7 +149,7 @@ function TabButton({
 }: {
   active: boolean;
   onClick: () => void;
-  icon: React.ElementType;
+  icon: import("react").ElementType;
   label: string;
   highlight?: boolean;
 }) {
