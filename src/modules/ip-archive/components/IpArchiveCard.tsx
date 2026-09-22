@@ -1,8 +1,8 @@
-import type { ElementType } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Lightbulb, Wrench, Building2, Users, Crown, Clock, Tag } from "lucide-react";
 import type { IpArchiveItem, IpCategory, IpPriority } from "../types";
 
-const categoryIcon: Record<IpCategory, ElementType> = {
+const categoryIcon: Record<IpCategory, LucideIcon> = {
   "Tool & Product Invention": Wrench,
   "Business Systems": Building2,
   "Brand Expansion": Crown,
