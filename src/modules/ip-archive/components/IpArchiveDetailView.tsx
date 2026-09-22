@@ -1,9 +1,10 @@
 import { useState } from "react";
+import type { LucideIcon, ReactNode } from "lucide-react";
 import { ArrowLeft, Lightbulb, Wrench, Building2, Users, Crown, Tag, Calendar, FileText, Copy, Check, Box, FlaskConical, Bookmark, ArrowRightCircle } from "lucide-react";
 import type { IpArchiveItem, IpCategory } from "../types";
 import { StatusBadge } from "@/components/StatusBadge";
 
-const categoryIcon: Record<IpCategory, React.ElementType> = {
+const categoryIcon: Record<IpCategory, LucideIcon> = {
   "Tool & Product Invention": Wrench,
   "Business Systems": Building2,
   "Brand Expansion": Crown,
