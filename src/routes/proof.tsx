@@ -45,7 +45,14 @@ const REPO = "https://github.com/hometradescompany-director/Swarm-Home-Hub";
 const EVAL = `${REPO}/blob/main/docs/TECHNICAL-EVALUATION.md`;
 const COMMERCIAL = `${REPO}/blob/main/docs/COMMERCIAL.md`;
 
-const PROOF_STEPS = [
+type ProofStep = {
+  icon: typeof Bot;
+  label: string;
+  detail: string;
+  denied?: boolean;
+};
+
+const PROOF_STEPS: ProofStep[] = [
   {
     icon: Bot,
     label: "Agent present",
@@ -77,7 +84,7 @@ const PROOF_STEPS = [
     label: "Event / evidence retained",
     detail: "The attempt, its identity and its refusal are kept as evidence.",
   },
-] as const;
+];
 
 const NON_AUTHORITY = [
   "Provider identity or prestige",
