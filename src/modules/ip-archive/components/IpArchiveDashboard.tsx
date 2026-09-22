@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Shield, Lightbulb, Clock, Crown } from "lucide-react";
 import { useIpArchive } from "../hooks/use-ip-archive";
 import { IpArchiveCard } from "./IpArchiveCard";
@@ -149,7 +150,7 @@ function TabButton({
 }: {
   active: boolean;
   onClick: () => void;
-  icon: React.ElementType;
+  icon: LucideIcon;
   label: string;
   highlight?: boolean;
 }) {
