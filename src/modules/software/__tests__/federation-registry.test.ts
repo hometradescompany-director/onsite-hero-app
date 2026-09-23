@@ -117,7 +117,10 @@ describe("federation registry", () => {
     expect(swarm.canonicalTruthOwner).toBe("product");
     expect(swarm.embodimentState).toBe("standalone_only");
     expect(swarm.capabilitiesConsumed.map((cap) => cap.scope)).toContain("authority.swarm.residence");
-    expect(swarm.eventHandoff.direction).toBe("none");
+    // Metropolis Wire v1 (2026-09-20) evidenced a product-owned, journal-derived
+    // atlas-event/v1 publisher: handoff is outbound custody, never an Atlas mount.
+    expect(swarm.eventHandoff.direction).toBe("outbound");
+    expect(swarm.eventHandoff.contracts).toContain("atlas-event/v1");
   });
 
   it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
