@@ -176,7 +176,6 @@ describe("invariants", () => {
         ...d,
         authority: {
           ...d.authority,
-          // @ts-expect-error deliberately violating structurally pinned guarantees
           humanAgency: agency,
         },
       });
