@@ -36,7 +36,8 @@ describe("compass status mapping", () => {
   });
 
   it("caps an unevidenced embodiment at PLANNED or below", () => {
-    expect(compassStatusFor(getFederationDeclaration("diamond-security-suite")!)).toBe("PLANNED");
+    // diamond-security-suite now carries repository evidence and is no longer the
+    // unevidenced case; diamond-academia still is.
     expect(compassStatusFor(getFederationDeclaration("diamond-academia")!)).toBe("PLANNED");
   });
 
@@ -47,9 +48,9 @@ describe("compass status mapping", () => {
   });
 
   it("flags an outward claim that outruns the registry", () => {
-    const diamond = getFederationDeclaration("diamond-security-suite")!;
-    expect(compassClaimOverstates("BUILT", diamond)).toBe(true);
-    expect(compassClaimOverstates("PLANNED", diamond)).toBe(false);
-    expect(compassClaimOverstates("VISION", diamond)).toBe(false);
+    const academia = getFederationDeclaration("diamond-academia")!;
+    expect(compassClaimOverstates("BUILT", academia)).toBe(true);
+    expect(compassClaimOverstates("PLANNED", academia)).toBe(false);
+    expect(compassClaimOverstates("VISION", academia)).toBe(false);
   });
 });
