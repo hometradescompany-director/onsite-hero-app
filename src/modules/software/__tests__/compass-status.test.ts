@@ -21,8 +21,11 @@ describe("compass status mapping", () => {
     }
   });
 
+  // `alice-compass-legacy` was asserted before the Compass-era declarations were
+  // superseded by the repository-evidenced registry; the historical/tooling rule is
+  // preserved here against the identities that still exist.
   it("never lets a historical or tooling identity present as live", () => {
-    for (const id of ["alice-compass-legacy", "atlas-harmony-hub", "hub-architect-helper"]) {
+    for (const id of ["mythic-companions", "atlas-harmony-hub", "hub-architect-helper"]) {
       expect(compassStatusFor(getFederationDeclaration(id)!)).not.toBe("LIVE");
     }
   });
