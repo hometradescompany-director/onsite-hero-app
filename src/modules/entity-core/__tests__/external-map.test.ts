@@ -79,6 +79,18 @@ describe("external entity registration boundary", () => {
     }
   });
 
+  it("accepts an opaque agent mapping for federated runtimes", () => {
+    const parsed = parseEntityRegistration({
+      contract: EXTERNAL_ENTITY_CONTRACT,
+      external_type: "agent_identity",
+      external_id: "agent:swarm_01",
+      atlas_entity_kind: "agent",
+    });
+    expect(parsed.atlas_entity_kind).toBe("agent");
+    expect(parsed.external_id).toBe("agent:swarm_01");
+    expect(REGISTERABLE_ENTITY_KINDS).toContain("agent");
+  });
+
   it("keeps non-identifying metadata", () => {
     const parsed = parseEntityRegistration({
       ...base,

@@ -152,3 +152,42 @@ Only if repeated implementations prove that a persistent identity is missing sho
 ## Compressed seed
 
 > **An agent may possess the controls and possess standing trust yet still lack authority to act on this event. Effective action authority exists only where technical capability, standing delegation and present intent intersect inside a bounded consequence envelope. At ambiguous mode boundaries, authority decays toward observation and proposal, not mutation.**
+
+## Bounded initiative amendment (candidate, 2026-09-22)
+
+Intent-Bound Authority must not degrade into a "Simon Says" interaction where a
+human is forced to restate every microscopic substep after already authorising a
+bounded objective.
+
+Once `CAN ∩ MAY ∩ NOW` is established for a declared objective, an actor may
+advance through **reversible, expected, already-authorised substeps** without
+manufacturing ceremony. The original intent event can continue to supply
+event-level authority while the action remains inside the same purpose, scope,
+consequence class, cost boundary, destination and revocation envelope.
+
+Fresh intent evidence is required when a proposed transition would materially
+change any of these:
+
+- purpose or target scope;
+- external recipient or publication state;
+- spending or other material cost;
+- irreversibility or destructive effect;
+- privilege, permission or authority level;
+- data-disclosure boundary;
+- runtime mode in a way not already covered by the delegation;
+- a condition that the original delegation explicitly reserved for human choice.
+
+This creates a paired rule:
+
+> **Do not infer authority that was never granted. Do not repeatedly demand
+> authority that was already granted.**
+
+A pause, failed tool call, context switch or implementation detail does not
+automatically erase a still-valid bounded delegation. A stop, freeze, expiry,
+scope reduction, contradiction or changed consequence boundary still collapses
+continuation authority as already defined above.
+
+**Architecture:** this amendment owns no new state, emits no new event family and
+creates no new authority store. It clarifies how existing intent, capability,
+authority, time and consequence evidence is projected across a sequence of
+substeps.

@@ -19,12 +19,14 @@ export const COUNCIL_CONTRACT = `${COUNCIL_NAME}/${COUNCIL_VERSION}` as const;
 
 /** Declared seats. Adding a seat id here declares an identity, never a capability. */
 export const COUNCIL_SEAT_IDS = [
+  "gemini",
+  "sol",
+  "astra",
+  "sam",
   "codex",
   "copilot",
-  "astra",
   "luna",
   "terra",
-  "gemini",
   "victor",
   "lovable",
 ] as const;

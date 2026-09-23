@@ -72,6 +72,55 @@ export const COUNCIL_SEATS: readonly CouncilSeat[] = [
       "The only seat with a real transport in this repository. Bounded by an explicit output ceiling and request timeout; no tools, no function calling.",
   },
   {
+    id: "sol",
+    label: "Sol",
+    character: "Named advisory identity declared by the steward; Atlas has no callable provider, model or transport binding for it yet.",
+    binding: { ...UNBOUND_PROVIDER },
+    capabilities: ["respond_text"],
+    requiredEnvNames: [],
+    evidence: [
+      ev(
+        "e.council.sol.steward",
+        "docs/integration/model-commons-rivendell-2026-09-17.md",
+        "The steward declared Sol as a named Council-tier resident while explicitly leaving runtime binding unresolved.",
+        "declared",
+      ),
+    ],
+    authority: NO_AUTHORITY,
+    notes:
+      "Identity only. A future provider/model/transport binding requires separate evidence and does not follow from the name.",
+  },
+  {
+    id: "astra",
+    label: "Astra",
+    character: "Named seat. No vendor or model binding is recorded in this repository.",
+    binding: { ...UNBOUND_PROVIDER },
+    capabilities: ["respond_text"],
+    requiredEnvNames: [],
+    evidence: [],
+    authority: NO_AUTHORITY,
+    notes: "The name was declared by the steward. Atlas does not infer what it means.",
+  },
+  {
+    id: "sam",
+    label: "Sam",
+    character: "Named Lovable agent identity declared by the steward, kept separate from the Lovable platform and model gateway.",
+    binding: { ...UNBOUND_PROVIDER },
+    capabilities: ["respond_text"],
+    requiredEnvNames: [],
+    evidence: [
+      ev(
+        "e.council.sam.steward",
+        "docs/integration/model-commons-rivendell-2026-09-17.md",
+        "The steward declared Sam as the named Lovable agent identity to preserve naming continuity; no Atlas-callable transport is asserted.",
+        "declared",
+      ),
+    ],
+    authority: NO_AUTHORITY,
+    notes:
+      "Named identity only. The Lovable AI Gateway is a separate router, and the Lovable build-agent transport remains absent from Atlas.",
+  },
+  {
     id: "codex",
     label: "Codex",
     character: "OpenAI Codex, recorded in Atlas as a contributing agent identity.",
@@ -139,42 +188,6 @@ export const COUNCIL_SEATS: readonly CouncilSeat[] = [
       "Copilot acts on GitHub, initiated there. Atlas's GitHub connection is read-only and is not evidence that Atlas can convene Copilot.",
   },
   {
-    id: "lovable",
-    label: "Lovable",
-    character: "The Lovable build agent that edits this project.",
-    binding: {
-      provider: u<string>(
-        "not-yet-declared",
-        "Atlas can call the Lovable AI Gateway (a model router). It has no authenticated transport to the Lovable build agent itself. Which endpoint would that be?",
-      ),
-      model: u<string>("not-yet-declared"),
-      transport: u<string>("never-existed", "No Atlas→Lovable-agent transport exists in this repository."),
-    },
-    capabilities: ["respond_text"],
-    requiredEnvNames: [],
-    evidence: [
-      ev(
-        "e.council.lovable.gateway-distinction",
-        "src/lib/ai-gateway.server.ts",
-        "LOVABLE_API_KEY authenticates the model gateway only. Routing models is not convening the build agent.",
-      ),
-    ],
-    authority: NO_AUTHORITY,
-    notes:
-      "Deliberately NOT marked connected. That an external session can drive Lovable is not evidence that the Atlas application can.",
-  },
-  {
-    id: "astra",
-    label: "Astra",
-    character: "Named seat. No vendor or model binding is recorded in this repository.",
-    binding: { ...UNBOUND_PROVIDER },
-    capabilities: ["respond_text"],
-    requiredEnvNames: [],
-    evidence: [],
-    authority: NO_AUTHORITY,
-    notes: "The name was declared by the steward. Atlas does not infer what it means.",
-  },
-  {
     id: "luna",
     label: "Luna",
     character: "Named seat. No vendor or model binding is recorded in this repository.",
@@ -206,6 +219,31 @@ export const COUNCIL_SEATS: readonly CouncilSeat[] = [
     evidence: [],
     authority: NO_AUTHORITY,
     notes: "The name was declared by the steward. Atlas does not infer what it means.",
+  },
+  {
+    id: "lovable",
+    label: "Lovable Platform",
+    character: "The Lovable build-agent/platform identity, distinct from the named Sam seat and from the Lovable AI Gateway.",
+    binding: {
+      provider: u<string>(
+        "not-yet-declared",
+        "Atlas can call the Lovable AI Gateway (a model router). It has no authenticated transport to the Lovable build agent itself. Which endpoint would that be?",
+      ),
+      model: u<string>("not-yet-declared"),
+      transport: u<string>("never-existed", "No Atlas→Lovable-agent transport exists in this repository."),
+    },
+    capabilities: ["respond_text"],
+    requiredEnvNames: [],
+    evidence: [
+      ev(
+        "e.council.lovable.gateway-distinction",
+        "src/lib/ai-gateway.server.ts",
+        "LOVABLE_API_KEY authenticates the model gateway only. Routing models is not convening the build agent.",
+      ),
+    ],
+    authority: NO_AUTHORITY,
+    notes:
+      "Deliberately NOT marked connected. That an external session can drive Lovable is not evidence that the Atlas application can.",
   },
 ];
 

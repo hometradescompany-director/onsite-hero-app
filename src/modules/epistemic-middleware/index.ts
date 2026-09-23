@@ -19,6 +19,7 @@ export {
   MIDDLEWARE_SELF_ENTRY_FRAMEWORK,
 } from "./lib/scoreboard";
 export { assessArtifactStewardship } from "./lib/museum";
+export { assessMetaphorDescent, DESCENT_LAYERS } from "./lib/descent";
 export { compareScores, type ScoreComparison } from "./lib/replay";
 export {
   OUTCOME_KINDS,

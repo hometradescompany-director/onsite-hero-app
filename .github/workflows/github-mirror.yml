@@ -51,4 +51,4 @@ jobs:
           GITHUB_MIRROR_OWNER: ${{ vars.GITHUB_MIRROR_OWNER }}
           GITHUB_MIRROR_REPO: ${{ vars.GITHUB_MIRROR_REPO }}
           GITHUB_MIRROR_BRANCH: ${{ vars.GITHUB_MIRROR_BRANCH }}
-        run: node scripts/github-mirror-push.mjs
+        run: bun scripts/github-mirror-push.mjs

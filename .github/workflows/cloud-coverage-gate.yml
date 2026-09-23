@@ -38,7 +38,7 @@ jobs:
         if: always()
         run: |
           if [ -f coverage-cloud/coverage-summary.json ]; then
-            node scripts/coverage-summary.mjs coverage-cloud "Cloud module coverage" >> "$GITHUB_STEP_SUMMARY"
+            bun scripts/coverage-summary.mjs coverage-cloud "Cloud module coverage" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload coverage and test results

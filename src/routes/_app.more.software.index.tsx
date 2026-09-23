@@ -1,6 +1,6 @@
 // Software Hub — Overview. Topology first, tables never.
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Boxes, GitBranch, HelpCircle, Layers, Rocket, ShieldAlert } from "lucide-react";
+import { Boxes, GitBranch, HelpCircle, Layers, Orbit, Rocket, ShieldAlert } from "lucide-react";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Chip, HealthGrid, NextPressure } from "@/components/software/primitives";
 import { SoftwareMap } from "@/components/software/SoftwareMap";
@@ -18,6 +18,7 @@ import {
   REPOSITORIES,
 } from "@/modules/software/registry";
 import { EVIDENCE_GAPS } from "@/modules/software/evidence-intake";
+import { coreConstellationSummary } from "@/modules/software/core-constellation";
 
 
 export const Route = createFileRoute("/_app/more/software/")({
@@ -68,6 +69,7 @@ function SoftwareOverviewError({ error }: { error: Error }) {
 }
 
 const ENTITY_CLASSES = [
+  { label: "Core constellation", n: coreConstellationSummary().total, to: "/more/software/core" },
   { label: "Products", n: PRODUCTS.length, to: "/more/software/products" },
   { label: "Repositories", n: REPOSITORIES.length, to: "/more/software/repositories" },
   { label: "Modules", n: MODULES.length, to: "/more/software/modules" },
@@ -106,6 +108,20 @@ function SoftwareOverview() {
         <MetricCard label="Open observations" value={openObs} icon={ShieldAlert} tone="warning" hint="Learned, not merely happened" />
         <MetricCard label="Open questions" value={QUESTIONS.length} icon={HelpCircle} tone="muted" hint="Unknown with an identity" />
       </div>
+
+      <Link to="/more/software/core">
+        <HtcCard variant="glass" interactive className="p-4 flex items-center gap-3 border-primary/30">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl gradient-primary text-primary-foreground shadow-glow">
+            <Orbit className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] font-semibold">Look up from the core</p>
+            <p className="text-[11.5px] text-muted-foreground">
+              Every declared identity and observed repository · reconciled gaps stay visible
+            </p>
+          </div>
+        </HtcCard>
+      </Link>
 
       <SoftwareRegistrySearch />
 

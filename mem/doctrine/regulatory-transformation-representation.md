@@ -177,3 +177,39 @@ doctrine.
   history-discard tension is unresolved.
 - Gated by C3 (trust-as-measured) and open contradiction #3 (AI Memory), like
   C11 and C12.
+
+## Transitionability and exit covenant (candidate, 2026-09-22)
+
+This amendment converges the open No-King-State / transition-value lineage with
+the broader human-agency and transitionability work without creating a new
+primitive.
+
+A persistent state, role, residence, provider relationship or bounded system
+should make four things legible when they materially apply:
+
+1. **entry**: how the state or relationship is entered and under whose authority;
+2. **continuity**: what identity, evidence and history must survive while inside it;
+3. **exit**: how a participant can leave, transfer, revoke or transition away;
+4. **irreversibility**: what cannot be restored if exit is unavailable or costly.
+
+Duration, incumbency, contribution, visibility, creator/founder/provider status
+or mere persistence must not silently become sovereignty.
+
+Progress is relational. "Improved" requires an evidenced prior state, declared
+target or explicit counterfactual. A failed or adverse state may become useful
+information after it exists, but the system must not romanticise the failure as
+necessary merely because later learning was extracted from it.
+
+The candidate invariant is:
+
+> **Transitionability outranks state supremacy.**
+
+That does not mean every state is valid, safe or reachable. Some states remain
+prohibited, degraded, impossible or irreversible. It means no snapshot earns
+universal supremacy merely by persisting, and systems should preserve governed
+movement among valid states where such movement is possible.
+
+This composes with C17 Preserve the Path, HumanAgencyBoundary portable exit,
+HOLNAANATA transitionability/cost work and Swarm residence/departure policy. It
+does not duplicate those owners and emits no new event family in this doctrine
+slice.

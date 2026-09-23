@@ -25,6 +25,7 @@ returns a judgement about whether a proposition has *earned* its next step.
 | `lib/economics.ts` | Should this idea be captured, pressure-tested, briefed, or left dormant? |
 | `lib/scoreboard.ts` | How does each enduring framework — including Atlas — currently score? |
 | `lib/museum.ts` | What role does this object already hold in continuity, before any use question? |
+| `lib/descent.ts` | What load-bearing structure may a metaphor encode, without treating the metaphor as evidence? |
 
 ## Non-negotiable rules encoded here
 
@@ -55,6 +56,11 @@ returns a judgement about whether a proposition has *earned* its next step.
    `scoreDoctrineCandidate` refuses `eligible_for_review` while the band is
    `green`, however complete and ratified the record is. The middleware itself
    holds a scoreboard entry and is not exempt for being foundational.
+9. **Altitude triggers descent, not dismissal.** Symbolic language is preserved
+   while `assessMetaphorDescent` walks `surface → geometry → gravity → substrate
+   → root`. Later layers cannot skip missing earlier layers. The root is a
+   mechanism candidate, never automatic evidence or external ontology, and must
+   re-enter the ordinary C18 pipeline for evidentiary promotion.
 
 ## Scoring API
 

@@ -65,6 +65,20 @@ export const ATLAS_PROVIDED_ENDPOINTS: readonly AtlasProvidedEndpoint[] = [
     ],
     evidence: "src/routes/api/public/v1/knowledge.ts",
   },
+  {
+    contract: "atlas-authority/v1",
+    path: "/api/public/v1/authority",
+    method: "POST",
+    purpose:
+      "Answer one narrow authority question for an opaque mapped subject after the Gateway has independently authorised the caller.",
+    pseudonymousOnly: true,
+    refuses: [
+      "Callers without read:authority.swarm.residence",
+      "PII or non-opaque subject references",
+      "Any interpretation that a positive answer overrides Swarm habitat or lifecycle policy",
+    ],
+    evidence: "src/routes/api/public/v1/authority.ts",
+  },
 ] as const;
 
 export interface AtlasProviderDeclaration {
@@ -83,13 +97,14 @@ export interface AtlasProviderDeclaration {
 export const ATLAS_PROVIDER_DECLARATION: AtlasProviderDeclaration = {
   version: ATLAS_PROVIDER_DECLARATION_VERSION,
   providerSoftwareId: "atlas",
-  consumerSoftwareIds: ["homeflow"],
+  consumerSoftwareIds: ["homeflow", "swarm-home-hub"],
   endpoints: ATLAS_PROVIDED_ENDPOINTS,
   conformanceGated: true,
   grantsAuthority: false,
   notes: [
     "HomeFlow remains the canonical truth owner for its spatial/redesign product domain; Atlas is the federation and continuity provider only.",
+    "Swarm Home Hub remains the canonical owner of residence, habitat and readiness truth; Atlas supplies only opaque identity and bounded authority services.",
     "Connection is not permission: gateway capabilities are granted per client and are independently revocable.",
-    "Remote sync stays gated on contract conformance; a blocked or absent host is a valid state, not an error to route around.",
+    "Remote integration stays gated on contract conformance; a blocked or absent host is a valid state, not an error to route around.",
   ],
 } as const;

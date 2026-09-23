@@ -7,6 +7,8 @@ import {
 import {
   EDGE_STATES,
   EMBODIMENT_STATES,
+  HUMAN_AGENCY_BOUNDARY_CONTRACT,
+  HUMAN_AGENCY_EVIDENCE_CONTRACT,
   PRODUCT_FEDERATION_CONTRACT,
   RELATED_CONTRACTS,
   validateFederationDeclaration,
@@ -41,7 +43,21 @@ function base(over: Partial<ProductFederationDeclaration> = {}): ProductFederati
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
     sharedServicesConsumed: [],
-    authority: { grantsAuthority: false, atlasMayNot: [], productMayNot: [] },
+    authority: {
+      grantsAuthority: false,
+      humanAgency: {
+        contract: HUMAN_AGENCY_BOUNDARY_CONTRACT,
+        evidenceContract: HUMAN_AGENCY_EVIDENCE_CONTRACT,
+        requiresPersonalDataControl: true,
+        requiresPortableExit: true,
+        requiresProviderChoice: true,
+        observedBehaviorGrantsAuthority: false,
+        requiresCognitiveLiberty: true,
+        requiresPurposeBoundPersonalization: true,
+      },
+      atlasMayNot: [],
+      productMayNot: [],
+    },
     provenance: { attribution: k("test", prov), pseudonymousOnly: true, supersedes: [] },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("status-unknown"),
@@ -108,6 +124,63 @@ describe("invariants", () => {
       base({ authority: { grantsAuthority: true, atlasMayNot: [], productMayNot: [] } }),
     );
     expect(v.map((x) => x.rule)).toContain("no-authority");
+  });
+
+  it("accepts the human-agency boundary when every guarantee is pinned", () => {
+    expect(validateFederationDeclaration(base())).toEqual([]);
+  });
+
+  it("refuses a human-agency boundary that points at an unexpected evidence contract", () => {
+    const d = base();
+    const v = validateFederationDeclaration({
+      ...d,
+      authority: {
+        ...d.authority,
+        humanAgency: {
+          ...d.authority.humanAgency!,
+          // @ts-expect-error deliberately violating a structurally pinned invariant
+          evidenceContract: "OtherEvidence/v9",
+        },
+      },
+    });
+    expect(v.map((x) => x.rule)).toContain("human-agency");
+  });
+
+  it("refuses a federation edge that treats observed behaviour as authority", () => {
+    const d = base();
+    const v = validateFederationDeclaration({
+      ...d,
+      authority: {
+        ...d.authority,
+        humanAgency: {
+          ...d.authority.humanAgency!,
+          // @ts-expect-error deliberately violating a structurally pinned invariant
+          observedBehaviorGrantsAuthority: true,
+        },
+      },
+    });
+    expect(v.map((x) => x.rule)).toContain("human-agency");
+  });
+
+  it("refuses weakened data control, exit, choice or purpose guarantees", () => {
+    for (const key of [
+      "requiresPersonalDataControl",
+      "requiresPortableExit",
+      "requiresProviderChoice",
+      "requiresCognitiveLiberty",
+      "requiresPurposeBoundPersonalization",
+    ] as const) {
+      const d = base();
+      const agency = { ...d.authority.humanAgency!, [key]: false };
+      const v = validateFederationDeclaration({
+        ...d,
+        authority: {
+          ...d.authority,
+          humanAgency: agency,
+        },
+      });
+      expect(v.map((x) => x.rule)).toContain("human-agency");
+    }
   });
 
   it("allows standalone absence for nested-only, fused and planned states", () => {

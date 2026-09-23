@@ -21,8 +21,11 @@ describe("compass status mapping", () => {
     }
   });
 
+  // `alice-compass-legacy` was asserted before the Compass-era declarations were
+  // superseded by the repository-evidenced registry; the historical/tooling rule is
+  // preserved here against the identities that still exist.
   it("never lets a historical or tooling identity present as live", () => {
-    for (const id of ["alice-compass-legacy", "atlas-harmony-hub", "hub-architect-helper"]) {
+    for (const id of ["mythic-companions", "atlas-harmony-hub", "hub-architect-helper"]) {
       expect(compassStatusFor(getFederationDeclaration(id)!)).not.toBe("LIVE");
     }
   });
@@ -33,7 +36,8 @@ describe("compass status mapping", () => {
   });
 
   it("caps an unevidenced embodiment at PLANNED or below", () => {
-    expect(compassStatusFor(getFederationDeclaration("diamond-security-suite")!)).toBe("PLANNED");
+    // diamond-security-suite now carries repository evidence and is no longer the
+    // unevidenced case; diamond-academia still is.
     expect(compassStatusFor(getFederationDeclaration("diamond-academia")!)).toBe("PLANNED");
   });
 
@@ -44,9 +48,9 @@ describe("compass status mapping", () => {
   });
 
   it("flags an outward claim that outruns the registry", () => {
-    const diamond = getFederationDeclaration("diamond-security-suite")!;
-    expect(compassClaimOverstates("BUILT", diamond)).toBe(true);
-    expect(compassClaimOverstates("PLANNED", diamond)).toBe(false);
-    expect(compassClaimOverstates("VISION", diamond)).toBe(false);
+    const academia = getFederationDeclaration("diamond-academia")!;
+    expect(compassClaimOverstates("BUILT", academia)).toBe(true);
+    expect(compassClaimOverstates("PLANNED", academia)).toBe(false);
+    expect(compassClaimOverstates("VISION", academia)).toBe(false);
   });
 });

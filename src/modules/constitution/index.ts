@@ -14,3 +14,5 @@ export { assessAccountability, REQUIRED_REFUSAL_PROTECTIONS } from "./lib/accoun
 export { classifyEcologicalRisk } from "./lib/ecology";
 export { evaluatePlanThree } from "./lib/lantern";
 export { assessRepresentation, REQUIRED_UNCERTAINTY_FIELDS } from "./lib/representation";
+export { assessCognitiveLiberty, PROTECTED_INNER_STATES } from "./lib/cognitive-liberty";
+export { assessCommercialGradient, COMMERCIAL_TIERS, PRICE_BASES } from "./lib/commercial-gradient";

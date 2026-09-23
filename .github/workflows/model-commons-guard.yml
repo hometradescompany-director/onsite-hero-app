@@ -1,0 +1,38 @@
+name: Model Commons guard
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/model-commons-guard.yml'
+      - 'src/modules/council/**'
+      - 'docs/integration/model-commons-rivendell-2026-09-17.md'
+      - 'tsconfig.model-commons.json'
+      - 'package.json'
+      - 'bun.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Council and Model Commons tests
+        run: bunx vitest run src/modules/council
+      - name: Typecheck guarded surface
+        run: bunx tsc -p tsconfig.model-commons.json --noEmit
+      - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: bun run build

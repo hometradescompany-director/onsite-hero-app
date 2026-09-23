@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "src/modules/council/**/*.ts",
+    "src/modules/council/**/*.tsx"
+  ],
+  "exclude": [
+    "src/modules/council/__tests__/**"
+  ]
+}

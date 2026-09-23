@@ -34,7 +34,7 @@ jobs:
           cache: npm
 
       - name: Install exact lockfile
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Record runner and source identity
         shell: bash
@@ -67,12 +67,12 @@ jobs:
           }
 
           failed=0
-          run_cmd tenancy npx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
-          run_cmd fixture_ingestion npx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
-          run_cmd identity_integrity npx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
-          run_cmd fail_closed_scope npx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
-          run_cmd polymorphic_isolation npx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
-          run_cmd tenant_isolation npx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
+          run_cmd tenancy bunx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
+          run_cmd fixture_ingestion bunx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
+          run_cmd identity_integrity bunx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
+          run_cmd fail_closed_scope bunx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
+          run_cmd polymorphic_isolation bunx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
+          run_cmd tenant_isolation bunx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
           run_cmd migrations npm run check:protected-migrations || failed=1
           run_cmd typecheck npx tsc --noEmit || failed=1
           run_cmd build npm run build || failed=1
