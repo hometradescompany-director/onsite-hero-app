@@ -11,11 +11,12 @@ import {
 import { getFederationDeclaration } from "@/modules/software/federation";
 
 describe("Atlas provider declaration", () => {
-  it("declares exactly the three federation contracts Atlas exposes", () => {
+  it("declares the bounded federation contracts Atlas exposes", () => {
     expect(ATLAS_PROVIDED_ENDPOINTS.map((e) => e.contract)).toEqual([
       RELATED_CONTRACTS.atlasEntity,
       RELATED_CONTRACTS.atlasEvent,
       RELATED_CONTRACTS.atlasKnowledge,
+      RELATED_CONTRACTS.atlasAuthority,
     ]);
   });
 
@@ -24,6 +25,7 @@ describe("Atlas provider declaration", () => {
       "/api/public/v1/entities": "src/routes/api/public/v1/entities.ts",
       "/api/public/v1/events": "src/routes/api/public/v1/events.ts",
       "/api/public/v1/knowledge": "src/routes/api/public/v1/knowledge.ts",
+      "/api/public/v1/authority": "src/routes/api/public/v1/authority.ts",
     };
     for (const endpoint of ATLAS_PROVIDED_ENDPOINTS) {
       expect(routes[endpoint.path], endpoint.path).toBeDefined();

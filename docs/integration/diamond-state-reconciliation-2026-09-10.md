@@ -67,22 +67,3 @@ declaration.
 
 No GitHub sync, push, commit or connection. No schema, migration, permission,
 event or runtime change. No transfer of Diamond truth ownership.
-
----
-
-## Append-only correction — 2026-09-15
-
-The "Declared future embodiment" section above anticipated a project that did
-not yet exist. It now does: **Diamond Shield Suite**,
-`bec95c8f-0369-45c6-80bb-9dfb0fea11ba`. The section stands unedited as history;
-the federation declaration `diamond-security-suite` records the correction with
-the prior claim in `provenance.supersedes` and the name divergence (declared
-"Diamond Security Suite" vs workspace "Diamond Shield Suite") preserved as
-uncertainty rather than one name being erased.
-
-State unchanged by this correction: embodiment `standalone_only` with a
-`declared` standalone edge only, Atlas mount `unavailable`, no capabilities, no
-truth-ownership transfer, `seed.diamond-runtime-expansion` still deferred, and
-the project's contents uninspected.
-
-Evidence: `docs/integration/compass-lineage-reconciliation-2026-09-15.md`.

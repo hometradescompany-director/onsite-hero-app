@@ -23,6 +23,7 @@ export const REGISTERABLE_ENTITY_KINDS = [
   "space",
   "asset",
   "project",
+  "agent",
 ] as const;
 export type RegisterableEntityKind = (typeof REGISTERABLE_ENTITY_KINDS)[number];
 

@@ -25,11 +25,13 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **When loss is irreversible, uncertainty strengthens the case for protection.** Ecology is infrastructure, not inventory. A fine is not restoration.
 **Peace by conditions, not control:** do not overpower the board — change what every square rewards (LANTERN Plan Three).
 **Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
+**Metaphor is not evidence; metaphor may encode topology.** C18 Descent Protocol: surface → geometry → gravity → substrate → root. Altitude triggers descent, not dismissal; any root mechanism returns to the normal evidence pipeline before broader claims are promoted.
 **Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
 **Incubation is enforced, not remembered.** Any active trigger forces incubation posture; expansion work (new feature/module/table/route/registry) is blocked without an explicit human override. Evaluator: `src/modules/incubation`.
 **Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
 
 **Stewarded Contribution (C19, approved Policy amendment; authority begins on human merge):** Contribute the learning. Retain the livelihood. Price is not permission; access is not ownership; contribution is not assignment. Every grant separates ownership, access, copying, modification, integration, redistribution, commercialisation, AI/data use, provenance, confidentiality and exit. No silent opt-in, opt-out or assignment. See mem://doctrine/stewarded-contribution.
+**Economic Gradient Stewardship (C20, approved Policy amendment; authority begins on human merge):** Protect the floor. Preserve the ladder. Permit the sky. Premium must add height without digging a hole under entry. Price/margin remain permitted but attributable; paid status never grants authority; indexation claims require a declared benchmark and period rather than a hard-coded universal rate. See mem://doctrine/economic-gradient-stewardship.
 
 **Atlas is compiled at Release 1 (2026-08-09).** C17 and C18 are ratified; the seven open contradictions are carried forward as declared `unresolved`, never as settled answers. Deferred seeds stay deferred — Hello, World was necessary, not sufficient. See mem://doctrine/compilation-release-1.
 
@@ -108,6 +110,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [PR6 post-baseline hardening record](mem://changes/PR6-post-baseline-hardening-2026-08-18) — closes the four late PR5 P2 findings without promoting doctrine or changing the release boundary.
 - [Post-PR5 Google Cloud seed incubation directive](mem://changes/post-pr5-google-cloud-seed-incubation-2026-08-18) — accepted direction for a bounded, falsification-oriented research sprint; execution and spend remain gated.
 - [Stewarded Contribution and Retained Livelihood (C19)](mem://doctrine/stewarded-contribution) — approved Policy-layer boundary for contributing designated learning without implied ownership, assignment or unrelated commercial rights; authority begins on human merge.
+- [Economic Gradient Stewardship (C20)](mem://doctrine/economic-gradient-stewardship) — approved Policy-layer boundary preserving functional entry, real professional/premium added value, inspectable price basis, voluntary exit and separation of payment/tier from authority; authority begins on human merge.
 - [Stewarded contribution rights record](mem://changes/ACR-2026-0002-stewarded-contribution) — licensor, rights axes, Five-Gate result, founder-originated counterexample, platform-contract limitation and machine-enforced artifact boundary.
 
 - [Observer boundary — direct Lovable read access (2026-08-26)](mem://changes/OBSERVER-BOUNDARY-2026-08-26) — evidence-capability event, reconciled project-identity facts (project ID, creation timestamp `2026-05-08T21:13:28.995Z`, retained Home Trades CRM description as fossil evidence), and the unestablished `Home Trades → HomeFlow → Atlas` intermediate.
@@ -120,3 +123,23 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 - [Saint Nick wisdom distribution](mem://doctrine/saint-nick-protocol) — recipient-directed knowledge routing to Holon templates (`src/modules/saint-nick/lib/wisdom.ts`); delivery never promotes a template.
 
 - [Diamond identity split](mem://features/diamond-identity-split) — bounded interface vs deferred runtime expansion; corrective receipt, withheld authorities, HUD/AR standing
+
+## 2026-09-22 doctrine convergence
+
+- [Doctrine convergence pass](mem://changes/DOCTRINE-CONVERGENCE-2026-09-22) -
+  repository/account reconciliation separating governing doctrine,
+  mined-but-unlanded PR work and genuinely missing doctrine. Recovers four
+  candidate amendments into existing owners: bounded initiative (IBA-0),
+  symbolic salience/metaphor decomposition (C18), governance before
+  operationalisation (C16), and transitionability/exit covenant (C14).
+  No new registry, primitive, event store or authority path.
+
+
+## 2026-09-22 Funny Pages canonization
+
+- [The Billion-Dollar Autobiography Problem](mem://funny-pages/issues/2026-09-22-billion-dollar-autobiography-problem) - ratified Funny Pages issue preserving the Matrix Resurrections cultural parallel, the rejected “ATLAS: THE GAME” roadmap, Swarm Home DLC, Holonatta expansion pack, Diamond shield mode, and the post-credits legal letter. Editorial canon only; humour does not promote metaphor into evidence.
+- [Canonization provenance record](mem://changes/FUNNY-PAGES-BILLION-DOLLAR-AUTOBIOGRAPHY-2026-09-22) - dated event chain separating user interpretation, assistant artifact, cultural reference, commercial hypothesis, explicit user ratification, and repository preservation.
+
+These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
+
+- [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.

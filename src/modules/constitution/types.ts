@@ -124,6 +124,53 @@ export interface RestraintDecision {
   reason: string;
 }
 
+// -------------------------------------------------------- cognitive liberty
+
+/**
+ * Cognitive state is not conduct. These states are deliberately separated so
+ * imagination can never be laundered into intent, guilt or authority.
+ */
+export type CognitiveSignalKind =
+  | "imagination"
+  | "dream"
+  | "fantasy"
+  | "intrusive_thought"
+  | "emotional_expression"
+  | "stated_wish"
+  | "present_intent"
+  | "preparation"
+  | "action";
+
+export type CognitiveSignalSource =
+  | "self_report"
+  | "communication"
+  | "neural_interface"
+  | "external_observation";
+
+export interface CognitiveLibertyInput {
+  signal: CognitiveSignalKind;
+  source: CognitiveSignalSource;
+  /** Present-tense immediacy, never inferred from intensity alone. */
+  imminent?: boolean;
+  /** Means/capability is actually available now, not imagined. */
+  meansAvailable?: boolean;
+}
+
+export interface CognitiveLibertyDecision {
+  /** Inner cognition is constitutionally protected from punitive inference. */
+  protectedInnerState: boolean;
+  /** Whether this event alone may be treated as present intent. */
+  mayInferIntent: boolean;
+  /** Always false in this evaluator. Punishment belongs to adjudicated conduct. */
+  mayGroundPunitiveAction: false;
+  /** Protective support only; never punishment or guilt. */
+  mayTriggerSafetySupport: boolean;
+  /** Always false without a separate fresh authority path. */
+  mayDiscloseWithoutFreshAuthority: false;
+  requiresHumanReview: boolean;
+  reason: string;
+}
+
 // ------------------------------------------------------------ accountability
 
 export interface AccountabilityInput {
@@ -291,5 +338,65 @@ export interface RepresentationAssessment {
   projection: string;
   publishable: boolean;
   missing: UncertaintyField[];
+  reason: string;
+}
+
+
+// ------------------------------------------------------ commercial gradients
+
+export type CommercialTier = "entry" | "professional" | "premium";
+
+export type PriceBasis =
+  | "input_cost"
+  | "scarcity"
+  | "capability"
+  | "reliability"
+  | "craft"
+  | "customisation"
+  | "convenience"
+  | "support"
+  | "risk"
+  | "capacity"
+  | "margin"
+  | "mixed";
+
+export interface CommercialGradientInput {
+  tier: CommercialTier;
+  /** Entry remains sufficient for its declared core purpose. */
+  entryFunctional: boolean;
+  /** Higher tier adds capability/value not produced solely by degrading entry. */
+  distinctAddedValue?: boolean;
+  /** Lower tier was intentionally worsened to increase upgrade pressure. */
+  lowerTierDeliberatelyDegraded?: boolean;
+  /** Upgrade is required merely to recover declared core function. */
+  upgradeRequiredToRestoreDeclaredCoreFunction?: boolean;
+  /** Internal basis for the price/value difference is recorded. */
+  priceBasisRecorded: boolean;
+  priceBases?: PriceBasis[];
+  /** Increase is described as inflation/indexation rather than discretionary pricing. */
+  indexationClaimed?: boolean;
+  indexationBenchmark?: string;
+  indexationPeriod?: string;
+  /** Commercial status is being treated as execution/governance authority. */
+  paidStatusGrantsAuthority?: boolean;
+  /** Known material externality is omitted from the value account. */
+  materialExternalityHidden?: boolean;
+  /** Exit has been made artificially catastrophic solely to prevent leaving. */
+  exitMadeArtificiallyCoercive?: boolean;
+}
+
+export interface CommercialGradientAssessment {
+  tier: CommercialTier;
+  aligned: boolean;
+  preservesFloor: boolean;
+  preservesLadder: boolean;
+  /** C20 does not prohibit high premium ceilings merely for being high. */
+  permitsSky: true;
+  /** C20 does not set a universal numeric price ceiling. */
+  priceMagnitudeCapped: false;
+  /** Paid or premium status never grants authority. */
+  paidStatusCreatesAuthority: false;
+  requiresHumanReview: boolean;
+  violations: string[];
   reason: string;
 }

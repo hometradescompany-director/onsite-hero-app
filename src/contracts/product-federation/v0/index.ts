@@ -19,6 +19,7 @@
 
 import { k, u, type AbsenceKind, type Field } from "@/modules/software/types";
 import { ATLAS_HOST_CONTRACT } from "@/contracts/atlas-host-contract.v1";
+import { HUMAN_AGENCY_EVIDENCE_CONTRACT } from "./human-agency-evidence";
 
 export const PRODUCT_FEDERATION_CONTRACT = "ProductFederationContract/v0" as const;
 
@@ -137,12 +138,35 @@ export interface EmbodimentRef {
  */
 export type TruthOwner = "atlas" | "product" | "external" | "unresolved";
 
+export const HUMAN_AGENCY_BOUNDARY_CONTRACT = "HumanAgencyBoundary/v1" as const;
+
+/**
+ * Additive stewardship constraint for federation edges.
+ *
+ * This does not assert a storage implementation or create a new registry.
+ * It makes human agency inspectable at the same boundary where connection,
+ * truth ownership and authority are already declared.
+ */
+export interface HumanAgencyBoundary {
+  readonly contract: typeof HUMAN_AGENCY_BOUNDARY_CONTRACT;
+  /** Evidence packet products use to prove these guarantees rather than merely repeat them. */
+  readonly evidenceContract: typeof HUMAN_AGENCY_EVIDENCE_CONTRACT;
+  readonly requiresPersonalDataControl: true;
+  readonly requiresPortableExit: true;
+  readonly requiresProviderChoice: true;
+  readonly observedBehaviorGrantsAuthority: false;
+  readonly requiresCognitiveLiberty: true;
+  readonly requiresPurposeBoundPersonalization: true;
+}
+
 export interface AuthorityBoundary {
   /**
    * Structurally pinned false. A federation edge is a channel, never a grant.
    * Kept as a field so the invariant is inspectable, not merely implied.
    */
   grantsAuthority: false;
+  /** Optional additive agency contract. Legacy v0 declarations remain readable. */
+  humanAgency?: HumanAgencyBoundary;
   /** What Atlas may NOT do to this product, stated plainly. */
   atlasMayNot: readonly string[];
   /** What the product may NOT do to Atlas. */
@@ -255,6 +279,40 @@ export function validateFederationDeclaration(
   if (d.authority.grantsAuthority !== false) {
     fail("no-authority", "grantsAuthority must be false; a connection is a channel, not a grant.");
   }
+
+  // 2a. Human agency is a stewardship constraint on the edge. Legacy v0
+  // declarations may omit the additive extension; declared extensions fail
+  // closed if any guarantee is weakened.
+  if (d.authority.humanAgency) {
+    const a = d.authority.humanAgency;
+    if (a.contract !== HUMAN_AGENCY_BOUNDARY_CONTRACT) {
+      fail("human-agency", `Unexpected human-agency contract tag: ${String(a.contract)}`);
+    }
+    if (a.evidenceContract !== HUMAN_AGENCY_EVIDENCE_CONTRACT) {
+      fail(
+        "human-agency",
+        `Unexpected human-agency evidence contract tag: ${String(a.evidenceContract)}`,
+      );
+    }
+    if (
+      a.requiresPersonalDataControl !== true ||
+      a.requiresPortableExit !== true ||
+      a.requiresProviderChoice !== true ||
+      a.requiresCognitiveLiberty !== true ||
+      a.requiresPurposeBoundPersonalization !== true
+    ) {
+      fail(
+        "human-agency",
+        "Federation must preserve personal-data control, portable exit, provider choice, cognitive liberty and purpose-bound personalisation.",
+      );
+    }
+    if (a.observedBehaviorGrantsAuthority !== false) {
+      fail(
+        "human-agency",
+        "Observed behaviour or engagement cannot silently become authority, consent or present-tense intent.",
+      );
+    }
+  }
   for (const cap of [...d.capabilitiesOffered, ...d.capabilitiesConsumed]) {
     if (!FEDERATION_VERBS.includes(cap.verb)) {
       fail("no-authority", `Capability verb "${cap.verb}" is outside the narrow federation vocabulary.`);
@@ -351,6 +409,8 @@ export const RELATED_CONTRACTS = {
   atlasEntity: "atlas-entity/v1",
   atlasEvent: "atlas-event/v1",
   atlasKnowledge: "atlas-knowledge/v1",
+  atlasAuthority: "atlas-authority/v1",
 } as const;
 
+export * from "./human-agency-evidence";
 export * from "./atlas-provider";

@@ -455,6 +455,91 @@ export const SEED_REGISTER: SeedRecord[] = [
       "The seam is not the source. Keep the production Holons/Companions boundary fail-closed until the authoritative registry identity and provenance are resolved.",
   },
   {
+    id: "seed.live-account-provenance-receiver",
+    name: "Live account provenance — bounded receiver",
+    aliases: ["live-account-provenance-receiver", "chat-turn-provenance-receiver"],
+    sourceRecords: [
+      ev(
+        "e.seed.provenance-receiver.record",
+        "docs/integration/live-account-provenance-hand-2026-09-18.md",
+        "Implementation record for exact-turn custody, authenticated intake and an explicit missing source bridge.",
+        "declared",
+      ),
+      ev(
+        "e.seed.provenance-receiver.contract",
+        "src/modules/provenance-intake/chat-turn.ts",
+        "Observed pure AtlasChatTurnCapture/v0 contract.",
+      ),
+      ev(
+        "e.seed.provenance-receiver.route",
+        "src/routes/api/public/hooks/chatgpt-provenance.ts",
+        "Observed authenticated server-to-server receiver route.",
+      ),
+      ev(
+        "e.seed.provenance-receiver.transition",
+        "src/modules/holonarchy/seeds/transitions.ts#TRANS-PROVENANCE-RECEIVER-ESTABLISH-2026-09-19",
+        "Explicit reconciliation establishes only the already-observed bounded receiver.",
+        "declared",
+      ),
+    ],
+    standing: "established",
+    runtimeCeiling: "bounded_implementation",
+    observedImplementation: declared("src/modules/provenance-intake/chat-turn.server.ts", {
+      source: "src/modules/provenance-intake/chat-turn.server.ts",
+      confidence: "observed",
+      at: "2026-09-18",
+    }),
+    alignment: "aligned_implemented",
+    predecessor: absent(
+      "not-yet-declared",
+      "This is a separately reconciled custody receiver, not a promotion or implementation of Conversation-as-Graph.",
+    ),
+    successor: declared("seed.live-account-provenance-source-bridge", {
+      source: "docs/integration/live-account-provenance-hand-2026-09-18.md#critical-operational-absence",
+      confidence: "declared",
+      at: "2026-09-18",
+    }),
+    transitionReceipt: declared("TRANS-PROVENANCE-RECEIVER-ESTABLISH-2026-09-19", {
+      source: "src/modules/holonarchy/seeds/transitions.ts",
+      confidence: "declared",
+      at: "2026-09-19",
+    }),
+    notes:
+      "Owns exact-turn custody and an idempotent event receipt only. The Cloud Storage raw-object write and system-event emission are bounded existing adapters. It owns no conversation meaning, semantic graph, account state, deployment, provider authority, spending authority or automatic source capture.",
+  },
+  {
+    id: "seed.live-account-provenance-source-bridge",
+    name: "Live account provenance — source bridge",
+    aliases: ["live-account-provenance-source-bridge", "chatgpt-provenance-source-bridge"],
+    sourceRecords: [
+      ev(
+        "e.seed.provenance-bridge.absence",
+        "docs/integration/live-account-provenance-hand-2026-09-18.md#critical-operational-absence",
+        "The repository records account-wide automatic delivery as unobserved and not connected.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "not-yet-declared",
+      "No evidenced ChatGPT-account source hook delivers completed turns to Atlas at this head.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: declared("seed.live-account-provenance-receiver", {
+      source: "docs/integration/live-account-provenance-hand-2026-09-18.md#next-integration-event",
+      confidence: "declared",
+      at: "2026-09-18",
+    }),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent(
+      "never-existed",
+      "No source-bridge connection or live-turn delivery transition has been authorised or evidenced.",
+    ),
+    notes:
+      "Fail closed. An endpoint is not a source bridge. Connection, retries, backlog heartbeat, credentials, deployment and first-live-turn receipt each remain outside the established receiver identity until separately authorised and evidenced.",
+  },
+  {
     id: "seed.conversation-as-graph",
     name: "Conversation-as-Graph",
     aliases: ["conversation-as-graph"],
@@ -609,12 +694,8 @@ export const GUARD_SOURCE = "src/modules/holonarchy/rehearsal/hard-stops.ts";
 export type DeferralEvidence = "independent" | "unresolved_but_guarded" | "not_applicable";
 
 export function deferralEvidence(seed: SeedRecord): DeferralEvidence {
-  if (seed.standing !== "deferred" && seed.standing !== "unresolved_but_guarded") {
-    return "not_applicable";
-  }
-  // Evidence quality is independent of standing: an unresolved_but_guarded
-  // seed may still carry legitimate independent source records recovered by
-  // reconciliation. Standing stays untouched; only the evidence class moves.
+  if (seed.standing === "unresolved_but_guarded") return "unresolved_but_guarded";
+  if (seed.standing !== "deferred") return "not_applicable";
   const independent = seed.sourceRecords.filter((r) => !r.source.startsWith(GUARD_SOURCE));
   return independent.length > 0 ? "independent" : "unresolved_but_guarded";
 }

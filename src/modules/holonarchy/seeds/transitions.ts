@@ -97,6 +97,28 @@ export const SEED_TRANSITIONS: readonly SeedTransitionRecord[] = [
     statement:
       "Google Cloud incubation is an accepted direction with execution and spending still gated. This transition authorises preparation and governed incubation only; it activates no resource by itself.",
   },
+  {
+    id: "TRANS-PROVENANCE-RECEIVER-ESTABLISH-2026-09-19",
+    seedId: "seed.live-account-provenance-receiver",
+    kind: "establishment",
+    decidedAt: "2026-09-19",
+    decisionActor: "Jarrod Cobb",
+    continuingSteward: "Endless Technologies",
+    source: "docs/integration/live-account-provenance-hand-2026-09-18.md#identity-reconciliation-2026-09-19",
+    authorisedCapabilities: [
+      "receive one explicitly delivered completed conversation turn through the authenticated server-to-server hook",
+      "write exact raw turn bytes to the existing private Cloud Storage raw-custody adapter",
+      "emit one idempotent self_provenance.chat_turn_captured receipt through the existing event spine",
+    ],
+    withheld: [
+      "Any claim that Conversation-as-Graph is implemented or promoted",
+      "Any automatic ChatGPT-account source bridge or account-wide capture claim",
+      "Deployment, credential creation, IAM widening, quota changes or spending authority",
+      "Semantic interpretation, truth ownership, agentic action or provider authority",
+    ],
+    statement:
+      "Reconciles the already-observed bounded receiver under its own identity. It does not create new runtime, connect the missing source bridge, or alter the standing of Conversation-as-Graph.",
+  },
 ] as const;
 
 export function transitionsForSeed(seedId: string): SeedTransitionRecord[] {

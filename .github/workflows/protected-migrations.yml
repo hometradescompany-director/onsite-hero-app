@@ -13,5 +13,5 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       # Fails if a security migration is deleted or edited by an unrelated rollback.
-      - run: node scripts/protected-migrations.mjs
+      - run: bun scripts/protected-migrations.mjs
       - run: bunx vitest run src/modules/quotes/__tests__/quote-decision-security.test.ts

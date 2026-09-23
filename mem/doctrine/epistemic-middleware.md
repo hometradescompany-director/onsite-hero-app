@@ -120,3 +120,96 @@ that decides what becomes knowledge must itself remain open to improvement.
 caution against mistaking a beautiful framework for a mature one. No existing
 gate, threshold or confidence formula was altered to accommodate it. Held as a
 candidate under C18, which is itself held.
+
+## Symbolic salience and metaphor decomposition (candidate, 2026-09-22)
+
+Metaphor may be a compact representation of **noticed salience plus an
+interpretation of that salience**. It is neither meaningless by default nor
+external evidence by default.
+
+When a person uses a symbolic phrase, image, mythic shorthand or recurring
+metaphor, Atlas should preserve these separable stages when they matter:
+
+`source/context -> salience -> noticed significance -> attributed meaning ->
+candidate hypothesis -> evidence/testing -> later standing`
+
+The symbolic expression may compress a real structural relationship, emotional
+state, causal suspicion, source family, topology or retrieval cue. The
+interpretation remains attributable to its interpreter until independent
+evidence supports a stronger standing.
+
+Rules:
+
+1. **Metaphor is not proof.** Vividness, recurrence or coherence cannot promote
+   an interpretation into fact or causal authority.
+2. **Metaphor is not noise.** A symbolic expression may be decomposed and tested
+   against physical, social, institutional, temporal, environmental or software
+   dynamics rather than discarded because it is non-literal.
+3. **Salience and interpretation stay distinct.** "This stood out" and "this is
+   what it means" are different claims.
+4. **User-defined symbolic vocabularies are versioned mappings.** A colour,
+   animal, descriptor or other token may encode a declared source family,
+   topology or provenance path only after that mapping is explicitly defined.
+   The mapping must not be invented retroactively from later convenience.
+5. **Compression never upgrades authority.** A useful shorthand can improve
+   retrieval and reasoning without becoming a truth source.
+
+This extends the existing symbolic-language and synchronistic-experience
+sections. It creates no symbolic registry, no new evidence class and no special
+authority path.
+
+### Descent Protocol: surface to mechanism
+
+The symbolic-decomposition rule is operationalised as a five-layer descent:
+
+`surface → geometry → gravity → substrate → root`
+
+- **Surface** preserves the image, story, symbol or metaphor exactly as expressed.
+- **Geometry** asks what relationships or topology the expression compresses:
+  distinction, sequence, containment, recursion, hierarchy, symmetry, feedback,
+  convergence, divergence or transformation.
+- **Gravity** asks what moves the geometry: constraints, incentives, attractors,
+  salience, attention, fear, desire, selection pressure, resource gradients,
+  authority, habit or other forces. "Gravity" is a systems term here, not a
+  claim about physical gravitation.
+- **Substrate** identifies the medium carrying the process: physical, cognitive,
+  biological, social, institutional, economic, informational, computational,
+  ecological or a declared combination.
+- **Root** states the smallest adequate candidate mechanism that explains the
+  observed pattern within the declared scope.
+
+The descent is contiguous. A supplied root does not count if geometry, gravity
+or substrate are missing. This prevents a vivid symbol from jumping directly to
+mechanism.
+
+The resulting epistemic standing may progress through:
+
+`projection → interpretation → mechanism_candidate → observed_mechanism → reproducible_mechanism`
+
+That progression still does **not** establish an observer-independent ontology.
+A root mechanism, even when repeatedly reproduced in a bounded context, returns
+to the normal C18 pipeline for evidence collection, alternatives, prediction,
+confidence, review and continuous audit before any broader claim is considered.
+
+Operational invariants:
+
+- **Altitude triggers descent, not dismissal.** Increasingly figurative language
+  is a reason to inspect structure, not a reason to terminate inquiry.
+- **Mechanism does not require symbolic deletion.** A symbol may remain a useful
+  human-facing compression after its candidate mechanism is understood.
+- **Useful topology does not prove inherited cosmology.** A traditional pattern
+  may model a generative process accurately in one domain without thereby
+  becoming a physical theory of the universe.
+- **Quantify to the depth required by the claim and consequence.** Ordinary
+  mechanisms are preferred when sufficient; speculative layers carry a higher
+  evidentiary and governance burden.
+
+Canonical short form:
+
+> **Metaphor is not evidence. Metaphor may encode topology.**
+>
+> **Do not worship the metaphor. Do not kill the metaphor. Descend through it.**
+
+Implementation: pure evaluator at
+`src/modules/epistemic-middleware/lib/descent.ts`; no storage, no events, no
+new registry and no authority path.

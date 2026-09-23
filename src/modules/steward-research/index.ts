@@ -29,3 +29,4 @@ export { answerFromResearch } from "./lib/answers.functions";
 export type { ResearchAnswer, AnswerCitation } from "./lib/answers.functions";
 export { runModel } from "./lib/models.functions";
 export { submitPromotion, reviewPromotion, CANDIDATE_TYPES } from "./lib/promotion.functions";
+export { buildResearchCausalityContribution } from "./causality-contribution";

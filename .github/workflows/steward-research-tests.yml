@@ -39,7 +39,7 @@ jobs:
         if: always()
         run: |
           if [ -f coverage/coverage-summary.json ]; then
-            node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+            bun scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload coverage and test results

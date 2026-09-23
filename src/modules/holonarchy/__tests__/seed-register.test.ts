@@ -59,13 +59,16 @@ describe("deferred seed register — no inferred promotion", () => {
     }
   });
 
-  it("only establishes standing where a human promotion receipt exists", () => {
+  it("only establishes standing where a human promotion receipt or establishment transition exists", () => {
     for (const seed of SEED_REGISTER) {
       if (!requiresSeedGuard(seed)) {
         expect(seed.transitionReceipt.kind).toBe("known");
-        const receipt = SEED_PROMOTION_RECEIPTS.find((r) => r.seedId === seed.id);
-        expect(receipt).toBeDefined();
-        expect(receipt!.decisionActor.length).toBeGreaterThan(0);
+        const promotion = SEED_PROMOTION_RECEIPTS.find((r) => r.seedId === seed.id);
+        const establishment = SEED_TRANSITIONS.find(
+          (transition) => transition.seedId === seed.id && transition.kind === "establishment",
+        );
+        expect(promotion ?? establishment, seed.id).toBeDefined();
+        expect((promotion ?? establishment)!.decisionActor.length).toBeGreaterThan(0);
       }
       if (seed.observedImplementation.kind === "known" && seed.transitionReceipt.kind !== "known") {
         expect(requiresSeedGuard(seed)).toBe(true);
@@ -191,6 +194,26 @@ describe("explicit establishment and capability-authorisation transitions", () =
     expect(capability.withheld.join(" ").toLowerCase()).toContain("execution");
   });
 
+  it("separates the bounded provenance receiver from Conversation-as-Graph and the missing source bridge", () => {
+    const receiver = seedById("seed.live-account-provenance-receiver")!;
+    expect(receiver.standing).toBe("established");
+    expect(receiver.runtimeCeiling).toBe("bounded_implementation");
+    expect(receiver.observedImplementation.kind).toBe("known");
+    expect(DEFERRED_SEEDS.has("live-account-provenance-receiver")).toBe(false);
+
+    const bridge = seedById("seed.live-account-provenance-source-bridge")!;
+    expect(bridge.standing).toBe("deferred");
+    expect(bridge.runtimeCeiling).toBe("no_runtime");
+    expect(bridge.observedImplementation.kind).not.toBe("known");
+    expect(DEFERRED_SEEDS.has("live-account-provenance-source-bridge")).toBe(true);
+
+    const graph = seedById("seed.conversation-as-graph")!;
+    expect(graph.standing).toBe("deferred");
+    expect(graph.runtimeCeiling).toBe("no_runtime");
+    expect(graph.observedImplementation.kind).not.toBe("known");
+    expect(graph.id).not.toBe(receiver.id);
+  });
+
   it("records Google Cloud incubation without lifting execution or spending gates", () => {
     const seed = seedById("seed.google-cloud-incubation")!;
     expect(seed.standing).toBe("deferred");
@@ -252,7 +275,7 @@ describe("deferred seed register — coverage report only", () => {
   it("summarises the enlarged register and visible reconciliation debt", () => {
     const summary = coverageSummary();
     expect(summary.register).toBe(SEED_REGISTER.length);
-    expect(summary.register).toBe(17);
+    expect(summary.register).toBe(19);
     expect(summary.guarded).toBe(DEFERRED_SEEDS.size);
     expect(summary.findings).toBe(2);
     expect(summary.byCode.DIVERGENCE_WITHOUT_RECEIPT).toBe(2);
@@ -267,25 +290,14 @@ describe("deferred-seed evidence cannot be circular", () => {
     }
   });
 
-  it("marks standing without independent evidence unresolved_but_guarded, and still guards it", () => {
+  it("marks standing without independent deferral doctrine unresolved_but_guarded, and still guards it", () => {
     for (const seed of unevidencedDeferrals()) {
       expect(seed.standing).toBe("unresolved_but_guarded");
-      expect(seed.sourceRecords).toHaveLength(0);
+      expect(deferralEvidence(seed)).toBe("unresolved_but_guarded");
+      // Source records may prove the seed/name/history exists without proving
+      // that deferred standing itself was independently authorised.
+      expect(seed.sourceRecords.every((record) => !record.source.startsWith(GUARD_SOURCE))).toBe(true);
       expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), seed.id).toBe(true);
-    }
-  });
-
-  it("classifies North Star and Mythic Registry as independently evidenced while standing stays unresolved", () => {
-    for (const id of ["seed.north-star", "seed.mythic-registry"]) {
-      const seed = seedById(id)!;
-      expect(seed.standing, id).toBe("unresolved_but_guarded");
-      expect(deferralEvidence(seed), id).toBe("independent");
-      expect(seed.sourceRecords.length, id).toBeGreaterThan(0);
-      expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), id).toBe(true);
-      expect(seed.runtimeCeiling, id).toBe("no_runtime");
-    }
-    for (const id of ["seed.north-star", "seed.mythic-registry"]) {
-      expect(unevidencedDeferrals().map((s) => s.id), id).not.toContain(id);
     }
   });
 

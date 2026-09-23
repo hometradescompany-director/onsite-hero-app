@@ -9,6 +9,8 @@ import {
   assessMaturity,
   scoreDoctrineCandidate,
   MIDDLEWARE_SELF_ENTRY_FRAMEWORK,
+  assessMetaphorDescent,
+  DESCENT_LAYERS,
   type PropositionRecord,
 } from "..";
 
@@ -76,6 +78,63 @@ describe("pipeline", () => {
     const clean = assessPipeline(full());
     const messy = assessPipeline(full({ contradictingObservations: 4, predictionsFailed: 2 }));
     expect(messy.confidence).toBeLessThan(clean.confidence);
+  });
+});
+
+describe("metaphor descent", () => {
+  it("preserves a surface metaphor without treating it as evidence", () => {
+    const a = assessMetaphorDescent({ expression: "the muse arrived" });
+    expect(a.reachedLayer).toBe("surface");
+    expect(a.nextLayer).toBe("geometry");
+    expect(a.standing).toBe("projection");
+    expect(a.metaphorIsEvidence).toBe(false);
+    expect(a.symbolPreserved).toBe(true);
+  });
+
+  it("requires a contiguous descent and refuses skipped layers", () => {
+    const a = assessMetaphorDescent({
+      expression: "a dragon guards the hoard",
+      forces: ["territorial defence", "fear amplification"],
+      rootMechanism: "scarce value protected by costly deterrence",
+    });
+    expect(a.reachedLayer).toBe("surface");
+    expect(a.unearnedLayers).toEqual(expect.arrayContaining(["gravity", "root"]));
+    expect(a.complete).toBe(false);
+  });
+
+  it("descends surface to root without promoting the symbol into ontology", () => {
+    const a = assessMetaphorDescent({
+      expression: "the muse arrived",
+      geometry: ["novel cue connects distant associations"],
+      forces: ["salience", "constraint", "selection pressure"],
+      substrates: ["attention", "memory", "language"],
+      rootMechanism: "salient cues drive constrained associative recombination and selection",
+    });
+    expect(DESCENT_LAYERS).toEqual(["surface", "geometry", "gravity", "substrate", "root"]);
+    expect(a.reachedLayer).toBe("root");
+    expect(a.standing).toBe("mechanism_candidate");
+    expect(a.externalOntologyEstablished).toBe(false);
+    expect(a.externalOntologyRequiresPipeline).toBe(true);
+  });
+
+  it("can record observed and reproducible mechanism standing without granting external ontology", () => {
+    const baseDescent = {
+      expression: "one becomes many",
+      geometry: ["distinction", "interaction", "proliferation"],
+      forces: ["recursive recombination"],
+      substrates: ["symbolic generation"],
+      rootMechanism: "recursive distinction and recombination expands the possibility space",
+    };
+    expect(assessMetaphorDescent({ ...baseDescent, observations: 3 }).standing).toBe("observed_mechanism");
+    const reproduced = assessMetaphorDescent({
+      ...baseDescent,
+      observations: 3,
+      reproductions: 2,
+      claimsExternalOntology: true,
+    });
+    expect(reproduced.standing).toBe("reproducible_mechanism");
+    expect(reproduced.externalOntologyEstablished).toBe(false);
+    expect(reproduced.reason).toMatch(/independent evidence/i);
   });
 });
 

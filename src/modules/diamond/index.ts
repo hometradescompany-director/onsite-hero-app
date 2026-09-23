@@ -109,3 +109,4 @@ export type {
   DiamondExpansionReadiness,
   ExpansionGate,
 } from "./lib/expansion-receipt";
+export { buildDiamondCausalityContribution } from "./causality-contribution";

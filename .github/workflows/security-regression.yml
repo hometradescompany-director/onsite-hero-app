@@ -53,7 +53,7 @@ jobs:
         if: always()
         env:
           MIN_SECURITY_TESTS: "20"
-        run: node scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
+        run: bun scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
 
   live:
     name: Live refusal checks
@@ -83,7 +83,7 @@ jobs:
           # baseline Supabase secrets present. Raise this when optional
           # credentials are added so their suites can never silently skip.
           MIN_SECURITY_TESTS: ${{ vars.MIN_SECURITY_TESTS || '90' }}
-        run: node scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
+        run: bun scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

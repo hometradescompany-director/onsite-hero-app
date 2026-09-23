@@ -44,6 +44,55 @@ export type ComparativeDomain =
 /** Interpretive registers preserved side by side, never collapsed early. */
 export type InterpretiveRegister = "literal" | "metaphorical" | "structural" | "symbolic";
 
+/** C18 metaphor-to-mechanism descent. These are interpretive layers, not truth levels. */
+export type MetaphorDescentLayer = "surface" | "geometry" | "gravity" | "substrate" | "root";
+
+/** Standing reached by decomposition. External ontology is never granted here. */
+export type MechanismStanding =
+  | "projection"
+  | "interpretation"
+  | "mechanism_candidate"
+  | "observed_mechanism"
+  | "reproducible_mechanism";
+
+export interface MetaphorDescentInput {
+  /** Symbolic, mythic, poetic or metaphorical expression as supplied. */
+  expression: string;
+  /** Relationships/topology encoded by the expression. */
+  geometry?: string[];
+  /** Forces, constraints, incentives or attractors acting on that geometry. */
+  forces?: string[];
+  /** Physical, cognitive, social, technical or other media carrying the process. */
+  substrates?: string[];
+  /** Smallest adequate candidate mechanism within the declared scope. */
+  rootMechanism?: string;
+  /** Observations supporting the candidate mechanism. These do not prove ontology. */
+  observations?: number;
+  /** Successful reproductions under declared conditions. */
+  reproductions?: number;
+  /** Whether the caller is also making a claim about observer-independent reality. */
+  claimsExternalOntology?: boolean;
+}
+
+export interface MetaphorDescentAssessment {
+  expression: string;
+  reachedLayer: MetaphorDescentLayer;
+  nextLayer: MetaphorDescentLayer | null;
+  /** Later supplied layers that cannot count because an earlier layer is missing. */
+  unearnedLayers: MetaphorDescentLayer[];
+  standing: MechanismStanding;
+  rootMechanism?: string;
+  complete: boolean;
+  /** Invariant: metaphor can guide inquiry but is not itself evidence. */
+  metaphorIsEvidence: false;
+  /** Invariant: mechanistic explanation does not require deleting the symbol. */
+  symbolPreserved: true;
+  /** Invariant: this evaluator never establishes observer-independent ontology. */
+  externalOntologyEstablished: false;
+  externalOntologyRequiresPipeline: true;
+  reason: string;
+}
+
 export interface PropositionRecord {
   /** Stable key for the proposition under investigation. */
   id: string;

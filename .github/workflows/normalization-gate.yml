@@ -46,7 +46,7 @@ jobs:
       - name: Assert no equivalence class was removed
         if: always()
         run: |
-          node scripts/assert-test-floor.mjs \
+          bun scripts/assert-test-floor.mjs \
             test-results/normalization-junit.xml \
             "$NORMALIZATION_TEST_FLOOR" \
             "Read-only normalization gate"

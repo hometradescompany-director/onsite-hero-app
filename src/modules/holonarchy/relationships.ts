@@ -90,6 +90,9 @@ export const RELATIONSHIP_INVARIANTS = [
   "Proximity does not imply equivalence.",
   "Lineage does not imply identity.",
   "Implementation containment does not imply whole-part ontology.",
+  "Resonance does not imply evidence.",
+  "Meaning does not imply causality.",
+  "A causal claim must preserve the association, interpretation, hypothesis and evidence path that preceded it.",
 ] as const;
 
 export { declared };

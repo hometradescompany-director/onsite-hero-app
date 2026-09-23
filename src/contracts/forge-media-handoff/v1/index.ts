@@ -15,6 +15,22 @@ export const FORGE_MEDIA_HANDOFF_CONTRACT = "ForgeMediaHandoff/v1" as const;
 export const FORGE_MEDIA_PRODUCER = "world-weaver" as const;
 
 export type ForgeRightsStanding = "unknown" | "declared" | "verified";
+export type ForgeLikenessRightsStanding =
+  | "verified"
+  | "asserted"
+  | "not_required"
+  | "unknown";
+export type ForgeRightsEvidenceRef =
+  | { readonly kind: "known"; readonly ref: string; readonly sourceType: string }
+  | { readonly kind: "unknown"; readonly reason: string }
+  | { readonly kind: "not_applicable" };
+
+export interface ForgeLikenessRightsEvidence {
+  readonly standing: ForgeLikenessRightsStanding;
+  readonly evidenceRef: ForgeRightsEvidenceRef;
+  readonly subjectCount: number;
+  readonly assessedAt: string;
+}
 export type ForgeProtectedRegionStatus =
   | "unchecked"
   | "preserved"
@@ -41,6 +57,12 @@ export interface ForgeMediaHandoffV1 {
   readonly manifestDigest: ForgeDigestRef;
   readonly sidecarDigests: readonly ForgeDigestRef[];
   readonly rightsStanding: ForgeRightsStanding;
+  /**
+   * Optional additive v1 detail from Media Forge. Existing producers may omit
+   * it; when present it must preserve typed likeness-rights evidence rather
+   * than converting an assertion into verified standing.
+   */
+  readonly likenessRightsEvidence?: ForgeLikenessRightsEvidence;
   readonly protectedRegionStatuses: readonly ForgeProtectedRegionStatus[];
   readonly recordedAt: ForgeRecordedAt;
   readonly privacy: {
@@ -53,6 +75,12 @@ export interface ForgeMediaHandoffV1 {
 }
 
 const RIGHTS = new Set<ForgeRightsStanding>(["unknown", "declared", "verified"]);
+const LIKENESS_RIGHTS = new Set<ForgeLikenessRightsStanding>([
+  "verified",
+  "asserted",
+  "not_required",
+  "unknown",
+]);
 const REGION_STATES = new Set<ForgeProtectedRegionStatus>([
   "unchecked",
   "preserved",
@@ -134,6 +162,46 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
 
   if (!RIGHTS.has(input.rightsStanding as ForgeRightsStanding)) {
     violations.push("rightsStanding must be unknown, declared or verified.");
+  }
+
+  if (input.likenessRightsEvidence !== undefined) {
+    if (!isRecord(input.likenessRightsEvidence)) {
+      violations.push("likenessRightsEvidence must be a typed object when present.");
+    } else {
+      const evidence = input.likenessRightsEvidence;
+      if (!LIKENESS_RIGHTS.has(evidence.standing as ForgeLikenessRightsStanding)) {
+        violations.push("likenessRightsEvidence.standing is unsupported.");
+      }
+      if (!Number.isInteger(evidence.subjectCount) || Number(evidence.subjectCount) < 0) {
+        violations.push("likenessRightsEvidence.subjectCount must be a non-negative integer.");
+      }
+      if (!nonEmptyString(evidence.assessedAt) || Number.isNaN(Date.parse(evidence.assessedAt))) {
+        violations.push("likenessRightsEvidence.assessedAt must be a timestamp.");
+      }
+      if (!isRecord(evidence.evidenceRef)) {
+        violations.push("likenessRightsEvidence.evidenceRef must be typed.");
+      } else if (evidence.evidenceRef.kind === "known") {
+        if (!nonEmptyString(evidence.evidenceRef.ref)) {
+          violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
+        }
+        if (!nonEmptyString(evidence.evidenceRef.sourceType)) {
+          violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
+        }
+      } else if (evidence.evidenceRef.kind === "unknown") {
+        if (!nonEmptyString(evidence.evidenceRef.reason)) {
+          violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
+        }
+      } else if (evidence.evidenceRef.kind !== "not_applicable") {
+        violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
+      }
+
+      if (evidence.standing === "verified" && evidence.evidenceRef?.kind !== "known") {
+        violations.push("verified likeness rights require known evidence.");
+      }
+      if (evidence.standing === "unknown" && evidence.evidenceRef?.kind === "known") {
+        violations.push("unknown likeness rights may not carry evidence as verified fact.");
+      }
+    }
   }
   if (
     !Array.isArray(input.protectedRegionStatuses) ||
