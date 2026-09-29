@@ -77,6 +77,8 @@ A resonance edge may matter deeply while remaining non-causal. Similarity,
 timing, symbolism, emotional salience or narrative echo do not become causal
 evidence merely because they are meaningful.
 
+Correlation is a narrower observational property inside this wider semantic space. It may describe measured or repeated co-movement and may support or contradict a hypothesis, but it is not a new semantic rung and does not independently establish attribution or causality. See `mem/doctrine/correlation-discipline.md`.
+
 Every meaning-bearing edge requires provenance. Promotion preserves the earlier
 edge/state as historical provenance rather than silently rewriting it.
 

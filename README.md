@@ -250,3 +250,7 @@ Rider](docs/legal/AI-COLLABORATION-RIDER.md) is a negotiation template only and
 has no effect until signed by authorised representatives. Repository text does
 not retroactively replace an enforceable platform agreement already accepted
 by Home Trades Company Pty Ltd.
+
+## Engineering doctrine
+
+For the shared **POS Systems / “Welcome to the Shit Show”** engineering posture and its application in this repository, see [README.POS.md](README.POS.md).
