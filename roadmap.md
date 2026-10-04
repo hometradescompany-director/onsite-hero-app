@@ -55,3 +55,16 @@
 - [ ] (Held, requires authority) Correct the Compass-side claims (Property Hubs BUILT,
       Tradie Onboarding BUILT, Stewardship PLANNED) at their source.
 - [ ] (Held, requires authority) GitHub push of this reconciliation pass.
+
+## Five-part pass + authority architecture (2026-10-05)
+
+- [x] Parse TestBrush / TestFlow / TestBuilt books; zero-write dry-run (TFP 1,070 and TBM 807 would insert cleanly; TBP blocked by 556 stale mappings + 2 changed customers).
+- [ ] Live fixture loads — blocked: needs user approval after dry-run reports; TBP needs reconciliation first.
+- [x] Steward reference tables locked to admin/owner reads; induction reads narrowed server-side.
+- [x] MCP manifest regenerated from registered tools (29).
+- [x] Atlas -> Swarm hand-off contract + server functions (fail closed).
+- [ ] Swarm live round trip — blocked: SWARM_HANDOFF_URL and SWARM_HANDOFF_TOKEN not supplied.
+- [x] Branch checkpoint dry-run vs GitHub main (39 new, 18 changed, 1 GitHub-only).
+- [ ] Push checkpoint branch — blocked: user approval of dry-run.
+- [x] Authority/identity/capability inspection + staged plan written.
+- [ ] Authority stages 1–6 — blocked: user approval per stage.
