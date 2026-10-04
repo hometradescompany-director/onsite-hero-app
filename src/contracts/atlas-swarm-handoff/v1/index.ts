@@ -33,12 +33,26 @@ export interface WorkRequestInput {
   parameters?: Record<string, unknown>;
 }
 
+/**
+ * Outbound wire shape. Swarm's ingress (Swarm-Home-Hub PR #416,
+ * POST /swarm-home/events) reads `handoff_contract`, `work_kind` and
+ * `parameters` at the envelope's top level; `payload` is kept so the same
+ * envelope stays a valid atlas-event/v1 body (Swarm treats it as unknown,
+ * non-authoritative).
+ */
+export interface WorkRequestEnvelope extends EventIngestRequest {
+  handoff_contract: typeof SWARM_HANDOFF_CONTRACT;
+  work_kind: string;
+  parameters: Record<string, unknown>;
+}
+
 /** Build and validate the outbound envelope. Throws EventContractError on PII. */
-export function buildWorkRequest(input: WorkRequestInput): EventIngestRequest {
+export function buildWorkRequest(input: WorkRequestInput): WorkRequestEnvelope {
   if (!WORK_KIND_PATTERN.test(input.work_kind)) {
     throw new Error("work_kind must be a lowercase dotted identifier");
   }
-  return parseEventIngest({
+  const parameters = { ...(input.parameters ?? {}) };
+  const base = parseEventIngest({
     contract: EVENT_INGEST_CONTRACT,
     event_id: input.event_id,
     name: WORK_REQUESTED_EVENT,
@@ -47,11 +61,37 @@ export function buildWorkRequest(input: WorkRequestInput): EventIngestRequest {
     // Parameters sit at the payload's top level so the atlas-event/v1 PII
     // scan sees every key; envelope keys win over any colliding parameter.
     payload: {
-      ...(input.parameters ?? {}),
+      ...parameters,
       handoff_contract: SWARM_HANDOFF_CONTRACT,
       work_kind: input.work_kind,
     },
   });
+  return { ...base, handoff_contract: SWARM_HANDOFF_CONTRACT, work_kind: input.work_kind, parameters };
+}
+
+/** Swarm's synchronous 202 acknowledgement (PR #416). */
+export interface SwarmIngressAck {
+  accepted: boolean;
+  correlation_id: string;
+  correlation_matches: boolean;
+  refusal_reason: string | null;
+  /** Swarm's inline result, JSON-encoded so it crosses the server-function boundary. */
+  result_json: string | null;
+}
+
+/** Read Swarm's response body; null when it is not a well-formed acknowledgement. */
+export function readSwarmIngressAck(eventId: string, body: unknown): SwarmIngressAck | null {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  const b = body as Record<string, unknown>;
+  if (b["ok"] !== true || typeof b["accepted"] !== "boolean" || typeof b["correlation_id"] !== "string") return null;
+  const refusal = b["refusal"] as Record<string, unknown> | undefined;
+  return {
+    accepted: b["accepted"] as boolean,
+    correlation_id: b["correlation_id"] as string,
+    correlation_matches: (b["correlation_id"] as string).toLowerCase() === eventId.toLowerCase(),
+    refusal_reason: typeof refusal?.["reason"] === "string" ? (refusal["reason"] as string) : null,
+    result_json: b["result"] === undefined ? null : JSON.stringify(b["result"]),
+  };
 }
 
 export interface WorkResultEvidence {
