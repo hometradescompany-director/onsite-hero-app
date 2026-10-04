@@ -128,6 +128,7 @@ def parse(path):
                 appendix[r[1]] = {"customer": r[0], "quote": r[2], "job": r[3], "invoice": r[4]}
     for _, rows in tables(lines, "Lead"):
         for r in rows:
+            if len(r) < 7 or not r[0].startswith(prefix + "-L"): continue
             lid, created, cname, work, source, stage, est = r[:7]
             cid = cust_by_name.get(cname)
             lead_cust[lid] = cid
@@ -188,6 +189,7 @@ def parse(path):
                                  "balance_due": money(open_), "due_date": date(due)}, rel, date(issued))
     for _, rows in tables(lines, "Payment"):
         for r in rows:
+            if len(r) < 7 or not r[0].startswith(prefix + "-PAY"): continue
             pid, d, iid, _j, amt, method, ref = r[:7]
             add("payment", pid, {"amount": money(amt), "method": method, "reference": ref,
                                  "is_deposit": ref.endswith("-DEP"), "paid_at": date(d) + "T12:00:00+10:00"},
@@ -223,6 +225,7 @@ def parse(path):
     for header, rows in tables(lines, "Date"):
         if header[:3] != ["Date", "Job", "Staff"]: continue
         for r in rows:
+            if len(r) < 6: continue
             n += 1
             add("time_entry", f"{prefix}-TE{n:04d}", {"job": r[1], "staff": r[2], "start": r[3], "end": r[4],
                                                      "hours": float(r[5]), "note": r[6] if len(r) > 6 else None}, {}, date(r[0]))
