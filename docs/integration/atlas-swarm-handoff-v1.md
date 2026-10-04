@@ -3,15 +3,26 @@
 Status 2026-10-04. Supersedes the pre-merge forensic baseline. Authoritative
 ingress contract: Swarm-Home-Hub `main` after PR #416 (merge f2a193e).
 
-## Two separate edges — do not conflate
+## Four separate planes — do not conflate
 
-| Edge | Contract | Parties | Purpose |
-|---|---|---|---|
-| Work hand-off (this doc) | `atlas-swarm-handoff/v1` carried in `atlas-event/v1` | Atlas → Swarm, results Swarm → Atlas | Atlas asks Swarm to consider a unit of work; Swarm reports the outcome as evidence |
-| Peer handshake | `SwarmHomeFederation/v1` (Swarm PR #417, already on main via #324) | Swarm home ↔ Swarm home | One home recognises another as a protocol-compatible peer |
-| Identity/authority/event custody | `SwarmAtlasFederation/v1` | Swarm → Atlas | Opaque identity mapping, authority questions, residence event replay |
+| # | Plane | Contract / mechanism | Parties | Purpose |
+|---|---|---|---|---|
+| 1 | Control plane / registry | Atlas federation declaration (`swarm-home-hub`) + Atlas Gateway admin; administered through the "Swarm Hub Control" Lovable project (intended `https://swarm-hub-control.lovable.app`) | Operators ↔ Atlas | Who Swarm is, which grants it holds, which credentials exist and when they expire |
+| 2 | Work hand-off | `atlas-swarm-handoff/v1` carried in `atlas-event/v1` | Atlas → deployed Swarm | Atlas asks Swarm to consider a unit of work |
+| 3 | Result evidence | `atlas-event/v1` `swarm.work.result` via Gateway ingest | Swarm → Atlas | Swarm reports the outcome; evidence, never a command |
+| 4 | Peer federation | `SwarmHomeFederation/v1` (Swarm PR #417, on main via #324) | Swarm home ↔ Swarm home | One home recognises another as a protocol-compatible peer |
+
+Separately, `SwarmAtlasFederation/v1` (Swarm → Atlas) covers opaque identity mapping, authority questions and residence event replay.
 
 The peer handshake establishes no Atlas authority and does not carry work.
+
+### Control plane rules (plane 1)
+
+- Swarm Hub Control is a **projection/administrative face**, not a second registry or truth store. Canonical truth stays in Atlas: the federation declaration in `src/modules/software/federation-repository-declarations.ts` and the Gateway tables (`gateway_clients`, capabilities, hashed tokens).
+- It carries **no work and no results**. Planes 2 and 3 stay direct between Atlas and the deployed Swarm host; the control plane never proxies them.
+- **Credential authority** for the Swarm → Atlas result token remains the Atlas Gateway (`issueGatewayToken`, raw value shown once, hash stored). Swarm Hub Control may display client/grant/expiry state and initiate rotation through Atlas admin, but must not mint, store or relay raw tokens.
+- The shared ingress secret (`SWARM_HANDOFF_TOKEN` in Atlas = `SWARM_ATLAS_INGRESS_TOKEN` on the Swarm host) is set by an operator in each environment's secret store; neither project holds it in source.
+- Edge state: **declared**. No Atlas code calls Swarm Hub Control and no control-plane API contract exists yet; none is invented here.
 
 ## Outbound: Atlas → Swarm
 
