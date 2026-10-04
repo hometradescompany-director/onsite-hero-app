@@ -252,6 +252,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       "Atlas evidence receipt retrieval is not yet exposed as a dedicated transport.",
       "Repository delivery semantics are implemented and CI-verified, but production durability still depends on the host supplying durable EventJournal and AtlasDeliveryLedger adapters.",
       "No production gateway token or deployment pairing is asserted by repository wiring alone.",
+      "Control plane: Lovable project \"Swarm Hub Control\" (intended https://swarm-hub-control.lovable.app, edge state: declared) is the administrative face for Swarm registry/credential administration. It is a projection over this declaration and the Atlas Gateway — not a second registry, not a work transport, and not an issuer of Atlas gateway tokens. Atlas Gateway remains the sole issuer of the swarm-home-hub result credential. See docs/integration/atlas-swarm-handoff-v1.md.",
     ],
   }
 ];
