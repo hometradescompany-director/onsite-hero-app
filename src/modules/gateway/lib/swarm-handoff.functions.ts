@@ -8,6 +8,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   buildWorkRequest,
   readWorkResult,
+  readSwarmIngressAck,
   WORK_REQUESTED_EVENT,
   WORK_RESULT_EVENT,
 } from "@/contracts/atlas-swarm-handoff/v1";
@@ -57,16 +58,33 @@ export const handWorkToSwarm = createServerFn({ method: "POST" })
       };
     }
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify(envelope),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify(envelope),
+      });
+    } catch (error) {
+      return {
+        delivered: false,
+        event_id: envelope.event_id,
+        absence: `unreachable: ${error instanceof Error ? error.message : "network error"}`,
+      };
+    }
+    const text = await res.text();
+    let body: unknown = null;
+    try { body = JSON.parse(text); } catch { /* non-JSON reply stays typed below */ }
+    const ack = res.status === 202 ? readSwarmIngressAck(envelope.event_id, body) : null;
+    const error = body && typeof body === "object" ? (body as Record<string, unknown>)["error"] : undefined;
     return {
-      delivered: res.ok,
+      delivered: !!ack && ack.correlation_matches,
       event_id: envelope.event_id,
       status: res.status,
-      absence: res.ok ? null : `delivery-failed: Swarm answered ${res.status}.`,
+      ack,
+      absence: ack
+        ? (ack.correlation_matches ? null : "correlation-mismatch: Swarm's correlation_id does not match event_id.")
+        : `delivery-failed: Swarm answered ${res.status}${typeof error === "string" ? ` (${error})` : ""}.`,
     };
   });
 
