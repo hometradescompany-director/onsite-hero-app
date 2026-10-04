@@ -130,7 +130,7 @@ def parse(path):
         for r in rows:
             if len(r) < 7 or not r[0].startswith(prefix + "-L"): continue
             lid, created, cname, work, source, stage, est = r[:7]
-            cid = cust_by_name.get(cname)
+            cid = appendix.get(lid, {}).get("customer") or cust_by_name.get(cname)
             lead_cust[lid] = cid
             st = stage.strip().lower()
             rel = {"customer_id": cid} if cid else {}

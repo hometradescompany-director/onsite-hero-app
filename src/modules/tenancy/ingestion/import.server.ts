@@ -304,6 +304,9 @@ export async function importFixture(
 
     if (dryRun) {
       decisions.push({ ...base, decision: "insert", canonical_id: null, reason: "dry-run: would create a new canonical row." });
+      // Placeholder so dependents in the same dry run resolve as "would link"
+      // instead of reading as unresolved. Never written anywhere.
+      canonicalBySourceId.set(op.source_id, `dry-run:${op.source_id}`);
       inserted++;
       continue;
     }
