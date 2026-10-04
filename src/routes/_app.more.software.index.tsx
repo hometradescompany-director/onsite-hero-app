@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_app/more/software/")({
     ],
   }),
   pendingComponent: SoftwareOverviewLoading,
-  errorComponent: SoftwareOverviewError,
+  errorComponent: (p) => <SoftwareOverviewError error={p.error as Error} />,
   component: SoftwareOverview,
 });
 

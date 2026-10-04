@@ -8,7 +8,7 @@ import type { DocumentUploadRow } from "@/modules/document-intake";
 export const Route = createFileRoute("/_app/more/document-intake/$id")({
   component: ReviewRoute,
   notFoundComponent: () => <div className="p-6 text-center text-muted-foreground">Document not found.</div>,
-  errorComponent: ({ error }) => <div className="p-6 text-center text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-center text-destructive">{(error as Error).message}</div>,
 });
 
 function ReviewRoute() {

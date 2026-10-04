@@ -53,8 +53,11 @@ export const listOathVersions = createServerFn({ method: "GET" })
 
 export const getActiveOathVersion = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+  .handler(async () => {
+    // Every signed-in candidate must read the one active oath; the table itself
+    // is admin/owner-only, so only the active row is returned server-side.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await (supabaseAdmin as any)
       .from("steward_oath_versions")
       .select("*")
       .eq("is_active", true)
@@ -163,11 +166,21 @@ export const upsertThreshold = createServerFn({ method: "POST" })
 
 // ---------------------------------------------------------------- readiness & candidates
 
+// Steward reference tables are readable only by admin/owner through RLS
+// (interim legacy rule, see docs/architecture/authority-capability-inspection-2026-10-05.md).
+// Readiness needs only the active scoring columns, so they are read server-side
+// with a narrow projection; the full tables are never returned to callers.
+async function referenceReader() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
 async function fetchReadinessInputs(supabase: any, userId: string) {
+  const ref = await referenceReader();
   const [{ data: observations }, { data: kinds }, { data: thresholds }] = await Promise.all([
     supabase.from("steward_observations").select("event_name, score_value, occurred_at").eq("user_id", userId),
-    supabase.from("steward_observation_kinds").select("event_name, weight, window_days").eq("is_active", true),
-    supabase.from("steward_thresholds").select("standing, min_score").eq("is_active", true),
+    ref.from("steward_observation_kinds").select("event_name, weight, window_days").eq("is_active", true),
+    ref.from("steward_thresholds").select("standing, min_score").eq("is_active", true),
   ]);
 
   const kindMap: Record<string, { weight: number; window_days: number | null }> = {};

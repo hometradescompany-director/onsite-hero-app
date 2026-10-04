@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software")({
   pendingComponent: SoftwareRouteLoading,
-  errorComponent: SoftwareRouteError,
+  errorComponent: (p) => <SoftwareRouteError error={p.error as Error} reset={p.reset} />,
   component: SoftwareLayout,
 });
 

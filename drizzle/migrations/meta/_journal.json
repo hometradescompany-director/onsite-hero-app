@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791128962374,
+      "tag": "0000_steward_reference_reads_admin_owner_only",
+      "breakpoints": true
+    }
+  ]
+}

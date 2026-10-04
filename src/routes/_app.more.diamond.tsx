@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/diamond")({
   pendingComponent: DiamondLoading,
-  errorComponent: DiamondError,
+  errorComponent: (p) => <DiamondError error={p.error as Error} reset={p.reset} />,
   component: DiamondLayout,
 });
 
