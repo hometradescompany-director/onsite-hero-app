@@ -35,7 +35,8 @@ describe("atlas-swarm-handoff/v1", () => {
   });
 
   it("reads Swarm's 202 acknowledgement and checks correlation", () => {
-    expect(readSwarmIngressAck(id, { ok: true, accepted: true, correlation_id: id, result: { x: 1 } })?.correlation_matches).toBe(true);
+    expect(readSwarmIngressAck(id, { ok: true, accepted: true, correlation_id: id, result: { x: 1 } })?.result_json).toBe("{\"x\":1}");
+    expect(readSwarmIngressAck(id, { ok: true, accepted: true, correlation_id: id })?.correlation_matches).toBe(true);
     const refused = readSwarmIngressAck(id, { ok: true, accepted: false, correlation_id: id, refusal: { reason: "no" } });
     expect(refused?.refusal_reason).toBe("no");
     expect(readSwarmIngressAck(id, { ok: true, accepted: true, correlation_id: "other" })?.correlation_matches).toBe(false);

@@ -75,7 +75,8 @@ export interface SwarmIngressAck {
   correlation_id: string;
   correlation_matches: boolean;
   refusal_reason: string | null;
-  result: unknown;
+  /** Swarm's inline result, JSON-encoded so it crosses the server-function boundary. */
+  result_json: string | null;
 }
 
 /** Read Swarm's response body; null when it is not a well-formed acknowledgement. */
@@ -89,7 +90,7 @@ export function readSwarmIngressAck(eventId: string, body: unknown): SwarmIngres
     correlation_id: b["correlation_id"] as string,
     correlation_matches: (b["correlation_id"] as string).toLowerCase() === eventId.toLowerCase(),
     refusal_reason: typeof refusal?.["reason"] === "string" ? (refusal["reason"] as string) : null,
-    result: b["result"] ?? null,
+    result_json: b["result"] === undefined ? null : JSON.stringify(b["result"]),
   };
 }
 
