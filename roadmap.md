@@ -67,7 +67,7 @@
 - [x] Canonical spec docs/integration/atlas-swarm-handoff-v1.md (#416 merged; distinct from #417 peer handshake)
 - [x] Gateway client swarm-home-hub + observe:event narrowed to swarm.work.result (enforced in events route)
 - [x] Swarm return reporter (swarm.work.result) written + tested locally; pushed to PR #417 branch with CI typecheck fix
-- [ ] Issue Swarm's Atlas gateway token (Gateway admin screen, shown once) — waits on Jarrod
+- [x] Swarm Atlas gateway token issued (hash in DB; raw in Atlas secret SWARM_ATLAS_GATEWAY_TOKEN, prefixed atlas_gw_); authenticated result delivery verified
 - [ ] Swarm live round trip — blocked: no deployed Swarm host; SWARM_HANDOFF_URL/SWARM_HANDOFF_TOKEN unset.
 - [x] Branch checkpoint dry-run vs GitHub main (39 new, 18 changed, 1 GitHub-only).
 - [ ] Push checkpoint branch — blocked: user approval of dry-run.
