@@ -6,6 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventContractError, eventDedupKey, parseEventIngest } from "@/modules/gateway/lib/event-ingest";
 import { GatewayRefusal, clampLimit, readJson, serveGateway } from "@/modules/gateway/lib/pipeline.server";
+import { eventNameAllowed, matchCapability } from "@/modules/gateway/lib/capability";
 
 
 export const Route = createFileRoute("/api/public/v1/events")({
@@ -50,6 +51,17 @@ export const Route = createFileRoute("/api/public/v1/events")({
           },
           async (ctx) => {
             const event = parsed!;
+            const grant = matchCapability(ctx.capabilities, "observe", "event");
+            if (!grant || !eventNameAllowed(grant, event.name)) {
+              throw new GatewayRefusal(
+                {
+                  reason: `capability observe:event does not cover event name "${event.name}"`,
+                  stage: "capability",
+                  missingCapability: `observe:event[${event.name}]`,
+                },
+                403,
+              );
+            }
             const dedupKey = eventDedupKey(ctx.client.slug, event.event_id);
             const select = "id,name,occurred_at,created_at";
 

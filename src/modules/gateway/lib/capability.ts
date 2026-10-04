@@ -38,6 +38,19 @@ export function refuseMissingCapability(verb: GatewayVerb, subjectKind: string):
 }
 
 /**
+ * Optional narrowing of an `observe:event` grant: when the grant's scope
+ * carries `event_names`, the caller may write only those exact event names.
+ * Grants without that key keep their existing behaviour. Narrowing only ever
+ * removes permission; it can never widen a grant.
+ */
+export function eventNameAllowed(cap: GatewayCapabilityRow, eventName: string): boolean {
+  const names = (cap.scope as Record<string, unknown> | null)?.["event_names"];
+  if (names === undefined || names === null) return true;
+  if (!Array.isArray(names)) return false;
+  return names.some((n) => typeof n === "string" && n === eventName);
+}
+
+/**
  * Doctrine and autobiographical material never leave through the gate and can
  * never be rewritten through it. Structural exclusion, not late filtering.
  */

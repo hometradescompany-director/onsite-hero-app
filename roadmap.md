@@ -64,7 +64,11 @@
 - [x] MCP manifest regenerated from registered tools (29).
 - [x] Atlas -> Swarm hand-off contract + server functions (fail closed).
 - [x] Align Atlas hand-off with Swarm PR #416 ingress (top-level fields, 202 ack + correlation check)
-- [ ] Swarm live round trip — blocked: no deployed Swarm host (PR #416 unmerged, no hosting); SWARM_HANDOFF_URL/SWARM_HANDOFF_TOKEN unset; no swarm-home-hub gateway client/token for the return path.
+- [x] Canonical spec docs/integration/atlas-swarm-handoff-v1.md (#416 merged; distinct from #417 peer handshake)
+- [x] Gateway client swarm-home-hub + observe:event narrowed to swarm.work.result (enforced in events route)
+- [x] Swarm return reporter (swarm.work.result) written + tested locally; pushed to PR #417 branch with CI typecheck fix
+- [ ] Issue Swarm's Atlas gateway token (Gateway admin screen, shown once) — waits on Jarrod
+- [ ] Swarm live round trip — blocked: no deployed Swarm host; SWARM_HANDOFF_URL/SWARM_HANDOFF_TOKEN unset.
 - [x] Branch checkpoint dry-run vs GitHub main (39 new, 18 changed, 1 GitHub-only).
 - [ ] Push checkpoint branch — blocked: user approval of dry-run.
 - [x] Authority/identity/capability inspection + staged plan written.
