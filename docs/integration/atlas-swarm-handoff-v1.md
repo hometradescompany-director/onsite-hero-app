@@ -45,7 +45,7 @@ The peer handshake establishes no Atlas authority and does not carry work.
 |---|---|
 | Atlas outbound builder + server fn | implemented, tested |
 | Swarm ingress (#416) | implemented on main, tested |
-| Swarm return reporter | implemented (pending PR), tested locally |
+| Swarm return reporter | implemented on PR #417 branch (789a1dc), tested; authenticated delivery into Atlas verified 2026-10-04 (accepted, idempotent replay, other names refused 403) |
 | Atlas gateway client + narrowed grant | created |
-| Atlas gateway token for Swarm | not issued — issue once via Gateway admin screen; raw value shown once, only a hash is stored |
+| Atlas gateway token for Swarm | issued 2026-10-04, 90 days, prefix `atlas_gw_MOGza7BJ`; raw value = `atlas_gw_` + Atlas secret `SWARM_ATLAS_GATEWAY_TOKEN`; DB holds hash only |
 | Deployed Swarm host / live round trip | unavailable — no deployment exists |
