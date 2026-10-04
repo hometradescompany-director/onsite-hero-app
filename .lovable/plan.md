@@ -37,3 +37,17 @@ Focused tests per area (tenancy, MCP catalog contract, gateway event ingest, fed
 1. Approve live fixture loads after reading the dry-run reports.
 2. Swarm endpoint URL and secret.
 3. Approve the branch push after its dry-run report.
+
+## 6. Authority, identity and capability architecture (inspect first, no rewrite)
+Your new proposal changes item 2: steward tables will be locked using the existing owner/admin roles as an interim rule only, recorded as legacy so the new model can replace it later.
+
+This pass produces an inspection report and migration plan, not schema changes. Starting facts already found:
+- One `app_role` enum carries trades roles (tradie, installer, apprentice, supplier, estimator) alongside owner, admin, ai_agent, researcher.
+- About 70 database policy references use the role check; 36 source files check roles directly (staff/admin flags, staff guards).
+- A permission catalog already exists (permissions, role permissions, approval requests, permission audit) and models action-level checks with approval — the closest seed for the compositional model.
+- Agents exist only as a role value plus gateway clients/external identity mappings; no principal type separates human, agent, service and system.
+- Organisations/memberships exist for trade businesses; nothing yet models Endless Technologies' internal hierarchy, positions, entitlements or capability domains.
+
+Report will cover all 12 inspection steps, then map each existing piece onto: principal, organisation, position (occupant may be empty), authority domain, capability, resource/action, scope, policy conditions, entitlement (tier, per-domain level, add-ons, limits), and decision events with full provenance. Founder is modelled as a distinct protected identity, never "admin + everything".
+
+Proposed direction (for your approval, built later): add the new model alongside the old one, with a compatibility layer so the current role checks keep working; the existing permission catalog is extended rather than duplicated; trades becomes a capability domain; nothing is deleted. Output is a dated architecture document plus a staged migration plan with risks.
