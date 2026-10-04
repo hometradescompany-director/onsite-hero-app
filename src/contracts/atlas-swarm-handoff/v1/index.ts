@@ -44,10 +44,12 @@ export function buildWorkRequest(input: WorkRequestInput): EventIngestRequest {
     name: WORK_REQUESTED_EVENT,
     occurred_at: input.occurred_at,
     subject_ref: input.subject_ref,
+    // Parameters sit at the payload's top level so the atlas-event/v1 PII
+    // scan sees every key; envelope keys win over any colliding parameter.
     payload: {
+      ...(input.parameters ?? {}),
       handoff_contract: SWARM_HANDOFF_CONTRACT,
       work_kind: input.work_kind,
-      parameters: input.parameters ?? {},
     },
   });
 }
