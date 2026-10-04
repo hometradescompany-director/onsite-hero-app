@@ -1,167 +1,39 @@
-# P0 Identity-Integrity Inspection — TestBrush Fixture Cohort (read-only report)
+# Five-part pass: dry-runs, steward reads, MCP manifest, Swarm hand-off, checkpoint branch
 
-No edits or database writes were made. Everything below is either read from the
-repository or from read-only queries.
+Order follows risk: zero-write work first, then the narrow security change, then anything that crosses into push territory (gated by dry-run).
 
-## 1. What exists, and where
+## 1. Fixture books: parse + dry-run (zero writes)
+- Parse the three uploaded Word books (TestBrush painters, TestFlow plumbers, TestBuilt maintenance) into the existing fixture format (`synthetic: true`, one fixture id per company).
+- Save the parsed payloads as project fixtures next to the existing tenancy fixtures.
+- Run each through the existing dry-run path (same validation, ledger checks and natural-key matching as the real import, no writes).
+- Report per book: would-insert / would-adopt / skip / stale mappings / needs-reconcile / typed absences. TestBrush is expected to surface the 42 known duplicate pairs as adopt-or-reconcile decisions.
+- Live load stays unauthorised until you approve the reports.
 
-Importer and contract (the only fixture machinery in the repo):
+## 2. Steward reference tables: restrict reads
+Today all three tables (observation kinds, oath versions, thresholds) are readable by any signed-in user. They are shared settings with no per-user owner column, so "owner-scoped" here means: readable only by users holding the `owner` or `admin` role (same rule that already governs writes).
+- New migration: drop the three "readable by authenticated" policies; reads fall under the existing admin/owner policies.
+- Risk found: the steward induction flow reads these tables. Before the migration, check whether induction runs as an ordinary user; if so, move those reads into the server function using an admin-verified path, or the induction screen breaks for non-owners.
+- Re-run the security scan and mark the three findings resolved.
 
-- `src/modules/tenancy/ingestion/contract.ts` — record types, `TARGET_TABLE`,
-  `checksumOf` (FNV-1a), `planFixtureImport` (pure planner), manifest validation.
-- `src/modules/tenancy/ingestion/import.server.ts` — executor: upserts the
-  organisation and `migration_batches` row by `fixture_id`, reads prior
-  `migration_entity_map` rows, plans, inserts, writes ledger rows.
-- `src/modules/tenancy/ingestion/import.functions.ts` — the single admin-only
-  entry point (`importSyntheticFixture`), fail-closed, uses `supabaseAdmin`.
-- `src/modules/tenancy/fixtures.ts` — the three registered manifests.
-- Database: `resolve_or_create_property(_ex)`, `merge_customers(_source,_target)`,
-  `properties.address_hash` + org-scoped unique index
-  (`supabase/migrations/20260914181656_*.sql`), `migration_batches` /
-  `migration_entity_map` (extended by `20260914162229_*` and `20260914163801_*`).
+## 3. MCP manifest
+- `.lovable/mcp/manifest.json` already exists (about 55 KB) and the new contract test confirms it matches all 29 registered tools in order.
+- Action: regenerate it from the exported tool list via a small script so it is produced from code, not hand-kept, and confirm the contract test still passes. If you meant uploading it somewhere external (e.g. a plugin registry), that target needs naming; nothing will be published otherwise.
 
-Searched for and **not found anywhere in repo, migrations, modules, contracts,
-routes or scripts**: any UUIDv5 / deterministic-UUID generator, any namespace
-constant, any TestBrush seed migration, any second resolver. The only `TBP-`
-references are manifests, tests, and narrative registries
-(`src/modules/saint-nick/lib/source-registry.ts`, which still records the books
-as `recovered_external_not_mounted`). The earlier working scripts lived in
-`/tmp/fx` and are gone from this sandbox.
+## 4. Atlas to Swarm pass-through (smallest complete loop)
+Existing seam: Swarm is declared with `SwarmAtlasFederation/v1`, read-only `authority.swarm.residence`, and inbound events through the gateway's `atlas-event/v1` ingest with deterministic dedup.
+- Outbound: an admin-only server function that builds a `atlas-event/v1` envelope (`atlas.work.requested`, opaque subject ref, no PII), records it on the event spine, and posts it to a configured Swarm endpoint. Fails closed (typed absence) when no endpoint/secret is set.
+- Inbound: Swarm returns `swarm.work.result` through the existing gateway ingest, carrying the original event id as correlation; Atlas links result to request as attributable evidence.
+- Federation declaration: add the outbound edge as `declared`, promoted to `implemented` only after a real round trip; no new authority granted to Swarm.
+- Needs from you: the Swarm endpoint URL and a shared secret (stored as backend secrets). Without them the loop ships tested against fixtures and stays `declared`.
 
-## 2. Live state (queried)
+## 5. Reconciliation checkpoint on a branch
+- Run the mandatory dry-run first: compare this project against GitHub `main`, list files/commits ahead/behind, and report before anything is pushed.
+- After your approval, push the checkpoint to a new branch (e.g. `lovable/checkpoint-2026-10-05`) through the existing mirror-push script, never to `main`, no force push, no merge, no PR revival (#24 stays closed, #28/#34 untouched).
 
-Organisation `testbrush-painting`:
+## Validation
+Focused tests per area (tenancy, MCP catalog contract, gateway event ingest, federation registry), full typecheck, security scan.
 
-| cohort | n | created_at | mapped in ledger | has customer_properties | has leads |
-|---|---|---|---|---|---|
-| UUIDv5 | 42 | all exactly 2026-04-30 14:00:00Z | 0 | 42 | 32 |
-| UUIDv4 | 42 | 2026-09-14 18:09–18:10Z | 42 (`migrated`) | 0 | 0 |
-
-- All 42 names in the v5 cohort match a name in the v4 cohort (42/42 pairs).
-- Properties: 42 rows, all UUIDv5, all created 2026-04-30 14:00:00Z.
-- Downstream under this org: 58 leads, 42 customer_properties, 0 jobs,
-  0 quotes, 0 invoices, 0 communications.
-- Ledger for `TBP-90D-2026-05-01`: customers 42 `migrated` (targets exist,
-  0 stale); properties 42 `failed`, null target, reason
-  `duplicate key value violates unique constraint "properties_address_hash_uniq"`
-  (the pre-fix global constraint); customer_properties 42 `needs_review`
-  (`unresolved-relationship: property_id -> TBP-Pnnn is not mapped yet`);
-  leads 58, quotes 58, jobs 34, invoices 34, payments 49, attachments 117,
-  communications 122 — all `needs_review`, all null target; 214 `unsupported`
-  (time entries).
-
-## 3. Causal chain the evidence supports
-
-1. An earlier, out-of-repository loader created the v5 cohort (customers,
-   properties, customer_properties, leads) with a pinned timestamp and
-   deterministic IDs. It wrote **no ledger rows**, so the importer has no
-   knowledge of it. The generator itself is not recoverable from this repo.
-2. The tracked importer ran later. Because `migration_entity_map` was empty for
-   this fixture, every record planned as `insert`.
-3. Customers inserted successfully — creating a **second canonical entity per
-   source identity** (the 42 v4 duplicates). The importer never asks whether a
-   canonical customer for that source identity already exists by any natural
-   key; absence from the ledger is treated as absence from the database.
-4. Properties hit the then-global `properties_address_hash_uniq` against the
-   pre-existing v5 rows and failed with null targets. The unique index has since
-   been made org-scoped, but the failed ledger rows were never revisited.
-5. Every record whose relationship resolves through a property (and then
-   everything downstream, since resolution is single-pass and in payload order)
-   fell to `needs_review` with a null target — so the whole tail of the book is
-   unloaded.
-6. `planFixtureImport` compares only `source_id` + checksum against ledger rows.
-   A ledger row whose `new_record_id` is null, or whose target row has since
-   been deleted, still counts as "known", so a rerun can report
-   `skip_idempotent`/`needs_review` for something that does not exist.
-
-Not supported by evidence (left as unknowns): who ran the v5 load and with what
-namespace/seed; whether v5 IDs are derived from the source IDs or from content;
-whether the v5 leads carry the same source identities as the 58 ledger lead
-rows (no ledger rows link them); whether the two cohorts differ in any field
-beyond identity (only names were compared).
-
-## 4. Smallest extension (proposed, not implemented)
-
-All of it lands inside the existing importer/contract/ledger — no new table, no
-new registry, no new event stream.
-
-1. **Ledger truth check.** In `import.server.ts`, before planning, verify each
-   prior ledger row: a row only contributes to `canonicalBySourceId` and to the
-   idempotency set when `new_record_id` is non-null **and** the target row still
-   exists. Rows failing that become `stale_mapping` and are re-planned rather
-   than counted as success. `ImportResult.ok` must be false while any planned
-   operation is unresolved.
-2. **Resolve-before-create.** Add a per-type natural-key resolver step to the
-   executor, used only when no valid ledger mapping exists:
-   - property → existing `resolve_or_create_property_ex` (org-scoped
-     `address_hash`), which returns `created` so an adopted row is recorded
-     honestly;
-   - customer → the existing duplicate logic in
-     `src/modules/entity-core/lib/entities.functions.ts` (email → normalised
-     phone → normalised name), scoped to the fixture organisation;
-   - customer_property → existing (customer_id, property_id) edge.
-   A unique, high-confidence match is **adopted**: the ledger records the
-   existing canonical id with status `adopted_existing` and a stated reason.
-   Ambiguous or multiple matches refuse with `needs_review` — never a second
-   entity, never a silent merge.
-3. **Reason-typed reconciliation.** Keep refusal-not-repair, but distinguish
-   `stale_mapping`, `ambiguous_match`, `payload_changed`, `unresolved_relationship`
-   so a rerun can act on the first two without a human decision and still stop
-   on the last two.
-4. **Dry-run mode.** `importFixture(..., { dryRun: true })` executes planning,
-   ledger verification and natural-key resolution, writes nothing, and returns
-   the per-record decision table. This is what the reconciliation below uses.
-
-## 5. Focused tests (to add alongside)
-
-In `src/modules/tenancy/__tests__/fixture-ingestion.test.ts` (fake client) plus
-a corpus-replay assertion:
-
-- ledger row with null `new_record_id` does not count as idempotent success;
-- ledger row whose target has been deleted is re-planned as `stale_mapping`;
-- an existing canonical customer matching on email/phone/name is adopted, and
-  no insert is issued;
-- an existing property with the same org-scoped `address_hash` is adopted and
-  the dependent `customer_property` then resolves;
-- two equally-good candidate matches refuse with `ambiguous_match`;
-- adoption never crosses organisations (the DB trigger already refuses; the test
-  pins the importer refusing first);
-- dry-run writes nothing: zero `from(...).insert/upsert` calls;
-- `ok` is false whenever any operation is unresolved.
-
-## 6. Non-destructive dry-run reconciliation plan (42 pairs + properties/links)
-
-Read-only, in this order, producing an evidence table before anything changes:
-
-1. **Pair table.** For each source id, list v5 candidate and v4 duplicate with
-   name/email/phone/address, field-by-field difference, and which side carries
-   downstream references (today: v5 has the links and leads, v4 has none).
-2. **Classify.** `identical` (adopt v5, retire v4), `v4-richer`,
-   `conflicting` (needs a human decision). Expect most pairs `identical`.
-3. **Property/link check.** Confirm each of the 42 fixture property source ids
-   maps to exactly one existing org-scoped `address_hash` row, and each
-   `TBP-CPnnn` edge already exists between the intended v5 customer and that
-   property.
-4. **Lead check.** Reconcile the 58 ledger lead rows against the 58 existing
-   leads by source identity; report any that cannot be matched as a typed
-   absence rather than reloading them.
-5. **Proposed action set (output only, executed in a later authorised turn):**
-   for each `identical` pair, rewrite the ledger's `new_record_id` to the v5
-   canonical id with reason `adopted_existing`, then retire the v4 row through
-   the existing `merge_customers(source, target)` — reuse, not a new merge path.
-   Properties: flip the 42 `failed` rows to the existing canonical ids.
-   Links/leads/downstream: re-run the importer in dry-run and confirm the tail
-   now resolves before any real run.
-6. **Rollback.** Nothing in the dry run changes state. The later execution is
-   ledger-first and uses the existing merge function, so its inverse is the
-   merge's own audit trail plus restoring the prior `new_record_id` values,
-   which the dry-run report captures verbatim.
-
-## 7. Still ambiguous
-
-- The v5 generator's namespace/seed is unrecoverable from this repo; adoption
-  must therefore be by natural key, not by recomputing the id.
-- Whether the v5 cohort was itself authorised (it left no batch row).
-- Whether v5 leads correspond 1:1 to the book's lead source ids.
-- The other two books (TFP, TBM) have zero rows and zero ledger entries — they
-  are unaffected, but the same resolve-before-create gap applies to them.
+## Stop points needing your decision
+1. Approve live fixture loads after reading the dry-run reports.
+2. Swarm endpoint URL and secret.
+3. Approve the branch push after its dry-run report.
