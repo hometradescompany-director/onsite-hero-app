@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  errorComponent: (p) => <ErrorComponent error={p.error as Error} reset={p.reset} />,
 });
 
 // Dark-first: default to dark unless the user explicitly picked light.

@@ -56,7 +56,7 @@ export const Route = createFileRoute("/portal/quote/$publicToken")({
     <div className="min-h-screen grid place-items-center bg-background text-foreground p-6">
       <div className="text-center max-w-md">
         <h1 className="text-2xl font-semibold mb-2">Something went wrong</h1>
-        <p className="text-sm text-muted-foreground">{error.message}</p>
+        <p className="text-sm text-muted-foreground">{(error as Error).message}</p>
       </div>
     </div>
   ),
