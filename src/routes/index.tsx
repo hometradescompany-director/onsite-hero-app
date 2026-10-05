@@ -344,7 +344,15 @@ function IndexPage() {
       <footer className="border-t border-border/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <p className="font-medium text-foreground">Atlas by Endless Technologies</p>
-          <p>Continuity, boundaries and evidence.</p>
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
+            <p>Continuity, boundaries and evidence.</p>
+            <Link
+              to="/provenance"
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Architectural provenance
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

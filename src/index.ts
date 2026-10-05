@@ -29,8 +29,11 @@ export * from "./components/ui/switch";
 export * from "./components/ui/textarea";
 
 // --- shared UI ----------------------------------------------------------------
-export { PageHeader } from "./components/PageHeader";
-export { StatusBadge } from "./components/StatusBadge";
+// cn() is load-bearing for consumers: the exported primitives' variants are
+// extended by merging classes, which requires this exact utility.
+export { cn } from "./lib/utils";
+export { PageHeader, type PageHeaderProps } from "./components/PageHeader";
+export { StatusBadge, type StatusBadgeProps } from "./components/StatusBadge";
 export { ThemeToggle } from "./components/ThemeToggle";
 // ThemeToggle is useless to a consumer without the hook that drives it.
 export { useTheme, type Theme } from "./hooks/use-theme";

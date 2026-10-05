@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ProofRouteImport } from './routes/proof'
+import { Route as ProvenanceRouteImport } from './routes/provenance'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -206,6 +207,11 @@ const McpRoute = McpRouteImport.update({
 const ProofRoute = ProofRouteImport.update({
   id: '/proof',
   path: '/proof',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProvenanceRoute = ProvenanceRouteImport.update({
+  id: '/provenance',
+  path: '/provenance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -1041,6 +1047,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/proof': typeof ProofRoute
+  '/provenance': typeof ProvenanceRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1205,6 +1212,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/proof': typeof ProofRoute
+  '/provenance': typeof ProvenanceRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1369,6 +1377,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/proof': typeof ProofRoute
+  '/provenance': typeof ProvenanceRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1536,6 +1545,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/proof'
+    | '/provenance'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -1700,6 +1710,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/proof'
+    | '/provenance'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -1863,6 +1874,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/proof'
+    | '/provenance'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -2030,6 +2042,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   ProofRoute: typeof ProofRoute
+  ProvenanceRoute: typeof ProvenanceRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -2115,6 +2128,13 @@ declare module '@tanstack/react-router' {
       path: '/proof'
       fullPath: '/proof'
       preLoaderRoute: typeof ProofRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/provenance': {
+      id: '/provenance'
+      path: '/provenance'
+      fullPath: '/provenance'
+      preLoaderRoute: typeof ProvenanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -3532,6 +3552,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   ProofRoute: ProofRoute,
+  ProvenanceRoute: ProvenanceRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

@@ -2,17 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function PageHeader({
-  title,
-  subtitle,
-  back,
-  right,
-}: {
+export type PageHeaderProps = {
   title: string;
   subtitle?: string;
   back?: string;
   right?: ReactNode;
-}) {
+};
+
+export function PageHeader({ title, subtitle, back, right }: PageHeaderProps) {
   return (
     <header className="safe-top sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border">
       <div className="px-4 pt-3 pb-3 flex items-center gap-3">

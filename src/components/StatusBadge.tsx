@@ -9,7 +9,12 @@ const toneClass: Record<Tone, string> = {
   muted: "bg-muted text-muted-foreground border-border",
 };
 
-export function StatusBadge({ children, tone = "default" }: { children: React.ReactNode; tone?: Tone }) {
+export interface StatusBadgeProps {
+  children: React.ReactNode;
+  tone?: Tone;
+}
+
+export function StatusBadge({ children, tone = "default" }: StatusBadgeProps) {
   return (
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${toneClass[tone]}`}

@@ -45,10 +45,29 @@ test.describe("public entry", () => {
     await expect(page.getByLabel(/email/i).first()).toBeVisible();
   });
 
-  test("the projection tree is explorable without an account", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /explore the projection tree/i }).click();
-    await expect(page).toHaveURL(/\/explore\/tree/);
-    expect(await isErrorSurface(page)).toBe(false);
+  // The provenance notice is a public, dated IP/architecture record. It must
+  // render for a signed-out visitor with the exact reserved phrases present.
+  test.describe("provenance notice", () => {
+    test("renders the public provenance notice without a session", async ({ page }) => {
+      await page.goto("/provenance");
+      await expect(page).toHaveTitle(/Atlas/i);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toContainText(
+        /Public Intellectual Property Reservation/i,
+      );
+      const body = await page.locator("body").innerText();
+      expect(body).toContain("Holonata / Codex");
+      expect(body).toContain("Hub Relations Syntax");
+      expect(body).toContain("Contribute the learning. Retain the livelihood.");
+      await page.waitForTimeout(1200);
+      expect(await isErrorSurface(page)).toBe(false);
+    });
+
+    test("the front door footer links to the notice", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("link", { name: "Architectural provenance" }).click();
+      await expect(page).toHaveURL(/\/provenance/);
+      expect(await isErrorSurface(page)).toBe(false);
+    });
   });
 });

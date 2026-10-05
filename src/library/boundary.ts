@@ -98,6 +98,13 @@ export const LIBRARY_BOUNDARY: readonly BoundaryEntry[] = [
     }),
   ),
   {
+    module: "lib/utils",
+    classification: "public_workspace_contract",
+    rationale:
+      "Class-merging utility the exported primitives build on; consumers need it to extend variant classes correctly.",
+    kind: "design_system_primitive",
+  },
+  {
     module: "components/PageHeader",
     classification: "public_workspace_contract",
     rationale: "Stable shared layout primitive with no product coupling.",
