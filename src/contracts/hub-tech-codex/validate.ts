@@ -69,7 +69,7 @@ export const CODEX_DOCUMENT_TEMPLATE = {
     channel: "manual-submission",
   },
   danger_gate: {
-    source_kind: "human_steward",
+    source_kind: "human_declaration",
     trust_tier: "attested",
     refuse: { conditions: ["payload carries PII"], action: "refuse_and_record" },
   },
