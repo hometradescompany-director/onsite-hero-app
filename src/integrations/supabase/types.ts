@@ -385,6 +385,66 @@ export type Database = {
         }
         Relationships: []
       }
+      codex_documents: {
+        Row: {
+          body: Json
+          content_hash: string
+          contract_version: string
+          created_at: string
+          id: string
+          organization_id: string
+          provenance: Json | null
+          refusal_reasons: Json
+          status: Database["public"]["Enums"]["codex_document_status"]
+          submitted_by: string
+          supersedes_id: string | null
+          unit_id: string | null
+        }
+        Insert: {
+          body: Json
+          content_hash: string
+          contract_version: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          provenance?: Json | null
+          refusal_reasons?: Json
+          status: Database["public"]["Enums"]["codex_document_status"]
+          submitted_by?: string
+          supersedes_id?: string | null
+          unit_id?: string | null
+        }
+        Update: {
+          body?: Json
+          content_hash?: string
+          contract_version?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          provenance?: Json | null
+          refusal_reasons?: Json
+          status?: Database["public"]["Enums"]["codex_document_status"]
+          submitted_by?: string
+          supersedes_id?: string | null
+          unit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "codex_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "codex_documents_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "codex_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       communication_links: {
         Row: {
           communication_id: string
@@ -7386,6 +7446,7 @@ export type Database = {
         | "owner"
         | "ai_agent"
         | "researcher"
+      codex_document_status: "accepted" | "refused"
       comm_channel:
         | "sms"
         | "mms"
@@ -7636,6 +7697,7 @@ export const Constants = {
         "ai_agent",
         "researcher",
       ],
+      codex_document_status: ["accepted", "refused"],
       comm_channel: [
         "sms",
         "mms",
