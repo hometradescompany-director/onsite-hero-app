@@ -119,6 +119,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/homeflow-integration", label: "HomeFlow Bridge", desc: "Signed webhook bridge · inbound ledger · durable outbox · authorised replay", icon: Activity },
       { to: "/more/github-mirror", label: "GitHub Redundancy", desc: "Private mirror status · pinned source commit · scheduled backup · typed blockers", icon: Shield },
       { to: "/more/cropzero", label: "CropZero", desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles", icon: Layers },
+      { to: "/more/codex", label: "Hub Tech Codex", desc: "Submit · validate · store Codex documents against hub-tech-codex/v1 · no authority", icon: BookOpen },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
       { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
