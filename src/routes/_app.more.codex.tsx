@@ -68,7 +68,7 @@ function CodexPage() {
     if (parsed.error) return toast.error(parsed.error);
     setBusy(true);
     try {
-      const res = await submitFn({ data: { body: parsed.value, supersedesId } });
+      const res = await submitFn({ data: { bodyJson: text, supersedesId } });
       if ("error" in res) return toast.error(res.error);
       toast[res.status === "accepted" ? "success" : "warning"](
         res.duplicate ? "Already stored — showing the existing record." : `Stored as ${res.status}.`,
@@ -83,7 +83,7 @@ function CodexPage() {
   }
 
   function startCorrection(doc: CodexDocumentRow) {
-    setText(JSON.stringify(doc.body, null, 2));
+    setText(doc.body_json);
     setSupersedesId(doc.id);
     setTab("submit");
   }
@@ -145,7 +145,7 @@ function CodexPage() {
                 {statusBadge(doc)}
               </div>
               <div className="text-xs text-muted-foreground">
-                {String(doc.provenance?.["origin_system"] ?? "origin unknown")} · {new Date(doc.created_at).toLocaleString()}
+                {doc.origin_system ?? "origin unknown"} · {new Date(doc.created_at).toLocaleString()}
               </div>
             </button>
           ))}
@@ -166,7 +166,7 @@ function CodexPage() {
               </HtcCard>
               <HtcCard className="p-3 text-sm">
                 <p className="mb-1 font-medium">Provenance</p>
-                <pre className="overflow-auto text-xs">{d.provenance ? JSON.stringify(d.provenance, null, 2) : "Not recorded — the document was refused before provenance could be trusted."}</pre>
+                <pre className="overflow-auto text-xs">{d.provenance_json ?? "Not recorded — the document was refused before provenance could be trusted."}</pre>
               </HtcCard>
               <HtcCard className="p-3 text-sm">
                 <p className="mb-1 font-medium">History</p>
@@ -181,7 +181,7 @@ function CodexPage() {
                   ))}
                 </ul>
               </HtcCard>
-              <HtcCard className="p-3"><pre className="overflow-auto text-xs">{JSON.stringify(d.body, null, 2)}</pre></HtcCard>
+              <HtcCard className="p-3"><pre className="overflow-auto text-xs">{d.body_json}</pre></HtcCard>
             </>
           )}
         </TabsContent>

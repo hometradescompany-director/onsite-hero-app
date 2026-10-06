@@ -12,8 +12,9 @@ export type CodexDocumentRow = {
   contract_version: string;
   status: "accepted" | "refused";
   refusal_reasons: string[];
-  provenance: Record<string, unknown> | null;
-  body: unknown;
+  provenance_json: string | null;
+  origin_system: string | null;
+  body_json: string;
   supersedes_id: string | null;
   superseded_by: string | null;
   content_hash: string;
@@ -23,27 +24,29 @@ export type CodexDocumentRow = {
 /** Pure validation — writes nothing. */
 export const validateCodexDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { body: unknown }) => input)
+  .inputValidator((input: { body: string }) => z.object({ body: z.string().max(MAX_BODY_CHARS) }).parse(input))
   .handler(async ({ data }) => {
-    const result = validateCodexDocumentBody(data.body);
+    let parsed: unknown;
+    try { parsed = JSON.parse(data.body); } catch { return { ok: false, reasons: ["Not valid JSON."] }; }
+    const result = validateCodexDocumentBody(parsed);
     return { ok: result.ok, reasons: result.reasons };
   });
 
 export const submitCodexDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { body: unknown; supersedesId?: string | null }) =>
-    z.object({ body: z.unknown(), supersedesId: z.string().uuid().nullable().optional() }).parse(input),
+  .inputValidator((input: { bodyJson: string; supersedesId?: string | null }) =>
+    z.object({ bodyJson: z.string(), supersedesId: z.string().uuid().nullable().optional() }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    if (JSON.stringify(data.body ?? null).length > MAX_BODY_CHARS) {
-      return { error: "Document is too large." as const };
-    }
+    if (data.bodyJson.length > MAX_BODY_CHARS) return { error: "Document is too large." as const };
+    let submitted: unknown;
+    try { submitted = JSON.parse(data.bodyJson); } catch { return { error: "Not valid JSON." as const }; }
     const { supabase, userId } = context;
     const { data: orgId, error: orgError } = await supabase.rpc("active_organisation_id", { _user_id: userId });
     if (orgError || !orgId) return { error: "No active organisation — choose one first." as const };
 
-    const result = validateCodexDocumentBody(data.body);
-    const hash = await contentHash(data.body);
+    const result = validateCodexDocumentBody(submitted);
+    const hash = await contentHash(submitted);
 
     const existing = await supabase
       .from("codex_documents")
@@ -53,14 +56,14 @@ export const submitCodexDocument = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing.data) return { id: existing.data.id, status: existing.data.status, duplicate: true };
 
-    const body = (data.body ?? {}) as Record<string, unknown>;
+    const body = (submitted ?? {}) as Record<string, unknown>;
     const { data: row, error } = await supabase
       .from("codex_documents")
       .insert({
         organization_id: orgId,
         contract_version: HUB_TECH_CODEX_CONTRACT,
         unit_id: typeof body["unit_id"] === "string" ? (body["unit_id"] as string).slice(0, 128) : null,
-        body: data.body as never,
+        body: submitted as never,
         status: result.ok ? "accepted" : "refused",
         refusal_reasons: result.reasons,
         provenance: result.ok ? (result.unit.provenance as never) : null,
@@ -84,8 +87,9 @@ function toRow(r: Record<string, unknown>, supersededBy: Map<string, string>): C
     contract_version: r["contract_version"] as string,
     status: r["status"] as "accepted" | "refused",
     refusal_reasons: Array.isArray(r["refusal_reasons"]) ? (r["refusal_reasons"] as string[]) : [],
-    provenance: (r["provenance"] as Record<string, unknown>) ?? null,
-    body: r["body"],
+    provenance_json: r["provenance"] ? JSON.stringify(r["provenance"], null, 2) : null,
+    origin_system: (r["provenance"] as { origin_system?: string } | null)?.origin_system ?? null,
+    body_json: JSON.stringify(r["body"], null, 2),
     supersedes_id: (r["supersedes_id"] as string) ?? null,
     superseded_by: supersededBy.get(r["id"] as string) ?? null,
     content_hash: r["content_hash"] as string,
@@ -117,7 +121,7 @@ export const getCodexDocument = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: doc } = await supabase.from("codex_documents").select("*").eq("id", data.id).maybeSingle();
-    if (!doc) return { document: null, history: [] as CodexDocumentRow[] };
+    if (!doc) return { document: null, history: [] as CodexDocumentRow[], events: [] as { name: string; occurred_at: string }[] };
     // Walk the supersession chain in both directions.
     const { data: chainRows } = await supabase
       .from("codex_documents")
@@ -135,6 +139,6 @@ export const getCodexDocument = createServerFn({ method: "GET" })
     return {
       document: toRow(doc as Record<string, unknown>, supersededBy),
       history: (chainRows ?? []).map((r) => toRow(r as Record<string, unknown>, supersededBy)),
-      events: events ?? [],
+      events: (events ?? []).map((e) => ({ name: e.name, occurred_at: e.occurred_at })),
     };
   });
