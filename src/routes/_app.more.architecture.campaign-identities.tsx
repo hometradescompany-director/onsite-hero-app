@@ -16,6 +16,25 @@ import {
   type CampaignMember,
 } from "@/modules/software/campaign-identity";
 import { getFederationDeclaration } from "@/modules/software/federation";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { listCodexDocuments, type CodexDocumentRow } from "@/lib/codex.functions";
+import { campaignRef, groupCodexByCampaign } from "@/modules/software/codex-campaign";
+
+function CodexEntries({ docs, empty }: { docs: CodexDocumentRow[]; empty: string }) {
+  if (docs.length === 0) return <p className="mt-2 text-[11px] text-muted-foreground">{empty}</p>;
+  return (
+    <div className="mt-2 border-t border-border/60 pt-2">
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Codex entries</p>
+      {docs.map((d) => (
+        <Link key={d.id} to="/more/codex-corpus/$id" params={{ id: d.id }} className="block py-1 text-xs hover:underline">
+          <span className="font-mono">{d.unit_id ?? "(no unit id)"}</span>{" "}
+          <span className="text-muted-foreground">· {d.superseded_by ? "superseded" : d.status} · from {d.origin_system ?? "origin unknown"} · {new Date(d.created_at).toLocaleDateString()}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/_app/more/architecture/campaign-identities")({
   head: () => ({
@@ -81,6 +100,9 @@ function MemberRow({ member }: { member: CampaignMember }) {
 
 function CampaignIdentitiesPage() {
   const violations = campaignLensViolations();
+  const listFn = useServerFn(listCodexDocuments);
+  const codex = useQuery({ queryKey: ["codex-documents"], queryFn: () => listFn() });
+  const grouped = groupCodexByCampaign(codex.data?.documents ?? []);
 
   return (
     <div>
@@ -121,8 +143,15 @@ function CampaignIdentitiesPage() {
                 <MemberRow key={`${identity.id}:${m.label}`} member={m} />
               ))}
             </div>
+            <CodexEntries docs={grouped.byCampaign.get(identity.id) ?? []} empty={`No Codex entries name ${campaignRef(identity.id)}.`} />
           </HtcCard>
         ))}
+
+        <HtcCard>
+          <SectionHeader eyebrow="Typed absence" title="Codex entries naming no campaign" />
+          <p className="text-xs text-muted-foreground">A Codex document joins a campaign only when its subject_refs include identity.&lt;campaign id&gt;. Nothing is inferred.</p>
+          <CodexEntries docs={grouped.unassigned} empty="None." />
+        </HtcCard>
 
         <HtcCard>
           <SectionHeader eyebrow="Enforced by tests" title="Invariants" />
