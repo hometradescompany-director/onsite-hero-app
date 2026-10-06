@@ -41,6 +41,7 @@ import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCodexRouteImport } from './routes/_app.more.codex'
+import { Route as AppMoreCodexGlossaryRouteImport } from './routes/_app.more.codex-glossary'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
@@ -102,6 +103,8 @@ import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accep
 import { Route as AppMoreArchitectureCampaignIdentitiesRouteImport } from './routes/_app.more.architecture.campaign-identities'
 import { Route as AppMoreArchitectureReconciliationRouteImport } from './routes/_app.more.architecture.reconciliation'
 import { Route as AppMoreArchitectureSubsystemsRouteImport } from './routes/_app.more.architecture.subsystems'
+import { Route as AppMoreCodexCorpusIndexRouteImport } from './routes/_app.more.codex-corpus.index'
+import { Route as AppMoreCodexCorpusIdRouteImport } from './routes/_app.more.codex-corpus.$id'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
@@ -336,6 +339,11 @@ const AppMoreCloudRoute = AppMoreCloudRouteImport.update({
 const AppMoreCodexRoute = AppMoreCodexRouteImport.update({
   id: '/more/codex',
   path: '/more/codex',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCodexGlossaryRoute = AppMoreCodexGlossaryRouteImport.update({
+  id: '/more/codex-glossary',
+  path: '/more/codex-glossary',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
@@ -650,6 +658,16 @@ const AppMoreArchitectureSubsystemsRoute =
     path: '/more/architecture/subsystems',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMoreCodexCorpusIndexRoute = AppMoreCodexCorpusIndexRouteImport.update({
+  id: '/more/codex-corpus/',
+  path: '/more/codex-corpus/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCodexCorpusIdRoute = AppMoreCodexCorpusIdRouteImport.update({
+  id: '/more/codex-corpus/$id',
+  path: '/more/codex-corpus/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
   id: '/more/consoles/',
   path: '/more/consoles/',
@@ -1075,6 +1093,7 @@ export interface FileRoutesByFullPath {
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
+  '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1139,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
+  '/more/codex-corpus/$id': typeof AppMoreCodexCorpusIdRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
@@ -1198,6 +1218,7 @@ export interface FileRoutesByFullPath {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/more/codex-corpus/': typeof AppMoreCodexCorpusIndexRoute
   '/more/consoles/': typeof AppMoreConsolesIndexRoute
   '/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
@@ -1241,6 +1262,7 @@ export interface FileRoutesByTo {
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
+  '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1302,6 +1324,7 @@ export interface FileRoutesByTo {
   '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
+  '/more/codex-corpus/$id': typeof AppMoreCodexCorpusIdRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
@@ -1361,6 +1384,7 @@ export interface FileRoutesByTo {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/more/codex-corpus': typeof AppMoreCodexCorpusIndexRoute
   '/more/consoles': typeof AppMoreConsolesIndexRoute
   '/more/diamond': typeof AppMoreDiamondIndexRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
@@ -1407,6 +1431,7 @@ export interface FileRoutesById {
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/cloud': typeof AppMoreCloudRoute
   '/_app/more/codex': typeof AppMoreCodexRoute
+  '/_app/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1471,6 +1496,7 @@ export interface FileRoutesById {
   '/_app/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/_app/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
   '/_app/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
+  '/_app/more/codex-corpus/$id': typeof AppMoreCodexCorpusIdRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
   '/_app/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/_app/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
@@ -1530,6 +1556,7 @@ export interface FileRoutesById {
   '/portal/c/$token/photos': typeof PortalCTokenPhotosRoute
   '/portal/c/$token/property': typeof PortalCTokenPropertyRoute
   '/portal/c/$token/quotes': typeof PortalCTokenQuotesRoute
+  '/_app/more/codex-corpus/': typeof AppMoreCodexCorpusIndexRoute
   '/_app/more/consoles/': typeof AppMoreConsolesIndexRoute
   '/_app/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
@@ -1576,6 +1603,7 @@ export interface FileRouteTypes {
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
+    | '/more/codex-glossary'
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -1640,6 +1668,7 @@ export interface FileRouteTypes {
     | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
     | '/more/architecture/subsystems'
+    | '/more/codex-corpus/$id'
     | '/more/consoles/$consoleId'
     | '/more/diamond/expansion'
     | '/more/diamond/notifications'
@@ -1699,6 +1728,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/more/codex-corpus/'
     | '/more/consoles/'
     | '/more/diamond/'
     | '/more/document-intake/'
@@ -1742,6 +1772,7 @@ export interface FileRouteTypes {
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
+    | '/more/codex-glossary'
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -1803,6 +1834,7 @@ export interface FileRouteTypes {
     | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
     | '/more/architecture/subsystems'
+    | '/more/codex-corpus/$id'
     | '/more/consoles/$consoleId'
     | '/more/diamond/expansion'
     | '/more/diamond/notifications'
@@ -1862,6 +1894,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/more/codex-corpus'
     | '/more/consoles'
     | '/more/diamond'
     | '/more/document-intake'
@@ -1907,6 +1940,7 @@ export interface FileRouteTypes {
     | '/_app/more/assemblies'
     | '/_app/more/cloud'
     | '/_app/more/codex'
+    | '/_app/more/codex-glossary'
     | '/_app/more/communications'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
@@ -1971,6 +2005,7 @@ export interface FileRouteTypes {
     | '/_app/more/architecture/campaign-identities'
     | '/_app/more/architecture/reconciliation'
     | '/_app/more/architecture/subsystems'
+    | '/_app/more/codex-corpus/$id'
     | '/_app/more/consoles/$consoleId'
     | '/_app/more/diamond/expansion'
     | '/_app/more/diamond/notifications'
@@ -2030,6 +2065,7 @@ export interface FileRouteTypes {
     | '/portal/c/$token/photos'
     | '/portal/c/$token/property'
     | '/portal/c/$token/quotes'
+    | '/_app/more/codex-corpus/'
     | '/_app/more/consoles/'
     | '/_app/more/diamond/'
     | '/_app/more/document-intake/'
@@ -2315,6 +2351,13 @@ declare module '@tanstack/react-router' {
       path: '/more/codex'
       fullPath: '/more/codex'
       preLoaderRoute: typeof AppMoreCodexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/codex-glossary': {
+      id: '/_app/more/codex-glossary'
+      path: '/more/codex-glossary'
+      fullPath: '/more/codex-glossary'
+      preLoaderRoute: typeof AppMoreCodexGlossaryRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/communications': {
@@ -2742,6 +2785,20 @@ declare module '@tanstack/react-router' {
       path: '/more/architecture/subsystems'
       fullPath: '/more/architecture/subsystems'
       preLoaderRoute: typeof AppMoreArchitectureSubsystemsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/codex-corpus/': {
+      id: '/_app/more/codex-corpus/'
+      path: '/more/codex-corpus'
+      fullPath: '/more/codex-corpus/'
+      preLoaderRoute: typeof AppMoreCodexCorpusIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/codex-corpus/$id': {
+      id: '/_app/more/codex-corpus/$id'
+      path: '/more/codex-corpus/$id'
+      fullPath: '/more/codex-corpus/$id'
+      preLoaderRoute: typeof AppMoreCodexCorpusIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/consoles/': {
@@ -3363,6 +3420,7 @@ interface AppRouteChildren {
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCloudRoute: typeof AppMoreCloudRoute
   AppMoreCodexRoute: typeof AppMoreCodexRoute
+  AppMoreCodexGlossaryRoute: typeof AppMoreCodexGlossaryRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
@@ -3423,11 +3481,13 @@ interface AppRouteChildren {
   AppMoreArchitectureCampaignIdentitiesRoute: typeof AppMoreArchitectureCampaignIdentitiesRoute
   AppMoreArchitectureReconciliationRoute: typeof AppMoreArchitectureReconciliationRoute
   AppMoreArchitectureSubsystemsRoute: typeof AppMoreArchitectureSubsystemsRoute
+  AppMoreCodexCorpusIdRoute: typeof AppMoreCodexCorpusIdRoute
   AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
   AppMoreHubsGenesisRoute: typeof AppMoreHubsGenesisRoute
   AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
+  AppMoreCodexCorpusIndexRoute: typeof AppMoreCodexCorpusIndexRoute
   AppMoreConsolesIndexRoute: typeof AppMoreConsolesIndexRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
   AppMoreHubsIndexRoute: typeof AppMoreHubsIndexRoute
@@ -3443,6 +3503,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCloudRoute: AppMoreCloudRoute,
   AppMoreCodexRoute: AppMoreCodexRoute,
+  AppMoreCodexGlossaryRoute: AppMoreCodexGlossaryRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
@@ -3506,11 +3567,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreArchitectureReconciliationRoute:
     AppMoreArchitectureReconciliationRoute,
   AppMoreArchitectureSubsystemsRoute: AppMoreArchitectureSubsystemsRoute,
+  AppMoreCodexCorpusIdRoute: AppMoreCodexCorpusIdRoute,
   AppMoreConsolesConsoleIdRoute: AppMoreConsolesConsoleIdRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
   AppMoreHubsGenesisRoute: AppMoreHubsGenesisRoute,
   AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
+  AppMoreCodexCorpusIndexRoute: AppMoreCodexCorpusIndexRoute,
   AppMoreConsolesIndexRoute: AppMoreConsolesIndexRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
   AppMoreHubsIndexRoute: AppMoreHubsIndexRoute,

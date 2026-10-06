@@ -2,6 +2,10 @@
 
 ## Active
 
+- [ ] Swarm live hand-off — blocked: no deployed Swarm Home Hub ingress (POST /swarm-home/events) exists to point SWARM_HANDOFF_URL at.
+- [x] Codex corpus pages, glossary, campaign-lens projection (2026-10-06).
+- [x] Submit example Codex document and confirm it lands in Documents.
+
 - Enable Google Cloud for Atlas (Vertex, BigQuery, Cloud Storage, Cloud Run, Secret Manager, Drive, Maps) using existing connectors/secrets where possible.
 
 
