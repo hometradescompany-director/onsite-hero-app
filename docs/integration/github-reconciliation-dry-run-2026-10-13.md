@@ -34,7 +34,7 @@ Excluded: open draft PR #193 (not on main).
 3. Small UI/route drift: PageHeader, StatusBadge, IP Archive ×3, `__root`, diamond/software/document-intake/portal routes.
 4. Contracts/server: forge-media-handoff v1, `lib/mcp/index.ts` (preserve READ_ONLY_TOOL_NAMES), chat-turn, steward induction, `src/index.ts`, cohesion inventory types, tsconfig.
 5. Packages: `package.json`, `bun.lock`, `package-lock.json` — merge dependency sets, regenerate lock via install, never hand-edit.
-6. Flagged for you: `docs/legal/ARCHITECTURAL-DEVELOPMENTS-NOTICE-2026-10-05.md` differs by one line — the notice was mirrored byte-for-byte; whichever side changed, the published notice text must be confirmed before choosing.
+6. Flagged for you: `docs/legal/ARCHITECTURAL-DEVELOPMENTS-NOTICE-2026-10-05.md` line 37 — GitHub corrected the heading "How I intent to work" to "How I intend to work". The public /provenance page shows the exact notice text, so your confirmation is needed before adopting.
 7. Not touched: `src/integrations/supabase/previewAuthStorage.ts` (auto-generated; Lovable kept), `.lovable/design-system.json` (publish-generated; Lovable kept).
 
 ## Status
