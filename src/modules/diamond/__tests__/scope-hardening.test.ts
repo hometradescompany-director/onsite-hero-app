@@ -4,7 +4,7 @@
 // Hardening Request v1.1. These tests must remain green; a failure here
 // means a real containment regression.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hostMatches, parseAndNormalise, sameOrigin, scopeIsOverBroad, urlInScope } from "../lib/scope";
 import { executeRun } from "../lib/executor";
 import { abortRun, newEnvelopeState } from "../lib/envelope";
@@ -386,4 +386,44 @@ describe("Envelope exhaustion stops the run deterministically", () => {
     expect(calls).toBe(3);
   });
 
+  it("waits out the remaining interval when a rate-limit timer wakes early", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    const start = Date.now();
+    const requestTimes: number[] = [];
+    const schedule = globalThis.setTimeout;
+    const timer = vi
+      .spyOn(globalThis, "setTimeout")
+      .mockImplementation((callback, delay, ...args) =>
+        schedule(callback, delay === DEFAULT_ENVELOPE.minIntervalMs ? delay - 1 : delay, ...args),
+      );
+    try {
+      const run = executeRun(
+        {
+          target: target(),
+          actors,
+          origin: "https://target.example.com",
+          probeIds: ["headers.hsts", "headers.csp", "robots.present"],
+          envelope: DEFAULT_ENVELOPE,
+          emergencyStop: false,
+        },
+        async () => {
+          requestTimes.push(Date.now() - start);
+          return okFetcher();
+        },
+      );
+      await vi.runAllTimersAsync();
+      const out = await run;
+      expect(out.aborted).toBe(false);
+      expect(out.refusals).toHaveLength(0);
+      expect(requestTimes).toEqual([
+        0,
+        DEFAULT_ENVELOPE.minIntervalMs,
+        2 * DEFAULT_ENVELOPE.minIntervalMs,
+      ]);
+    } finally {
+      timer.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 });
