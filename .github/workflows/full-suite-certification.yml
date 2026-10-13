@@ -19,6 +19,8 @@ jobs:
     name: Full Vitest suite and production build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

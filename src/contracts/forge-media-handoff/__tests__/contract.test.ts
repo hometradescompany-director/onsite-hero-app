@@ -135,4 +135,22 @@ describe("ForgeMediaHandoff/v1", () => {
     expect(violations).toContain("unknown likeness rights may not carry evidence as verified fact");
   });
 
+  it.each([undefined, null, "known", 1, true, []])(
+    "refuses malformed likeness evidence references (%j) without throwing",
+    (evidenceRef) => {
+      const handoff = {
+        ...validHandoff(),
+        likenessRightsEvidence: {
+          standing: "verified",
+          evidenceRef,
+          subjectCount: 1,
+          assessedAt: "2026-09-20T01:00:00Z",
+        },
+      };
+      const violations = validateForgeMediaHandoff(handoff).join(" ");
+      expect(violations).toContain("likenessRightsEvidence.evidenceRef must be typed");
+      expect(violations).toContain("verified likeness rights require known evidence");
+    },
+  );
+
 });

@@ -144,6 +144,14 @@ export function OrbitTimelineInspector({ orbit, onClose }: Props) {
         </div>
       )}
 
+      {data?.matter && (
+        <div className="rounded-xl border border-border bg-background/40 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-widest text-primary">Event matter · read projection</p>
+          <p className="text-xs text-muted-foreground">{data.matter.atoms.length} atoms · {data.matter.subjectGroups.length} subject groups</p>
+          <p className="text-[10px] text-muted-foreground">Subject membership is not causation. Recording times and causal links are not selected by this source.</p>
+        </div>
+      )}
+
       {/* the timeline */}
       <div className="max-h-72 overflow-y-auto">
         {isError ? (
@@ -163,7 +171,7 @@ export function OrbitTimelineInspector({ orbit, onClose }: Props) {
         ) : (
           <ol className="relative space-y-2 border-l border-border pl-3">
             {events.map((e) => (
-              <li key={e.id} className="relative">
+              <li key={e.id} data-event-atom={e.id} className="relative">
                 <span className="absolute -left-[17px] top-2 h-1.5 w-1.5 rounded-full bg-primary" />
                 <div className="rounded-xl border border-border bg-background/40 px-3 py-2">
                   <p className="flex items-baseline justify-between gap-2">
@@ -195,3 +203,4 @@ export function OrbitTimelineInspector({ orbit, onClose }: Props) {
     </div>
   );
 }
+

@@ -169,6 +169,8 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       violations.push("likenessRightsEvidence must be a typed object when present.");
     } else {
       const evidence = input.likenessRightsEvidence;
+      const evidenceRef = evidence.evidenceRef;
+      let evidenceRefKind: ForgeRightsEvidenceRef["kind"] | undefined;
       if (!LIKENESS_RIGHTS.has(evidence.standing as ForgeLikenessRightsStanding)) {
         violations.push("likenessRightsEvidence.standing is unsupported.");
       }
@@ -178,26 +180,27 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       if (!nonEmptyString(evidence.assessedAt) || Number.isNaN(Date.parse(evidence.assessedAt))) {
         violations.push("likenessRightsEvidence.assessedAt must be a timestamp.");
       }
-      if (!isRecord(evidence.evidenceRef)) {
+      if (!isRecord(evidenceRef)) {
         violations.push("likenessRightsEvidence.evidenceRef must be typed.");
-      } else if (evidence.evidenceRef.kind === "known") {
-        if (!nonEmptyString(evidence.evidenceRef.ref)) {
+      } else if (evidenceRef.kind === "known") {
+        evidenceRefKind = "known";
+        if (!nonEmptyString(evidenceRef.ref)) {
           violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
         }
-        if (!nonEmptyString(evidence.evidenceRef.sourceType)) {
+        if (!nonEmptyString(evidenceRef.sourceType)) {
           violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
         }
-      } else if (evidence.evidenceRef.kind === "unknown") {
-        if (!nonEmptyString(evidence.evidenceRef.reason)) {
+      } else if (evidenceRef.kind === "unknown") {
+        evidenceRefKind = "unknown";
+        if (!nonEmptyString(evidenceRef.reason)) {
           violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
         }
-      } else if (evidence.evidenceRef.kind !== "not_applicable") {
+      } else if (evidenceRef.kind !== "not_applicable") {
         violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
+      } else if (isRecord(evidenceRef)) {
+        evidenceRefKind = "not_applicable";
       }
 
-      const evidenceRefKind = isRecord(evidence.evidenceRef)
-        ? (evidence.evidenceRef as { kind?: unknown }).kind
-        : undefined;
       if (evidence.standing === "verified" && evidenceRefKind !== "known") {
         violations.push("verified likeness rights require known evidence.");
       }

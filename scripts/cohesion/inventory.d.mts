@@ -1,10 +1,15 @@
-// Ambient types for the migration-inventory shard loader (plain .mjs, consumed by tests).
+export interface MigrationInventoryEntry {
+  path: string;
+  [key: string]: unknown;
+}
+
 export interface MigrationInventory {
-  generated_from: Record<string, unknown> & {
+  generated_from: {
     migration_count: number;
     shards: string[];
+    [key: string]: unknown;
   };
-  entries: unknown[];
+  entries: MigrationInventoryEntry[];
   [key: string]: unknown;
 }
 

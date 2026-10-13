@@ -276,9 +276,10 @@ export async function executeRun(
 
     // Wait out the rate limit first, so the Guardian evaluates a state that
     // can actually proceed. A refusal must mean a boundary, not a delay.
-    const pre = checkEnvelope(envelope, state);
-    if (!pre.ok && !pre.abort && pre.waitMs > 0) {
+    let pre = checkEnvelope(envelope, state);
+    while (!pre.ok && !pre.abort && pre.waitMs > 0) {
       await new Promise((r) => setTimeout(r, pre.waitMs));
+      pre = checkEnvelope(envelope, state);
     }
 
     const decision = evaluateDiamondAction({
