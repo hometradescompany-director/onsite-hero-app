@@ -34,7 +34,7 @@ I have previously observed similarities between my work and subsequent developme
 
 It does, however, expressly preserve my ability to investigate and pursue such matters should reliable evidence establish them in the future.
 
-## How I intent to work
+## How I intend to work
 
 My objective is to develop useful systems through legitimate collaboration, licensing, implementation, hosting and commercial use, including broad non-exclusive access where appropriate.
 

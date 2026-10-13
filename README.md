@@ -251,6 +251,14 @@ has no effect until signed by authorised representatives. Repository text does
 not retroactively replace an enforceable platform agreement already accepted
 by Home Trades Company Pty Ltd.
 
+## Architectural provenance
+
+For the dated public record of intended architectural developments, provenance, and rights reservation, see [Public Intellectual Property Reservation & Notice of Intended Architectural Developments](docs/legal/ARCHITECTURAL-DEVELOPMENTS-NOTICE-2026-10-05.md).
+
 ## Engineering doctrine
 
 For the shared **POS Systems / “Welcome to the Shit Show”** engineering posture and its application in this repository, see [README.POS.md](README.POS.md).
+
+## Additive developmental doctrine (proposed)
+
+The [Developmental Dignity and Self-Image Patch v0.1](docs/doctrines/developmental-dignity-self-image-patch-v0.1.md) records a proposed, review-gated doctrine for agent populations, revisable self-image, non-punitive development and evidence-based audit. It is **not a root seed**, runtime capability, proof of agent experience or authority expansion. Atlas remains the identity/evidence/authority spine; each experimental environment must adopt and test its own implementation.

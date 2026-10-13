@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {handleRuntimeDiscovery,buildRuntimeDescriptor} from './runtime-discovery';
+describe('single Atlas runtime discovery',()=>{
+ it('names the existing spine without admitting sessions or claiming durable workers',()=>{const d=buildRuntimeDescriptor();expect(d.contract).toBe('atlas-runtime/v0');expect(d.entry.projectionPath).toBe('/atlas/map');expect(d.admission.standing).toBe('not_exposed');expect(d.grantsAuthority).toBe(false);expect(d.readiness.durableAgentRuntime).toBe('not_verified');});
+ it('serves discovery through the existing request handler',async()=>{const r=handleRuntimeDiscovery(new Request('https://atlas.example/.well-known/atlas-runtime'));expect(r?.status).toBe(200);expect((await r!.json()).admission.standing).toBe('not_exposed');expect(r!.headers.get('cache-control')).toBe('no-store');});
+ it('HTTP liveness does not certify persistent world or agent readiness',async()=>{const r=handleRuntimeDiscovery(new Request('https://atlas.example/api/runtime/readiness'));expect(r?.status).toBe(503);expect((await r!.json()).status).toBe('activation_unverified');});
+ it('refuses writes, returns null for unrelated routes and never reflects credentials',async()=>{const r=handleRuntimeDiscovery(new Request('https://atlas.example/.well-known/atlas-runtime?token=secret',{method:'POST'}));expect(r?.status).toBe(405);expect(await r!.text()).not.toContain('secret');expect(handleRuntimeDiscovery(new Request('https://atlas.example/api/public/v1/events'))).toBeNull();});
+});

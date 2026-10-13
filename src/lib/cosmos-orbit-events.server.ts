@@ -1,3 +1,4 @@
+import { projectOrbitMatter } from '../modules/cosmos/event-matter';
 // Orbit traffic — server-only aggregation over the event spine.
 // Pure over its inputs so it can be reasoned about and tested.
 
@@ -12,6 +13,7 @@ export interface OrbitEventRow {
 }
 
 export interface OrbitTimeline {
+  matter: ReturnType<typeof projectOrbitMatter>;
   capturedAt: string;
   sinceHours: number;
   /** Events matching the orbit, newest first. */
@@ -66,6 +68,7 @@ export function buildOrbitTimeline(
   }
 
   return {
+    matter: projectOrbitMatter(matched.slice(0, limit)),
     capturedAt: now.toISOString(),
     sinceHours,
     events: matched.slice(0, limit),
@@ -81,3 +84,4 @@ export function buildOrbitTimeline(
     truncated: matched.length > limit,
   };
 }
+
