@@ -352,6 +352,15 @@ import { NextPressure } from "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-1
 import { PageHeader } from "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-1890a12131ad"
 ```
 
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `title` | string | `—` |
+| `subtitle` | string | `—` |
+| `back` | string | `—` |
+| `right` | any | `—` |
+
 ### Popover
 
 ```ts
@@ -542,6 +551,13 @@ import { SpiralCore } from "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-189
 ```ts
 import { StatusBadge } from "@ws-s9zbindvr92razzrvk9p/d387b620-9214-499c-9e87-1890a12131ad"
 ```
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `children` | any | `—` |
+| `tone` | default · success · warning · info · destructive · muted | `default` |
 
 ### StatusPill
 
