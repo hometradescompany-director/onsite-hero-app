@@ -47,6 +47,7 @@ import {
 } from "@/atlas/home/camera";
 import { completeOverlayRepaint } from "@/atlas/home/telemetry";
 import { reducePan, type DragState } from "@/atlas/home/pan";
+import { AtlasMotionField } from "./AtlasMotionField";
 
 import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
 import type { AbsenceKind } from "@/modules/software/types";
@@ -435,7 +436,12 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" role="presentation">
+        <AtlasMotionField reducedMotion={reducedMotion} />
+        <svg
+          viewBox={`0 0 ${SPACE} ${SPACE}`}
+          className="relative h-full w-full"
+          role="presentation"
+        >
           <defs>
             <radialGradient id="atlas-core-glow">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.85" />

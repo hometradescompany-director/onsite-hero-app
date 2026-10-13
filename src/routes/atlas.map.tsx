@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useAtlasContext } from "@/atlas/shell/AtlasContext";
-import { CosmosConsole } from "@/modules/cosmos/components/CosmosConsole";
+import { AtlasWorldLauncher } from "@/components/cosmos/AtlasWorldLauncher";
 
 export const Route = createFileRoute("/atlas/map")({
   head: () => ({
@@ -24,8 +24,9 @@ export const Route = createFileRoute("/atlas/map")({
 function MapLens() {
   const { select } = useAtlasContext();
   return (
-    <CosmosConsole
+    <AtlasWorldLauncher
       onSelectEntity={(sel) => select(sel)}
     />
   );
 }
+

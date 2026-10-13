@@ -75,7 +75,7 @@ const LIGHT_LABEL: Record<CosmosNode["luminosity"], string> = {
   dark: "Dark object · declared, not observed",
 };
 
-export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelectEntity?: (sel: { kind: string; id: string; label: string }) => void }) {
+export function CosmosConsole({ back, onSelectEntity, immersive = false, active = true }: { active?: boolean; immersive?: boolean; back?: string; onSelectEntity?: (sel: { kind: string; id: string; label: string }) => void }) {
   const nav = useNavigate();
   const canonical = useMemo(() => buildCosmos(), []);
   // Opt-in lens. The canonical domain view stays the default and is never
@@ -99,9 +99,12 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
     setOrbit(null);
   }, [map]);
 
+  useEffect(()=>{if(!active){setSearchOpen(false);setOrbit(null);setAudited(null);}},[active]);
+
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if(!active)return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen(true);
@@ -109,7 +112,7 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [active]);
 
   const focus = path[path.length - 1];
   const survey = useMemo(() => surveyCosmos(focus), [focus]);
@@ -119,7 +122,7 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
   const telemetryQuery = useQuery({
     queryKey: ["cosmos", "telemetry"],
     queryFn: () => fetchTelemetry(),
-    enabled: layer !== "none",
+    enabled: active && layer !== "none",
     staleTime: 60_000,
   });
   const telemetry = telemetryQuery.data ?? EMPTY_TELEMETRY;
@@ -141,6 +144,31 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
     setOrbit(null);
   };
 
+
+
+  if (immersive) return (
+    <section className="flex h-full min-h-0 flex-col gap-2 p-3" aria-label="Atlas cosmic environment">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <button onClick={()=>setSearchOpen(true)} className="rounded-lg border border-border px-3 py-2">Find a body</button>
+        {path.map((node,i)=><button key={node.id} onClick={()=>{setPath(path.slice(0,i+1));setSelected(null);setOrbit(null);}} className="rounded-lg border border-border px-3 py-2">{node.label}</button>)}
+        <label className="ml-auto">View <select aria-label="Cosmic grouping" value={grouping} onChange={e=>setGrouping(e.target.value as "domain"|"campaign")} className="rounded border border-border bg-background p-2"><option value="domain">Domains</option><option value="campaign">Campaign identities</option></select></label>
+        <label>Overlay <select aria-label="Cosmic overlay" value={layer} onChange={e=>setLayer(e.target.value as CosmosLayer)} className="rounded border border-border bg-background p-2">{LAYERS.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <CosmosView immersive active={active} map={map} path={path} onDescend={descend} onSelect={select} selectedId={selected?.id} layer={layer} healthByNodeId={health?.byNodeId} orbits={orbits} onSelectOrbit={setOrbit} selectedOrbitId={orbit?.id}/>
+        {selected && <aside aria-label="Selected cosmic body" className="absolute bottom-8 right-2 top-2 z-20 w-[min(320px,calc(100%_-_16px))] overflow-auto rounded-xl border border-border bg-background/95 p-4">
+          <button onClick={()=>select(null)} className="float-right rounded border border-border px-2 py-1" aria-label="Close body inspector">Close</button>
+          <p className="text-xs text-muted-foreground">{KIND_LABEL[selected.kind]}</p><h2 className="mt-4 text-lg font-semibold">{selected.label}</h2><p className="my-3 text-sm">{selected.blurb}</p><p className="break-all text-xs text-muted-foreground">{selected.source}</p><p className="my-3 text-xs">{LIGHT_LABEL[selected.luminosity]}</p>
+          {selected.children.length>0 && <button onClick={()=>descend(selected)} className="my-2 block rounded border border-border px-3 py-2">Descend ({selected.children.length})</button>}
+          <button onClick={()=>setAudited(selected)} className="my-2 block rounded border border-border px-3 py-2">Audit trail</button>
+        </aside>}
+        {orbit && <aside aria-label="Orbit event inspector" className="absolute bottom-8 left-2 top-2 z-20 w-[min(360px,calc(100%_-_16px))] overflow-auto rounded-xl bg-background/95 p-2"><OrbitTimelineInspector orbit={orbit} onClose={()=>setOrbit(null)}/></aside>}
+      </div>
+      <p className="text-[10px] text-muted-foreground">A1-A1 remains perspective-dependent · {LAYERS.find(item=>item.id===layer)?.hint}{layer!=="none"&&telemetryQuery.isError?" · telemetry unavailable":""}</p>
+      <CosmosSearchPanel open={searchOpen} onClose={()=>setSearchOpen(false)} universe={map.universe} onJump={(nextPath,node)=>{setPath(nextPath.length?nextPath:[map.universe]);setSelected(node);setOrbit(null);}}/>
+      {audited && <AuditTrailDrawer node={audited} universe={map.universe} onJump={(nextPath,node)=>{setPath(nextPath.length?nextPath:[map.universe]);setSelected(node);setOrbit(null);}} onClose={()=>setAudited(null)}/>}
+    </section>
+  );
 
   return (
     <div>
@@ -435,3 +463,4 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
     </div>
   );
 }
+
