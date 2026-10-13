@@ -37,3 +37,9 @@ GitHub's Bun run (`bun run ci` → vitest, `src/**` include) doesn't skip these 
 ## Status
 
 Stopped at the dry-run gate. Branch `lovable/reconcile-2026-10-14` and the PR await Jarrod Cobb's authorisation. GitHub's two triadic-registry migrations are not applied to the Lovable Cloud database. They need their own migration dry-run.
+
+## Pushed — 2026-10-14 (authorised by Jarrod Cobb: "Push it")
+
+- main was re-checked at `fbd6031d` right before the push and hadn't moved.
+- Branch `lovable/reconcile-2026-10-14`, commit `42f56dae99ecb3c4de40dc8d29b0d4ecda5281a4` (tree `5bee55d6…`). Parent is main, created without force.
+- PR #234: https://github.com/hometradescompany-director/atlas/pull/234. Not merged.
