@@ -40,3 +40,13 @@ Excluded: open draft PR #193 (not on main).
 ## Status
 
 Stopped at the dry-run gate. Apply step awaits Jarrod Cobb's authorisation.
+
+## Applied — 2026-10-13 (authorised by Jarrod Cobb)
+
+- Adopted 18 GitHub-only files, 5 GitHub-superset files, and the notice heading correction ("How I intend to work").
+- Conflicts, GitHub side taken: AtlasSpatialStage, CosmosView, OrbitTimelineInspector, CosmosConsole, atlas.map (world launcher), Diamond executor + scope-hardening test (PR #189 rate-limit fix), chat-turn, forge-media-handoff v1, tsconfig, cohesion inventory types.
+- Conflicts, Lovable side kept: homepage, public-entry e2e, MCP `mcpTools` export, steward-induction narrow reads (owner/admin-only reference tables), PageHeader/StatusBadge typed props, `src/index.ts` barrel, IP Archive icon types, typed error components, package.json + lockfiles (Lovable is a dependency superset), previewAuthStorage, design-system.json.
+- Not adopted: `.lovable/plan.md`, `playwright-report/index.html`.
+- Fix: Swarm Hub Control prose no longer embeds a URL in the snapshot (conformance test).
+- Checks: typecheck clean; vitest 250 files / 3,736 tests passed; security scan: only the user-accepted culture-blocks public-read note.
+- Nothing pushed to GitHub, published, or migrated.
