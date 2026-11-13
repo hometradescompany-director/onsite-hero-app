@@ -107,7 +107,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
         decl("workspace topology + user-declared repository, 2026-09-09"),
       ),
       contract: k("homeflow-boundary/v1 (consumer side)", src("src/contracts/homeflow-boundary/v1/index.ts")),
-      evidence: [{ source: "src/contracts/homeflow-boundary/v1/index.ts", kind: "code" }],
+      evidence: [
+        { source: "src/contracts/homeflow-boundary/v1/index.ts", kind: "code" },
+        { source: "https://github.com/hometradescompany-director/homeflow/commit/00a08971e3944c49f7476cd399c35ac1d1aae2f1 (repository/main metadata supplied in project discussion, 2026-11-14 Australia/Brisbane)", kind: "doc" },
+      ],
       note: "HomeFlow's own repository is declared by its steward. Atlas records the reference only; it neither hosts nor owns that repository.",
     },
 
@@ -152,7 +155,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "HomeFlow's standalone repository is declared as hometradescompany-director/homeflow (steward-declared 2026-09-09, not machine-verified from this repository). Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
+      "Repository existence and pinned main head are observed in the supplied 2026-11-14 census; the bf557339 Lovable association remains steward-declared, not a verified automatic GitHub binding. Source content is not_examined; one README request did not resolve. Historical 2026-09-09 pairing declaration and obs.repo-attribution are retained: onsite-hero-app is Atlas lineage, NOT HomeFlow.",
       "No production gateway token is issued. The seam is proven end to end with ephemeral scoped test credentials only (src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts).",
     ],
 
@@ -546,7 +549,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       state: "implemented",
       entry: k("Atlas Diamond surfaces", src("src/components/diamond/LiveRunStream.tsx")),
       contract: k("in-repo module boundary", src("src/components/diamond/LiveRunStream.tsx")),
-      evidence: [{ source: "src/components/diamond/LiveRunStream.tsx", kind: "code" }],
+      evidence: [
+        { source: "src/components/diamond/LiveRunStream.tsx", kind: "code" },
+        { source: "https://github.com/hometradescompany-director/diamond-security-suite/commit/ab5acf3898801e90ef10e4034e53b5df4f729746 (related standalone identity only; supplied census 2026-11-14)", kind: "doc" },
+      ],
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -563,14 +569,14 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "Standalone depth is declared as a future intent (see diamond-security-suite); no project, repository or code move is authorised in this pass.",
+      "Atlas-local diamond remains distinct from the existing standalone diamond-security-suite repository, observed at main ab5acf3898801e90ef10e4034e53b5df4f729746 in the supplied 2026-11-14 census. This is lineage evidence, not a standalone embodiment for this identity or authority for a code move.",
     ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "diamond-security-suite",
     displayName: "Diamond Security Suite",
-    lovableProjectId: u("never-existed", "No Lovable project identity is declared for the standalone GitHub repository."),
+    lovableProjectId: u("status-unknown", "Diamond Defend Fortify (bec95c8f-0369-45c6-80bb-9dfb0fea11ba) is a similarly named candidate; repository association and automatic binding remain unverified."),
     classification: "specialisation",
     embodimentState: "standalone_only",
     canonicalTruthOwner: "product",
@@ -590,6 +596,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       ),
       evidence: [
         { source: "hometradescompany-director/diamond-security-suite README.md", kind: "doc" },
+        { source: "https://github.com/hometradescompany-director/diamond-security-suite/commit/ab5acf3898801e90ef10e4034e53b5df4f729746 (repository/main metadata supplied in project discussion, 2026-11-14 Australia/Brisbane)", kind: "doc" },
         { source: "hometradescompany-director/diamond-security-suite src/integrations/atlas/handoff.ts", kind: "code" },
       ],
       note: "The standalone repo is the execution owner. An Atlas handoff is review input only and cannot manufacture an accepted Diamond target.",

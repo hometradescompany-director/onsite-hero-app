@@ -77,3 +77,7 @@
 - [ ] Push checkpoint branch — blocked: user approval of dry-run.
 - [x] Authority/identity/capability inspection + staged plan written.
 - [ ] Authority stages 1–6 — blocked: user approval per stage.
+
+## Bounded declaration reconciliation (2026-11-14 Australia/Brisbane)
+
+- [x] Correct existing Trade/Property/HomeFlow/Diamond evidence and store native ten-repository receipt; operational federation remains separately scoped.
