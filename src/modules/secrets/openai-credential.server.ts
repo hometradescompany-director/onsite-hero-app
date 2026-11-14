@@ -37,7 +37,7 @@ export async function saveOpenAiCredential(value: unknown, deps: SaveDeps): Prom
   if (!SHAPE.test(v)) throw new Error("That doesn't look like an OpenAI key.");
   if (secretManagerTransport() === "none") {
     throw new Error(
-      "Atlas has no Google Cloud identity, so it cannot store the key. Link the Google Cloud connector (or set GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON) with Secret Manager access first.",
+      "Atlas has no Google Cloud identity, so it cannot store the key. Link the Google Cloud connector with Secret Manager access first.",
     );
   }
   try {
@@ -46,7 +46,7 @@ export async function saveOpenAiCredential(value: unknown, deps: SaveDeps): Prom
     const detail = (error as { detail?: { httpStatus?: number; providerMessage?: string } })?.detail;
     const status = detail?.httpStatus;
     if (status === 403 && /SERVICE_DISABLED|has not been used|is disabled/.test(detail?.providerMessage ?? "")) {
-      throw new Error("Atlas could not save the key: the Secret Manager API is switched off in the Google Cloud project.");
+      throw new Error("Atlas could not save the key: the Secret Manager API is switched off in the Google Cloud project. A project owner must enable it.");
     }
     throw new Error(
       status === 403

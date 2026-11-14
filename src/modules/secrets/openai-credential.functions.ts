@@ -45,10 +45,50 @@ export const setOpenAiCredential = createServerFn({ method: "POST" })
             pillar: "steward",
             cellKind: "secret_descriptor",
             cellId: record.descriptorId,
-            payload: { ...record, actor_email: email },
+            payload: {
+              secret_ref: record.secretName,
+              fingerprint: record.fingerprint,
+              saved_at: record.savedAt,
+              actor_email: email,
+            },
           },
           { actorUserId: context.userId },
         );
       },
+    });
+  });
+
+export interface OpenAiKeySaveRecord {
+  savedAt: string;
+  actorEmail: string | null;
+  actorUserId: string | null;
+  secretRef: string;
+  fingerprint: string;
+}
+
+/** Recent key saves from the event log: who, when, reference, fingerprint. Admin or owner. */
+export const listOpenAiKeySaves = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<OpenAiKeySaveRecord[]> => {
+    const { requireCloudAdmin } = await import("@/modules/cloud/lib/console.server");
+    await requireCloudAdmin(context.supabase as never, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("system_events")
+      .select("occurred_at, actor_user_id, payload")
+      .eq("name", "secret.provider_key.saved")
+      .eq("cell_id", "OPENAI_API_KEY")
+      .order("occurred_at", { ascending: false })
+      .limit(10);
+    if (error) throw new Error("Could not read the key save history.");
+    return (data ?? []).map((r) => {
+      const p = (r.payload ?? {}) as Record<string, unknown>;
+      return {
+        savedAt: String(p.saved_at ?? r.occurred_at),
+        actorEmail: typeof p.actor_email === "string" ? p.actor_email : null,
+        actorUserId: r.actor_user_id ?? null,
+        secretRef: String(p.secret_ref ?? p.secretName ?? ""),
+        fingerprint: String(p.fingerprint ?? ""),
+      };
     });
   });

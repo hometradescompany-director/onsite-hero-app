@@ -59,7 +59,7 @@ function remainingActionFor(d: SecretDescriptor, state: SecretState): string | n
     case "permission_denied":
       return "The root identity exists but lacks permission for this operation.";
     case "cloud_identity_missing":
-      return "Atlas has no Google Cloud identity. Set GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON (with Secret Manager access) in the platform secret store.";
+      return "Atlas has no Google Cloud identity. Link the Google Cloud connector (workload identity) with Secret Manager access.";
     case "unavailable":
       return "The cloud Secret Manager could not be reached. Try again later.";
     case "rotation_required":

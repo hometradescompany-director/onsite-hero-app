@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   getOpenAiCredentialStatus,
+  listOpenAiKeySaves,
   setOpenAiCredential,
 } from "@/modules/secrets/openai-credential.functions";
 
@@ -17,13 +18,16 @@ export function OpenAiKeyCard() {
   const qc = useQueryClient();
   const fetchStatus = useServerFn(getOpenAiCredentialStatus);
   const save = useServerFn(setOpenAiCredential);
+  const fetchSaves = useServerFn(listOpenAiKeySaves);
   const [value, setValue] = useState("");
+  const saves = useQuery({ queryKey: ["openai-key-saves"], queryFn: () => fetchSaves(), retry: false });
   const status = useQuery({ queryKey: ["openai-credential-status"], queryFn: () => fetchStatus(), retry: false });
   const mutation = useMutation({
     mutationFn: (key: string) => save({ data: { key } }),
     onSuccess: () => {
       toast.success("OpenAI key saved to Atlas's secret store.");
       qc.invalidateQueries({ queryKey: ["openai-credential-status"] });
+      qc.invalidateQueries({ queryKey: ["openai-key-saves"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save the key."),
     onSettled: () => setValue(""),
@@ -68,6 +72,19 @@ export function OpenAiKeyCard() {
           {mutation.isPending ? "Saving…" : "Save key"}
         </Button>
       </form>
+      {saves.data && saves.data.length > 0 ? (
+        <div className="space-y-1">
+          <div className="text-xs font-medium text-muted-foreground">Save history</div>
+          <ul className="space-y-1 text-xs text-muted-foreground">
+            {saves.data.map((r) => (
+              <li key={r.savedAt + r.fingerprint} className="break-all">
+                {new Date(r.savedAt).toLocaleString()} · {r.actorEmail ?? r.actorUserId ?? "unknown"} · {r.secretRef} ·{" "}
+                <span className="font-mono">{r.fingerprint.slice(0, 16)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </HtcCard>
   );
 }
