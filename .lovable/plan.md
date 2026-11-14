@@ -1,28 +1,23 @@
-# Connect the owner's OpenAI account to Atlas chat
+# Connect the owner's OpenAI account to Atlas chat — via Atlas's existing secret system
 
-## Current state (verified this turn)
-- Chat endpoint: `src/routes/api/chat.ts` (POST `/api/chat`), server-side only.
-- Model: `google/gemini-3-flash-preview` via the built-in AI gateway (`createLovableAiGatewayProvider`, `LOVABLE_API_KEY`).
-- `OPENAI_API_KEY`: **not configured** (12 secrets present, none named OPENAI_API_KEY).
-- Memory fact extraction (`recordFactsFromExchange`) also uses `LOVABLE_API_KEY`.
+## Verified this turn (names/presence only)
+- Chat endpoint: `src/routes/api/chat.ts` (POST `/api/chat`), server-side. Uses `google/gemini-3-flash-preview` through the built-in gateway (`LOVABLE_API_KEY`), read directly from `process.env` — it does not go through Atlas's secret system today.
+- `OPENAI_API_KEY`: not configured anywhere. Not registered in Atlas's secret registry either.
+- Atlas secret system (`src/modules/secrets/`): `registry.ts` lists every credential with a class; outside-service keys use class `provider_external` (e.g. RESEND_API_KEY, LOVABLE_API_KEY). `resolver.server.ts` returns the value in-process only plus a value-free receipt; `secretPosture` reports state without values. Provider-issued keys are never manufactured.
+- Root Secret Manager (`root.server.ts`) currently holds only the Atlas root secret, and needs a Google Cloud identity. That identity is absent (no GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON, no K_SERVICE), so Secret Manager cannot hold an OpenAI key today.
 
-## Owner step (no code)
-Add `OPENAI_API_KEY` in Project Settings → Secrets. Never paste it in chat. I have no tool to open the secure form directly in this mode.
+## Smallest change that reuses the existing system (after approval)
+1. Register `OPENAI_API_KEY` in `registry.ts` as `provider_external`, consumer `src/routes/api/chat.ts`, not rotatable by Atlas.
+2. In the chat handler, obtain the key with `resolveSecret("OPENAI_API_KEY")` (receipt only in any log). If present, stream through `@ai-sdk/openai` Responses with `store: false`; if absent, keep today's gateway path unchanged.
+3. `bun add @ai-sdk/openai` (only package change).
+4. Tests: descriptor exists with correct class; receipt never contains the value (`containsSecretValue`); absent key -> gateway path; present key -> OpenAI path.
 
-## Smallest wiring change (after approval)
-1. `bun add @ai-sdk/openai`.
-2. In `src/routes/api/chat.ts` only: read `process.env.OPENAI_API_KEY` inside the handler; if set, use `createOpenAI({ apiKey }).responses("<model the owner picks>")` with `store: false`; if unset, keep today's gateway path unchanged (fallback, not removal).
-3. Leave fact extraction on `LOVABLE_API_KEY` unless the owner says otherwise.
-4. One test: key absent → gateway path chosen; key present → OpenAI path chosen.
+## Where the key value lives
+- Today: the platform's encrypted secret store (owner enters it in a secure form; I can open it after approval). The resolver reads it from there.
+- Later, Secret Manager: needs a Google Cloud identity first; extending `resolveSecret` to read provider keys from Secret Manager is a separate step.
 
-## Behaviour to preserve
-- Persona lookup (register first, bundled cast fallback) and 400 on unknown persona.
-- Signed-in memory, thread creation, saveMessages on finish; signed-out notice.
-- Atlas context block; streaming `toUIMessageStreamResponse`.
-- Key never in client, logs, repo; no deploy.
-
-## Note
-The same OpenAI models are already available through the built-in route billed at provider list price on monthly plan credits, with usage logs and limits. Owner chooses; plan proceeds on own key.
+## Chat behaviour to keep
+Persona lookup + 400 on unknown persona; signed-in memory, threads, saved messages; signed-out notice; Atlas context block; streaming; fact extraction stays on the built-in gateway. No deploy.
 
 ## Open question
-Which OpenAI model (e.g. a specific GPT id)?
+Which OpenAI model should chat use?
