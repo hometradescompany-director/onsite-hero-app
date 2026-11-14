@@ -85,7 +85,7 @@ describe("saving the OpenAI key", () => {
   });
   it("no cloud identity is a clear blocker", async () => {
     await expect(saveOpenAiCredential(FAKE, { authorize: async () => {}, write: async () => {} }))
-      .rejects.toThrow(/GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON/);
+      .rejects.toThrow(/Google Cloud connector/);
   });
 });
 

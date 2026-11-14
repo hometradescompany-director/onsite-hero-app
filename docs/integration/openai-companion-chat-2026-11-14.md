@@ -32,3 +32,11 @@ Authorisation for saving the key reuses Atlas's existing owner/admin check (`req
 - Each successful save emits `secret.provider_key.saved` (pillar steward) into `system_events` with `actor_user_id`, actor email, descriptor, secret name, fingerprint, time and transport. Never the value. Audit failure does not fail a stored save.
 - Verified by names only: the connector reaches project `atlas-substrate-contacts`, but Google answered SERVICE_DISABLED — the Secret Manager API is off in that project. Blocker: enable it (owner approval), then save the real key at /more/cloud.
 - Rollback: revert this commit; unlink the connector if wanted.
+
+## Connector-path inspection (2026-11-15)
+- Connection: "Jarrod's Google Cloud API" (WIF, gateway), project atlas-substrate-contacts. GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON not required on this path; messages updated.
+- Secret Manager list call: 403 SERVICE_DISABLED ("Secret Manager API has not been used ... or it is disabled").
+- serviceusage.services.get: 403 AUTH_PERMISSION_DENIED — the impersonated account cannot enable the API.
+- testIamPermissions on the project for secretmanager.secrets.create / versions.add / versions.access / serviceusage.services.enable / resourcemanager.projects.setIamPolicy: none held (empty response). The account cannot grant itself roles; a project owner must.
+- Acting service-account email: not exposed by the connection configuration (unknown).
+- Saves now log secret_ref, fingerprint, saved_at, actor email/user id only; Cloud page lists the last 10.
