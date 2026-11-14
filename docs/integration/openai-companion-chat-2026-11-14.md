@@ -19,3 +19,10 @@ Cloud identity absent (names only): no `GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON`, no `
 
 ## Rollback
 Revert this commit. Optional: delete secret `atlas-openai-api-key` in Google Secret Manager. Chat returns to the Gemini gateway path automatically whenever the key is absent.
+
+## Three different "roots" — do not confuse
+- **Swarm Hub Control `founder_root`** (owner-reported, from its `src/modules/credential-authority`): control-plane authority over Swarm. It stores credential HMAC hashes only and has no provider-secret vault and no way to retrieve keys. It is **not integrated** with this credential setup. Atlas does not accept founder tokens as OpenAI keys, and does not mint, rotate or copy them.
+- **Atlas `ATLAS_ROOT_SECRET`**: the cryptographic root used only to derive `derived_internal` secrets. It is never used for `OPENAI_API_KEY`, which is `provider_external` and never derived.
+- **Google Cloud identity** (`GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON` / `K_SERVICE`): the storage identity for Secret Manager. It is the current blocker.
+
+Authorisation for saving the key reuses Atlas's existing owner/admin check (`requireCloudAdmin`). No new authority or federation protocol was added. The Atlas→Swarm hand-off and the Swarm→Atlas result paths are unchanged; this commit touches none of their files.
