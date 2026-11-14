@@ -1,21 +1,28 @@
-# Corrected cross-repository reconciliation scope
+# Connect the owner's OpenAI account to Atlas chat
 
-## Approved bounded slice
+## Current state (verified this turn)
+- Chat endpoint: `src/routes/api/chat.ts` (POST `/api/chat`), server-side only.
+- Model: `google/gemini-3-flash-preview` via the built-in AI gateway (`createLovableAiGatewayProvider`, `LOVABLE_API_KEY`).
+- `OPENAI_API_KEY`: **not configured** (12 secrets present, none named OPENAI_API_KEY).
+- Memory fact extraction (`recordFactsFromExchange`) also uses `LOVABLE_API_KEY`.
 
-Correct evidence in existing federation identities only: preserve the historical September empty observations for Trade/Property Hubs while recording pinned nonempty inventory; attach HomeFlow and Diamond repository/head evidence without changing authority, ownership, capabilities or runtime standing. Keep HomeFlow pairing steward-declared and Diamond pairing unverified. Preserve existing Swarm work.atlas_handoff and control-plane notes exactly.
+## Owner step (no code)
+Add `OPENAI_API_KEY` in Project Settings → Secrets. Never paste it in chat. I have no tool to open the secure form directly in this mode.
 
-Store the native project receipt at `docs/integration/cross-repo-reconciliation-2026-11-14.md`, sourced only from this conversation and local inspection, not imported from the external archival copy. All ten supplied pinned repo observations, main/open-PR distinctions and typed unknowns remain attributable. Run existing federation/combined-set checks and report exact limitations. Earlier discussion was read-only; this slice is newly approved source/document work.
+## Smallest wiring change (after approval)
+1. `bun add @ai-sdk/openai`.
+2. In `src/routes/api/chat.ts` only: read `process.env.OPENAI_API_KEY` inside the handler; if set, use `createOpenAI({ apiKey }).responses("<model the owner picks>")` with `store: false`; if unset, keep today's gateway path unchanged (fallback, not removal).
+3. Leave fact extraction on `LOVABLE_API_KEY` unless the owner says otherwise.
+4. One test: key absent → gateway path chosen; key present → OpenAI path chosen.
 
-## Paused MTP work
+## Behaviour to preserve
+- Persona lookup (register first, bundled cast fallback) and 400 on unknown persona.
+- Signed-in memory, thread creation, saveMessages on finish; signed-out notice.
+- Atlas context block; streaming `toUIMessageStreamResponse`.
+- Key never in client, logs, repo; no deploy.
 
-The original Lovable decision-route plan is preserved by reference to the 15 October chat history and separately saved archival review copy. Its text was replaced in the old plan file on 17 October; do not claim it remains here. No MTP function/event implementation is activated.
+## Note
+The same OpenAI models are already available through the built-in route billed at provider list price on monthly plan credits, with usage logs and limits. Owner chooses; plan proceeds on own key.
 
-## Separately deferred gates
-
-- Actual Lovable/GitHub binding, ancestry and content divergence inspection.
-- #234 independent remediation/review; no scheduled merge. #236/#237 untouched.
-- Receiver, schema, candidate compatibility, current authentication, tenant isolation and privacy verification per product.
-- Deployments, secret configuration, gateway enrolment, live Swarm/HomeFlow round trips: each needs its own dry-run and approval.
-- #246 trust/key/device/tenant binding, revocation, checkpoint/rollback; #247 browser runner compatibility.
-
-No new registry/software ID, token, permission, transport, runtime path, database/migration change, public publication, GitHub push/merge, automatic sync or cross-project write. Repository existence is not deployment, capability or authority evidence. Census completion does not complete operational federation.
+## Open question
+Which OpenAI model (e.g. a specific GPT id)?
