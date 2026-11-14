@@ -8,6 +8,7 @@ const CONNECTION_ENV: Record<string, string> = {
   bigquery: "BIGQUERY_API_KEY",
   google_drive: "GOOGLE_DRIVE_API_KEY",
   google_maps: "GOOGLE_MAPS_API_KEY",
+  google_cloud_platform: "GOOGLE_CLOUD_PLATFORM_API_KEY",
 };
 
 const BASE = "https://connector-gateway.lovable.dev";

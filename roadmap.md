@@ -81,4 +81,4 @@
 ## Bounded declaration reconciliation (2026-11-14 Australia/Brisbane)
 
 - [x] Correct existing Trade/Property/HomeFlow/Diamond evidence and store native ten-repository receipt; operational federation remains separately scoped.
-- [ ] OpenAI companion chat: built; blocked on Google Cloud identity (GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON) before the owner can save the key
+- [ ] OpenAI companion chat: identity linked via Google Cloud connector; blocked on enabling the Secret Manager API in atlas-substrate-contacts, then owner saves key at /more/cloud

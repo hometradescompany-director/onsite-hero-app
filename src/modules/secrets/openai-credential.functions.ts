@@ -5,7 +5,7 @@ export interface OpenAiCredentialStatus {
   present: boolean;
   source: string;
   state: string;
-  cloudIdentity: "workload_identity" | "service_account_key" | "none";
+  cloudIdentity: "workload_identity" | "service_account_key" | "connector_gateway" | "none";
   remainingAction: string | null;
 }
 
@@ -16,13 +16,13 @@ export const getOpenAiCredentialStatus = createServerFn({ method: "GET" })
     const { requireCloudAdmin } = await import("@/modules/cloud/lib/console.server");
     await requireCloudAdmin(context.supabase as never, context.userId);
     const { resolveSecret } = await import("./resolver.server");
-    const { authMethodInUse } = await import("@/modules/cloud/providers/google/auth.server");
+    const { secretManagerTransport } = await import("./root.server");
     const { receipt } = await resolveSecret("OPENAI_API_KEY");
     return {
       present: receipt.fingerprint !== null,
       source: receipt.source,
       state: receipt.state,
-      cloudIdentity: authMethodInUse(),
+      cloudIdentity: secretManagerTransport(),
       remainingAction: receipt.remainingAction,
     };
   });
@@ -36,5 +36,19 @@ export const setOpenAiCredential = createServerFn({ method: "POST" })
     const { saveOpenAiCredential } = await import("./openai-credential.server");
     return saveOpenAiCredential(data.key, {
       authorize: () => requireCloudAdmin(context.supabase as never, context.userId),
+      audit: async (record) => {
+        const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
+        const email = (context.claims as { email?: string } | undefined)?.email ?? null;
+        await adminEmitEvents(
+          {
+            name: "secret.provider_key.saved",
+            pillar: "steward",
+            cellKind: "secret_descriptor",
+            cellId: record.descriptorId,
+            payload: { ...record, actor_email: email },
+          },
+          { actorUserId: context.userId },
+        );
+      },
     });
   });

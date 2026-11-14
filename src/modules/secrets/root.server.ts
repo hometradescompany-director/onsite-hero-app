@@ -14,6 +14,7 @@
 import { cloudError } from "../cloud/errors";
 import { redactedExcerpt } from "../cloud/redaction";
 import { accessToken, authMethodInUse, projectId } from "../cloud/providers/google/auth.server";
+import { gatewayAvailable, gatewayFetch } from "../cloud/providers/google/gateway.server";
 import { secretFingerprint } from "./key-derivation.server";
 import { utf8 } from "../../witness/protocol/hash";
 
@@ -124,11 +125,36 @@ export async function resolveRoot(options: { allowMint?: boolean } = {}): Promis
 
 const SM = "https://secretmanager.googleapis.com/v1";
 
+export type SecretManagerTransport = "workload_identity" | "service_account_key" | "connector_gateway" | "none";
+
+/**
+ * How Atlas reaches Secret Manager. A direct Google identity wins; otherwise the
+ * linked Google Cloud connector (workload identity federation via the Lovable
+ * gateway). The gateway path is used only by readSecretManager /
+ * createSecretManagerSecret — never to mint the root.
+ */
+export function secretManagerTransport(): SecretManagerTransport {
+  const direct = authMethodInUse();
+  if (direct !== "none") return direct;
+  return gatewayAvailable("google_cloud_platform") ? "connector_gateway" : "none";
+}
+
+/** Fixed-path Secret Manager request over whichever transport is available. */
+async function smFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  if (authMethodInUse() === "none" && gatewayAvailable("google_cloud_platform")) {
+    return gatewayFetch("google_cloud_platform", `/secretmanager/v1${path}`, init);
+  }
+  const token = await accessToken();
+  const headers = new Headers(init.headers);
+  headers.set("authorization", `Bearer ${token}`);
+  return fetch(`${SM}${path}`, { ...init, headers });
+}
+
 /** Returns null when the secret does not exist. Throws on permission failures. */
 export async function readSecretManager(name: string): Promise<Uint8Array | null> {
-  const token = await accessToken();
-  const url = `${SM}/projects/${encodeURIComponent(projectId())}/secrets/${encodeURIComponent(name)}/versions/latest:access`;
-  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  const res = await smFetch(
+    `/projects/${encodeURIComponent(projectId())}/secrets/${encodeURIComponent(name)}/versions/latest:access`,
+  );
   if (res.status === 404) return null;
   if (res.status === 403) {
     throw cloudError("permission_denied", "auth", "secret_manager", { httpStatus: 403 });
@@ -150,11 +176,10 @@ export async function readSecretManager(name: string): Promise<Uint8Array | null
 
 /** Create a replication-automatic secret and add the first version. */
 export async function createSecretManagerSecret(name: string, bytes: Uint8Array): Promise<void> {
-  const token = await accessToken();
   const parent = `projects/${encodeURIComponent(projectId())}`;
-  const create = await fetch(`${SM}/${parent}/secrets?secretId=${encodeURIComponent(name)}`, {
+  const create = await smFetch(`/${parent}/secrets?secretId=${encodeURIComponent(name)}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ replication: { automatic: {} } }),
   });
   if (!create.ok && create.status !== 409) {
@@ -163,9 +188,9 @@ export async function createSecretManagerSecret(name: string, bytes: Uint8Array)
       providerMessage: redactedExcerpt(await create.text()),
     });
   }
-  const add = await fetch(`${SM}/${parent}/secrets/${encodeURIComponent(name)}:addVersion`, {
+  const add = await smFetch(`/${parent}/secrets/${encodeURIComponent(name)}:addVersion`, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ payload: { data: b64Encode(bytes) } }),
   });
   if (!add.ok) {

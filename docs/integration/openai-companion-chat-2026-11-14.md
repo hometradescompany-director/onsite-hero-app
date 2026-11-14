@@ -26,3 +26,9 @@ Revert this commit. Optional: delete secret `atlas-openai-api-key` in Google Sec
 - **Google Cloud identity** (`GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON` / `K_SERVICE`): the storage identity for Secret Manager. It is the current blocker.
 
 Authorisation for saving the key reuses Atlas's existing owner/admin check (`requireCloudAdmin`). No new authority or federation protocol was added. The Atlas→Swarm hand-off and the Swarm→Atlas result paths are unchanged; this commit touches none of their files.
+
+## Update 2026-11-14 — Google Cloud connector identity + save audit
+- Linked the Google Cloud API connector (workload identity federation through the Lovable gateway). `secretManagerTransport()` in `root.server.ts` prefers a direct Google identity, else the connector. Only fixed-path Secret Manager read/create/addVersion use it; root minting is unchanged.
+- Each successful save emits `secret.provider_key.saved` (pillar steward) into `system_events` with `actor_user_id`, actor email, descriptor, secret name, fingerprint, time and transport. Never the value. Audit failure does not fail a stored save.
+- Verified by names only: the connector reaches project `atlas-substrate-contacts`, but Google answered SERVICE_DISABLED — the Secret Manager API is off in that project. Blocker: enable it (owner approval), then save the real key at /more/cloud.
+- Rollback: revert this commit; unlink the connector if wanted.

@@ -12,8 +12,7 @@ import {
 } from "./key-derivation.server";
 import { SECRET_DESCRIPTORS, descriptor, isDerivable } from "./registry";
 import { buildSecretReceipt } from "./receipts";
-import { deployment, readSecretManager, resolveRoot } from "./root.server";
-import { authMethodInUse } from "../cloud/providers/google/auth.server";
+import { deployment, readSecretManager, resolveRoot, secretManagerTransport } from "./root.server";
 import type { RootResolution } from "./root.server";
 import type {
   BootstrapResult,
@@ -116,7 +115,7 @@ export async function resolveSecret(
     ? SECRET_MANAGER_NAMES[d.id]
     : undefined;
   if (smName && d.class === "provider_external") {
-    if (authMethodInUse() === "none") {
+    if (secretManagerTransport() === "none") {
       return finish(null, "absent", "cloud_identity_missing", null, null);
     }
     try {

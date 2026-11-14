@@ -6,7 +6,7 @@ import { containsSecretValue } from "../receipts";
 
 const FAKE = "sk-test-" + "x".repeat(40);
 const saved: Record<string, string | undefined> = {};
-const KEYS = ["OPENAI_API_KEY", "K_SERVICE", "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON"];
+const KEYS = ["OPENAI_API_KEY", "K_SERVICE", "GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON", "GOOGLE_CLOUD_PLATFORM_API_KEY", "LOVABLE_API_KEY"];
 beforeEach(() => { for (const k of KEYS) { saved[k] = process.env[k]; delete process.env[k]; } });
 afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } });
 
@@ -86,5 +86,31 @@ describe("saving the OpenAI key", () => {
   it("no cloud identity is a clear blocker", async () => {
     await expect(saveOpenAiCredential(FAKE, { authorize: async () => {}, write: async () => {} }))
       .rejects.toThrow(/GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON/);
+  });
+});
+
+describe("connector-gateway identity and audit", () => {
+  const gw = () => { process.env["GOOGLE_CLOUD_PLATFORM_API_KEY"] = "conn"; process.env["LOVABLE_API_KEY"] = "lov"; };
+  it("linked Google Cloud connector counts as a cloud identity", async () => {
+    gw();
+    const r = await resolveSecret("OPENAI_API_KEY", { secretManagerReader: async () => enc(FAKE) });
+    expect(r.receipt.state).toBe("ready");
+  });
+  it("records who saved the key, never the value", async () => {
+    gw(); const audits: unknown[] = [];
+    await saveOpenAiCredential(FAKE, { authorize: async () => {}, write: async () => {}, audit: async (a) => { audits.push(a); } });
+    expect(audits).toHaveLength(1);
+    expect(JSON.stringify(audits)).not.toContain(FAKE);
+    expect((audits[0] as { transport: string }).transport).toBe("connector_gateway");
+  });
+  it("audit failure does not fail an already-stored save", async () => {
+    gw();
+    const r = await saveOpenAiCredential(FAKE, { authorize: async () => {}, write: async () => {}, audit: async () => { throw new Error("db"); } });
+    expect(r.saved).toBe(true);
+  });
+  it("no audit when the write fails", async () => {
+    gw(); let audited = false;
+    await expect(saveOpenAiCredential(FAKE, { authorize: async () => {}, write: async () => { throw new Error("x"); }, audit: async () => { audited = true; } })).rejects.toThrow();
+    expect(audited).toBe(false);
   });
 });
