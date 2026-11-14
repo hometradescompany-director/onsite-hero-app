@@ -1,23 +1,15 @@
-# Connect the owner's OpenAI account to Atlas chat — via Atlas's existing secret system
+# Fix OpenAI key save via Google Cloud connector (WIF)
 
-## Verified this turn (names/presence only)
-- Chat endpoint: `src/routes/api/chat.ts` (POST `/api/chat`), server-side. Uses `google/gemini-3-flash-preview` through the built-in gateway (`LOVABLE_API_KEY`), read directly from `process.env` — it does not go through Atlas's secret system today.
-- `OPENAI_API_KEY`: not configured anywhere. Not registered in Atlas's secret registry either.
-- Atlas secret system (`src/modules/secrets/`): `registry.ts` lists every credential with a class; outside-service keys use class `provider_external` (e.g. RESEND_API_KEY, LOVABLE_API_KEY). `resolver.server.ts` returns the value in-process only plus a value-free receipt; `secretPosture` reports state without values. Provider-issued keys are never manufactured.
-- Root Secret Manager (`root.server.ts`) currently holds only the Atlas root secret, and needs a Google Cloud identity. That identity is absent (no GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON, no K_SERVICE), so Secret Manager cannot hold an OpenAI key today.
+Scope: finish and verify this only. MTP route and Gemini selector stay deferred (recorded in roadmap.md).
 
-## Smallest change that reuses the existing system (after approval)
-1. Register `OPENAI_API_KEY` in `registry.ts` as `provider_external`, consumer `src/routes/api/chat.ts`, not rotatable by Atlas.
-2. In the chat handler, obtain the key with `resolveSecret("OPENAI_API_KEY")` (receipt only in any log). If present, stream through `@ai-sdk/openai` Responses with `store: false`; if absent, keep today's gateway path unchanged.
-3. `bun add @ai-sdk/openai` (only package change).
-4. Tests: descriptor exists with correct class; receipt never contains the value (`containsSecretValue`); absent key -> gateway path; present key -> OpenAI path.
+## Steps
+1. **Inspect the failed save.** Reproduce a save signed in as owner, capture the exact server error (status, Google `error.status`/reason), the target project, and the acting service account (read via connector configuration — names only, no tokens). Report verbatim.
+2. **Enable Secret Manager API** on the target project if the error or a `serviceusage` GET shows it disabled (one confirmed mutation, `secretmanager.googleapis.com` only).
+3. **Check IAM on the impersonated service account.** `testIamPermissions` for `secretmanager.secrets.create`, `secretmanager.versions.add`, `secretmanager.versions.access`. Grant only what is missing, preferring a binding scoped to the single secret `atlas-openai-api-key` (create needs project scope: smallest role covering it). Double-confirm before any IAM change, per Google Cloud connector safety rules.
+4. **Remove the service-account-JSON requirement from this path.** The gateway transport already exists in `root.server.ts`; fix the remaining stale messages in `resolver.server.ts` (cloud_identity_missing text) and `openai-credential.server.ts` so they name the Google Cloud connector, and make sure status/resolve treat `connector_gateway` as a valid identity. Add a test: gateway-only env resolves and saves without the JSON.
+5. **Verify save + retrieval** with a real key entered by the owner in the form (I never see it): save returns fingerprint; server-side `resolveSecret("OPENAI_API_KEY")` reports `ready / secret_manager` with matching fingerprint — no value printed or logged.
+6. **Audit + display.** Each successful save writes one `system_events` row: owner user id, timestamp, secret reference (`atlas-openai-api-key`), fingerprint — nothing else. Cloud page card shows the latest saves (who, when, reference, fingerprint) via an owner/admin-only server function.
+7. Run focused tests, full suite at 4 GB, typecheck; commit with receipt. No publish.
 
-## Where the key value lives
-- Today: the platform's encrypted secret store (owner enters it in a secure form; I can open it after approval). The resolver reads it from there.
-- Later, Secret Manager: needs a Google Cloud identity first; extending `resolveSecret` to read provider keys from Secret Manager is a separate step.
-
-## Chat behaviour to keep
-Persona lookup + 400 on unknown persona; signed-in memory, threads, saved messages; signed-out notice; Atlas context block; streaming; fact extraction stays on the built-in gateway. No deploy.
-
-## Open question
-Which OpenAI model should chat use?
+## Blocker to expect
+Step 5 needs you to paste the real key into the form once steps 1–4 pass.
