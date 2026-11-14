@@ -174,6 +174,14 @@ export const SECRET_DESCRIPTORS: readonly SecretDescriptor[] = [
     rotatable: false,
   }),
   D({
+    id: "OPENAI_API_KEY",
+    class: "provider_external",
+    purpose: "Owner's OpenAI account key for companion chat. OpenAI is the issuing authority; Atlas never derives it.",
+    consumers: ["src/routes/api/chat.ts", "src/modules/companions/chat/provider-select.server.ts"],
+    required: false,
+    rotatable: false,
+  }),
+  D({
     id: "LOVABLE_API_KEY",
     class: "provider_external",
     purpose: "Platform AI gateway key. Platform-managed; rotated only by the platform.",

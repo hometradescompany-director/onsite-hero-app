@@ -18,6 +18,8 @@ export type SecretState =
   | "root_not_configured"
   | "permission_denied"
   | "rotation_required"
+  | "cloud_identity_missing"
+  | "unavailable"
   | "unused";
 
 /** Where a resolved value actually came from at resolution time. */

@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 
+import { createOpenAI } from "@ai-sdk/openai";
+
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import {
+  CHAT_MAX_OUTPUT_TOKENS,
+  sanitizeProviderError,
+  selectChatProvider,
+  shouldExtractFacts,
+} from "@/modules/companions/chat/provider-select.server";
+import { resolveSecret } from "@/modules/secrets/resolver.server";
 import {
   ensureThread,
   loadUserFacts,
@@ -45,8 +54,16 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const key = process.env["LOVABLE_API_KEY"];
-        if (!key) {
-          return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+        const provider = await selectChatProvider({
+          resolveOpenAi: async () => {
+            const r = await resolveSecret("OPENAI_API_KEY");
+            return { value: r.value, state: r.receipt.state };
+          },
+          lovableKey: key,
+          model: process.env["OPENAI_CHAT_MODEL"],
+        });
+        if (provider.kind === "unavailable") {
+          return new Response(provider.reason, { status: 503 });
         }
 
         const uiMessages = messages as UIMessage[];
@@ -70,15 +87,26 @@ export const Route = createFileRoute("/api/chat")({
               .filter(Boolean)
               .join("\n\n");
 
-        const gateway = createLovableAiGatewayProvider(key);
-        const result = streamText({
-          model: gateway("google/gemini-3-flash-preview"),
-          system,
-          messages: await convertToModelMessages(uiMessages),
-        });
+        const modelMessages = await convertToModelMessages(uiMessages);
+        const result =
+          provider.kind === "openai"
+            ? streamText({
+                model: createOpenAI({ apiKey: provider.apiKey }).responses(provider.model),
+                system,
+                messages: modelMessages,
+                maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+                abortSignal: request.signal,
+                providerOptions: { openai: { store: false, reasoningEffort: "low" } },
+              })
+            : streamText({
+                model: createLovableAiGatewayProvider(provider.apiKey)(provider.model),
+                system,
+                messages: modelMessages,
+              });
 
         return result.toUIMessageStreamResponse({
           originalMessages: uiMessages,
+          onError: (error) => sanitizeProviderError(error),
           onFinish: async ({ messages: finalMessages }) => {
             if (!auth || !threadId) return;
             const all = finalMessages as UIMessage[];
@@ -87,6 +115,8 @@ export const Route = createFileRoute("/api/chat")({
             const lastUser = [...all].reverse().find((m) => m.role === "user");
             const lastAssistant = [...all].reverse().find((m) => m.role === "assistant");
             if (!lastUser || !lastAssistant) return;
+            // Memory extraction stays on the Lovable gateway credential; never the OpenAI key.
+            if (!key || !shouldExtractFacts({ signedIn: true, lovableKey: key })) return;
 
             await recordFactsFromExchange({
               supabase: auth.supabase,

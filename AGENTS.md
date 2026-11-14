@@ -6,3 +6,4 @@
 - New authority/identity work follows `docs/architecture/authority-capability-inspection-2026-10-05.md`: add alongside the old role model and extend the existing permission catalog; never delete roles or policies to migrate.
 - Steward reference tables are admin/owner-only; ordinary users get only narrow server-side projections (active oath, active scoring columns).
 - Codex documents live in append-only `codex_documents`, validated by `src/contracts/hub-tech-codex/validate.ts` on server; corrections supersede via new rows — storage never grants authority.
+- Provider keys stored in Google Secret Manager must be listed in `SECRET_MANAGER_NAMES` (src/modules/secrets/resolver.server.ts) with a fixed name — explicit env wins; no arbitrary secret lookup by caller-supplied name.

@@ -49,6 +49,7 @@
     "test:cropzero": "vitest run src/cropzero"
   },
   "dependencies": {
+    "@ai-sdk/openai": "4.0.27",
     "@ai-sdk/openai-compatible": "^3.0.25",
     "@ai-sdk/react": "^4.0.51",
     "@cloudflare/vite-plugin": "^1.50.0",
