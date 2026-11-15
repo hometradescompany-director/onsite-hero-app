@@ -32,3 +32,11 @@ Revert the commit; drop `register_provider_credential_binding`, the three trigge
 - Read-only verification: `projects/smart-setting-514808-f8:testIamPermissions` → HTTP 200 with `secretmanager.secrets.create`, `secretmanager.secrets.list`, `secretmanager.versions.add`, `secretmanager.versions.access`. `GET secrets?pageSize=5` → HTTP 200, no secrets yet.
 - No test values written. First real save is left to the owner via /more/cloud.
 - Rollback: set `GOOGLE_CLOUD_PROJECT` back to its previous value.
+
+## Update 2026-11-15 (09:45 UTC) — first real OpenAI save landed; audit writer fixed
+
+- Secret Manager (project `smart-setting-514808-f8`, read-only list via connector): secret `atlas-openai-api-key` created 2026-11-15T09:28:24Z. Value never read.
+- Defect found: `adminEmitEvents` used `upsert(..., { onConflict: "dedup_key" })`, but `system_events` dedups through a **partial** unique index (`WHERE dedup_key IS NOT NULL`), which Postgres cannot match. Every server-side emission failed silently (worker logs 09:28:27, 09:29:41, 09:31:48: "no unique or exclusion constraint matching the ON CONFLICT specification"). Newest stored `system_events` row before the fix: 2026-10-12.
+- Impact: the three `secret.provider_key.saved` records for today's saves were not stored, and other server-side emitters (42 modules) were affected the same way. Not backfilled — fingerprints are not recoverable without reading the value, and records are not fabricated.
+- Fix (code only, no schema change): unkeyed rows insert as one batch; keyed rows insert one at a time, with 23505 treated as a dedup skip. Test `src/modules/steward/lib/admin-emit.test.ts` (4 cases) failed before, passes after. Dry-run DO block confirmed both row shapes are accepted, then rolled back.
+- Next save from the OpenAI card should appear under its recent-saves list with email, time, reference and fingerprint.
