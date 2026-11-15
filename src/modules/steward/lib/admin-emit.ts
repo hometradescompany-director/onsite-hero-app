@@ -73,22 +73,34 @@ export async function adminEmitEvents(
     dedup_key: effectiveDedupKey(e, options.dedupKeyPrefix),
   }));
 
+  // system_events dedups through a PARTIAL unique index
+  // (`system_events_dedup_key_uniq ... WHERE dedup_key IS NOT NULL`).
+  // Postgres cannot match `ON CONFLICT (dedup_key)` to a partial index, so an
+  // upsert fails every time. Plain inserts instead: unkeyed rows in one batch,
+  // keyed rows one at a time so a duplicate (23505) skips only itself.
+  const plain = rows.filter((r) => !r.dedup_key);
+  const keyed = rows.filter((r) => r.dedup_key);
+  let inserted = 0;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // upsert on dedup_key with ignoreDuplicates: rows lacking a dedup_key
-    // still insert (null is not unique). Rows whose key already exists are
-    // silently skipped — exactly the retry-safety we want.
-    const { data, error } = await supabaseAdmin
-      .from("system_events")
-      .upsert(rows, { onConflict: "dedup_key", ignoreDuplicates: true })
-      .select("id");
-    if (error) {
-      console.warn("[steward.admin] emit failed", error.message);
-      return 0;
+    if (plain.length) {
+      const { data, error } = await supabaseAdmin.from("system_events").insert(plain).select("id");
+      if (error) console.warn("[steward.admin] emit failed", error.message);
+      else inserted += data?.length ?? 0;
     }
-    return data?.length ?? 0;
+    for (const row of keyed) {
+      const { data, error } = await supabaseAdmin.from("system_events").insert(row).select("id");
+      if (error) {
+        if ((error as { code?: string }).code !== "23505") {
+          console.warn("[steward.admin] emit failed", error.message);
+        }
+        continue;
+      }
+      inserted += data?.length ?? 0;
+    }
+    return inserted;
   } catch (err) {
     console.warn("[steward.admin] emit threw", err);
-    return 0;
+    return inserted;
   }
 }
