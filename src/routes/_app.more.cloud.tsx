@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPanel";
 import { TokenCalculatorCard } from "@/components/cloud/TokenCalculatorCard";
 import { OpenAiKeyCard } from "@/components/cloud/OpenAiKeyCard";
+import { ProviderCredentialsCard } from "@/components/cloud/ProviderCredentialsCard";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,6 +146,7 @@ function CloudConsole() {
         subtitle="Google Cloud is an adapter, never a dependency. Nothing spends without a purpose, a ceiling and a recorded event."
       />
       <OpenAiKeyCard />
+      <ProviderCredentialsCard />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-4">
         <MetricCard label="Integrations enabled" value={`${enabledCount}/${integrations.length}`} icon={Cloud} />

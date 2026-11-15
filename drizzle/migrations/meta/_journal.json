@@ -15,6 +15,13 @@
       "when": 1791278715117,
       "tag": "0001_create_codex_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794702287028,
+      "tag": "0002_provider_credential_bindings_v1",
+      "breakpoints": true
     }
   ]
 }

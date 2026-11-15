@@ -136,6 +136,11 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "cloud.budget.exceeded",
   "cloud.call.recorded",
   "cloud.call.refused",
+  // ---- Provider credential registry (references + fingerprints only)
+  "secret.provider_key.saved",
+  "credential.binding.registered",
+  "credential.binding.superseded",
+  "credential.binding.revoked",
   // ---- Cosmos
   "cosmos.denial.alert.raised",
 

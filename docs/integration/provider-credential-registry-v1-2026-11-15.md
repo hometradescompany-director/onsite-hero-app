@@ -1,0 +1,27 @@
+# Provider credential registry V1 — receipt (2026-11-15)
+
+Extends the OpenAI companion-chat key path; replaces nothing. No real keys were generated, pasted, migrated or assumed. No cloud IAM, billing, deployment, publish or GitHub main change.
+
+## What exists now
+- **Catalog** `src/modules/secrets/provider-credentials/catalog.ts` (pure): providers `openai`, `gemini`; type `api_key`; purposes `companion_chat`, `model_inference`; per-provider shape check and allowed roles (`owner`, `admin`); expiry default 90 days, 1–365; `secretRefFor` = `atlas-cred-<provider>-<purpose>-<organisation uuid>`.
+- **Table** `public.provider_credential_bindings` (migration `provider_credential_bindings_v1`): organisation, provider, type, purpose, secret_ref, fingerprint (`sha256:` + 16 hex), owner, created/expires, status `active → revoked | superseded` (one-way), no value column. CHECK forces secret_ref to the derived formula and expiry ≤ 366 days. No DELETE. RLS: `can_steward_provider_credentials(org)` = active organisation + global owner/admin + owner/admin membership in that organisation. `register_provider_credential_binding` supersedes and inserts atomically as the caller.
+- **Events** (trigger, system_events): `credential.binding.registered | superseded | revoked`, payload binding id, provider, type, purpose, fingerprint, expiry, status — no value, no secret_ref, no organisation id.
+- **Save** `service.server.ts`: authorize → provider/purpose/type/shape/expiry → active organisation → cloud identity → Secret Manager write → fingerprint → register. A failed write surfaces the exact non-secret blocker (project id, API or permissions). A failed registration after write is reported; the unregistered value is never used.
+- **Resolve** `resolver.server.ts`: returns a value only for a registered, unexpired binding whose derived name matches and whose stored value matches the fingerprint; otherwise a typed state (`no_tenant`, `not_registered`, `expired`, `revoked`, `reference_mismatch`, `cloud_identity_missing`, `secret_missing`, `permission_denied`, `unavailable`, `fingerprint_mismatch`).
+- **Server functions** `functions.ts`: list, save, revoke, check (state only). **UI** `ProviderCredentialsCard` under the existing OpenAI card on `/more/cloud`.
+- **OpenAI compatibility**: the platform `OPENAI_API_KEY` path (`atlas-openai-api-key`) and chat are unchanged; it now shares the OpenAI shape check and the write-error classifier.
+
+## Validation
+- Migration dry-run (rolled back, zero writes): owner tenant saw 3, other-tenant admin 0, stranger 0; mutate/reactivate/400-day expiry/unknown provider/raw value as fingerprint/foreign secret name refused; delete 0 rows; cross-tenant revoke 0 rows; 5 events, 0 containing key-like text. Post-check: table absent, 0 events.
+- RED then GREEN: `bunx vitest run src/modules/secrets/provider-credentials` 16/16.
+- `NODE_OPTIONS=--max-old-space-size=4096 bunx vitest run src/modules/secrets src/modules/companions/chat src/modules/steward src/modules/cloud` — 81 files, 1,483 tests passed.
+- `tsgo -b --noEmit` clean.
+- Browser (signed in as owner, fake Gemini-shaped value): card rendered; save refused with "Secret Manager API (secretmanager.googleapis.com) is disabled in Google Cloud project atlas-substrate-contacts"; field cleared; value absent from toast and browser storage; 0 bindings, 0 events written.
+
+## Blocked (owner action in Google Cloud, not taken here)
+- `secretmanager.googleapis.com` disabled in `atlas-substrate-contacts` (read-only GET 2026-11-15: 403 SERVICE_DISABLED).
+- Connector service account then needs `secretmanager.secrets.create`, `secretmanager.versions.add`, `secretmanager.versions.access` (e.g. Secret Manager Admin, or narrower custom role).
+- Not wired: no runtime reads tenant bindings yet (`runtimeConsumers: []`). Revoking ends the binding; the value stays in Secret Manager until overwritten or destroyed by an owner.
+
+## Rollback
+Revert the commit; drop `register_provider_credential_binding`, the three trigger functions, `can_steward_provider_credentials` and `provider_credential_bindings` in a new migration. Secrets named `atlas-cred-*` (if any were later created) can be destroyed in Secret Manager by an owner.

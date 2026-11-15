@@ -82,3 +82,10 @@
 
 - [x] Correct existing Trade/Property/HomeFlow/Diamond evidence and store native ten-repository receipt; operational federation remains separately scoped.
 - [ ] OpenAI companion chat: identity linked via Google Cloud connector; blocked on enabling the Secret Manager API in atlas-substrate-contacts, then owner saves key at /more/cloud
+
+## Provider credential registry V1 (2026-11-15)
+
+- [x] OpenAI/Gemini provider catalog, tenant-scoped bindings (owner, purpose, 90-day default expiry), references + fingerprints only, owner/admin + active-organisation steward checks, revoke, server-side check.
+- [ ] First real save — blocked: Secret Manager API disabled in atlas-substrate-contacts; connector service account also needs secretmanager.secrets.create / versions.add / versions.access (owner action in Google Cloud).
+- [ ] Companion chat reading tenant bindings — not wired (declared runtimeConsumers: []); needs its own approval.
+- [ ] Deferred, unchanged: MTP execution route; Gemini chat model selector.

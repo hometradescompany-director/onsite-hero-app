@@ -5003,6 +5003,72 @@ export type Database = {
           },
         ]
       }
+      provider_credential_bindings: {
+        Row: {
+          created_at: string
+          credential_type: string
+          ended_at: string | null
+          ended_by: string | null
+          expires_at: string
+          fingerprint: string
+          id: string
+          organisation_id: string
+          owner_user_id: string
+          provider: string
+          purpose: string
+          secret_ref: string
+          status: string
+          superseded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          credential_type?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          expires_at: string
+          fingerprint: string
+          id?: string
+          organisation_id: string
+          owner_user_id: string
+          provider: string
+          purpose: string
+          secret_ref: string
+          status?: string
+          superseded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          credential_type?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          expires_at?: string
+          fingerprint?: string
+          id?: string
+          organisation_id?: string
+          owner_user_id?: string
+          provider?: string
+          purpose?: string
+          secret_ref?: string
+          status?: string
+          superseded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_credential_bindings_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_credential_bindings_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "provider_credential_bindings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quote_actions: {
         Row: {
           action: Database["public"]["Enums"]["quote_action_type"]
@@ -7252,6 +7318,10 @@ export type Database = {
         Args: { _orgs: string[] }
         Returns: undefined
       }
+      can_steward_provider_credentials: {
+        Args: { _org_id: string }
+        Returns: boolean
+      }
       communication_in_active_org: {
         Args: { _communication_id: string }
         Returns: boolean
@@ -7381,6 +7451,16 @@ export type Database = {
       quote_instance_in_active_org: {
         Args: { _instance_id: string }
         Returns: boolean
+      }
+      register_provider_credential_binding: {
+        Args: {
+          _credential_type: string
+          _expires_at: string
+          _fingerprint: string
+          _provider: string
+          _purpose: string
+        }
+        Returns: string
       }
       research_event_feed: {
         Args: { _limit?: number; _offset?: number }
