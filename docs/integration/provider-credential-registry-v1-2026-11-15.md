@@ -25,3 +25,10 @@ Extends the OpenAI companion-chat key path; replaces nothing. No real keys were 
 
 ## Rollback
 Revert the commit; drop `register_provider_credential_binding`, the three trigger functions, `can_steward_provider_credentials` and `provider_credential_bindings` in a new migration. Secrets named `atlas-cred-*` (if any were later created) can be destroyed in Secret Manager by an owner.
+
+## Update 2026-11-15 — Google Cloud blocker cleared
+- `GOOGLE_CLOUD_PROJECT` changed from the display name `atlas-substrate-contacts` to the canonical project id `smart-setting-514808-f8` (owner go-ahead). Non-secret config value; other Google Cloud features reading this setting now target the same project.
+- Connector identity: `gdrive-link@clear-coyote-505919-h1.iam.gserviceaccount.com` (via "Jarrod's Google Cloud API", WIF), granted Secret Manager Admin on `smart-setting-514808-f8` by the owner.
+- Read-only verification: `projects/smart-setting-514808-f8:testIamPermissions` → HTTP 200 with `secretmanager.secrets.create`, `secretmanager.secrets.list`, `secretmanager.versions.add`, `secretmanager.versions.access`. `GET secrets?pageSize=5` → HTTP 200, no secrets yet.
+- No test values written. First real save is left to the owner via /more/cloud.
+- Rollback: set `GOOGLE_CLOUD_PROJECT` back to its previous value.

@@ -81,11 +81,11 @@
 ## Bounded declaration reconciliation (2026-11-14 Australia/Brisbane)
 
 - [x] Correct existing Trade/Property/HomeFlow/Diamond evidence and store native ten-repository receipt; operational federation remains separately scoped.
-- [ ] OpenAI companion chat: identity linked via Google Cloud connector; blocked on enabling the Secret Manager API in atlas-substrate-contacts, then owner saves key at /more/cloud
+- [ ] OpenAI companion chat: Google Cloud access confirmed 2026-11-15 (project smart-setting-514808-f8); waiting on owner to paste the real key at /more/cloud
 
 ## Provider credential registry V1 (2026-11-15)
 
 - [x] OpenAI/Gemini provider catalog, tenant-scoped bindings (owner, purpose, 90-day default expiry), references + fingerprints only, owner/admin + active-organisation steward checks, revoke, server-side check.
-- [ ] First real save — blocked: Secret Manager API disabled in atlas-substrate-contacts; connector service account also needs secretmanager.secrets.create / versions.add / versions.access (owner action in Google Cloud).
+- [ ] First real save — unblocked 2026-11-15: GOOGLE_CLOUD_PROJECT now smart-setting-514808-f8; testIamPermissions returned create/list/versions.add/versions.access. Waiting on owner to paste a real key.
 - [ ] Companion chat reading tenant bindings — not wired (declared runtimeConsumers: []); needs its own approval.
 - [ ] Deferred, unchanged: MTP execution route; Gemini chat model selector.
