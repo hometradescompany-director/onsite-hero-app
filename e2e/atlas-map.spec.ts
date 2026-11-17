@@ -3,7 +3,7 @@
 // These tests assert real browser input behaviour (held drags, pointer
 // interruption, wheel zoom, keyboard activation) against the camera state the
 // map actually persists, not against the parallax layer or any derived label.
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./harness";
 import { signInAs, gotoSettled } from "./fixtures/auth";
 
 const CAMERA_KEY = "atlas.spatial-camera.v1";
@@ -114,7 +114,7 @@ test.describe("Atlas Home spatial map", () => {
 
     // Genuine browser-originated touch input via CDP — not a synthetic
     // dispatchEvent. touchCancel makes Chromium emit a real pointercancel.
-    const cdp = await page.context().newCDPSession(page);
+    const cdp = await page.protocol();
     const point = (x: number, y: number) => [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
 
     await cdp.send("Input.dispatchTouchEvent", {

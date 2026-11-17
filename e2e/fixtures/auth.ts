@@ -11,7 +11,7 @@
 // code. The app under test is unmodified.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Page } from "@playwright/test";
+import type { Page } from "../harness";
 
 export type Role = "admin" | "tradie" | "customer";
 

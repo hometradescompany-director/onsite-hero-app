@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "./harness";
 import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 // One-handed Android portrait is the primary field posture for this lens, so

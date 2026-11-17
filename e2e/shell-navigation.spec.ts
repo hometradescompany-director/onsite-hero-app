@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
 
 test.describe("authenticated shell navigation", () => {

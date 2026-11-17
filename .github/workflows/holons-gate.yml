@@ -18,6 +18,7 @@ concurrency:
 jobs:
   holons:
     name: Authority seam + browser suites
+    # Puppeteer ships its own Chromium; no OS pin is needed (supersedes the #248 ubuntu-24.04 pin).
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,8 +36,8 @@ jobs:
           CI: "true"
         run: bun run test:holons
 
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+      - name: Install Puppeteer Chromium (headless shell)
+        run: bunx puppeteer browsers install chrome-headless-shell --install-deps
 
       - name: Holons and Companions browser suites
         env:
@@ -50,5 +51,4 @@ jobs:
           name: holons-browser-results
           path: |
             test-results/
-            playwright-report/
           if-no-files-found: ignore

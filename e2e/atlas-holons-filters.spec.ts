@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./harness";
 import { signInAs, gotoSettled } from "./fixtures/auth";
 import {
   FIRST_COMMERCIAL_COHORT_KEYS,

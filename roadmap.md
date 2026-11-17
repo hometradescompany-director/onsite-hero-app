@@ -2,6 +2,8 @@
 
 ## Active
 
+- [~] Replace Playwright with Puppeteer browser harness (Chromium-only, WebdriverIO-ready adapter); migrate e2e suites, scripts, workflow (revert PR #248 runner pin), lockfiles; PR #252 stays open untouched.
+
 - [ ] Swarm live hand-off — blocked: no deployed Swarm Home Hub ingress (POST /swarm-home/events) exists to point SWARM_HANDOFF_URL at.
 - [x] Codex corpus pages, glossary, campaign-lens projection (2026-10-06).
 - [x] Submit example Codex document and confirm it lands in Documents.

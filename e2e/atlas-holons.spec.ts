@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 // The Holons lens replaced the published "Companions" surface. These tests
@@ -22,13 +22,7 @@ test.describe("Holons lens", () => {
 
   test("/atlas/companions redirects to /atlas/holons with 307", async ({ page }) => {
     const response = await page.goto("/atlas/companions", { waitUntil: "domcontentloaded" });
-    const chain: number[] = [];
-    let req = response?.request().redirectedFrom();
-    while (req) {
-      const r = await req.response();
-      if (r) chain.push(r.status());
-      req = req.redirectedFrom();
-    }
+    const chain = response?.redirectStatuses() ?? [];
     expect(chain, "expected a 307 in the redirect chain").toContain(307);
     expect(new URL(page.url()).pathname).toBe("/atlas/holons");
   });

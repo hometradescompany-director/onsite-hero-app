@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
 
 // "Meaningful route resolution" means: every card, node and action a staff
@@ -8,7 +8,7 @@ import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
 const SURFACES = ["/atlas/hub", "/atlas/map", "/atlas/companions", "/more"];
 
 /** In-app hrefs on the current page, excluding shell chrome duplicates. */
-async function inAppLinks(page: import("@playwright/test").Page) {
+async function inAppLinks(page: import("./harness").Page) {
   return page.evaluate(() => {
     const seen = new Set<string>();
     for (const a of Array.from(document.querySelectorAll("a[href]"))) {
@@ -22,7 +22,7 @@ async function inAppLinks(page: import("@playwright/test").Page) {
   });
 }
 
-async function assertResolves(page: import("@playwright/test").Page, href: string) {
+async function assertResolves(page: import("./harness").Page, href: string) {
   const response = await page.goto(href, { waitUntil: "domcontentloaded" });
   const status = response?.status() ?? 0;
   expect(status, `${href} returned HTTP ${status}`).toBeLessThan(400);

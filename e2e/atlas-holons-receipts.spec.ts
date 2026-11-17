@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect, type Locator } from "./harness";
 import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 // The Saint Nick receipts lens is an inspection surface, not a conversational
@@ -14,7 +14,7 @@ async function expectTappable(locator: Locator, label: string) {
   expect(box!.height, `${label} height`).toBeGreaterThanOrEqual(MIN_TAP);
 }
 
-async function openReceipts(page: import("@playwright/test").Page) {
+async function openReceipts(page: import("./harness").Page) {
   await gotoSettled(page, "/atlas/holons");
   expect(await isErrorSurface(page)).toBe(false);
   await page.getByRole("button", { name: "Saint Nick receipts" }).click();

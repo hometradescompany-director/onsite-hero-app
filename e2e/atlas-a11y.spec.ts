@@ -7,7 +7,7 @@
 //
 // These tests drive real keyboard input and read the rendered DOM, never a
 // derived label or persisted camera value.
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./harness";
 import { signInAs, gotoSettled } from "./fixtures/auth";
 
 async function openMap(page: Page) {

@@ -12,7 +12,7 @@
 // DOM, never the poisoned storage.
 //
 // It fails loudly if anyone removes the one-time restore guard.
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./harness";
 import { signInAs, gotoSettled } from "./fixtures/auth";
 
 const CAMERA_KEY = "atlas.spatial-camera.v1";

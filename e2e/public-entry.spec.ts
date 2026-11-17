@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signOut, isErrorSurface } from "./fixtures/auth";
 
 // The public front door must stand on its own: readable, indexable and

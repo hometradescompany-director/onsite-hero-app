@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, signOut, isErrorSurface, gotoSettled } from "./fixtures/auth";
 
 // Permission enforcement is the load-bearing guarantee of the shell: the
