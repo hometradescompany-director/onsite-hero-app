@@ -1,5 +1,5 @@
 import type { NavigationResult, PageDriver, RouteHandler, Viewport } from "./engine";
-import { Locator, sleep, type TextMatcher } from "./locator";
+import { Locator, sleep, type RoleOptions, type TextMatcher } from "./locator";
 
 export const BASE_URL =
   process.env["E2E_BASE_URL"] ?? `http://localhost:${Number(process.env["E2E_PORT"] ?? 8080)}`;
@@ -43,7 +43,7 @@ export class Page {
   getByTestId(id: string) {
     return this.root().getByTestId(id);
   }
-  getByRole(role: string, options?: { name?: TextMatcher; exact?: boolean }) {
+  getByRole(role: string, options?: RoleOptions) {
     return this.root().getByRole(role, options);
   }
   getByLabel(text: TextMatcher, options?: { exact?: boolean }) {

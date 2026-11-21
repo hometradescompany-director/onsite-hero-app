@@ -71,6 +71,12 @@ export const INPAGE_ENGINE = String.raw`
     for (var i = 0; i < IMPLICIT.length; i++) if (el.matches(IMPLICIT[i][1])) return IMPLICIT[i][0];
     return "";
   }
+  function headingLevel(el) {
+    var native = /^H([1-6])$/.exec(el.tagName);
+    if (native) return Number(native[1]);
+    var level = Number(el.getAttribute("aria-level"));
+    if (Number.isInteger(level) && level >= 1) return level;
+  }
   function contentText(el) {
     var out = "";
     for (var n = el.firstChild; n; n = n.nextSibling) {
@@ -116,6 +122,10 @@ export const INPAGE_ENGINE = String.raw`
   function descendants(root) { return Array.prototype.slice.call(root.querySelectorAll("*")); }
   var SKIP_TEXT = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, HEAD: 1, TITLE: 1, META: 1, LINK: 1 };
   function step(roots, s) {
+    if (s.kind === "nth") {
+      var index = s.index < 0 ? roots.length + s.index : s.index;
+      return roots[index] ? [roots[index]] : [];
+    }
     var out = [];
     roots.forEach(function (root) {
       var found = [];
@@ -124,6 +134,7 @@ export const INPAGE_ENGINE = String.raw`
       else if (s.kind === "role") {
         found = descendants(root).filter(function (el) {
           if (roleOf(el) !== s.role) return false;
+          if (s.role === "heading" && s.level !== undefined && headingLevel(el) !== s.level) return false;
           if (outsideA11yTree(el)) return false;
           return s.name ? matches(accName(el), s.name) : true;
         });
@@ -147,7 +158,6 @@ export const INPAGE_ENGINE = String.raw`
       }
       found.forEach(function (el) { if (out.indexOf(el) === -1) out.push(el); });
     });
-    if (s.kind === "nth") { var i = s.index < 0 ? out.length + s.index : s.index; return roots[i] ? [roots[i]] : []; }
     if (s.kind === "hasText") return roots.filter(function (el) { return matches(el.textContent, s.text); });
     out.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
     return out;

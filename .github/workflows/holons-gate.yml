@@ -42,7 +42,7 @@ jobs:
           # Match Puppeteer's Linux dependency installer, elevating only APT.
           deps="$(paste -sd, -- "$(dirname -- "$chrome_path")/deb.deps")"
           sudo apt-get update
-          sudo apt-get satisfy -y "$deps" --no-install-recommends
+          sudo apt-get satisfy -y --no-install-recommends -- "$deps"
           "$chrome_path" --version
           node --version
 

@@ -2,13 +2,14 @@ import type { PageDriver } from "./engine";
 import { INPAGE_ENGINE } from "./inpage";
 
 export type TextMatcher = string | RegExp;
+export type RoleOptions = { name?: TextMatcher; exact?: boolean; level?: number };
 
 type Match = { value: string; exact?: boolean } | { re: string; flags: string };
 
 export type Step =
   | { kind: "css"; selector: string }
   | { kind: "testid"; value: string }
-  | { kind: "role"; role: string; name?: Match }
+  | { kind: "role"; role: string; name?: Match; level?: number }
   | { kind: "label"; text: Match }
   | { kind: "placeholder"; text: Match }
   | { kind: "text"; text: Match }
@@ -110,11 +111,12 @@ export class Locator {
   getByTestId(value: string) {
     return this.with({ kind: "testid", value });
   }
-  getByRole(role: string, options: { name?: TextMatcher; exact?: boolean } = {}) {
+  getByRole(role: string, options: RoleOptions = {}) {
     return this.with({
       kind: "role",
       role,
       name: options.name === undefined ? undefined : toMatch(options.name, options.exact),
+      level: options.level,
     });
   }
   getByLabel(text: TextMatcher, options: { exact?: boolean } = {}) {
