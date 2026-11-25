@@ -1,9 +1,9 @@
-import { QueryClient } from "@tanstack/react-query";
+import { createAtlasQueryClient } from "./lib/query-client";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient();
+  const queryClient = createAtlasQueryClient();
 
   const router = createRouter({
     routeTree,

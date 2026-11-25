@@ -2,6 +2,9 @@
 
 ## Active
 
+- [x] Steward mini-feed notification pilot: authenticated query, coalesced private doorbell, real socket recovery, visibility-emulated focus/hidden checks; global background interval guard; baseline/activity/Run receipt recorded, no publication.
+- [ ] Steward rollout expansion — held: needs authorized publication and comparable deployed database/Realtime/Run measurement windows; no savings established yet.
+
 - [~] Replace Playwright with Puppeteer browser harness (Chromium-only, WebdriverIO-ready adapter); migrate e2e suites, scripts, workflow (revert PR #248 runner pin), lockfiles; PR #252 stays open untouched.
 
 - [ ] Swarm live hand-off — blocked: no deployed Swarm Home Hub ingress (POST /swarm-home/events) exists to point SWARM_HANDOFF_URL at.

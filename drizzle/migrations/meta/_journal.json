@@ -29,6 +29,13 @@
       "when": 1794736448483,
       "tag": "0003_codex_record_refused_authority_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795650516717,
+      "tag": "0004_steward_feed_private_doorbell",
+      "breakpoints": true
     }
   ]
 }

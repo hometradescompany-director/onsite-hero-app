@@ -1,5 +1,8 @@
 # Atlas engineering rules
 
+- Create router caches through `createAtlasQueryClient`; never enable hidden-tab interval reads, so forgotten tabs stop contributing polling activity.
+- The Steward mini feed uses private per-staff-user data-free doorbells only; retain authenticated query/RLS as the sole data path, and subscribe only while mounted and visible to avoid idle heartbeats.
+
 - Parsed synthetic fixture payloads live in `fixtures/parsed/`, dry-run reports in `fixtures/dry-run/`, produced by `scripts/fixtures/` — kept out of the app bundle and never loaded live without an approved dry-run.
 - Fixture dry-runs use a client that can only read and throws on every write verb — the dry-run gate must be enforced by construction, not by convention.
 - Atlas-to-Swarm work hand-off uses `src/contracts/atlas-swarm-handoff/v1` over atlas-event/v1, with results returned through the existing Gateway event ingest — no second transport or event store.
