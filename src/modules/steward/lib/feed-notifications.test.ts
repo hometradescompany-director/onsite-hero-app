@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createFeedRefreshController, stewardFeedTopic } from "./feed-notifications";
+import {
+  createFeedRefreshController,
+  createFeedTelemetryStore,
+  stewardFeedTopic,
+} from "./feed-notifications";
 
 describe("Steward mini-feed doorbell", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -59,5 +63,46 @@ describe("Steward mini-feed doorbell", () => {
   it("uses separate existing-user topics, not a public shared feed", () => {
     expect(stewardFeedTopic("owner-a")).toBe("steward-feed:owner-a");
     expect(stewardFeedTopic("owner-b")).toBe("steward-feed:owner-b");
+  });
+
+  it("tracks session telemetry counters for coalescing, recovery, and zero background refreshes", () => {
+    const store = createFeedTelemetryStore();
+    const refresh = vi.fn();
+    let visible = true;
+    const controller = createFeedRefreshController({
+      refresh,
+      isStale: () => false,
+      isVisible: () => visible,
+      onNotification: (coalesced) => store.recordNotification(coalesced, "2026-12-05T00:00:00Z"),
+      onRefresh: (reason) => store.recordRefresh(reason),
+      onStatusChange: (status, isRecovery) => {
+        if (status === "connected") store.recordJoin(isRecovery, "2026-12-05T00:00:00Z");
+        else store.setStatus(status);
+      },
+    });
+
+    controller.status("SUBSCRIBED");
+    expect(store.getSnapshot().status).toBe("connected");
+    expect(store.getSnapshot().recoveries).toBe(0);
+
+    controller.notify();
+    controller.notify();
+    controller.notify();
+    vi.advanceTimersByTime(250);
+    expect(store.getSnapshot().notificationsReceived).toBe(3);
+    expect(store.getSnapshot().notificationsCoalesced).toBe(2);
+    expect(store.getSnapshot().refreshesFromNotification).toBe(1);
+
+    controller.status("CHANNEL_ERROR");
+    expect(store.getSnapshot().status).toBe("reconnecting");
+    controller.status("SUBSCRIBED");
+    vi.advanceTimersByTime(250);
+    expect(store.getSnapshot().recoveries).toBe(1);
+    expect(store.getSnapshot().refreshesFromReconnect).toBe(1);
+
+    visible = false;
+    controller.notify();
+    vi.advanceTimersByTime(250);
+    expect(store.getSnapshot().refreshesFromBackground).toBe(0);
   });
 });

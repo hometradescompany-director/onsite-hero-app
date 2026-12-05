@@ -36,6 +36,13 @@
       "when": 1795650516717,
       "tag": "0004_steward_feed_private_doorbell",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796430525411,
+      "tag": "0005_steward_pilot_dashboard_snapshot",
+      "breakpoints": true
     }
   ]
 }

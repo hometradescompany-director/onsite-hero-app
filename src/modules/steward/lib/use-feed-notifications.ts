@@ -1,7 +1,12 @@
 import { useEffect, useState, type RefObject } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { createFeedRefreshController, stewardFeedTopic, STEWARD_REFRESH_EVENT } from "./feed-notifications";
+import {
+  createFeedRefreshController,
+  stewardFeedTelemetry,
+  stewardFeedTopic,
+  STEWARD_REFRESH_EVENT,
+} from "./feed-notifications";
 
 interface FeedNotificationOptions {
   userId: string | undefined;
@@ -17,7 +22,15 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     let intersects = true;
-    const update = () => setVisible(intersects && document.visibilityState === "visible");
+    let wasHidden = document.visibilityState !== "visible";
+    const update = () => {
+      const isVis = intersects && document.visibilityState === "visible";
+      if (wasHidden && isVis) {
+        stewardFeedTelemetry.recordRefresh("focus");
+      }
+      wasHidden = document.visibilityState !== "visible";
+      setVisible(isVis);
+    };
     const observer = new IntersectionObserver(([entry]) => {
       intersects = entry?.isIntersecting ?? false;
       update();
@@ -32,9 +45,17 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
   }, [element]);
 
   useEffect(() => {
-    if (!enabled || !visible || !userId || !accessToken) return;
+    if (!enabled || !userId || !accessToken) {
+      stewardFeedTelemetry.setStatus("idle");
+      return;
+    }
+    if (!visible) {
+      stewardFeedTelemetry.setStatus("paused");
+      return;
+    }
     let stopped = false;
     let channel: ReturnType<typeof supabase.channel> | undefined;
+    stewardFeedTelemetry.setStatus("connecting");
     const controller = createFeedRefreshController({
       isVisible: () => !stopped && document.visibilityState === "visible",
       isStale: () => {
@@ -42,6 +63,12 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
         return state?.fetchStatus !== "fetching" && Date.now() - (state?.dataUpdatedAt ?? 0) > 10_000;
       },
       refresh: () => { void client.invalidateQueries({ queryKey, exact: true }); },
+      onNotification: (coalesced) => stewardFeedTelemetry.recordNotification(coalesced),
+      onRefresh: (reason) => stewardFeedTelemetry.recordRefresh(reason),
+      onStatusChange: (status, isRecovery) => {
+        if (status === "connected") stewardFeedTelemetry.recordJoin(isRecovery);
+        else stewardFeedTelemetry.setStatus(status);
+      },
     });
     // Authenticate before joining; no additional authority or data read path.
     void supabase.realtime.setAuth(accessToken).then(() => {
@@ -49,7 +76,10 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
       channel = supabase.channel(stewardFeedTopic(userId), { config: { private: true } })
         .on("broadcast", { event: STEWARD_REFRESH_EVENT }, controller.notify)
         .subscribe(controller.status);
-    }).catch(() => { /* Quiet degradation; initial/focus/reconnect query remains. */ });
+    }).catch(() => {
+      stewardFeedTelemetry.setStatus("error");
+      /* Quiet degradation; initial/focus/reconnect query remains. */
+    });
     return () => {
       stopped = true;
       controller.dispose();
