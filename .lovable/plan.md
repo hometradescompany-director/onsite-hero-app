@@ -11,14 +11,14 @@
 - The tests named in the assessment only search the migration text. They do not show what the database actually saves.
 - Not checked: the functions and permissions actually deployed in the live database.
 
-## Proposed fix (later migration 0008; 0007 stays unchanged)
+## Proposed fix (one new forward migration; number provisional until the migration streams are reconciled; no historical migration edited)
 1. Rewrite `portal_accept_quote` so that a rejected code returns a result instead of raising an error, which lets the database save the change:
    - `invalid_code`: add 1 to the counter and save it.
-   - `code_locked`: on the 5th failure or when already at the limit, add 1, mark the code used, clear the plain code, and save.
+   - Counter stays bounded: 0–3 failures + wrong code → add 1. 4 failures + wrong code → set to 5, mark used, clear plain code (`code_locked`). Already at 5 or already used → refuse with `code_locked`, change nothing.
    - `expired`: no code is waiting. Save nothing.
    - `accepted`: the current single acceptance step stays as it is (snapshot, quote status, two events).
    - Errors in the input token, the quote status or the system still raise errors and undo everything.
-2. In `portal_issue_otp`, lock the quote row (`SELECT ... FOR UPDATE` on quotes) before counting, so the limit and "only one active code" hold when requests arrive at once.
+2. One lock order for both issue and accept: lock the quote row, then the challenge row, then check quote status and challenge state, then change, then commit. Prevents deadlocks and issue/accept/supersede races.
 3. Permissions: revoke from PUBLIC, anon and signed-in users on `portal_issue_otp`, `portal_accept_quote` and `portal_pending_otp`. Only the service role keeps them.
 4. Server: `acceptPortalQuote` handles each result explicitly, and anything other than `accepted` is a refusal. Users only ever see "Verification unsuccessful" or "Request a new code". `getPendingPortalOtp` also requires the quote's organisation to match an organisation the caller is active in (`in_active_org`) before reading the code.
 
@@ -28,21 +28,28 @@ These run against a throwaway local Postgres loaded with the minimal schema plus
 - OTP-02: after the 5th failure the code is marked used and the plain code is cleared.
 - OTP-03: the correct code is refused once the code is locked.
 - OTP-04: the correct code accepts the quote once, and a second try fails.
-- OTP-05: 10 wrong codes sent at once lose no counts, and at most one acceptance happens.
+- OTP-05: three concurrent cases (all wrong, all correct, mixed): counter never exceeds 5, acceptance at most once.
 - OTP-06: requests to issue a code at the same moment stay within the limit and leave one active code.
-- OTP-07: `has_function_privilege` is false for anon and signed-in users on all three functions.
-- OTP-08: a unit test shows staff from another organisation are refused the pending code.
+- OTP-07: PUBLIC, anon, authenticated and inherited roles cannot run the three functions, checked both by privilege lookup and by an actual call that is refused.
+- OTP-08: database-backed test: staff from another organisation are refused the pending code (plus a unit test of the server check).
 - OTP-09: a unit test shows each refusal result is never reported as accepted.
 - OTP-10: a forced failure when writing the event leaves the quote not accepted and no snapshot behind.
 - OTP-11: expired codes and codes replaced by a newer one cannot be used.
-- OTP-12: the existing quote guards and policies remain in place after 0008.
+- OTP-12: the existing quote guards and policies remain in place after the new migration.
+- OTP-13: a code replaced by a newer issue during acceptance cannot accept the quote.
+- OTP-14: a missing, malformed or unknown result from the database is treated as a refusal, never acceptance.
 The old tests that only search the text stay, but they no longer count as proof.
 
 ## Order and rollback
-1. Read the live function definitions and permissions first, with no changes.
-2. Release the 0008 migration and the server change together.
-3. Run the 12 tests, then a fresh deep security scan.
-If something goes wrong, block quote acceptance (fail closed) and fix it with a further migration. Never put back the 0007 version or the direct permissions.
+1. Read-only check of the live function definitions, permissions and migration history.
+2. Jarrod approves the bounded fix.
+3. Prepare the migration and server change in an isolated environment.
+4. Run all 14 tests; all must pass.
+5. Fresh security scan on the proposed combined tree.
+6. Review evidence; separate deployment approval.
+7. Deploy together with a fail-closed cutover.
+8. Verify live behaviour and effective permissions.
+If something goes wrong, block quote acceptance and fix forward. Never put back the 0007 version or the direct permissions.
 
 ## Scope
 This applies to the editor only. The main Atlas copy and the reconciliation matrix are unchanged, and the matrix decision stays UNDECIDED until you sign it. Nothing is published.
