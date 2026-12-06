@@ -2,6 +2,8 @@
 
 ## Active
 
+- [ ] Steward pilot dashboard: connection/recovery telemetry, authenticated measurement history, activity/Run charts, no polling, tests and signed-in verification; no publish.
+
 - [x] Steward mini-feed notification pilot: authenticated query, coalesced private doorbell, real socket recovery, visibility-emulated focus/hidden checks; global background interval guard; baseline/activity/Run receipt recorded, no publication.
 - [ ] Steward rollout expansion — held: needs authorized publication and comparable deployed database/Realtime/Run measurement windows; no savings established yet.
 

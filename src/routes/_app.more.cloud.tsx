@@ -2,7 +2,7 @@
 //
 // Everything here is presence, posture and cost. No credential value ever
 // crosses this boundary: the server sends booleans, not secrets.
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -145,6 +145,7 @@ function CloudConsole() {
         title="Cloud Console"
         subtitle="Google Cloud is an adapter, never a dependency. Nothing spends without a purpose, a ceiling and a recorded event."
       />
+      <div className="px-4 py-4"><Button asChild variant="outline"><Link to="/more/steward-pilot"><Activity className="h-4 w-4" />Steward pilot dashboard</Link></Button></div>
       <OpenAiKeyCard />
       <ProviderCredentialsCard />
 

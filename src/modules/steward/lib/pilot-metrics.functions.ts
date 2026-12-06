@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 import { requireCloudAdmin } from "@/modules/cloud/lib/console.server";
+import type { Json } from "@/integrations/supabase/types";
 import type {
   PilotDbCounters,
   PilotFeedStatementCalls,
@@ -108,40 +110,63 @@ function parseMeasurement(row: {
 export const getStewardPilotMeasurements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<{ measurements: PilotMeasurement[] }> => {
-    await requireCloudAdmin(context.supabase, context.userId);
+    await requireCloudAdmin({
+      from: context.supabase.from.bind(context.supabase),
+      rpc: (name, args) => {
+        if (name !== "has_role") throw new Error("Unsupported permission check");
+        const checked = z.object({ _user_id: z.string().uuid(), _role: z.enum(["admin", "owner"]) }).parse(args);
+        return context.supabase.rpc("has_role", checked);
+      },
+    }, context.userId);
 
     const { data, error } = await context.supabase
       .from("system_events")
       .select("id, occurred_at, actor_user_id, payload")
       .eq("name", PILOT_EVENT_NAME)
-      .order("occurred_at", { ascending: true })
+      .order("occurred_at", { ascending: false })
       .limit(200);
 
     if (error) throw new Error(error.message);
     return {
-      measurements: (data ?? []).map((row) => parseMeasurement(row)),
+      measurements: (data ?? []).reverse().map((row) => parseMeasurement(row)),
     };
   });
 
-export interface RecordPilotMeasurementInput {
-  label?: string;
-  windowStart?: string;
-  windowEnd?: string;
-  runCredits?: {
-    database?: number | null;
-    functions?: number | null;
-    network?: number | null;
-    storage?: number | null;
-    realtime?: number | null;
-    database_instance_hours?: number | null;
-  } | null;
-}
+const creditValue = z.number().finite().nonnegative().nullable().optional();
+export const pilotMeasurementInput = z.object({
+  label: z.string().trim().max(120).optional(),
+  windowStart: z.string().datetime().optional(),
+  windowEnd: z.string().datetime().optional(),
+  runCredits: z.object({
+    database: creditValue,
+    functions: creditValue,
+    network: creditValue,
+    storage: creditValue,
+    realtime: creditValue,
+    database_instance_hours: creditValue,
+  }).strict().nullable().optional(),
+}).strict().superRefine((input, ctx) => {
+  if (input.runCredits && (!input.windowStart || !input.windowEnd)) {
+    ctx.addIssue({ code: "custom", message: "Credit measurements require a recording window" });
+  }
+  if (input.windowStart && input.windowEnd && input.windowStart > input.windowEnd) {
+    ctx.addIssue({ code: "custom", message: "Recording window must end after it starts" });
+  }
+});
+export type RecordPilotMeasurementInput = z.infer<typeof pilotMeasurementInput>;
 
 export const recordStewardPilotMeasurement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: RecordPilotMeasurementInput) => input)
+  .inputValidator((input: unknown) => pilotMeasurementInput.parse(input))
   .handler(async ({ data, context }): Promise<{ measurement: PilotMeasurement }> => {
-    await requireCloudAdmin(context.supabase, context.userId);
+    await requireCloudAdmin({
+      from: context.supabase.from.bind(context.supabase),
+      rpc: (name, args) => {
+        if (name !== "has_role") throw new Error("Unsupported permission check");
+        const checked = z.object({ _user_id: z.string().uuid(), _role: z.enum(["admin", "owner"]) }).parse(args);
+        return context.supabase.rpc("has_role", checked);
+      },
+    }, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: snap, error: snapErr } = await supabaseAdmin.rpc("steward_pilot_db_snapshot");
@@ -175,9 +200,9 @@ export const recordStewardPilotMeasurement = createServerFn({ method: "POST" })
         end: data.windowEnd?.trim() || nowIso,
         label: data.label?.trim() || `Snapshot (${new Date(nowIso).toLocaleDateString()})`,
       },
-      db_counters: snapObj["db_counters"] ?? null,
-      system_events_table: snapObj["system_events_table"] ?? null,
-      feed_statement_calls: snapObj["feed_statement_calls"] ?? null,
+      db_counters: (snapObj["db_counters"] ?? null) as Json,
+      system_events_table: (snapObj["system_events_table"] ?? null) as Json,
+      feed_statement_calls: (snapObj["feed_statement_calls"] ?? null) as Json,
       run_credits_by_meter: hasAnyCredit
         ? {
             database: rc.database ?? null,

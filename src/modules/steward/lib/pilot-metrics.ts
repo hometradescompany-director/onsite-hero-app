@@ -105,15 +105,16 @@ export function computeActivitySeries(measurements: PilotMeasurement[]): PilotAc
         ? p.tup_inserted + p.tup_updated + p.tup_deleted
         : null;
 
+    const resetChanged = c?.stats_reset !== p?.stats_reset;
     return {
       id: m.id,
       occurredAt: m.occurredAt,
       label: m.window.label || shortTime(m.occurredAt),
       recordedBy: m.recordedBy,
-      feedReadsDelta: delta(m.feedStatementCalls?.calls, prev?.feedStatementCalls?.calls),
-      commitsDelta: delta(c?.commits, p?.commits),
-      rowsReadDelta: delta(c?.tup_fetched, p?.tup_fetched),
-      rowsWrittenDelta: delta(rowsWrittenCurr, rowsWrittenPrev),
+      feedReadsDelta: resetChanged ? null : delta(m.feedStatementCalls?.calls, prev?.feedStatementCalls?.calls),
+      commitsDelta: resetChanged ? null : delta(c?.commits, p?.commits),
+      rowsReadDelta: resetChanged ? null : delta(c?.tup_fetched, p?.tup_fetched),
+      rowsWrittenDelta: resetChanged ? null : delta(rowsWrittenCurr, rowsWrittenPrev),
       activeConnections: c?.numbackends ?? null,
     };
   });

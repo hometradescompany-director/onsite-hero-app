@@ -84,6 +84,7 @@ import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
+import { Route as AppMoreStewardPilotRouteImport } from './routes/_app.more.steward-pilot'
 import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
@@ -558,6 +559,11 @@ const AppMoreStewardEvaluationRoute =
 const AppMoreStewardInductionRoute = AppMoreStewardInductionRouteImport.update({
   id: '/more/steward-induction',
   path: '/more/steward-induction',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreStewardPilotRoute = AppMoreStewardPilotRouteImport.update({
+  id: '/more/steward-pilot',
+  path: '/more/steward-pilot',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreStewardResearchRoute = AppMoreStewardResearchRouteImport.update({
@@ -1136,6 +1142,7 @@ export interface FileRoutesByFullPath {
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1303,6 +1310,7 @@ export interface FileRoutesByTo {
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1474,6 +1482,7 @@ export interface FileRoutesById {
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/_app/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/_app/more/steward-research': typeof AppMoreStewardResearchRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1646,6 +1655,7 @@ export interface FileRouteTypes {
     | '/more/software'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1813,6 +1823,7 @@ export interface FileRouteTypes {
     | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1983,6 +1994,7 @@ export interface FileRouteTypes {
     | '/_app/more/software'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
+    | '/_app/more/steward-pilot'
     | '/_app/more/steward-research'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-events'
@@ -2652,6 +2664,13 @@ declare module '@tanstack/react-router' {
       path: '/more/steward-induction'
       fullPath: '/more/steward-induction'
       preLoaderRoute: typeof AppMoreStewardInductionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/steward-pilot': {
+      id: '/_app/more/steward-pilot'
+      path: '/more/steward-pilot'
+      fullPath: '/more/steward-pilot'
+      preLoaderRoute: typeof AppMoreStewardPilotRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/steward-research': {
@@ -3463,6 +3482,7 @@ interface AppRouteChildren {
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
+  AppMoreStewardPilotRoute: typeof AppMoreStewardPilotRoute
   AppMoreStewardResearchRoute: typeof AppMoreStewardResearchRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemEventsRoute: typeof AppMoreSystemEventsRoute
@@ -3547,6 +3567,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
+  AppMoreStewardPilotRoute: AppMoreStewardPilotRoute,
   AppMoreStewardResearchRoute: AppMoreStewardResearchRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemEventsRoute: AppMoreSystemEventsRoute,

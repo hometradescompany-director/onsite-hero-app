@@ -70,10 +70,11 @@ describe("Steward pilot measurement series", () => {
   });
 
   it("returns null rather than a negative delta after a stats reset", () => {
+    if (!RECHECK.dbCounters) throw new Error("Missing fixture counters");
     const reset: PilotMeasurement = {
       ...RECHECK,
       id: "m3",
-      dbCounters: { ...RECHECK.dbCounters!, commits: 100 },
+      dbCounters: { ...RECHECK.dbCounters, commits: 100 },
     };
     const series = computeActivitySeries([RECHECK, reset]);
     expect(series[1]?.commitsDelta).toBeNull();

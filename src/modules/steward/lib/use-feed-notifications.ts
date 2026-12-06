@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -20,13 +20,26 @@ interface FeedNotificationOptions {
 export function useFeedNotifications({ userId, accessToken, enabled, queryKey, element }: FeedNotificationOptions) {
   const client = useQueryClient();
   const [visible, setVisible] = useState(false);
+  const awaitingFocusRead = useRef(false);
+  useEffect(() => {
+    stewardFeedTelemetry.reset();
+    return () => stewardFeedTelemetry.reset();
+  }, [userId]);
+  useEffect(() => client.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "fetch") return;
+    if (JSON.stringify(event.query.queryKey) !== JSON.stringify(queryKey)) return;
+    if (awaitingFocusRead.current && document.visibilityState === "visible") {
+      awaitingFocusRead.current = false;
+      stewardFeedTelemetry.recordRefresh("focus");
+    }
+  }), [client, queryKey]);
   useEffect(() => {
     let intersects = true;
     let wasHidden = document.visibilityState !== "visible";
     const update = () => {
       const isVis = intersects && document.visibilityState === "visible";
       if (wasHidden && isVis) {
-        stewardFeedTelemetry.recordRefresh("focus");
+        awaitingFocusRead.current = true;
       }
       wasHidden = document.visibilityState !== "visible";
       setVisible(isVis);
@@ -77,12 +90,14 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
         .on("broadcast", { event: STEWARD_REFRESH_EVENT }, controller.notify)
         .subscribe(controller.status);
     }).catch(() => {
+      if (stopped) return;
       stewardFeedTelemetry.setStatus("error");
       /* Quiet degradation; initial/focus/reconnect query remains. */
     });
     return () => {
       stopped = true;
       controller.dispose();
+      stewardFeedTelemetry.setStatus("paused");
       if (channel) void supabase.removeChannel(channel).then(() => {
         // The SDK otherwise keeps an empty socket alive during its idle grace.
         // Never disconnect a sibling feature's active channel.
