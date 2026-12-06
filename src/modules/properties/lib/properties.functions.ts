@@ -120,6 +120,16 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
     let priorOwnerId: string | null = null;
 
     if (wantsPrimary && role === "owner") {
+      // Verify both records belong to the caller's active organisation via
+      // caller-scoped RLS before invoking the service-role transfer RPC.
+      const [propCheck, custCheck] = await Promise.all([
+        supabase.from("properties").select("id").eq("id", data.property_id).maybeSingle(),
+        supabase.from("customers").select("id").eq("id", data.customer_id).maybeSingle(),
+      ]);
+      if (propCheck.error || !propCheck.data || custCheck.error || !custCheck.data) {
+        throw new Error("Forbidden — property and customer must belong to your active organization.");
+      }
+
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary", {
         _property_id: data.property_id,

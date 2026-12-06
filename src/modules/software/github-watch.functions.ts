@@ -144,7 +144,7 @@ export const saveGithubWatch = createServerFn({ method: "POST" })
 export const runGithubWatchNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({ focusAccount: focusOf(input) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runWatchForSchedule } = await import("./github-watch.server");
     const { data: schedule } = await supabaseAdmin
@@ -153,6 +153,17 @@ export const runGithubWatchNow = createServerFn({ method: "POST" })
       .eq("focus_account", data.focusAccount)
       .maybeSingle();
     if (!schedule) throw new Error("No watch is configured for this account yet.");
+
+    const isScheduleOwner = schedule.created_by != null && schedule.created_by === context.userId;
+    if (!isScheduleOwner) {
+      const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
+        context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+        context.supabase.rpc("has_role", { _user_id: context.userId, _role: "owner" }),
+      ]);
+      if (isAdmin !== true && isOwner !== true) {
+        throw new Error("Forbidden — only an admin or the schedule owner can run this watch.");
+      }
+    }
     const outcome = await runWatchForSchedule(supabaseAdmin, schedule as any, "manual");
     return {
       status: outcome.status,

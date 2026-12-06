@@ -96,6 +96,34 @@ export interface ImportResult {
 /** Roots that carry tenant ownership directly (see the tenancy migration). */
 const TENANT_ROOT_TABLES = new Set(["customers", "properties", "leads"]);
 
+/** Explicit per-table column allowlist for synthetic fixture payload writes. */
+export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
+  customers: new Set(["name", "email", "phone", "address", "notes"]),
+  properties: new Set([
+    "address_line1", "address_line2", "suburb", "state", "postcode", "country",
+    "property_type", "construction_year", "storeys", "roof_type", "wall_type",
+    "ownership_status", "notes",
+  ]),
+  customer_properties: new Set(["role", "is_primary", "valid_from", "valid_to", "notes"]),
+  leads: new Set(["title", "category", "source", "stage", "value_estimate", "notes"]),
+  quotes: new Set(["number", "title", "category", "status", "subtotal", "tax", "total", "gst_rate", "notes"]),
+  jobs: new Set(["title", "description", "category", "status", "address", "scheduled_at"]),
+  invoices: new Set(["number", "status", "subtotal", "tax", "total", "balance_due", "due_date"]),
+  invoice_payments: new Set(["amount", "method", "reference", "is_deposit", "paid_at"]),
+  communications: new Set(["channel", "direction", "body", "source", "external_id", "dedup_hash", "occurred_at", "attachments"]),
+  entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
+};
+
+export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
+  const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
+  if (!allowed) return {};
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (allowed.has(key)) clean[key] = value;
+  }
+  return clean;
+}
+
 /** Ledger status used when an existing canonical row is adopted, not created. */
 export const ADOPTED_STATUS = "adopted_existing";
 
@@ -253,7 +281,7 @@ export async function importFixture(
     const stale = staleBySourceId.get(op.source_id);
 
     const record = payload.records.find((r) => r.source_id === op.source_id)!;
-    const row: Record<string, unknown> = { ...record.payload };
+    const row: Record<string, unknown> = sanitizeRecordPayload(op.target_table!, record.payload);
     if (TENANT_ROOT_TABLES.has(op.target_table!)) row["organisation_id"] = organisationId;
 
     // Relationships resolve from source IDs already mapped (or adopted).
