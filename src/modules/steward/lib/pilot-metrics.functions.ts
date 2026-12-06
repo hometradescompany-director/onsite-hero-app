@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { requireCloudAdmin } from "@/modules/cloud/lib/console.server";
+import { pilotMeasurementInput } from "./pilot-metrics-input";
 import type { Json } from "@/integrations/supabase/types";
 import type {
   PilotDbCounters,
@@ -59,7 +59,7 @@ function parseMeasurement(row: {
         tup_inserted: asNum(db["tup_inserted"]),
         tup_updated: asNum(db["tup_updated"]),
         tup_deleted: asNum(db["tup_deleted"]),
-        numbackends: asNum(db["numbackends"]),
+        numbackends: p["source"] === "pilot-doc-backfill" && p["recorded_by"] === "pilot-recheck" ? null : asNum(db["numbackends"]),
         stats_reset: asStr(db["stats_reset"]),
       }
     : null;
@@ -110,6 +110,7 @@ function parseMeasurement(row: {
 export const getStewardPilotMeasurements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<{ measurements: PilotMeasurement[] }> => {
+    const { requireCloudAdmin } = await import("@/modules/cloud/lib/console.server");
     await requireCloudAdmin({
       from: context.supabase.from.bind(context.supabase),
       rpc: (name, args) => {
@@ -132,33 +133,11 @@ export const getStewardPilotMeasurements = createServerFn({ method: "GET" })
     };
   });
 
-const creditValue = z.number().finite().nonnegative().nullable().optional();
-export const pilotMeasurementInput = z.object({
-  label: z.string().trim().max(120).optional(),
-  windowStart: z.string().datetime().optional(),
-  windowEnd: z.string().datetime().optional(),
-  runCredits: z.object({
-    database: creditValue,
-    functions: creditValue,
-    network: creditValue,
-    storage: creditValue,
-    realtime: creditValue,
-    database_instance_hours: creditValue,
-  }).strict().nullable().optional(),
-}).strict().superRefine((input, ctx) => {
-  if (input.runCredits && (!input.windowStart || !input.windowEnd)) {
-    ctx.addIssue({ code: "custom", message: "Credit measurements require a recording window" });
-  }
-  if (input.windowStart && input.windowEnd && input.windowStart > input.windowEnd) {
-    ctx.addIssue({ code: "custom", message: "Recording window must end after it starts" });
-  }
-});
-export type RecordPilotMeasurementInput = z.infer<typeof pilotMeasurementInput>;
-
 export const recordStewardPilotMeasurement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => pilotMeasurementInput.parse(input))
-  .handler(async ({ data, context }): Promise<{ measurement: PilotMeasurement }> => {
+  .handler(async ({ data, context }): Promise<{ measurement: PilotMeasurement; didWrite: boolean }> => {
+    const { requireCloudAdmin } = await import("@/modules/cloud/lib/console.server");
     await requireCloudAdmin({
       from: context.supabase.from.bind(context.supabase),
       rpc: (name, args) => {
@@ -212,12 +191,14 @@ export const recordStewardPilotMeasurement = createServerFn({ method: "POST" })
             realtime: rc.realtime ?? null,
             total: totalCredits,
             database_instance_hours: rc.database_instance_hours ?? null,
-            note: "requested credits, not savings",
+            note: data.creditBasis === "recorded" ? "recorded credit deductions, not savings" : "requested credits, not savings",
           }
         : null,
       source: "steward-pilot-dashboard",
       recorded_by: actorLabel,
     };
+
+    if (data.dryRun) return { measurement: parseMeasurement({ id: "dry-run", occurred_at: nowIso, actor_user_id: context.userId, payload }), didWrite: false };
 
     const { data: inserted, error: insertErr } = await supabaseAdmin
       .from("system_events")
@@ -236,5 +217,5 @@ export const recordStewardPilotMeasurement = createServerFn({ method: "POST" })
     if (insertErr || !inserted) {
       throw new Error(insertErr?.message ?? "Could not record measurement.");
     }
-    return { measurement: parseMeasurement(inserted) };
+    return { measurement: parseMeasurement(inserted), didWrite: true };
   });

@@ -28,6 +28,7 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
   useEffect(() => client.getQueryCache().subscribe((event) => {
     if (event.type !== "updated" || event.action.type !== "fetch") return;
     if (JSON.stringify(event.query.queryKey) !== JSON.stringify(queryKey)) return;
+    if (document.visibilityState !== "visible") stewardFeedTelemetry.recordBackgroundRead();
     if (awaitingFocusRead.current && document.visibilityState === "visible") {
       awaitingFocusRead.current = false;
       stewardFeedTelemetry.recordRefresh("focus");
@@ -35,13 +36,9 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
   }), [client, queryKey]);
   useEffect(() => {
     let intersects = true;
-    let wasHidden = document.visibilityState !== "visible";
     const update = () => {
       const isVis = intersects && document.visibilityState === "visible";
-      if (wasHidden && isVis) {
-        awaitingFocusRead.current = true;
-      }
-      wasHidden = document.visibilityState !== "visible";
+      if (document.visibilityState !== "visible") awaitingFocusRead.current = true;
       setVisible(isVis);
     };
     const observer = new IntersectionObserver(([entry]) => {

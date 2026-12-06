@@ -105,4 +105,12 @@ describe("Steward mini-feed doorbell", () => {
     vi.advanceTimersByTime(250);
     expect(store.getSnapshot().refreshesFromBackground).toBe(0);
   });
+
+  it("records an actual hidden fetch instead of hardcoding a healthy zero", () => {
+    const store = createFeedTelemetryStore();
+    store.recordBackgroundRead();
+    expect(store.getSnapshot().refreshesFromBackground).toBe(1);
+    store.reset();
+    expect(store.getSnapshot().refreshesFromBackground).toBe(0);
+  });
 });

@@ -52,14 +52,17 @@ function StewardPilotDashboard() {
   const record = useServerFn(recordStewardPilotMeasurement);
   const q = useQuery({ queryKey: ["steward-pilot-measurements", user?.id], queryFn: () => read(), enabled: !loading && !!user,
     refetchInterval: false, refetchIntervalInBackground: false, refetchOnWindowFocus: true, staleTime: 10_000, retry: false });
-  const save = useMutation({ mutationFn: () => record({ data: { label: "Manual database snapshot" } }), onSuccess: () => { void q.refetch(); } });
+  const save = useMutation({ mutationFn: async () => {
+    await record({ data: { label: "Manual database snapshot", dryRun: true, creditBasis: "requested" } });
+    return record({ data: { label: "Manual database snapshot", dryRun: false, creditBasis: "requested" } });
+  }, onSuccess: () => { void q.refetch(); } });
   const telemetry = useSyncExternalStore(stewardFeedTelemetry.subscribe, stewardFeedTelemetry.getSnapshot, stewardFeedTelemetry.getSnapshot);
   const [metric, setMetric] = useState<keyof typeof activityConfig>("feedReadsDelta");
   const points = q.data?.measurements ?? [];
   const activity = computeActivitySeries(points);
   const credits = computeCreditSeries(points);
   const latest = points.at(-1);
-  return <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 pb-28 sm:px-6">
+  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-8 px-4 py-6 pb-28 sm:px-6">
     <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
       <div className="space-y-2">
         <Button asChild variant="ghost" size="sm"><Link to="/more/cloud"><ArrowLeft className="h-4 w-4" />Cloud Console</Link></Button>
@@ -112,7 +115,7 @@ function StewardPilotDashboard() {
         <p className="text-xs text-muted-foreground">Changes between recorded points, not a continuous trace. Connections are point-in-time. Totals include other users, jobs and diagnostics. Feed statement matching is approximate; resets and missing baselines leave gaps.</p>
       </section>
       <section className="space-y-4 border-t border-border pt-6" aria-labelledby="credit-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="credit-heading" className="text-lg font-semibold">Run credit usage over time</h2><span className="text-xs text-warning">Requested credits, not savings</span></div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="credit-heading" className="text-lg font-semibold">Run credit usage over time</h2><span className="text-xs text-warning">Recorded windows · not savings</span></div>
         {points.length ? <ChartContainer config={creditConfig} className="h-72 w-full aspect-auto" aria-label="Run credit usage chart">
           <LineChart accessibilityLayer data={credits} margin={{ left: 8, right: 12, top: 12, bottom: 8 }}>
             <CartesianGrid vertical={false} /><XAxis dataKey="occurredAt" tickFormatter={dateTick} tickMargin={10} /><YAxis width={48} />
@@ -120,7 +123,7 @@ function StewardPilotDashboard() {
             {(Object.keys(creditConfig) as (keyof typeof creditConfig)[]).map((key) => <Line key={key} dataKey={key} stroke={`var(--color-${key})`} strokeWidth={2} dot={{ r: 3 }} connectNulls={false} isAnimationActive={false} />)}
           </LineChart>
         </ChartContainer> : <p className="text-sm text-muted-foreground">No measurement</p>}
-        <p className="text-xs text-muted-foreground">Recorded usage by window; windows may overlap. Billing measurements arrive separately, not live. Missing meters, including Realtime, are unknown—not zero.</p>
+        <p className="text-xs text-muted-foreground">Historical points contain requested credits; newer points may contain recorded deductions. Each receipt names its basis. Windows may overlap. Billing measurements arrive separately, not live. Missing meters, including Realtime, are unknown—not zero.</p>
       </section>
       <section className="space-y-4 border-t border-border pt-6" aria-labelledby="receipts-heading">
         <div className="flex flex-wrap justify-between gap-2"><h2 id="receipts-heading" className="text-lg font-semibold">Measurement receipts</h2><p className="text-xs text-muted-foreground">{points.length} most recent points · latest {time(latest?.occurredAt ?? null)}</p></div>
@@ -134,7 +137,7 @@ function StewardPilotDashboard() {
               <td className="p-3">{number(activity[i]?.feedReadsDelta)}</td><td className="p-3">{number(activity[i]?.commitsDelta)}</td>
               <td className="p-3">{number(activity[i]?.rowsReadDelta)} / {number(activity[i]?.rowsWrittenDelta)}</td>
               <td className="p-3">{number(activity[i]?.activeConnections)}</td>
-              <td className="p-3">{number(point.runCredits?.total)}</td><td className="p-3">{number(point.runCredits?.realtime)}</td>
+              <td className="p-3">{number(point.runCredits?.total)}<p className="text-muted-foreground">{point.runCredits?.note}</p></td><td className="p-3">{number(point.runCredits?.realtime)}</td>
             </tr>)}</tbody>
           </table>
         </div>

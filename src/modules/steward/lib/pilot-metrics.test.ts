@@ -87,4 +87,10 @@ describe("Steward pilot measurement series", () => {
     expect(credits[0]?.note).toBe("requested credits, not savings");
     expect(credits[1]?.database).toBeNull();
   });
+
+  it("leaves a gap when reset identity changes even if counters are larger", () => {
+    if (!RECHECK.dbCounters) throw new Error("Missing fixture counters");
+    const reset: PilotMeasurement = { ...RECHECK, dbCounters: { ...RECHECK.dbCounters, stats_reset: "2026-12-05T00:00:00Z", commits: 90000 } };
+    expect(computeActivitySeries([RECHECK, reset])[1]?.commitsDelta).toBeNull();
+  });
 });

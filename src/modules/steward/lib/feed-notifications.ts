@@ -86,6 +86,9 @@ export function createFeedTelemetryStore() {
         update({ refreshesFromFocus: snapshot.refreshesFromFocus + 1 });
       }
     },
+    recordBackgroundRead() {
+      update({ refreshesFromBackground: snapshot.refreshesFromBackground + 1 });
+    },
     reset() {
       snapshot = initialTelemetry();
       emit();
