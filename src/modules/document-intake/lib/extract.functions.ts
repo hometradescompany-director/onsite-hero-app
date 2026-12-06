@@ -5,6 +5,27 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload } from "../types";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SAFE_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]{1,12}$/i;
+
+/**
+ * Validates that a document_uploads.storage_path matches the canonical
+ * `<uploaded_by>/<uuid>.<ext>` layout and belongs to the row's uploader.
+ * Rejects path traversal, cross-user prefixes, or arbitrary storage paths.
+ */
+export function validateIntakeStoragePath(
+  storagePath: string | null | undefined,
+  uploadedBy: string | null | undefined,
+): boolean {
+  if (!storagePath || !uploadedBy || !UUID_RE.test(uploadedBy)) return false;
+  if (storagePath.includes("..") || storagePath.startsWith("/")) return false;
+  const parts = storagePath.split("/");
+  if (parts.length !== 2) return false;
+  const [prefix, fileName] = parts;
+  if (!prefix || !fileName) return false;
+  return prefix.toLowerCase() === uploadedBy.toLowerCase() && SAFE_FILE_RE.test(fileName);
+}
+
 const EXTRACTION_PROMPT = `You are an intake assistant for a trades business.
 Given an uploaded document (quote, invoice, or supplier/material receipt),
 extract a STRICT JSON object matching this TypeScript type:
@@ -46,14 +67,36 @@ export const extractDocument = createServerFn({ method: "POST" })
     if (!apiKey) return { ok: false, error: "LOVABLE_API_KEY missing" };
 
     const { supabase } = context;
+
+    const { data: isStaff, error: staffErr } = await supabase.rpc("is_staff", {
+      _user_id: context.userId,
+    });
+    if (staffErr || isStaff !== true) {
+      return { ok: false, error: "Forbidden — staff role required" };
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: doc, error: docErr } = await supabase
       .from("document_uploads")
-      .select("id,storage_path,mime_type")
+      .select("id,storage_path,mime_type,uploaded_by,organisation_id")
       .eq("id", data.documentId)
       .maybeSingle();
     if (docErr || !doc) return { ok: false, error: "Document not found" };
+
+    if (!doc.organisation_id) {
+      return { ok: false, error: "Forbidden — document has no organisation scope" };
+    }
+    const { data: inOrg, error: orgErr } = await supabase.rpc("in_active_org", {
+      _org_id: doc.organisation_id,
+    });
+    if (orgErr || inOrg !== true) {
+      return { ok: false, error: "Forbidden — document is outside active organisation" };
+    }
+
+    if (!validateIntakeStoragePath(doc.storage_path, doc.uploaded_by)) {
+      return { ok: false, error: "Forbidden — invalid document storage path" };
+    }
 
     await supabase.from("document_uploads").update({ status: "extracting" }).eq("id", doc.id);
 

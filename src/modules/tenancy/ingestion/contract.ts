@@ -57,6 +57,34 @@ export const TARGET_TABLE: Record<FixtureRecordType, string | null> = {
   time_entry: null,
 };
 
+/** Explicit per-table column allowlist for synthetic fixture payload writes. */
+export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
+  customers: new Set(["name", "email", "phone", "address", "notes"]),
+  properties: new Set([
+    "address_line1", "address_line2", "suburb", "state", "postcode", "country",
+    "property_type", "construction_year", "storeys", "roof_type", "wall_type",
+    "ownership_status", "notes",
+  ]),
+  customer_properties: new Set(["role", "is_primary", "valid_from", "valid_to", "notes"]),
+  leads: new Set(["title", "category", "source", "stage", "value_estimate", "notes"]),
+  quotes: new Set(["number", "title", "category", "status", "subtotal", "tax", "total", "gst_rate", "notes"]),
+  jobs: new Set(["title", "description", "category", "status", "address", "scheduled_at"]),
+  invoices: new Set(["number", "status", "subtotal", "tax", "total", "balance_due", "due_date"]),
+  invoice_payments: new Set(["amount", "method", "reference", "is_deposit", "paid_at"]),
+  communications: new Set(["channel", "direction", "body", "source", "external_id", "dedup_hash", "occurred_at", "attachments"]),
+  entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
+};
+
+export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
+  const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
+  if (!allowed) return {};
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (allowed.has(key)) clean[key] = value;
+  }
+  return clean;
+}
+
 export const UNSUPPORTED_REASON: Partial<Record<FixtureRecordType, string>> = {
   time_entry:
     "unsupported-in-current-schema: no per-job time-entry ledger exists; labour_tasks is a task-definition catalogue, not time worked.",
