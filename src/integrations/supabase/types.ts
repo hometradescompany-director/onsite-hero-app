@@ -7658,6 +7658,19 @@ export type Database = {
           prior_owner_id: string
         }[]
       }
+      transfer_property_primary_for_actor: {
+        Args: {
+          _actor_user_id: string
+          _customer_id: string
+          _property_id: string
+          _role?: string
+        }
+        Returns: {
+          link_id: string
+          owner_changed: boolean
+          prior_owner_id: string
+        }[]
+      }
     }
     Enums: {
       app_role:
