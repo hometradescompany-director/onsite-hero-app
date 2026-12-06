@@ -103,22 +103,20 @@ describe("Preview deployment is derived, never assumed", () => {
 describe("HomeFlow evidence gaps stay typed, honest and actionable", () => {
   const { degraded, evidenceGaps } = attentionSplit(queue);
 
-  it("the remaining actionable set is exactly the two HomeFlow gaps", () => {
-    expect(queue).toHaveLength(2);
+  it("the remaining actionable set is only the HomeFlow release-version gap", () => {
+    expect(queue).toHaveLength(1);
     expect(degraded).toHaveLength(0);
     expect(evidenceGaps.map((i) => i.id).sort()).toEqual([
       "sig:product.homeflow:deployment",
-      "sig:product.homeflow:provenance-confidence",
     ]);
     expect(degraded.length + evidenceGaps.length).toBe(queue.length);
   });
 
   it("each names the exact missing evidence", () => {
-    const prov = queue.find((i) => i.id === "sig:product.homeflow:provenance-confidence")!;
     const dep = queue.find((i) => i.id === "sig:product.homeflow:deployment")!;
-    expect(prov.evidenceNeeded).toMatch(/provider and repository URL/i);
-    expect(dep.evidenceNeeded).toMatch(/environment, version and status/i);
-    expect(prov.kind).toBe("evidence-gap");
+    expect(dep.evidenceNeeded).toMatch(/production release version.*release-specific witness/i);
+    expect(dep.detail).toContain("is_published=true; publish_audience=public");
+    expect(dep.evidenceNeeded).not.toMatch(/environment|status|health|URL/);
     expect(dep.kind).toBe("evidence-gap");
   });
 
@@ -126,7 +124,7 @@ describe("HomeFlow evidence gaps stay typed, honest and actionable", () => {
     const homeflow = PRODUCTS.find((p) => p.id === "product.homeflow")!;
     expect(homeflow.health["provenance-confidence"]).toBe("strained");
     expect(homeflow.health.deployment).toBe("unknown");
-    expect(queue.map((i) => i.tone).sort()).toEqual(["attention", "unresolved"]);
+    expect(queue.map((i) => i.tone).sort()).toEqual(["unresolved"]);
   });
 
   it("carries a concrete action even though the object has no route", () => {
@@ -136,11 +134,8 @@ describe("HomeFlow evidence gaps stay typed, honest and actionable", () => {
       expect(i.to.startsWith("/")).toBe(true);
       expect(i.actionLabel.length).toBeGreaterThan(0);
     }
-    expect(
-      queue.find((i) => i.id === "sig:product.homeflow:provenance-confidence")!.actionLabel,
-    ).toBe("Provide HomeFlow repository evidence");
     expect(queue.find((i) => i.id === "sig:product.homeflow:deployment")!.actionLabel).toBe(
-      "Provide HomeFlow deployment evidence",
+      "Provide HomeFlow production release version evidence",
     );
   });
 
@@ -166,11 +161,30 @@ describe("Queue integrity", () => {
   it("summary counts match the queue exactly", () => {
     const sum = attentionSummary(queue);
     expect(Object.values(sum).reduce((a, b) => a + b, 0)).toBe(queue.length);
-    expect(sum.heartbeat).toBe(2);
+    expect(sum.heartbeat).toBe(1);
   });
 
   it("invents no signal that the model does not declare", () => {
     const ids = new Set(model.signals.map((s) => s.id));
     for (const i of queue) expect(ids.has(i.id)).toBe(true);
+  });
+});
+
+
+describe("Bounded HomeFlow static Heartbeat reconciliation", () => {
+  it("removes the resolved repository card while preserving the historical reading", () => {
+    expect(queue.some((i) => i.id === "sig:product.homeflow:provenance-confidence")).toBe(false);
+    expect(model.signals.find((s) => s.id === "sig:product.homeflow:provenance-confidence")!.tone).toBe("steady");
+    expect(PRODUCTS.find((p) => p.id === "product.homeflow")!.health["provenance-confidence"]).toBe("strained");
+  });
+  it("does not suppress unrelated alerts", () => {
+    const original = PRODUCTS.find((p) => p.id === "product.cropzero")!;
+    const health = original.health;
+    try {
+      original.health = { ...health, deployment: "strained", "provenance-confidence": "strained" };
+      const unrelated = attentionQueue(buildAtlasHome()).filter((i) => i.id.startsWith("sig:product.cropzero:"));
+      expect(unrelated.map((i) => i.id).sort()).toEqual(["sig:product.cropzero:deployment", "sig:product.cropzero:provenance-confidence"]);
+      expect(unrelated.every((i) => i.tone === "attention")).toBe(true);
+    } finally { original.health = health; }
   });
 });

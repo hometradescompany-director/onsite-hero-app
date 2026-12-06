@@ -12,3 +12,5 @@
 - Provider keys in Google Secret Manager use only fixed names: platform keys via `SECRET_MANAGER_NAMES` (explicit env wins); tenant keys via `secretRefFor` in src/modules/secrets/provider-credentials/catalog.ts, which the `provider_credential_bindings` CHECK mirrors — never a caller-supplied secret name, and never a value outside Secret Manager.
 
 - Steward pilot measurements append to the existing event spine after owner/admin verification; browser counters stay session-local and missing/reset measurements remain gaps to avoid idle polling and false savings claims.
+
+- HomeFlow Heartbeat evidence is projected from existing repository declarations and dated provider observations; publication, editor head, release version and runtime health stay separate so stale health cannot invent missing metadata.

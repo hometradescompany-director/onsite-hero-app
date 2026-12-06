@@ -2,6 +2,8 @@
 
 ## Active
 
+- [x] Bounded HomeFlow Heartbeat correction: same repository observation, dated public-publication evidence, production release version still unwitnessed; no HomeFlow changes or publication.
+
 - [x] Steward pilot dashboard: connection/recovery telemetry, authenticated measurement history, activity/Run charts, dry-run-first snapshot recording, Chromium owner/anonymous checks, no polling; no publish. Existing shared-header mobile overflow remains outside this dashboard.
 
 - [x] Steward mini-feed notification pilot: authenticated query, coalesced private doorbell, real socket recovery, visibility-emulated focus/hidden checks; global background interval guard; baseline/activity/Run receipt recorded, no publication.
@@ -26,7 +28,7 @@
       drift reported separately. No manifest, database or mirror write.
 - [x] HomeFlow evidence-intake surface inside Atlas. Typed absences preserved; nothing
       recorded as canonical.
-- [x] Publication held. Corrected Home state is `Evidence needed · 2`.
+- [x] Publication held. Historical September Home state was `Evidence needed · 2`; December evidence reconciliation leaves one production release-version gap.
 
 ## Held / requires authority
 

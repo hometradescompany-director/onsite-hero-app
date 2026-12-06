@@ -21,7 +21,7 @@ describe("HomeFlow canonical evidence projection", () => {
 
   it("records the GitHub remote and default branch", () => {
     expect(p.gitRemote.value).toBe("https://github.com/hometradescompany-director/homeflow.git");
-    expect(p.gitRemote.at).toBe("2026-09-11");
+    expect(p.gitRemote.at).toBe("2026-12-06");
     expect(p.defaultBranch.value).toBe("main");
   });
 
@@ -35,10 +35,16 @@ describe("HomeFlow canonical evidence projection", () => {
     expect(p.deployment.note).toMatch(/unpublished/i);
   });
 
-  it("keeps production deployment a typed absence", () => {
-    expect(p.productionDeployment.standing).toBe("absent");
-    expect(p.productionDeployment.value).toBeNull();
-    expect(p.absences.map((a) => a.id)).toContain("homeflow.deployment.production");
+  it("separates publication, editor head, production version and runtime health", () => {
+    expect(p.productionDeployment.standing).toBe("observed");
+    expect(p.productionDeployment.value).toBe("is_published=true; publish_audience=public");
+    expect(p.productionDeployment.at).toBe("2026-12-06");
+    expect(p.workspaceHead.value).toBe("43be1b9d22c87e9442925352340764260b17f7f1");
+    expect(p.productionVersion.standing).toBe("absent");
+    expect(p.productionVersion.value).toBeNull();
+    expect(p.runtimeHealth.standing).toBe("absent");
+    expect(p.deployment.at).toBe("2026-09-09");
+    expect(p.deployment.note).toContain("unpublished");
   });
 
   it("separates observed from declared standing and witnesses every observation", () => {
@@ -73,7 +79,7 @@ describe("HomeFlow canonical evidence projection", () => {
 
   it("claims no mutation, sync or resolution", () => {
     expect(p.noClaims.join(" ")).toMatch(/no repository was created/i);
-    expect(p.noClaims.join(" ")).toMatch(/does not resolve/i);
+    expect(p.noClaims.join(" ")).toMatch(/require separate evidence/i);
   });
 });
 

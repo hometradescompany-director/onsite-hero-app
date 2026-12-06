@@ -32,8 +32,12 @@ describe("repository attribution", () => {
     expect(product("product.atlas").repositoryIds).toContain("repo.onsite-hero");
   });
 
-  it("leaves HomeFlow's own repository URL typed unknown rather than guessed", () => {
-    expect(repo("repo.homeflow").url.kind).not.toBe("known");
+  it("projects the same witnessed HomeFlow repository without duplication or deployment inference", () => {
+    expect(REPOSITORIES.filter((r) => r.id === "repo.homeflow")).toHaveLength(1);
+    expect(repo("repo.homeflow").provider).toMatchObject({ kind: "known", value: "GitHub" });
+    expect(repo("repo.homeflow").url).toMatchObject({ kind: "known", value: "https://github.com/hometradescompany-director/homeflow" });
+    expect(repo("repo.homeflow").defaultBranch).toMatchObject({ kind: "known", value: "main" });
+    expect(repo("repo.homeflow").deploymentStatus.kind).toBe("unknown");
   });
 
   it("preserves the superseded claim instead of deleting history", () => {

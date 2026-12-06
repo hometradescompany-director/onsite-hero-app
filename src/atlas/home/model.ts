@@ -15,7 +15,9 @@
 import { INDUSTRY_HUBS } from "../manifest";
 import { CONSOLE_MANIFEST, consolesForDomain } from "@/modules/consoles/manifest";
 import { REGISTRY_MANIFEST } from "@/modules/registry";
-import { ALL_NODES, MODULES, PRODUCTS } from "@/modules/software/registry";
+import { ALL_NODES, MODULES, PRODUCTS, REPOSITORIES } from "@/modules/software/registry";
+import { homeflowEvidence } from "@/modules/software/homeflow-evidence";
+import { gapById } from "@/modules/software/evidence-intake";
 import type { AbsenceKind } from "@/modules/software/types";
 import { listAtlasObservations } from "./observation";
 
@@ -199,6 +201,17 @@ function evidenceGapFor(
       to: "/more/software/evidence",
     };
   }
+  if (dim === "deployment" && productId === "product.homeflow") {
+    const evidence = homeflowEvidence();
+    const gap = gapById("homeflow.deployment")!;
+    return {
+      subject: "production release version",
+      evidenceNeeded: gap.missing,
+      detail: `${evidence.productionDeployment.value} (${evidence.productionDeployment.witness}). ` +
+        `Workspace/editor head: ${evidence.workspaceHead.value}. ${evidence.workspaceHead.note} ${evidence.productionVersion.note} ${evidence.runtimeHealth.note}`,
+      to: "/more/software/evidence",
+    };
+  }
   if (dim === "deployment") {
     return {
       subject: "deployment",
@@ -358,6 +371,22 @@ export function buildAtlasHome(): AtlasHomeModel {
 
     for (const [dim, level] of Object.entries(p.health)) {
       if (level !== "strained" && level !== "unknown") continue;
+
+      // Resolve only the stale repository-evidence reading, not general health.
+      const repositories = REPOSITORIES.filter((r) => p.repositoryIds.includes(r.id));
+      if (p.id === "product.homeflow" && dim === "provenance-confidence" &&
+          repositories.length === p.repositoryIds.length && repositories.length > 0 &&
+          repositories.every((r) => r.provider.kind === "known" && r.url.kind === "known")) {
+        signals.push({
+          id: `sig:${p.id}:${dim}`,
+          objectId: targetId,
+          label: `${p.name}: repository evidence observed`,
+          detail: "Provider and repository URL are witnessed on the existing repo.homeflow declaration. No deployment or runtime health is inferred.",
+          tone: "steady",
+          basis: `Repository.provider + url · repo.homeflow · ${homeflowEvidence().gitRemote.at} (observed; historical health retained)`,
+        });
+        continue;
+      }
 
       // Deployment may be reconciled from other declarations the same node
       // already carries. Nothing else is ever upgraded here.

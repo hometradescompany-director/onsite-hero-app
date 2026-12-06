@@ -4,10 +4,10 @@
 // It owns no truth. A draft recorded here never becomes a canonical
 // declaration, never edits src/modules/software/registry.ts, never writes to a
 // database, and never resolves a typed absence. Until a steward records the
-// evidence canonically, the HomeFlow repository and deployment facts stay
-// exactly as absent as they are today.
+// evidence canonically, outstanding release-version evidence remains absent.
+// Repository metadata and public publication are witnessed separately.
 
-import { HOMEFLOW_GITHUB_OBSERVATION } from "./homeflow-evidence";
+import { HOMEFLOW_GITHUB_OBSERVATION, HOMEFLOW_PUBLICATION_OBSERVATION, HOMEFLOW_LOVABLE_OBSERVATION } from "./homeflow-evidence";
 
 export type EvidenceGapId = "homeflow.repository" | "homeflow.deployment";
 
@@ -44,8 +44,8 @@ export const EVIDENCE_GAPS: readonly EvidenceGapSpec[] = [
     id: "homeflow.repository",
     subjectId: "repo.homeflow",
     title: "HomeFlow repository evidence",
-    missing: "Repository provider and repository URL for repo.homeflow.",
-    absenceSource: "src/modules/software/registry.ts · repo.homeflow.provider / .url (not-yet-declared)",
+    missing: "A fresh witness receipt when repository metadata needs revalidation.",
+    absenceSource: "src/modules/software/homeflow-evidence.ts · dated GitHub observation",
     inspectionRoute: "/more/software/repositories",
     fields: [
       { key: "provider", label: "Provider", hint: "e.g. GitHub, GitLab, Lovable", required: true },
@@ -58,15 +58,15 @@ export const EVIDENCE_GAPS: readonly EvidenceGapSpec[] = [
     id: "homeflow.deployment",
     subjectId: "product.homeflow",
     title: "HomeFlow deployment evidence",
-    missing: "Deployment environment, version and status for product.homeflow.",
-    absenceSource: "src/modules/software/registry.ts · product.homeflow.health.deployment (unknown)",
+    missing: "Production release version linked to the public publication by a release-specific witness.",
+    absenceSource: "src/modules/software/homeflow-evidence.ts · productionVersion (absent)",
     inspectionRoute: "/more/software/deployments",
     fields: [
-      { key: "environment", label: "Environment", hint: "e.g. production, preview", required: true },
-      { key: "url", label: "Deployed URL", hint: "Full https URL, if one is reachable", required: false, validate: url },
-      { key: "version", label: "Version or commit", hint: "Tag, release or commit SHA", required: true },
-      { key: "status", label: "Status", hint: "e.g. live, degraded, offline", required: true },
-      { key: "witnessedBy", label: "Witnessed by", hint: "Who observed this, and where", required: true },
+      { key: "version", label: "Production release version", hint: "A released tag or commit with a production-specific witness; never the editor head or a preview", required: true,
+        validate: (value) => /^https?:/.test(value) ? "A URL is not a production release version." : null },
+      { key: "witnessedBy", label: "Release-specific witness", hint: "Release receipt identifying the version actually published to production", required: true,
+        validate: (value) => /get_project|2026-09-09|connected Lovable API/i.test(value)
+          ? "Project metadata or the historical preview observation is not a release-specific witness." : null },
     ],
   },
 ] as const;
@@ -137,24 +137,17 @@ export const DRAFT_STORAGE_KEY = "atlas.evidence-intake.v1";
 //
 // These values were directly observed through the connected Lovable project
 // API on 2026-09-09. They pre-fill the draft form so a steward has something to
-// check rather than retype. They are NOT canonical: the registry absences at
-// repo.homeflow.provider / .url and product.homeflow.health.deployment still
-// stand, and nothing here publishes, deploys or creates anything.
+// check rather than retype. September preview data is historical only; it never
+// defaults the production-release draft. No draft publishes or deploys anything.
 // ---------------------------------------------------------------------------
 
-export const OBSERVATION_DATE = "2026-09-09";
+export const OBSERVATION_DATE = HOMEFLOW_PUBLICATION_OBSERVATION.observedAt;
 export const OBSERVATION_SOURCE =
-  "OpenAI Atlas Continuity via connected Lovable API, direct observation 2026-09-09";
+  HOMEFLOW_PUBLICATION_OBSERVATION.witness;
 
 export const HOMEFLOW_OBSERVED = {
-  identity: "Home Flow AI",
-  lovableProjectId: "bf557339-512f-4d4a-bd60-035578465ed6",
-  sourceUrl: "https://lovable.dev/projects/bf557339-512f-4d4a-bd60-035578465ed6",
-  previewUrl: "https://id-preview--bf557339-512f-4d4a-bd60-035578465ed6.lovable.app",
-  version: "280aaee9ccbb7794b9cad7fe7b70f4b0e00b2093",
-  projectStatus: "ready/completed",
-  published: false,
-  lastEditedAt: "2026-08-28T16:13:36.956Z",
+  ...HOMEFLOW_LOVABLE_OBSERVATION,
+  lovableProjectId: HOMEFLOW_LOVABLE_OBSERVATION.projectId,
 } as const;
 
 /** The Lovable URL is a source/project surface, not a git remote. */
@@ -169,7 +162,7 @@ export const REPOSITORY_QUALIFICATION =
 export const GITHUB_TYPED_ABSENCE_HISTORICAL = "searched with no adequate match" as const;
 
 export const PUBLICATION_LIMITATION =
-  "Observed unpublished (is_published: false). The reachable surface is a preview, not a production deployment; deployment health stays unknown.";
+  "Provider-attested public publication (2026-12-06): is_published=true, publish_audience=public. Workspace status ready and editor head are not production-version or runtime-health evidence. September unpublished preview is historical only.";
 
 /** Evidence-backed default draft values, keyed by gap id. */
 export const OBSERVED_DEFAULTS: Readonly<Record<EvidenceGapId, DraftValues>> = {
@@ -180,11 +173,8 @@ export const OBSERVED_DEFAULTS: Readonly<Record<EvidenceGapId, DraftValues>> = {
     witnessedBy: `Connected GitHub API, direct observation ${HOMEFLOW_GITHUB_OBSERVATION.observedAt}`,
   },
   "homeflow.deployment": {
-    environment: "preview",
-    url: HOMEFLOW_OBSERVED.previewUrl,
-    version: HOMEFLOW_OBSERVED.version,
-    status: "ready preview; unpublished",
-    witnessedBy: OBSERVATION_SOURCE,
+    version: "",
+    witnessedBy: "",
   },
 };
 
