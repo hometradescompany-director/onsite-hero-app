@@ -1,0 +1,33 @@
+name: Federation promotion intake
+# Source-local intake. Never copies code, credentials, or private metadata across repos.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+concurrency:
+  group: federation-intake-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  intake:
+    if: github.event.pull_request.merged == true && !startsWith(github.event.pull_request.head.ref, 'federation/promotion/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record a bounded promotion review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ && "$MERGE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          marker="Federation intake: PR #$PR ($MERGE_SHA)"
+          existing=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" --jq '.[].title' | grep -Fx "$marker" || true)
+          if [[ -n "$existing" ]]; then exit 0; fi
+          body=$(printf '%s\n' "Source: $REPO PR #$PR" "Merge commit: $MERGE_SHA" "" "Review compatible, independently testable changes against current destination main. See docs/federation-continuity.md. Record no-op when nothing qualifies. Never mirror entire trees or bypass destination review.")
+          gh issue create --repo "$REPO" --title "$marker" --body "$body"
