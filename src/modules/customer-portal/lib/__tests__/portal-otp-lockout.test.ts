@@ -15,19 +15,17 @@ const mig0008 = readFileSync(
 );
 
 // Extract only the OTP function/table parts of 0007 (stop before document_uploads trigger).
-const mig0007Otp = mig0007.split("-- 5. Make document_uploads")[0] ?? mig0007;
+const mig0007Otp = mig0007.split("-- 5. Guard document_uploads")[0] ?? mig0007;
 
 function detectLocalPostgres(): boolean {
-  if (
-    spawnSync("which", ["initdb"]).status !== 0 ||
-    spawnSync("which", ["pg_ctl"]).status !== 0 ||
-    spawnSync("which", ["psql"]).status !== 0
-  ) {
+  const initdbPath = spawnSync("which", ["initdb"], { encoding: "utf8" }).stdout?.trim();
+  if (!initdbPath || spawnSync("which", ["pg_ctl"]).status !== 0 || spawnSync("which", ["psql"]).status !== 0) {
     return false;
   }
+  const libDir = resolve(initdbPath, "..", "..", "lib");
+  if (spawnSync("test", ["-f", join(libDir, "dict_snowball.so")]).status === 0) return true;
   const pkglibdir = spawnSync("pg_config", ["--pkglibdir"], { encoding: "utf8" }).stdout?.trim();
-  if (!pkglibdir) return false;
-  return spawnSync("test", ["-f", join(pkglibdir, "dict_snowball.so")]).status === 0;
+  return Boolean(pkglibdir && spawnSync("test", ["-f", join(pkglibdir, "dict_snowball.so")]).status === 0);
 }
 const hasPostgres = detectLocalPostgres();
 
@@ -83,7 +81,7 @@ describe.skipIf(!hasPostgres)("OTP-01..OTP-13: transactional PostgreSQL regressi
     const wrapped = role ? `SET ROLE ${role};\n${sql}` : sql;
     return execFileSync(
       "psql",
-      ["-h", sockDir, "-U", pgUser, "-d", dbName, "-v", "ON_ERROR_STOP=1", "-t", "-A", "-c", wrapped],
+      ["-h", sockDir, "-U", pgUser, "-d", dbName, "-v", "ON_ERROR_STOP=1", "-q", "-t", "-A", "-c", wrapped],
       { encoding: "utf8" },
     ).trim();
   }
@@ -91,7 +89,7 @@ describe.skipIf(!hasPostgres)("OTP-01..OTP-13: transactional PostgreSQL regressi
   function psqlAsync(sql: string): Promise<{ code: number; stdout: string; stderr: string }> {
     return new Promise((res) => {
       const child = spawn("psql", [
-        "-h", sockDir, "-U", pgUser, "-d", dbName, "-v", "ON_ERROR_STOP=1", "-t", "-A", "-c", sql,
+        "-h", sockDir, "-U", pgUser, "-d", dbName, "-v", "ON_ERROR_STOP=1", "-q", "-t", "-A", "-c", sql,
       ]);
       let stdout = "";
       let stderr = "";
@@ -267,7 +265,7 @@ describe.skipIf(!hasPostgres)("OTP-01..OTP-13: transactional PostgreSQL regressi
     const r5 = JSON.parse(psql(`SELECT public.portal_accept_quote('${token}', 'Alice', 'alice@example.com', '${wrongCode}', null, null);`));
     expect(r5).toEqual({ ok: false, status: "code_locked" });
     const row5 = psql(`SELECT failed_attempts || '|' || (consumed_at IS NOT NULL) || '|' || (code_plain IS NULL) FROM public.portal_otp_challenges WHERE quote_id = '${quoteId}';`);
-    expect(row5).toBe("5|t|t");
+    expect(row5).toBe("5|true|true");
 
     // OTP-03: Even the real code is refused once locked, and counter stays at 5.
     const r6 = JSON.parse(psql(`SELECT public.portal_accept_quote('${token}', 'Alice', 'alice@example.com', '${realCode}', null, null);`));
