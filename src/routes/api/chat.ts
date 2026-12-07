@@ -24,7 +24,12 @@ import { loadEntityBySlug } from "@/modules/companions/registry/entity-register.
 import { personaBySlug } from "@/modules/companions/registry/personas";
 import { getRequestUser } from "@/lib/supabase-auth.server";
 
-type ChatRequestBody = { messages?: unknown; personaSlug?: unknown; context?: unknown };
+type ChatRequestBody = {
+  messages?: unknown;
+  personaSlug?: unknown;
+  context?: unknown;
+  workspace?: unknown;
+};
 
 function readContext(value: unknown): { kind: string; id: string } | null {
   if (!value || typeof value !== "object") return null;
@@ -38,10 +43,28 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const auth = await getRequestUser(request);
+        const workspaceHeader = request.headers.get("X-Atlas-Workspace") === "native-crud";
+        if (workspaceHeader && !auth) {
+          return new Response("Sign in to use Native CRUD", { status: 401 });
+        }
         const body = (await request.json()) as ChatRequestBody;
         const messages = body.messages;
         const slug = typeof body.personaSlug === "string" ? body.personaSlug : "";
         const atlasContext = readContext(body.context);
+        const workspace =
+          workspaceHeader ||
+          body.workspace === "native-crud" ||
+          atlasContext?.kind === "native-crud";
+        if (workspace) {
+          if (!auth) return new Response("Sign in to use Native CRUD", { status: 401 });
+          const { data: staff, error: roleError } = await auth.supabase.rpc("is_staff", {
+            _user_id: auth.userId,
+          });
+          if (roleError || staff !== true) {
+            return new Response("Staff access is required for Native CRUD", { status: 403 });
+          }
+        }
 
         // The register is the source of truth; the bundled cast is the fallback.
         const entry = slug ? await loadEntityBySlug(slug) : null;
@@ -67,8 +90,6 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const uiMessages = messages as UIMessage[];
-        const auth = await getRequestUser(request);
-
         const facts = auth ? await loadUserFacts(auth.supabase, auth.userId) : [];
         const threadId = auth
           ? await ensureThread(auth.supabase, auth.userId, persona.slug, atlasContext)

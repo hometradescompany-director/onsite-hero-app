@@ -2,6 +2,8 @@
 
 ## Active
 
+- [x] Native CRUD conversational slice: generated inventory/classification repaired; authenticated companion transport reused; no-cost mock streaming/session/mobile/anonymous route checks passed. Unsupported lifecycle/providers/tools disabled; saved history round-trip unverified. Canonical exact-HEAD publication gate remains held.
+
 - [x] Bounded HomeFlow Heartbeat correction: same repository observation, dated public-publication evidence, production release version still unwitnessed; no HomeFlow changes or publication.
 
 - [x] Steward pilot dashboard: connection/recovery telemetry, authenticated measurement history, activity/Run charts, dry-run-first snapshot recording, Chromium owner/anonymous checks, no polling; no publish. Existing shared-header mobile overflow remains outside this dashboard.

@@ -1,0 +1,434 @@
+import { useChat } from "@ai-sdk/react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+} from "react";
+import type { UIMessage } from "ai";
+import { useServerFn } from "@tanstack/react-start";
+import { Plus, MessageSquare, ShieldCheck, LockKeyhole, ArrowUpRight } from "lucide-react";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+} from "@/components/ai-elements/prompt-input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+import { companionTransport } from "@/modules/companions/chat/transport";
+import { getPersonaHistory } from "@/modules/companions/memory/memory.functions";
+import { personas, type Persona } from "@/modules/companions/registry/personas";
+import {
+  canSendWorkspace,
+  companionHistorySession,
+  newWorkspaceSession,
+  type WorkspaceSession,
+} from "./workspace-state";
+
+export interface NativeWorkspaceProps extends HTMLAttributes<HTMLDivElement> {
+  "aria-label"?: string;
+}
+
+/** Internal incubation UI; owns visit-local navigation, never execution authority. */
+export const NativeWorkspace = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
+  function NativeWorkspace({ className, ...props }, ref) {
+    const { user, isStaff, loading } = useAuth();
+    const [sessions, setSessions] = useState<WorkspaceSession[]>([]);
+    const [activeId, setActiveId] = useState("");
+    const [selectedSlug, setSelectedSlug] = useState("socrates");
+    const selected = personas.find((persona) => persona.slug === selectedSlug) ?? personas[0]!;
+
+    const startSession = useCallback((persona: Persona) => {
+      const session = newWorkspaceSession(
+        crypto.randomUUID(),
+        persona.slug,
+        `New session · ${persona.name}`,
+      );
+      setSessions((previous) => [session, ...previous]);
+      setActiveId(session.id);
+      setSelectedSlug(persona.slug);
+    }, []);
+
+    const initialized = useRef(false);
+    useEffect(() => {
+      if (initialized.current) return;
+      initialized.current = true;
+      startSession(personas[0]!);
+    }, [startSession]);
+
+    const updateMessages = useCallback((id: string, messages: UIMessage[]) => {
+      setSessions((previous) =>
+        previous.map((session) => (session.id === id ? { ...session, messages } : session)),
+      );
+    }, []);
+
+    const openHistory = () => {
+      const history = companionHistorySession(
+        selected.slug,
+        `Companion history · ${selected.name}`,
+      );
+      setSessions((previous) =>
+        previous.some((session) => session.id === history.id) ? previous : [history, ...previous],
+      );
+      setActiveId(history.id);
+    };
+
+    return (
+      <div
+        ref={ref}
+        className={cn("mx-auto max-w-7xl px-3 pb-24 pt-5 sm:px-6", className)}
+        {...props}
+      >
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="mb-2 text-xs font-medium uppercase tracking-widest text-primary">
+              Atlas / Iris Attractor Current
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight">Native CRUD</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              A conversational workspace. Think with an agent; keep authority with the operator.
+            </p>
+          </div>
+          <span className="flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-2 text-xs">
+            <ShieldCheck className="size-4 text-primary" /> Internal incubation · no execution
+            authority
+          </span>
+        </header>
+
+        <div className="grid min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside
+            aria-label="Session sidebar"
+            className="flex min-w-0 flex-col gap-5 border-b border-border bg-muted/30 p-4 md:border-b-0 md:border-r"
+          >
+            <Button
+              onClick={() => startSession(selected)}
+              disabled={loading || !user || !isStaff}
+              className="w-full"
+            >
+              <Plus className="size-4" /> New session
+            </Button>
+            <div>
+              <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                This visit
+              </p>
+              <nav
+                aria-label="Workspace sessions"
+                className="max-h-48 space-y-1 overflow-y-auto md:max-h-96"
+              >
+                {sessions.map((session) => (
+                  <Button
+                    key={session.id}
+                    variant={activeId === session.id ? "secondary" : "ghost"}
+                    className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                    aria-current={activeId === session.id ? "page" : undefined}
+                    onClick={() => {
+                      setActiveId(session.id);
+                      setSelectedSlug(session.personaSlug);
+                    }}
+                  >
+                    <MessageSquare className="size-4 shrink-0" />
+                    <span className="min-w-0 truncate">{session.title}</span>
+                  </Button>
+                ))}
+              </nav>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                This list lasts for this visit only. Completed exchanges use existing companion
+                storage; saved-session discovery is not connected.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={openHistory}
+              disabled={loading || !user || !isStaff}
+              className="w-full whitespace-normal"
+            >
+              Open companion history <ArrowUpRight className="size-4 shrink-0" />
+            </Button>
+            <div className="space-y-2 border-t border-border pt-4">
+              <p className="text-xs font-medium text-muted-foreground">Not connected</p>
+              <div className="flex flex-wrap gap-1">
+                {["Rename", "Delete", "Archive", "Branch", "Artifacts", "Tasks", "Tools"].map(
+                  (name) => (
+                    <Button
+                      key={name}
+                      variant="ghost"
+                      size="sm"
+                      disabled
+                      title={`${name} is not connected`}
+                    >
+                      {name}
+                    </Button>
+                  ),
+                )}
+              </div>
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <LockKeyhole className="mt-0.5 size-4 shrink-0" /> No resource mutation, delegated
+                permissions or autonomous execution.
+              </p>
+            </div>
+          </aside>
+
+          <section aria-label="Conversation workspace" className="flex min-w-0 flex-col">
+            <div className="grid gap-4 border-b border-border p-4 sm:grid-cols-2">
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="workspace-agent">Companion agent</Label>
+                <select
+                  id="workspace-agent"
+                  value={selectedSlug}
+                  onChange={(event) => {
+                    const persona = personas.find(
+                      (candidate) => candidate.slug === event.target.value,
+                    );
+                    if (persona) startSession(persona);
+                  }}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {personas.map((persona) => (
+                    <option key={persona.slug} value={persona.slug}>
+                      {persona.name} · {persona.domain}
+                    </option>
+                  ))}
+                  <option disabled>Partner / software execution agents — not connected</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="workspace-provider">Model / provider</Label>
+                <select
+                  id="workspace-provider"
+                  disabled
+                  className="h-10 w-full rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground"
+                >
+                  <option>Existing companion server configuration</option>
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Provider switching is not connected. Existing credential scope is unchanged.
+                </p>
+              </div>
+            </div>
+            {sessions.map((session) => {
+              const persona = personas.find((candidate) => candidate.slug === session.personaSlug);
+              return persona ? (
+                <div key={session.id} hidden={session.id !== activeId} className="min-w-0">
+                  <WorkspaceConversation
+                    session={session}
+                    persona={persona}
+                    active={session.id === activeId}
+                    onMessages={updateMessages}
+                  />
+                </div>
+              ) : null;
+            })}
+            {sessions.length === 0 && (
+              <p role="status" className="p-6 text-muted-foreground">
+                Opening workspace…
+              </p>
+            )}
+          </section>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Editor preview only · canonical Atlas reconciliation and release/security gates remain in
+          place.
+        </p>
+      </div>
+    );
+  },
+);
+
+interface WorkspaceConversationProps {
+  session: WorkspaceSession;
+  persona: Persona;
+  active: boolean;
+  onMessages: (id: string, messages: UIMessage[]) => void;
+}
+
+function WorkspaceConversation({
+  session,
+  persona,
+  active,
+  onMessages,
+}: WorkspaceConversationProps) {
+  const { user, isStaff, loading: authLoading } = useAuth();
+  const [input, setInput] = useState("");
+  const [historyState, setHistoryState] = useState<"loading" | "ready" | "error">(
+    session.context === null ? "loading" : "ready",
+  );
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const loadHistory = useServerFn(getPersonaHistory);
+  const transport = useMemo(
+    () =>
+      companionTransport({
+        personaSlug: persona.slug,
+        context: session.context,
+        workspace: "native-crud",
+        getToken: async () => (await supabase.auth.getSession()).data.session?.access_token,
+      }),
+    [persona.slug, session.context],
+  );
+  const { messages, setMessages, sendMessage, status, error, stop } = useChat({
+    id: session.id,
+    transport,
+    messages: session.messages,
+  });
+
+  useEffect(() => {
+    onMessages(session.id, messages);
+  }, [session.id, messages, onMessages]);
+  useEffect(() => {
+    if (session.context !== null || authLoading || !user || !isStaff) return;
+    let cancelled = false;
+    void loadHistory({ data: { personaSlug: persona.slug, context: null } })
+      .then((result) => {
+        if (cancelled) return;
+        setMessages(
+          result.messages.map((message) => ({
+            id: message.id,
+            role: message.role,
+            parts: [{ type: "text", text: message.text }],
+          })),
+        );
+        setHistoryState("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setHistoryState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, isStaff, persona.slug, session.context, loadHistory, setMessages]);
+  useEffect(() => {
+    if (active && status !== "streaming" && status !== "submitted") textarea.current?.focus();
+  }, [active, status, historyState]);
+
+  const busy = status === "submitted" || status === "streaming";
+  const canSend = canSendWorkspace({
+    signedIn: Boolean(user),
+    staff: isStaff,
+    loadingHistory: historyState !== "ready" || authLoading,
+    status,
+    text: input,
+  });
+  return (
+    <div className="flex h-[38rem] min-w-0 flex-col sm:h-[42rem]">
+      <Conversation aria-label="Conversation transcript" className="min-h-0">
+        <ConversationContent className="gap-6 p-5 sm:p-8">
+          <div className="mb-4 flex items-start gap-4">
+            <img
+              src={persona.portrait}
+              alt={`Portrait of ${persona.name}`}
+              width={48}
+              height={60}
+              className="w-12 shrink-0 rounded-lg border border-border object-cover"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-medium uppercase tracking-widest text-primary">
+                {persona.name} / {persona.epithet}
+              </p>
+              <h2 className="mt-2 text-xl font-medium">What are we working on?</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {persona.opening}
+              </p>
+            </div>
+          </div>
+          {historyState === "loading" && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Loading your companion history…
+            </p>
+          )}
+          {historyState === "error" && (
+            <p role="alert" className="text-sm text-destructive">
+              History could not be loaded. Sending is disabled to avoid overwriting an unknown
+              conversation. Open a new session instead.
+            </p>
+          )}
+          {historyState === "ready" && messages.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No messages in this conversation yet. This agent advises; it does not execute changes.
+            </p>
+          )}
+          {messages.map((message) => (
+            <Message key={message.id} from={message.role}>
+              <MessageContent
+                className={
+                  message.role === "user"
+                    ? "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground"
+                    : "bg-transparent text-foreground"
+                }
+              >
+                {message.parts.map((part, index) =>
+                  part.type === "text" ? (
+                    <MessageResponse key={index}>{part.text}</MessageResponse>
+                  ) : null,
+                )}
+              </MessageContent>
+            </Message>
+          ))}
+          {status === "submitted" && (
+            <p role="status" className="animate-pulse text-sm text-muted-foreground">
+              {persona.name} is considering your message…
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              The conversation could not continue. Check your sign-in or the existing provider
+              configuration; no alternate provider was requested.
+            </p>
+          )}
+        </ConversationContent>
+        <ConversationScrollButton aria-label="Scroll to latest message" />
+      </Conversation>
+      <div className="border-t border-border bg-muted/20 p-4 sm:p-5">
+        <PromptInput
+          maxFiles={0}
+          onSubmit={async () => {
+            if (!canSend) return;
+            const text = input.trim();
+            setInput("");
+            await sendMessage({ text });
+          }}
+          aria-label="Message composer"
+        >
+          <PromptInputTextarea
+            ref={textarea}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            aria-label={`Message ${persona.name}`}
+            placeholder={`Ask ${persona.name} about your next step…`}
+            disabled={!user || !isStaff || authLoading || historyState !== "ready"}
+            className="min-h-24 text-sm"
+          />
+          <PromptInputFooter>
+            <span className="text-xs text-muted-foreground">
+              {busy
+                ? "Streaming · authenticated companion transport"
+                : "Enter to send · Shift+Enter for a new line"}
+            </span>
+            <PromptInputSubmit
+              status={status}
+              onStop={stop}
+              disabled={!busy && !canSend}
+              aria-label={busy ? "Stop response" : "Send message"}
+              className="size-10 shrink-0"
+            />
+          </PromptInputFooter>
+        </PromptInput>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Session navigation is local to this visit. Existing history is scoped to your account.
+          Saving cannot be certified by this preview alone.
+        </p>
+      </div>
+    </div>
+  );
+}

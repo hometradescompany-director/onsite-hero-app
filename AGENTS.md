@@ -14,4 +14,4 @@
 - Steward pilot measurements append to the existing event spine after owner/admin verification; browser counters stay session-local and missing/reset measurements remain gaps to avoid idle polling and false savings claims.
 
 - HomeFlow Heartbeat evidence is projected from existing repository declarations and dated provider observations; publication, editor head, release version and runtime health stay separate so stale health cannot invent missing metadata.
-- `/more/native-crud` is an editor-local synthetic scaffold (session-only demo state, no server calls) until the exact-HEAD gate passes; wire live persistence only through an approved later phase.
+- `/more/native-crud` is internal-only incubation over existing companion transport and owner-scoped history, not an execution authority; require authenticated staff on its chat requests, keep unsupported lifecycle/tools disabled, and retain the canonical exact-HEAD publication gate.
