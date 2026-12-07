@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSendWorkspace, companionHistorySession, newWorkspaceSession } from "./workspace-state";
+import { canSendWorkspace, companionHistorySession, newWorkspaceSession, mergeSavedSessions } from "./workspace-state";
 
 describe("Native CRUD conversation boundaries", () => {
   it("keeps new sessions isolated without copying a companion history context", () => {
@@ -11,6 +11,18 @@ describe("Native CRUD conversation boundaries", () => {
   });
   it("resumes only the existing general companion scope", () => {
     expect(companionHistorySession("socrates", "History").context).toBeNull();
+  });
+  it("restores the exact saved context and canonical thread after reload", () => {
+    const [saved] = mergeSavedSessions([], [{ id: "thread", context_id: "session", persona_slug: "socrates", title: "Socrates" }]);
+    expect(saved?.context).toEqual({ kind: "native-crud", id: "session" });
+    expect(saved?.storedThreadId).toBe("thread");
+  });
+  it("deduplicates saved drafts and retains other unsaved sessions", () => {
+    const draft = newWorkspaceSession("session", "socrates", "Draft");
+    draft.messages = [{ id: "message", role: "user", parts: [{ type: "text", text: "Review" }] }];
+    const merged = mergeSavedSessions([draft, newWorkspaceSession("other", "plato", "Other")], [{ id: "thread", context_id: "session", persona_slug: "socrates", title: null }]);
+    expect(merged).toHaveLength(2);
+    expect(merged.find((session) => session.id === "session")?.messages).toEqual(draft.messages);
   });
   const ready = {
     signedIn: true,

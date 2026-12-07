@@ -120,4 +120,21 @@ describe("existing chat endpoint: Native CRUD authentication before paid work", 
     expect(mocked.staff).not.toHaveBeenCalled();
     expect(mocked.thread).not.toHaveBeenCalled();
   });
+  it("refuses a workspace response when canonical thread storage is unavailable", async () => {
+    mocked.auth.mockResolvedValue({ userId: "actor", supabase: { rpc: mocked.staff } });
+    mocked.thread.mockResolvedValue(null);
+    expect((await post({ request: request({ workspace: "native-crud" }) })).status).toBe(503);
+    expect(mocked.stream).not.toHaveBeenCalled();
+  });
+  it("saves the completed streamed exchange through the verified owner's lifecycle", async () => {
+    const client = { rpc: mocked.staff };
+    mocked.auth.mockResolvedValue({ userId: "actor", supabase: client });
+    const response = vi.fn((_options: unknown) => new Response("mock stream"));
+    mocked.stream.mockReturnValue({ toUIMessageStreamResponse: response });
+    await post({ request: request({ workspace: "native-crud", context: { kind: "native-crud", id: "session" } }) });
+    const callbacks = response.mock.calls[0]?.[0] as unknown as { onFinish: (result: { messages: unknown[] }) => Promise<void> };
+    const messages = [{ id: "prompt", role: "user", parts: [{ type: "text", text: "Review" }] }, { id: "reply", role: "assistant", parts: [{ type: "text", text: "Advice" }] }];
+    await callbacks.onFinish({ messages });
+    expect(mocked.save).toHaveBeenCalledWith(client, "actor", "owned-thread", messages, true);
+  });
 });

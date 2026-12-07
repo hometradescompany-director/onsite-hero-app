@@ -140,21 +140,24 @@ export async function loadThreadMessages(
   supabase: Client,
   userId: string,
   threadId: string,
+  strict = false,
 ): Promise<UIMessage[]> {
   const { data, error } = await supabase
     .from("persona_messages")
     .select("id, role, parts, client_message_id")
     .eq("user_id", userId)
     .eq("thread_id", threadId)
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: !strict })
     .limit(200);
 
   if (error) {
+    if (strict) throw new Error("Conversation history is unavailable");
     console.error("[companions] loadThreadMessages", error.message);
     return [];
   }
 
-  return (data ?? []).map((row) => ({
+  const rows = strict ? [...(data ?? [])].reverse() : data ?? [];
+  return rows.map((row) => ({
     id: row.client_message_id ?? row.id,
     role: row.role === "user" ? "user" : "assistant",
     parts: (row.parts as UIMessage["parts"]) ?? [],
@@ -167,20 +170,25 @@ export async function saveMessages(
   userId: string,
   threadId: string,
   messages: UIMessage[],
+  strict = false,
 ): Promise<void> {
   if (messages.length === 0) return;
 
   const ids = messages.map((m) => m.id).filter(Boolean);
-  const { data: known } = await supabase
+  const { data: known, error: lookupError } = await supabase
     .from("persona_messages")
     .select("client_message_id")
     .eq("thread_id", threadId)
+    .eq("user_id", userId)
     .in("client_message_id", ids.length > 0 ? ids : ["__none__"]);
 
+  if (lookupError && strict) throw new Error("Conversation could not be saved");
+
   const seen = new Set((known ?? []).map((row) => row.client_message_id));
+  const batchTime = Date.now();
   const rows = messages
     .filter((m) => !seen.has(m.id))
-    .map((m) => ({
+    .map((m, index, batch) => ({
       thread_id: threadId,
       user_id: userId,
       role: m.role,
@@ -188,12 +196,42 @@ export async function saveMessages(
         Database["public"]["Tables"]["persona_messages"]["Insert"]["parts"]
       >,
       client_message_id: m.id,
+      // A batch INSERT otherwise gives every turn the same timestamp; latest-first
+      // reads must still recover the original user/assistant order.
+      ...(strict ? { created_at: new Date(batchTime - batch.length + index).toISOString() } : {}),
     }));
 
   if (rows.length === 0) return;
 
   const { error } = await supabase.from("persona_messages").insert(rows);
+  if (error && strict) throw new Error("Conversation could not be saved");
   if (error) console.error("[companions] saveMessages", error.message);
+}
+
+/** Read-only discovery; never opens or touches a thread while browsing history. */
+export async function listWorkspaceThreads(supabase: Client, userId: string) {
+  const { data, error } = await supabase
+    .from("persona_threads")
+    .select("id, persona_slug, context_id, title, last_spoke_at")
+    .eq("user_id", userId)
+    .eq("context_kind", "native-crud")
+    .order("last_spoke_at", { ascending: false })
+    .limit(100);
+  if (error) throw new Error("Saved conversations are unavailable");
+  return (data ?? []).filter((row) => Boolean(row.context_id && personaBySlug[row.persona_slug]));
+}
+
+/** Resolve the thread under the caller before reading any message or resuming its context. */
+export async function loadWorkspaceHistory(supabase: Client, userId: string, threadId: string) {
+  const { data: thread, error } = await supabase
+    .from("persona_threads")
+    .select("id")
+    .eq("id", threadId)
+    .eq("user_id", userId)
+    .eq("context_kind", "native-crud")
+    .maybeSingle();
+  if (error || !thread) throw new Error("Conversation is unavailable");
+  return loadThreadMessages(supabase, userId, thread.id, true);
 }
 
 type ExtractedFact = { category: string; fact: string };

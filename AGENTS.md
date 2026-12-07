@@ -15,3 +15,4 @@
 
 - HomeFlow Heartbeat evidence is projected from existing repository declarations and dated provider observations; publication, editor head, release version and runtime health stay separate so stale health cannot invent missing metadata.
 - `/more/native-crud` is internal-only incubation over existing companion transport and owner-scoped history, not an execution authority; require authenticated staff on its chat requests, keep unsupported lifecycle/tools disabled, and retain the canonical exact-HEAD publication gate.
+- Native CRUD history discovery and resume are read-only owner-filtered projections of `persona_threads`/`persona_messages`; reset transcripts on account changes and fail closed on history/storage errors, so another owner's data or unknown history cannot become a writable local session.

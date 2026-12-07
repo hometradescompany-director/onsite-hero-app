@@ -2,6 +2,8 @@
 
 ## Active
 
+- [x] Native CRUD saved-thread discovery/resume connected to existing owner-scoped companion lifecycle; authenticated synthetic save/deduplication/reload, mobile restoration and foreign-owner denials verified. Unsupported actions disabled; synthetic data removed; no model call or publication.
+
 - [x] Native CRUD conversational slice: generated inventory/classification repaired; authenticated companion transport reused; no-cost mock streaming/session/mobile/anonymous route checks passed. Unsupported lifecycle/providers/tools disabled; saved history round-trip unverified. Canonical exact-HEAD publication gate remains held.
 
 - [x] Bounded HomeFlow Heartbeat correction: same repository observation, dated public-publication evidence, production release version still unwitnessed; no HomeFlow changes or publication.

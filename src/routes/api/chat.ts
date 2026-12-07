@@ -94,6 +94,9 @@ export const Route = createFileRoute("/api/chat")({
         const threadId = auth
           ? await ensureThread(auth.supabase, auth.userId, persona.slug, atlasContext)
           : null;
+        if (workspace && !threadId) {
+          return new Response("Conversation storage is unavailable", { status: 503 });
+        }
 
         const contextBlock = renderContextBlock(atlasContext);
         const system = auth
@@ -131,7 +134,7 @@ export const Route = createFileRoute("/api/chat")({
           onFinish: async ({ messages: finalMessages }) => {
             if (!auth || !threadId) return;
             const all = finalMessages as UIMessage[];
-            await saveMessages(auth.supabase, auth.userId, threadId, all);
+            await saveMessages(auth.supabase, auth.userId, threadId, all, workspace);
 
             const lastUser = [...all].reverse().find((m) => m.role === "user");
             const lastAssistant = [...all].reverse().find((m) => m.role === "assistant");

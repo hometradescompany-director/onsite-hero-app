@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { UIMessage } from "ai";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, MessageSquare, ShieldCheck, LockKeyhole, ArrowUpRight } from "lucide-react";
 import {
   Conversation,
@@ -29,12 +30,13 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { companionTransport } from "@/modules/companions/chat/transport";
-import { getPersonaHistory } from "@/modules/companions/memory/memory.functions";
+import { getPersonaHistory, getWorkspaceThreads, getWorkspaceHistory } from "@/modules/companions/memory/memory.functions";
 import { personas, type Persona } from "@/modules/companions/registry/personas";
 import {
   canSendWorkspace,
   companionHistorySession,
   newWorkspaceSession,
+  mergeSavedSessions,
   type WorkspaceSession,
 } from "./workspace-state";
 
@@ -42,14 +44,36 @@ export interface NativeWorkspaceProps extends HTMLAttributes<HTMLDivElement> {
   "aria-label"?: string;
 }
 
-/** Internal incubation UI; owns visit-local navigation, never execution authority. */
+/** Account changes unmount transcripts and stop their streams before another owner renders. */
 export const NativeWorkspace = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
+  function NativeWorkspace(props, ref) {
+    const { user, isStaff } = useAuth();
+    return <NativeWorkspaceContent key={`${user?.id ?? "anonymous"}:${isStaff}`} ref={ref} {...props} />;
+  },
+);
+
+/** Internal incubation UI; canonical companion storage owns history, not this projection. */
+const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
   function NativeWorkspace({ className, ...props }, ref) {
     const { user, isStaff, loading } = useAuth();
     const [sessions, setSessions] = useState<WorkspaceSession[]>([]);
     const [activeId, setActiveId] = useState("");
     const [selectedSlug, setSelectedSlug] = useState("socrates");
     const selected = personas.find((persona) => persona.slug === selectedSlug) ?? personas[0]!;
+    const listThreads = useServerFn(getWorkspaceThreads);
+    const savedHistory = useQuery({
+      queryKey: ["native-crud", "threads", user?.id],
+      queryFn: () => listThreads(),
+      enabled: Boolean(user && isStaff && !loading),
+      refetchInterval: false,
+      staleTime: 0,
+    });
+    const refreshHistory = useCallback(() => { void savedHistory.refetch(); }, [savedHistory.refetch]);
+    useEffect(() => {
+      if (savedHistory.data) {
+        setSessions((previous) => mergeSavedSessions(previous, savedHistory.data.threads));
+      }
+    }, [savedHistory.data]);
 
     const startSession = useCallback((persona: Persona) => {
       const session = newWorkspaceSession(
@@ -122,7 +146,7 @@ export const NativeWorkspace = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
             </Button>
             <div>
               <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                This visit
+                Conversations
               </p>
               <nav
                 aria-label="Workspace sessions"
@@ -145,9 +169,13 @@ export const NativeWorkspace = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
                 ))}
               </nav>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                This list lasts for this visit only. Completed exchanges use existing companion
-                storage; saved-session discovery is not connected.
+                Your latest 100 saved workspace conversations. New sessions remain drafts until
+                an exchange completes through companion storage.
               </p>
+              {savedHistory.isFetching && <p role="status" className="mt-2 text-xs text-muted-foreground">Loading saved conversations…</p>}
+              {savedHistory.isError && <p role="alert" className="mt-2 text-xs text-destructive">Saved conversations could not be loaded. Retry to restore your history.</p>}
+              {savedHistory.isSuccess && savedHistory.data.threads.length === 0 && <p className="mt-2 text-xs text-muted-foreground">No saved workspace conversations yet.</p>}
+              <Button variant="ghost" size="sm" onClick={refreshHistory} disabled={loading || !user || !isStaff || savedHistory.isFetching}>Refresh saved conversations</Button>
             </div>
             <Button
               variant="outline"
@@ -220,13 +248,14 @@ export const NativeWorkspace = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
             </div>
             {sessions.map((session) => {
               const persona = personas.find((candidate) => candidate.slug === session.personaSlug);
-              return persona ? (
+              return persona && session.id === activeId ? (
                 <div key={session.id} hidden={session.id !== activeId} className="min-w-0">
                   <WorkspaceConversation
                     session={session}
                     persona={persona}
                     active={session.id === activeId}
                     onMessages={updateMessages}
+                    onSaved={refreshHistory}
                   />
                 </div>
               ) : null;
@@ -252,6 +281,7 @@ interface WorkspaceConversationProps {
   persona: Persona;
   active: boolean;
   onMessages: (id: string, messages: UIMessage[]) => void;
+  onSaved: () => void;
 }
 
 function WorkspaceConversation({
@@ -259,14 +289,17 @@ function WorkspaceConversation({
   persona,
   active,
   onMessages,
+  onSaved,
 }: WorkspaceConversationProps) {
   const { user, isStaff, loading: authLoading } = useAuth();
   const [input, setInput] = useState("");
   const [historyState, setHistoryState] = useState<"loading" | "ready" | "error">(
-    session.context === null ? "loading" : "ready",
+    session.context === null || session.storedThreadId ? "loading" : "ready",
   );
   const textarea = useRef<HTMLTextAreaElement>(null);
   const loadHistory = useServerFn(getPersonaHistory);
+  const loadSavedHistory = useServerFn(getWorkspaceHistory);
+  const [historyAttempt, setHistoryAttempt] = useState(0);
   const transport = useMemo(
     () =>
       companionTransport({
@@ -281,24 +314,27 @@ function WorkspaceConversation({
     id: session.id,
     transport,
     messages: session.messages,
+    onFinish: onSaved,
   });
 
   useEffect(() => {
     onMessages(session.id, messages);
   }, [session.id, messages, onMessages]);
   useEffect(() => {
-    if (session.context !== null || authLoading || !user || !isStaff) return;
+    if ((!session.storedThreadId && session.context !== null) || authLoading || !user || !isStaff) return;
     let cancelled = false;
-    void loadHistory({ data: { personaSlug: persona.slug, context: null } })
+    setHistoryState("loading");
+    const history = session.storedThreadId
+      ? loadSavedHistory({ data: { threadId: session.storedThreadId } })
+      : loadHistory({ data: { personaSlug: persona.slug, context: null } });
+    void history.then((result) => ({
+          messages: result.messages.map((message): UIMessage => ({
+            id: message.id, role: message.role, parts: [{ type: "text", text: message.text }],
+          })),
+        }))
       .then((result) => {
         if (cancelled) return;
-        setMessages(
-          result.messages.map((message) => ({
-            id: message.id,
-            role: message.role,
-            parts: [{ type: "text", text: message.text }],
-          })),
-        );
+        setMessages(result.messages);
         setHistoryState("ready");
       })
       .catch(() => {
@@ -307,7 +343,8 @@ function WorkspaceConversation({
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, isStaff, persona.slug, session.context, loadHistory, setMessages]);
+  }, [authLoading, user, isStaff, persona.slug, session.context, session.storedThreadId, loadHistory, loadSavedHistory, setMessages, historyAttempt]);
+  useEffect(() => () => { void stop(); }, [stop]);
   useEffect(() => {
     if (active && status !== "streaming" && status !== "submitted") textarea.current?.focus();
   }, [active, status, historyState]);
@@ -350,7 +387,8 @@ function WorkspaceConversation({
           {historyState === "error" && (
             <p role="alert" className="text-sm text-destructive">
               History could not be loaded. Sending is disabled to avoid overwriting an unknown
-              conversation. Open a new session instead.
+              conversation.
+              <Button variant="outline" size="sm" onClick={() => setHistoryAttempt((attempt) => attempt + 1)}>Retry conversation history</Button>
             </p>
           )}
           {historyState === "ready" && messages.length === 0 && (
@@ -425,8 +463,8 @@ function WorkspaceConversation({
           </PromptInputFooter>
         </PromptInput>
         <p className="mt-2 text-xs text-muted-foreground">
-          Session navigation is local to this visit. Existing history is scoped to your account.
-          Saving cannot be certified by this preview alone.
+          Completed exchanges use your owner-scoped companion history. Reload and reopen a saved
+          conversation to continue (latest 200 messages); interrupted or failed responses may not be saved.
         </p>
       </div>
     </div>
