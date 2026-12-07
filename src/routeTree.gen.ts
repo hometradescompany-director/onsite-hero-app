@@ -73,6 +73,7 @@ import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materia
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
+import { Route as AppMoreNativeCrudRouteImport } from './routes/_app.more.native-crud'
 import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
@@ -503,6 +504,11 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
 const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
   id: '/more/module-builder',
   path: '/more/module-builder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreNativeCrudRoute = AppMoreNativeCrudRouteImport.update({
+  id: '/more/native-crud',
+  path: '/more/native-crud',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
@@ -1131,6 +1137,7 @@ export interface FileRoutesByFullPath {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1300,6 +1307,7 @@ export interface FileRoutesByTo {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1471,6 +1479,7 @@ export interface FileRoutesById {
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/_app/more/native-crud': typeof AppMoreNativeCrudRoute
   '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1644,6 +1653,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1813,6 +1823,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1983,6 +1994,7 @@ export interface FileRouteTypes {
     | '/_app/more/merge-customers'
     | '/_app/more/messages'
     | '/_app/more/module-builder'
+    | '/_app/more/native-crud'
     | '/_app/more/permissions'
     | '/_app/more/property-os'
     | '/_app/more/quote-modules'
@@ -2587,6 +2599,13 @@ declare module '@tanstack/react-router' {
       path: '/more/module-builder'
       fullPath: '/more/module-builder'
       preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/native-crud': {
+      id: '/_app/more/native-crud'
+      path: '/more/native-crud'
+      fullPath: '/more/native-crud'
+      preLoaderRoute: typeof AppMoreNativeCrudRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/permissions': {
@@ -3471,6 +3490,7 @@ interface AppRouteChildren {
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreModuleBuilderRoute: typeof AppMoreModuleBuilderRoute
+  AppMoreNativeCrudRoute: typeof AppMoreNativeCrudRoute
   AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
@@ -3556,6 +3576,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreModuleBuilderRoute: AppMoreModuleBuilderRoute,
+  AppMoreNativeCrudRoute: AppMoreNativeCrudRoute,
   AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
