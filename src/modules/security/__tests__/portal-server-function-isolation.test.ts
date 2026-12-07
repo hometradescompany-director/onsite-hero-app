@@ -133,6 +133,7 @@ function fakeRpc(name: string, args: Record<string, unknown>): Rpc {
     case "portal_issue_otp":
       return { data: { ok: true }, error: null };
     case "portal_accept_quote":
+      return { data: { ok: true, status: "accepted", snapshot_id: id(who, "snap") }, error: null };
     case "portal_decline_quote":
       return { data: { ok: true, snapshot_id: id(who, "snap") }, error: null };
     default:
