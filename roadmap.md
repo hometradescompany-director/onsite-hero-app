@@ -2,6 +2,8 @@
 
 ## Active
 
+- [x] Verify document extraction caller ownership and device-approval blockers; caller-only storage, strict verified approval roles, focused/full regressions and basic scan passed. Device table confirmed absent; both findings marked fixed. No publication or deployed writes; deep rescan and live authenticated regressions not run.
+
 - [x] Native CRUD saved-thread discovery/resume connected to existing owner-scoped companion lifecycle; authenticated synthetic save/deduplication/reload, mobile restoration and foreign-owner denials verified. Unsupported actions disabled; synthetic data removed; no model call or publication.
 
 - [x] Native CRUD conversational slice: generated inventory/classification repaired; authenticated companion transport reused; no-cost mock streaming/session/mobile/anonymous route checks passed. Unsupported lifecycle/providers/tools disabled; saved history round-trip unverified. Canonical exact-HEAD publication gate remains held.

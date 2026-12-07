@@ -3,6 +3,7 @@
 // both work. Keeps secrets server-side.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 import type { ExtractedPayload } from "../types";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,7 +62,7 @@ Rules:
 
 export const extractDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { documentId: string }) => d)
+  .inputValidator((d: unknown) => z.object({ documentId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<{ ok: true; payload: ExtractedPayload } | { ok: false; error: string }> => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return { ok: false, error: "LOVABLE_API_KEY missing" };
@@ -74,8 +75,6 @@ export const extractDocument = createServerFn({ method: "POST" })
     if (staffErr || isStaff !== true) {
       return { ok: false, error: "Forbidden — staff role required" };
     }
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: doc, error: docErr } = await supabase
       .from("document_uploads")
@@ -94,14 +93,19 @@ export const extractDocument = createServerFn({ method: "POST" })
       return { ok: false, error: "Forbidden — document is outside active organisation" };
     }
 
-    if (!validateIntakeStoragePath(doc.storage_path, doc.uploaded_by)) {
+    // The row can be inserted by staff: uploaded_by is not proof of authority.
+    // Pin both the row and the file namespace to the verified caller.
+    if (doc.uploaded_by !== context.userId) {
+      return { ok: false, error: "Forbidden — only the uploader may extract this document" };
+    }
+    if (!validateIntakeStoragePath(doc.storage_path, context.userId)) {
       return { ok: false, error: "Forbidden — invalid document storage path" };
     }
 
     await supabase.from("document_uploads").update({ status: "extracting" }).eq("id", doc.id);
 
-    // Download file via admin to bypass RLS for the worker context.
-    const { data: file, error: dlErr } = await supabaseAdmin.storage
+    // Keep storage authorization as the caller; never bypass storage RLS.
+    const { data: file, error: dlErr } = await supabase.storage
       .from("document-intake")
       .download(doc.storage_path);
     if (dlErr || !file) {
