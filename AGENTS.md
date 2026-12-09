@@ -19,3 +19,4 @@
 - Document extraction requires staff, active organisation, caller uploader ownership and a caller-prefixed canonical path; download with the caller client, never privileged storage, because inserted row metadata is not authority.
 - Device administration accepts only explicit true, error-free admin/owner role checks; database errors and malformed results deny access before privileged clients, so device ownership cannot award approval.
 - HALO (formerly CAT/JAZZA) stays a pure simulation module (`src/modules/halo`, alias `src/modules/cat-jazza`) with no I/O, tables or authority; production wiring needs separate approval because the doctrine requires simulation before execution.
+- Iris approval queue contract v1 (src/contracts/iris-approval/v1) is pure policy: owner-verified, non-agent, non-self decisions only, and execution is hard-disabled until a separately approved authority gate ships.
