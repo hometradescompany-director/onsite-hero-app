@@ -39,6 +39,9 @@ import {
   mergeSavedSessions,
   type WorkspaceSession,
 } from "./workspace-state";
+import { WORKSPACE_MODELS } from "./models";
+import { haloBarrierReceipt } from "@/modules/halo/receipt";
+import type { EvidenceReceipt } from "@/contracts/iris-artifact/v1";
 
 export interface NativeWorkspaceProps extends HTMLAttributes<HTMLDivElement> {
   "aria-label"?: string;
@@ -59,6 +62,8 @@ const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
     const [sessions, setSessions] = useState<WorkspaceSession[]>([]);
     const [activeId, setActiveId] = useState("");
     const [selectedSlug, setSelectedSlug] = useState("socrates");
+    const [modelId, setModelId] = useState("auto");
+    const haloReceipt = useMemo(() => haloBarrierReceipt(), []);
     const selected = personas.find((persona) => persona.slug === selectedSlug) ?? personas[0]!;
     const listThreads = useServerFn(getWorkspaceThreads);
     const savedHistory = useQuery({
@@ -132,7 +137,7 @@ const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
           </span>
         </header>
 
-        <div className="grid min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
           <aside
             aria-label="Session sidebar"
             className="flex min-w-0 flex-col gap-5 border-b border-border bg-muted/30 p-4 md:border-b-0 md:border-r"
@@ -236,13 +241,16 @@ const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
                 <Label htmlFor="workspace-provider">Model / provider</Label>
                 <select
                   id="workspace-provider"
-                  disabled
-                  className="h-10 w-full rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground"
+                  value={modelId}
+                  onChange={(event) => setModelId(event.target.value)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <option>Existing companion server configuration</option>
+                  {WORKSPACE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>{m.label}</option>
+                  ))}
                 </select>
                 <p className="text-xs text-muted-foreground">
-                  Provider switching is not connected. Existing credential scope is unchanged.
+                  An explicit choice never falls back to another provider.
                 </p>
               </div>
             </div>
@@ -256,6 +264,7 @@ const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
                     active={session.id === activeId}
                     onMessages={updateMessages}
                     onSaved={refreshHistory}
+                    modelId={modelId}
                   />
                 </div>
               ) : null;
@@ -266,6 +275,24 @@ const NativeWorkspaceContent = forwardRef<HTMLDivElement, NativeWorkspaceProps>(
               </p>
             )}
           </section>
+          <aside
+            aria-label="Entity inspector"
+            className="flex min-w-0 flex-col gap-4 border-t border-border bg-muted/30 p-4 xl:border-l xl:border-t-0"
+          >
+            <h2 className="text-sm font-semibold">Entity inspector</h2>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+              <dt className="text-muted-foreground">Agent</dt><dd className="truncate">{selected.name}</dd>
+              <dt className="text-muted-foreground">Surface</dt><dd>Incubation · internal only</dd>
+              <dt className="text-muted-foreground">Authority</dt><dd>None</dd>
+              <dt className="text-muted-foreground">Federation</dt><dd>Unknown</dd>
+            </dl>
+            <ReceiptCard receipt={haloReceipt} />
+            <div className="rounded-lg border border-border bg-card p-3 text-xs">
+              <p className="font-medium">Action proposals</p>
+              <p className="mt-1 text-muted-foreground">No approval queue is connected yet.</p>
+              <Button size="sm" variant="outline" disabled className="mt-2">Request approval</Button>
+            </div>
+          </aside>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Editor preview only · canonical Atlas reconciliation and release/security gates remain in
@@ -282,6 +309,7 @@ interface WorkspaceConversationProps {
   active: boolean;
   onMessages: (id: string, messages: UIMessage[]) => void;
   onSaved: () => void;
+  modelId: string;
 }
 
 function WorkspaceConversation({
@@ -290,6 +318,7 @@ function WorkspaceConversation({
   active,
   onMessages,
   onSaved,
+  modelId,
 }: WorkspaceConversationProps) {
   const { user, isStaff, loading: authLoading } = useAuth();
   const [input, setInput] = useState("");
@@ -306,9 +335,10 @@ function WorkspaceConversation({
         personaSlug: persona.slug,
         context: session.context,
         workspace: "native-crud",
+        modelId,
         getToken: async () => (await supabase.auth.getSession()).data.session?.access_token,
       }),
-    [persona.slug, session.context],
+    [persona.slug, session.context, modelId],
   );
   const { messages, setMessages, sendMessage, status, error, stop } = useChat({
     id: session.id,
@@ -468,5 +498,19 @@ function WorkspaceConversation({
         </p>
       </div>
     </div>
+  );
+}
+
+function ReceiptCard({ receipt }: { receipt: EvidenceReceipt }) {
+  return (
+    <section aria-label={receipt.title} className="rounded-lg border border-border bg-card p-3 text-xs">
+      <p className="font-medium">{receipt.title}</p>
+      <p className="text-muted-foreground">{receipt.source} · {receipt.status}</p>
+      <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-1">
+        {receipt.facts.map((f) => (
+          <div key={f.label} className="contents"><dt>{f.label}</dt><dd className="font-mono">{f.value}</dd></div>
+        ))}
+      </dl>
+    </section>
   );
 }

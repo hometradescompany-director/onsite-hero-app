@@ -5,6 +5,7 @@ export interface CompanionTransportOptions {
   personaSlug: string;
   context: CompanionContext;
   workspace?: "native-crud";
+  modelId?: string;
   getToken: () => Promise<string | undefined>;
 }
 
@@ -16,6 +17,7 @@ export function companionTransport(options: CompanionTransportOptions) {
       personaSlug: options.personaSlug,
       context: options.context,
       ...(options.workspace ? { workspace: options.workspace } : {}),
+      ...(options.workspace && options.modelId ? { modelId: options.modelId } : {}),
     },
     headers: async (): Promise<Record<string, string>> => {
       const token = await options.getToken();

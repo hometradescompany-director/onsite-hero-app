@@ -29,6 +29,7 @@ type ChatRequestBody = {
   personaSlug?: unknown;
   context?: unknown;
   workspace?: unknown;
+  modelId?: unknown;
 };
 
 function readContext(value: unknown): { kind: string; id: string } | null {
@@ -77,13 +78,20 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const key = process.env["LOVABLE_API_KEY"];
+        const { resolveModelChoice } = await import("@/modules/native-crud/models");
+        const choice = workspace ? resolveModelChoice(body.modelId) : { provider: "auto" as const };
+        if (choice.provider === "invalid") {
+          return new Response("Unknown model", { status: 400 });
+        }
         const provider = await selectChatProvider({
+          only: choice.provider === "auto" ? undefined : choice.provider,
           resolveOpenAi: async () => {
             const r = await resolveSecret("OPENAI_API_KEY");
             return { value: r.value, state: r.receipt.state };
           },
           lovableKey: key,
-          model: process.env["OPENAI_CHAT_MODEL"],
+          model: choice.provider === "openai" ? choice.model : process.env["OPENAI_CHAT_MODEL"],
+          gatewayModel: choice.provider === "gateway" ? choice.model : undefined,
         });
         if (provider.kind === "unavailable") {
           return new Response(provider.reason, { status: 503 });

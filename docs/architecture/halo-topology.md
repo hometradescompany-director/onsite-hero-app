@@ -36,3 +36,7 @@ From the "language rooted in sound" discussion. Not specified, not built, no sch
 - DNS as comparative model: borrow root namespace, delegated authority, recursive resolution, multiple record types, TTL/caching and signed records (DNSSEC ≈ witness). Do not borrow its strict hierarchy: language is a temporal many-to-many graph, so a dotted namespace (e.g. `expression.glyph.hebrew.yod`) is only an addressable view over identities, never their ancestry.
 - Inversion: DNS resolves names into records; this resolves representations into identities, relationships, histories and evidence, then re-expresses them in other systems. The name is not the thing; the glyph is not the sound; the sound is not necessarily the meaning.
 - Candidate components (all must reuse existing Atlas registries/witness/authority before anything new): identity registry, namespace resolver, relationship graph, temporal engine, witness ledger, HALO lifecycle, authority registry, representation adapters.
+
+## Name status (2026-12-09)
+
+HALO is the adopted name, authorised by Jarrod Cobb. CAT/JAZZA remains a recorded former name (lineage: AuraMind → CAT/JAZZA → HALO). Code lives in `src/modules/halo`; `src/modules/cat-jazza` re-exports it. Still simulation only: no I/O, tables or authority.

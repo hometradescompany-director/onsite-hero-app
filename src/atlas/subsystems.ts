@@ -185,6 +185,10 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
   // ---------------- D · incubation seed ----------------
   { path: "src/modules/native-crud", name: "Native CRUD conversational workspace", klass: "D", truthOwner: "atlas", interfaceMode: "internal_only",
     rationale: "Editor-local incubation surface over existing companion conversations; no independent authority or public execution contract." },
+  { path: "src/modules/halo", name: "HALO (formerly CAT/JAZZA) simulation", klass: "D", truthOwner: "atlas", interfaceMode: "internal_only",
+    rationale: "Pure barrier/growth simulation; shown as a read-only receipt in Iris. No I/O, tables or authority." },
+  { path: "src/modules/cat-jazza", name: "CAT/JAZZA (former name of HALO)", klass: "D", truthOwner: "atlas", interfaceMode: "internal_only",
+    rationale: "Alias re-export of src/modules/halo kept so old imports and links survive the rename." },
   { path: "src/modules/holonarchy/seeds", name: "Deferred-seed register", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
