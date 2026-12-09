@@ -18,3 +18,4 @@
 - Native CRUD history discovery and resume are read-only owner-filtered projections of `persona_threads`/`persona_messages`; reset transcripts on account changes and fail closed on history/storage errors, so another owner's data or unknown history cannot become a writable local session.
 - Document extraction requires staff, active organisation, caller uploader ownership and a caller-prefixed canonical path; download with the caller client, never privileged storage, because inserted row metadata is not authority.
 - Device administration accepts only explicit true, error-free admin/owner role checks; database errors and malformed results deny access before privileged clients, so device ownership cannot award approval.
+- CAT/JAZZA stays a pure simulation module (`src/modules/cat-jazza`) with no I/O, tables or authority; production wiring needs separate approval because the doctrine requires simulation before execution.
