@@ -1,4 +1,4 @@
-import { GITLAB_SMOKE_REF, GitLabSmokeRequestSchema, parseGitLabPipeline, type GitLabSmokePreview, type GitLabSmokeReceipt, type GitLabSmokeRequest } from './gitlab-smoke';
+import { GITLAB_SMOKE_PROJECT_ID, GITLAB_SMOKE_REF, GitLabSmokeRequestSchema, parseGitLabPipeline, type GitLabSmokePreview, type GitLabSmokeReceipt, type GitLabSmokeRequest } from './gitlab-smoke';
 
 export const GITLAB_TRIGGER_SECRET = 'atlas-gitlab-pipeline-trigger-token';
 export interface GitLabSmokeConfig { projectId: number; token: string; root: string; }
@@ -11,7 +11,7 @@ export interface GitLabSmokeDeps {
   actorId: string;
 }
 function validConfig(c: GitLabSmokeConfig | null): c is GitLabSmokeConfig {
-  return !!c && Number.isSafeInteger(c.projectId) && c.projectId > 0 && /^[A-Za-z0-9_-]{10,500}$/.test(c.token) && c.root.length >= 16;
+  return !!c && c.projectId === GITLAB_SMOKE_PROJECT_ID && /^[A-Za-z0-9_-]{10,500}$/.test(c.token) && c.root.length >= 16;
 }
 async function sign(payload: string, root: string) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(root), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

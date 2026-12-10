@@ -6,8 +6,8 @@ import { requireGitHubOwner } from '../github-direct.server';
 
 const requestId = '11111111-1111-4111-8111-111111111111';
 const actorId = '22222222-2222-4222-8222-222222222222';
-const config = { projectId: 12345, token: 'SYNTHETIC_TRIGGER_TOKEN_ONLY', root: 'synthetic-test-signing-root-not-real' };
-const pipeline = { id: 456, project_id: 12345, ref: 'main', status: 'pending', web_url: 'https://gitlab.com/atlas-private/smoke/-/pipelines/456' };
+const config = { projectId: 90164319, token: 'SYNTHETIC_TRIGGER_TOKEN_ONLY', root: 'synthetic-test-signing-root-not-real' };
+const pipeline = { id: 456, project_id: 90164319, ref: 'main', status: 'pending', web_url: 'https://gitlab.com/hometradescompany-director/atlas-compute/-/pipelines/456' };
 function deps(): GitLabSmokeDeps {
   return { actorId, authorize: vi.fn(async () => {}), config: vi.fn(async () => config), claim: vi.fn(async () => 'claimed' as const), record: vi.fn(async () => true), fetch: vi.fn<typeof fetch>(async () => Response.json(pipeline, { status: 201 })) };
 }
@@ -15,7 +15,7 @@ async function request(d: GitLabSmokeDeps) { const p = await previewGitLabSmoke(
 
 describe('manual GitLab smoke boundary', () => {
   it('previews with zero provider, event or reservation writes', async () => {
-    const d = deps(); expect(await previewGitLabSmoke(d)).toMatchObject({ ready: true, projectId: 12345, ref: 'main' });
+    const d = deps(); expect(await previewGitLabSmoke(d)).toMatchObject({ ready: true, projectId: 90164319, ref: 'main' });
     expect(d.fetch).not.toHaveBeenCalled(); expect(d.claim).not.toHaveBeenCalled(); expect(d.record).not.toHaveBeenCalled();
   });
   it('denies unauthenticated and unauthorized operators before config or network', async () => {
@@ -40,7 +40,13 @@ describe('manual GitLab smoke boundary', () => {
     d.actorId = requestId;
     await expect(triggerGitLabSmoke(r, d)).rejects.toThrow('Preview');
     d.actorId = actorId; vi.mocked(d.config).mockResolvedValue({ ...config, projectId: 99 });
-    await expect(triggerGitLabSmoke(r, d)).rejects.toThrow('Preview');
+    await expect(triggerGitLabSmoke(r, d)).rejects.toThrow('configuration');
+    expect(d.claim).not.toHaveBeenCalled(); expect(d.fetch).not.toHaveBeenCalled();
+  });
+  it('refuses any configured project other than the approved numeric target', async () => {
+    const d = deps(); vi.mocked(d.config).mockResolvedValue({ ...config, projectId: 99 });
+    expect(await previewGitLabSmoke(d)).toMatchObject({ ready: false, proof: null });
+    await expect(triggerGitLabSmoke({ requestId, proof: 'x', confirmed: true }, d)).rejects.toThrow('configuration');
     expect(d.claim).not.toHaveBeenCalled(); expect(d.fetch).not.toHaveBeenCalled();
   });
   it('expires the preview after five minutes', async () => {
@@ -49,10 +55,10 @@ describe('manual GitLab smoke boundary', () => {
   });
   it('posts only the fixed GitLab.com project, main and token in a server body', async () => {
     const d = deps(); const result = await triggerGitLabSmoke(await request(d), d);
-    expect(d.claim).toHaveBeenCalledWith(requestId, 12345);
+    expect(d.claim).toHaveBeenCalledWith(requestId, 90164319);
     expect(d.fetch).toHaveBeenCalledTimes(1);
     const [url, options] = vi.mocked(d.fetch).mock.calls[0]!;
-    expect(url).toBe('https://gitlab.com/api/v4/projects/12345/trigger/pipeline');
+    expect(url).toBe('https://gitlab.com/api/v4/projects/90164319/trigger/pipeline');
     expect(options).toMatchObject({ method: 'POST', redirect: 'error' });
     expect(options?.body).toBeInstanceOf(URLSearchParams);
     expect(Array.from((options?.body as URLSearchParams).keys())).toEqual(['token', 'ref']);
@@ -101,9 +107,12 @@ describe('manual GitLab smoke boundary', () => {
 });
 
 describe('provider status and link evidence', () => {
-  it.each([['created', 'queued'], ['pending', 'queued'], ['running', 'running'], ['success', 'succeeded'], ['failed', 'failed'], ['manual', 'blocked'], ['canceled', 'canceled'], ['future', 'unknown']])('maps %s to %s', (status, state) => expect(parseGitLabPipeline({ ...pipeline, status }, 12345)?.state).toBe(state));
-  it.each(['https://evil.test/x/-/pipelines/456', `${pipeline.web_url}?token=secret`, 'https://gitlab.com/atlas-private/smoke/-/pipelines/999', 'https://user:pass@gitlab.com/x/-/pipelines/456'])('rejects unsafe or mismatched link %s', web_url => expect(parseGitLabPipeline({ ...pipeline, web_url }, 12345)).toBeNull());
-  it('rejects a different ref', () => expect(parseGitLabPipeline({ ...pipeline, ref: 'other' }, 12345)).toBeNull());
+  it.each([['created', 'queued'], ['pending', 'queued'], ['running', 'running'], ['success', 'succeeded'], ['failed', 'failed'], ['manual', 'blocked'], ['canceled', 'canceled'], ['future', 'unknown']])('maps %s to %s', (status, state) => expect(parseGitLabPipeline({ ...pipeline, status }, 90164319)?.state).toBe(state));
+  it.each(['https://evil.test/x/-/pipelines/456', `${pipeline.web_url}?token=secret`, 'https://gitlab.com/hometradescompany-director/atlas-compute/-/pipelines/999', 'https://user:pass@gitlab.com/x/-/pipelines/456'])('rejects unsafe or mismatched link %s', web_url => expect(parseGitLabPipeline({ ...pipeline, web_url }, 90164319)).toBeNull());
+  it('rejects another namespace even when project and pipeline IDs match', () => {
+    expect(parseGitLabPipeline({ ...pipeline, web_url: 'https://gitlab.com/another/project/-/pipelines/456' }, 90164319)).toBeNull();
+  });
+  it('rejects a different ref', () => expect(parseGitLabPipeline({ ...pipeline, ref: 'other' }, 90164319)).toBeNull());
 });
 
 describe('deployment and durable guard contract', () => {

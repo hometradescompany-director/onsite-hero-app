@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 export const GITLAB_SMOKE_REF = 'main';
+export const GITLAB_SMOKE_PROJECT_ID = 90164319;
+export const GITLAB_SMOKE_NAMESPACE = 'hometradescompany-director/atlas-compute';
 export const GitLabSmokeRequestSchema = z.object({ requestId: z.uuid(), proof: z.string().min(1).max(2000), confirmed: z.literal(true) }).strict();
 export type GitLabSmokeRequest = z.infer<typeof GitLabSmokeRequestSchema>;
 export const GitLabSmokeReceiptSchema = z.object({
@@ -18,7 +20,7 @@ export function parseGitLabPipeline(body: unknown, projectId: number) {
   if (!parsed.success) return null;
   const p = parsed.data;
   // GitLab.com only; no query strings, credentials, ports or invented URLs.
-  if (!/^https:\/\/gitlab\.com\/(?:[A-Za-z0-9_.-]+\/)+-\/pipelines\/[1-9][0-9]*$/.test(p.web_url) || !p.web_url.endsWith(`/pipelines/${p.id}`)) return null;
+  if (projectId !== GITLAB_SMOKE_PROJECT_ID || p.web_url !== `https://gitlab.com/${GITLAB_SMOKE_NAMESPACE}/-/pipelines/${p.id}`) return null;
   const state: GitLabSmokeReceipt['state'] = p.status === 'success' ? 'succeeded' : p.status === 'running' ? 'running' : p.status === 'failed' ? 'failed' : p.status === 'canceled' ? 'canceled' : ['created', 'waiting_for_resource', 'preparing', 'pending', 'scheduled'].includes(p.status) ? 'queued' : ['manual', 'skipped'].includes(p.status) ? 'blocked' : 'unknown';
   return { pipelineId: p.id, pipelineUrl: p.web_url, state };
 }

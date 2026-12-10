@@ -12,13 +12,14 @@ Configure in **Project Settings → Secrets**:
 
 | Name | Meaning |
 | --- | --- |
-| `ATLAS_GITLAB_PROJECT_ID` | The exact numeric ID of one dedicated private GitLab.com project. No URL or namespace accepted. |
 | `ATLAS_GITLAB_PIPELINE_TRIGGER_TOKEN` | A project pipeline trigger token issued by that same GitLab project, not a personal access token or connector credential. Server-only. |
 | `ATLAS_ROOT_SECRET` | Existing Atlas signing secret. Already configured; do not replace it for this feature. |
 
 Alternative for the trigger token only: store it as `atlas-gitlab-pipeline-trigger-token` in the existing Google Secret Manager project. An explicitly configured `ATLAS_GITLAB_PIPELINE_TRIGGER_TOKEN` wins; no GitLab connector, GitHub credential or automatic provider fallback is used. Existing Cloud identity must be able to read that fixed secret. No key is entered in the browser control, logs, receipts or YAML.
 
-The ref is fixed in code to **`main`**. There is deliberately no ref, command, variable, URL, secret-name or repository input in the action. Changing the target requires trusted server configuration and a fresh preview.
+The target is fixed in code to **project `90164319`, namespace `hometradescompany-director/atlas-compute`, ref `main`**. `ATLAS_GITLAB_PROJECT_ID` is no longer required or read; environment variables cannot override the approved target. There is deliberately no ref, command, variable, URL, secret-name or repository input in the action. Changing the target requires an approved code change and a fresh preview. Receipt URLs must match this exact namespace and provider pipeline ID.
+
+On 10 December 2026, the operator reported that smoke pipeline **3182777994** passed and that a project-specific trigger token exists. This is operator-provided evidence, not an Atlas-originated dispatch or an independently fetched provider observation. It is not seeded into Atlas event history or presented as a new trigger receipt. The project secret listing does not currently contain `ATLAS_GITLAB_PIPELINE_TRIGGER_TOKEN`; the alternate Secret Manager token has not been verified in this configuration pass. Add the token only through **Project Settings → Secrets**, never chat. This session has no tool that opens an in-chat secret-entry form.
 
 ## Dedicated private GitLab project
 
@@ -49,7 +50,7 @@ The database reservation function was applied independently of web publication; 
 
 **Do not publish unrelated pending Atlas changes.** This request does not authorize a publish, release bump, GitHub push, project-type conversion or deployment of the broader backlog. Review and isolate an approved release with the existing exact-HEAD publication gate first.
 
-Live dispatch requires the real numeric project ID, its trigger token, and the smoke YAML in the private project. No live pipeline ID/status or completed GitLab CI run is claimed without an actual provider response.
+Live Atlas dispatch requires the configured trigger token and the smoke YAML in the approved private project. No new Atlas pipeline ID/status or independently verified completed GitLab CI run is claimed without an actual provider response.
 
 References: [pipeline trigger API](https://docs.gitlab.com/api/pipeline_triggers/), [trigger token setup](https://docs.gitlab.com/ci/triggers/), [small hosted Linux runners](https://docs.gitlab.com/ci/runners/hosted_runners/linux/), [YAML and CI Lint](https://docs.gitlab.com/ci/yaml/).
 

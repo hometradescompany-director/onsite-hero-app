@@ -25,4 +25,4 @@
 
 - GitHub Paths A/B/C remain explicitly selected and independent; Path C uses fixed-name Secret Manager GitHub App config/credentials, owner-bound PKCE state, one-time encrypted callbacks and an atomic renewal lease, never auto-fallback or repository execution. Setup commits require a server-verified preview of the exact owner/configuration; callback cannot bind identity until authenticated completion.
 
-- GitLab smoke stays Atlas-only in Cloud Console: verified owner/admin operators plus active organisation stewardship, fixed server-configured GitLab.com numeric project and main ref, signed zero-write preview, service-only atomic event claim, no POST retries or private GitHub clone; keep it outside the portable barrel.
+- GitLab smoke stays Atlas-only in Cloud Console: verified owner/admin operators plus active organisation stewardship, code-fixed GitLab.com project/namespace/main ref (no environment target override), signed zero-write preview, service-only atomic event claim, no POST retries or private GitHub clone; keep it outside the portable barrel so target and authority cannot drift in consumers.
