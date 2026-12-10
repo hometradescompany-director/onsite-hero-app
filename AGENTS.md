@@ -26,3 +26,5 @@
 - GitHub Paths A/B/C remain explicitly selected and independent; Path C uses fixed-name Secret Manager GitHub App config/credentials, owner-bound PKCE state, one-time encrypted callbacks and an atomic renewal lease, never auto-fallback or repository execution. Setup commits require a server-verified preview of the exact owner/configuration; callback cannot bind identity until authenticated completion.
 
 - GitLab smoke stays Atlas-only in Cloud Console: verified owner/admin operators plus active organisation stewardship, code-fixed GitLab.com project/namespace/main ref (no environment target override), signed zero-write preview, service-only atomic event claim, no POST retries or private GitHub clone; keep it outside the portable barrel so target and authority cannot drift in consumers.
+
+- Diamond/HALO regression experiments stay in offline security tests with disposable synthetic storage and virtual time; never import them into runtime or use synthetic duration as live-observation evidence. Receipts redact capabilities, retain explicit evidence gaps, and expire whole runs rather than thinning audit history.
