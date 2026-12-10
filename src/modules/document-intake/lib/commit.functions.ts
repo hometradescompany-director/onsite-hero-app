@@ -119,12 +119,9 @@ export const commitDocument = createServerFn({ method: "POST" })
     if (propAddr && propAddr.trim()) {
       // Property resolution is a privileged (service-role only) RPC; the
       // caller is already an authenticated staff session at this point.
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: resolved } = await supabaseAdmin.rpc("resolve_or_create_property_ex", {
-        _address_line1: propAddr,
-      });
-      const row = Array.isArray(resolved) ? resolved[0] : resolved;
-      propertyId = (row?.property_id as string | undefined) ?? null;
+      const { resolvePropertyForCaller } = await import("@/modules/properties/lib/resolve-property.server");
+      const row = await resolvePropertyForCaller(context.supabase as never, context.userId, { address_line1: propAddr });
+      propertyId = row?.propertyId ?? null;
       if (propertyId && row?.created) {
         events.push({
           name: "property.created", pillar: "operations",

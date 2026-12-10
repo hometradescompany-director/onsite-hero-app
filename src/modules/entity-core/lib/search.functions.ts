@@ -1,6 +1,7 @@
 // Universal entity search — used by LinkOrCreateDialog to search existing
 // records of a given kind before creating a duplicate.
 import { createServerFn } from "@tanstack/react-start";
+import { safeIlikePattern } from "@/lib/postgrest-filter";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { EntityKind, EntitySearchResult } from "../types";
 
@@ -12,7 +13,7 @@ export const searchEntities = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const limit = Math.min(Math.max(data.limit ?? 20, 1), 50);
     const q = (data.q ?? "").trim();
-    const like = q ? `%${q}%` : null;
+    const like = safeIlikePattern(q);
     let out: EntitySearchResult[] = [];
 
     if (data.kind === "customer") {

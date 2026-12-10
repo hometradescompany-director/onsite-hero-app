@@ -10,7 +10,7 @@ export default defineTool({
     "Fetch one job photo by id and return a short-lived signed URL for viewing it. Refused unless the signed-in user may see that job.",
   inputSchema: {
     photo_id: z.string().uuid().describe("Job photo id."),
-    url_ttl_seconds: z.number().int().min(60).max(3600).optional().describe("Signed URL lifetime (default 600)."),
+    url_ttl_seconds: z.number().int().min(30).max(120).optional().describe("Signed URL lifetime in seconds (max 120)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ photo_id, url_ttl_seconds }, ctx) => {

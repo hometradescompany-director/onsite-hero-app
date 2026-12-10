@@ -19,19 +19,12 @@ interface ResolveInput {
 export const resolveOrCreateProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: ResolveInput) => d)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     if (!data.address_line1?.trim()) throw new Error("Address required");
-    // Privileged RPC (service-role only); reached through this authenticated
-    // server function rather than directly from the Data API.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: id, error } = await supabaseAdmin.rpc("resolve_or_create_property", {
-      _address_line1: data.address_line1,
-      _suburb: data.suburb ?? undefined,
-      _state: data.state ?? undefined,
-      _postcode: data.postcode ?? undefined,
-    });
-    if (error) throw error;
-    return { propertyId: id as string };
+    const { resolvePropertyForCaller } = await import("./resolve-property.server");
+    const resolved = await resolvePropertyForCaller(context.supabase as never, context.userId, data);
+    if (!resolved) throw new Error("Address required");
+    return { propertyId: resolved.propertyId };
   });
 
 export const listProperties = createServerFn({ method: "GET" })

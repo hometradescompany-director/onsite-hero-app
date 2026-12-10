@@ -1,4 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
+import { safeIlikePattern } from "@/lib/postgrest-filter";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
 
@@ -26,7 +27,8 @@ export default defineTool({
       .limit(limit ?? 100);
     if (pillar) query = query.eq("pillar", pillar);
     if (status) query = query.eq("status", status);
-    if (search) query = query.or(`kind.ilike.%${search}%,name.ilike.%${search}%`);
+    const term = safeIlikePattern(search);
+    if (term) query = query.or(`kind.ilike.${term},name.ilike.${term}`);
     const { data, error } = await query;
     return error ? fail(error.message) : ok(data ?? []);
   },

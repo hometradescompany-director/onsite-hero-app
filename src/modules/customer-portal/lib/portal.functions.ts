@@ -82,7 +82,7 @@ export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
     const paths = rows.map((r) => r.storage_path).filter(Boolean);
     const { data: signed } = await supabaseAdmin.storage
       .from("job-photos")
-      .createSignedUrls(paths, 600);
+      .createSignedUrls(paths, 60);
     const map = new Map<string, string>();
     for (const entry of signed ?? []) {
       if (entry.path && entry.signedUrl) map.set(entry.path, entry.signedUrl);

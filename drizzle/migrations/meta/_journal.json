@@ -78,6 +78,13 @@
       "when": 1796937027675,
       "tag": "0010_atlas_gitlab_smoke_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796941126994,
+      "tag": "0011_harden_scope_helpers_and_tokens",
+      "breakpoints": true
     }
   ]
 }

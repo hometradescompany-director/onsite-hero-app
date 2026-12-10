@@ -12,6 +12,14 @@ export const registerSource = createServerFn({ method: "POST" })
     return { missionId: input.missionId, url: input.url.trim(), publisher: input.publisher?.trim() || null };
   })
   .handler(async ({ data, context }) => {
+    // Outbound retrieval is a staff/researcher capability, never any signed-in user.
+    const [staff, researcher] = await Promise.all([
+      context.supabase.rpc("is_staff", { _user_id: context.userId }),
+      context.supabase.rpc("is_researcher", { _user_id: context.userId }),
+    ]);
+    if (!((!staff.error && staff.data === true) || (!researcher.error && researcher.data === true))) {
+      throw new Error("Forbidden: staff or researcher access is required.");
+    }
     // A paused run performs no retrieval.
     const { data: run } = await context.supabase
       .from("research_runs")
@@ -20,6 +28,8 @@ export const registerSource = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
+    // The mission must be visible to the caller; no visible run means no retrieval or snapshot write.
+    if (!run) throw new Error("No visible research run exists for this mission.");
     assertRunActive(run, "Resume before retrieving sources.");
 
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");

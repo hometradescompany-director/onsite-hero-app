@@ -56,8 +56,18 @@ export const submitCodexDocument = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing.data) return { id: existing.data.id, status: existing.data.status, duplicate: true };
 
+    if (data.supersedesId) {
+      const { data: prior } = await supabase
+        .from("codex_documents").select("id").eq("id", data.supersedesId).eq("organization_id", orgId).maybeSingle();
+      if (!prior) return { error: "The document being corrected was not found in your organisation." as const };
+    }
+    // Direct inserts may only record refusals; an accepted status is written
+    // by this server path after the contract validator passes.
+    const writer = result.ok
+      ? (await import("@/integrations/supabase/client.server")).supabaseAdmin
+      : supabase;
     const body = (submitted ?? {}) as Record<string, unknown>;
-    const { data: row, error } = await supabase
+    const { data: row, error } = await writer
       .from("codex_documents")
       .insert({
         organization_id: orgId,
