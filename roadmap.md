@@ -19,4 +19,3 @@
 
 # Bounded Diamond/HALO security regression
 - Valid quote browser and database transaction proof waits on an isolated disposable database; local initialization fails loading dict_snowball. Signed-out preview and synthetic handler checks passed.
-- Finish sixteen minute-spaced read-only preview observations; temporary task only, no daemon or deployment.

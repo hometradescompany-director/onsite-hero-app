@@ -56,7 +56,7 @@ python3 scripts/security/observe-owned-preview.py
 
 This command writes only under `/tmp/browser/diamond-observation`, makes at most sixteen requests with a ten-second per-request timeout, uses one active request at a time, and has no auto-restart. It has no target argument and no credential input. Run it only in the owned preview sandbox; it is not an application service. Whole-run retention is temporary and follows the 24-hour deletion instruction above.
 
-## Verified interim results
+## Verified results
 
 Source revision tested: `3cfbf1254a333e23e6c04c545fa47cf7cb6afaaa`.
 
@@ -67,4 +67,5 @@ Source revision tested: `3cfbf1254a333e23e6c04c545fa47cf7cb6afaaa`.
 - Demonstrated security regressions: none in the exercised checks. This is not a blanket security clearance.
 - Test-only friction fixed: the new harness needed a compiled-handler adapter because Vitest does not run Start's AST transform. Production code was unchanged.
 - Fixture gap confirmed: PostgreSQL initialization failed loading `$libdir/dict_snowball`; local disposable database cases cannot execute here. No customer data or Cloud mutations were substituted.
-- The finite fifteen-minute actual observation is not yet complete in this interim record. Its completion receipt must be reviewed separately before reporting an actual elapsed duration.
+- The finite actual observation completed with exit code 0: 16 minute-spaced HEAD requests, 900.022 actual elapsed seconds, 0 failures, all responses HTTP 200. First observation: `2026-12-10T23:20:38.806207Z`; last: `2026-12-10T23:35:38.806376Z`. The process exited; no ongoing service remains.
+- Observation receipts record the starting source revision above. The test/documentation commit `f0367363c9cb8b51d3c6b4d54ebae447f024343c` landed during the observation without changing production code. These HEAD responses do not attest a deployed binary revision, session authorization, tenant boundaries, or positive quote usability.
