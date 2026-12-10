@@ -6,3 +6,7 @@
 - PostgreSQL OTP lockout cases (skipped without local PostgreSQL).
 - Auditable approval queue before "Request approval" can be enabled.
 - Canonical Atlas exact-HEAD reconciliation before publishing.
+
+# Direct GitHub / shared identity
+- Live GitHub credential verification waits on the owner entering a real token in Cloud Console.
+- Separate sibling identity rollout waits on the target projects and their existing identity/access contracts.

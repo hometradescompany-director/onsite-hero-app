@@ -11,6 +11,7 @@ import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPane
 import { TokenCalculatorCard } from "@/components/cloud/TokenCalculatorCard";
 import { OpenAiKeyCard } from "@/components/cloud/OpenAiKeyCard";
 import { ProviderCredentialsCard } from "@/components/cloud/ProviderCredentialsCard";
+import { GitHubDirectCard } from "@/components/cloud/GitHubDirectCard";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,6 +149,7 @@ function CloudConsole() {
       <div className="px-4 py-4"><Button asChild variant="outline"><Link to="/more/steward-pilot"><Activity className="h-4 w-4" />Steward pilot dashboard</Link></Button></div>
       <OpenAiKeyCard />
       <ProviderCredentialsCard />
+      <GitHubDirectCard />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-4">
         <MetricCard label="Integrations enabled" value={`${enabledCount}/${integrations.length}`} icon={Cloud} />

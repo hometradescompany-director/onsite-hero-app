@@ -174,6 +174,14 @@ export const SECRET_DESCRIPTORS: readonly SecretDescriptor[] = [
     rotatable: false,
   }),
   D({
+    id: "GITHUB_ATLAS_TOKEN",
+    class: "provider_external",
+    purpose: "Atlas owner-only direct GitHub observations; read exclusively from fixed-name Google Secret Manager, never from environment or connector fallback.",
+    consumers: ["src/modules/software/github-direct.server.ts"],
+    required: false,
+    rotatable: false,
+  }),
+  D({
     id: "OPENAI_API_KEY",
     class: "provider_external",
     purpose: "Owner's OpenAI account key for companion chat. OpenAI is the issuing authority; Atlas never derives it.",
