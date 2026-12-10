@@ -13,3 +13,6 @@
 
 # Delegated GitHub authorization
 - Live Path C authorization and renewal wait on owner GitHub App registration/installation, saving its app configuration in Cloud Console, and publication of the callback.
+
+# Manual GitLab CI compute
+- Live GitLab CI Lint/dispatch verification waits on the dedicated private GitLab numeric project ID, its trigger credential and smoke YAML on main; isolated approved deployment remains separate from unrelated pending changes.

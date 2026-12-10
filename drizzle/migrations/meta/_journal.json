@@ -71,6 +71,13 @@
       "when": 1796876554391,
       "tag": "0009_github_delegated_authorization",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796937027675,
+      "tag": "0010_atlas_gitlab_smoke_claim",
+      "breakpoints": true
     }
   ]
 }

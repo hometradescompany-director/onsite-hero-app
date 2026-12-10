@@ -1,0 +1,31 @@
+# Copy as .gitlab-ci.yml into a dedicated PRIVATE GitLab.com project, main branch.
+# No external includes, services, repository clone, secrets, caches or artifacts.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger" && $CI_COMMIT_BRANCH == "main"'
+    - when: never
+
+stages: [smoke]
+
+default:
+  image: alpine:3.22
+  tags: [saas-linux-small-amd64]
+  retry: 0
+  before_script: []
+  after_script: []
+
+variables:
+  GIT_STRATEGY: none
+  GIT_SUBMODULE_STRATEGY: none
+  CI_DEBUG_TRACE: "false"
+
+atlas_smoke:
+  stage: smoke
+  timeout: 2 minutes
+  interruptible: true
+  resource_group: atlas-smoke
+  script:
+    - 'printf "Atlas bounded Linux smoke started\n"'
+    - 'test "$(uname -s)" = "Linux"'
+    - 'test 2 -eq 2'
+    - 'printf "Atlas bounded Linux smoke succeeded\n"'

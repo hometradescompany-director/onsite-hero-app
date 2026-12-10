@@ -7526,6 +7526,10 @@ export type Database = {
         Args: { _org_id: string }
         Returns: boolean
       }
+      claim_atlas_gitlab_smoke: {
+        Args: { p_actor: string; p_project: number; p_request: string }
+        Returns: string
+      }
       claim_github_delegated_lease: {
         Args: { p_holder: string }
         Returns: boolean

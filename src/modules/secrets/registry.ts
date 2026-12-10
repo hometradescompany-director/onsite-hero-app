@@ -182,6 +182,14 @@ export const SECRET_DESCRIPTORS: readonly SecretDescriptor[] = [
     rotatable: false,
   }),
   D({
+    id: "ATLAS_GITLAB_PIPELINE_TRIGGER_TOKEN",
+    class: "provider_external",
+    purpose: "Fixed private GitLab.com project smoke trigger; server-only project secret or fixed-name Secret Manager, never a GitHub credential.",
+    consumers: ["src/modules/software/gitlab-smoke-store.server.ts"],
+    required: false,
+    rotatable: false,
+  }),
+  D({
     id: "GITHUB_ATLAS_APP_CONFIG",
     class: "provider_external",
     purpose: "Fixed-name Secret Manager GitHub App registration and authorization encryption key; never browser-readable.",
