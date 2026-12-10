@@ -182,6 +182,22 @@ export const SECRET_DESCRIPTORS: readonly SecretDescriptor[] = [
     rotatable: false,
   }),
   D({
+    id: "GITHUB_ATLAS_APP_CONFIG",
+    class: "provider_external",
+    purpose: "Fixed-name Secret Manager GitHub App registration and authorization encryption key; never browser-readable.",
+    consumers: ["src/modules/software/github-delegated.server.ts"],
+    required: false,
+    rotatable: false,
+  }),
+  D({
+    id: "GITHUB_ATLAS_APP_CREDENTIAL",
+    class: "provider_external",
+    purpose: "Owner-bound delegated GitHub App access and refresh credentials in fixed-name Secret Manager; rotates only on authenticated demand.",
+    consumers: ["src/modules/software/github-delegated.server.ts"],
+    required: false,
+    rotatable: false,
+  }),
+  D({
     id: "OPENAI_API_KEY",
     class: "provider_external",
     purpose: "Owner's OpenAI account key for companion chat. OpenAI is the issuing authority; Atlas never derives it.",

@@ -10,3 +10,6 @@
 # Direct GitHub / shared identity
 - Live GitHub credential verification waits on the owner entering a real token in Cloud Console.
 - Separate sibling identity rollout waits on the target projects and their existing identity/access contracts.
+
+# Delegated GitHub authorization
+- Live Path C authorization and renewal wait on owner GitHub App registration/installation, saving its app configuration in Cloud Console, and publication of the callback.

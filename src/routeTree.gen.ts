@@ -147,6 +147,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicGithubAuthorizeCallbackRouteImport } from './routes/api/public/github/authorize-callback'
 import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
@@ -895,6 +896,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicGithubAuthorizeCallbackRoute =
+  ApiPublicGithubAuthorizeCallbackRouteImport.update({
+    id: '/api/public/github/authorize-callback',
+    path: '/api/public/github/authorize-callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksChatgptProvenanceRoute =
   ApiPublicHooksChatgptProvenanceRouteImport.update({
     id: '/api/public/hooks/chatgpt-provenance',
@@ -1207,6 +1214,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1375,6 +1383,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1549,6 +1558,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1723,6 +1733,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -1891,6 +1902,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -2064,6 +2076,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -2129,6 +2142,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicGithubAuthorizeCallbackRoute: typeof ApiPublicGithubAuthorizeCallbackRoute
   ApiPublicHooksChatgptProvenanceRoute: typeof ApiPublicHooksChatgptProvenanceRoute
   ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -3119,6 +3133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/github/authorize-callback': {
+      id: '/api/public/github/authorize-callback'
+      path: '/api/public/github/authorize-callback'
+      fullPath: '/api/public/github/authorize-callback'
+      preLoaderRoute: typeof ApiPublicGithubAuthorizeCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/chatgpt-provenance': {
       id: '/api/public/hooks/chatgpt-provenance'
       path: '/api/public/hooks/chatgpt-provenance'
@@ -3694,6 +3715,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicGithubAuthorizeCallbackRoute: ApiPublicGithubAuthorizeCallbackRoute,
   ApiPublicHooksChatgptProvenanceRoute: ApiPublicHooksChatgptProvenanceRoute,
   ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:

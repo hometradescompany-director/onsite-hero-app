@@ -64,6 +64,13 @@
       "when": 1796601556598,
       "tag": "0008_durable_portal_otp_lockout",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796876554391,
+      "tag": "0009_github_delegated_authorization",
+      "breakpoints": true
     }
   ]
 }

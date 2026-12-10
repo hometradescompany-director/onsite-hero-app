@@ -2686,6 +2686,65 @@ export type Database = {
           },
         ]
       }
+      github_delegated_attempts: {
+        Row: {
+          browser_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          origin: string
+          owner_id: string
+          phase: string
+          sealed_code: string | null
+          sealed_verifier: string
+          state_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          browser_hash: string
+          created_at?: string
+          expires_at: string
+          id: string
+          origin: string
+          owner_id: string
+          phase?: string
+          sealed_code?: string | null
+          sealed_verifier: string
+          state_hash: string
+        }
+        Update: {
+          browser_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          origin?: string
+          owner_id?: string
+          phase?: string
+          sealed_code?: string | null
+          sealed_verifier?: string
+          state_hash?: string
+        }
+        Relationships: []
+      }
+      github_delegated_lease: {
+        Row: {
+          expires_at: string
+          holder: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          holder: string
+          name: string
+        }
+        Update: {
+          expires_at?: string
+          holder?: string
+          name?: string
+        }
+        Relationships: []
+      }
       github_report_shares: {
         Row: {
           consumed_at: string | null
@@ -7465,6 +7524,10 @@ export type Database = {
       }
       can_steward_provider_credentials: {
         Args: { _org_id: string }
+        Returns: boolean
+      }
+      claim_github_delegated_lease: {
+        Args: { p_holder: string }
         Returns: boolean
       }
       communication_in_active_org: {
