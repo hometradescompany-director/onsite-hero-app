@@ -388,6 +388,22 @@ export function buildAtlasHome(): AtlasHomeModel {
         continue;
       }
 
+      // A dated production release witness resolves evidence, never runtime health.
+      if (p.id === "product.homeflow" && dim === "deployment" && level === "unknown") {
+        const release = homeflowEvidence().productionVersion;
+        if (release.standing === "observed" && release.value && release.witness && release.at) {
+          signals.push({
+            id: `sig:${p.id}:${dim}`,
+            objectId: targetId,
+            label: `${p.name}: production release evidence observed`,
+            detail: `Production source version: ${release.value}. ${release.note} Runtime health remains unknown; historical product health is retained.`,
+            tone: "steady",
+            basis: `${release.id} · ${release.at} · ${release.witness}`,
+          });
+          continue;
+        }
+      }
+
       // Deployment may be reconciled from other declarations the same node
       // already carries. Nothing else is ever upgraded here.
       const derived =

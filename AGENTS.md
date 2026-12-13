@@ -13,7 +13,7 @@
 
 - Steward pilot measurements append to the existing event spine after owner/admin verification; browser counters stay session-local and missing/reset measurements remain gaps to avoid idle polling and false savings claims.
 
-- HomeFlow Heartbeat evidence is projected from existing repository declarations and dated provider observations; publication, editor head, release version and runtime health stay separate so stale health cannot invent missing metadata.
+- HomeFlow Heartbeat evidence is projected from existing repository declarations and dated provider observations; publication, editor head, release version and runtime health stay separate so stale health cannot invent missing metadata. A release-specific source witness may reconcile unknown release evidence only, never a degraded health reading; deployment IDs alone are not source witnesses.
 - `/more/native-crud` is internal-only incubation over existing companion transport and owner-scoped history, not an execution authority; require authenticated staff on its chat requests, keep unsupported lifecycle/tools disabled, and retain the canonical exact-HEAD publication gate.
 - Native CRUD history discovery and resume are read-only owner-filtered projections of `persona_threads`/`persona_messages`; reset transcripts on account changes and fail closed on history/storage errors, so another owner's data or unknown history cannot become a writable local session.
 - Document extraction requires staff, active organisation, caller uploader ownership and a caller-prefixed canonical path; download with the caller client, never privileged storage, because inserted row metadata is not authority.
