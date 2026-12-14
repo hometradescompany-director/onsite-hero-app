@@ -323,7 +323,7 @@ export async function storeGeneratedPdf(
   supabase: SupabaseClient,
   storagePath: string,
   bytes: Uint8Array,
-  ttlSeconds = 3600,
+  ttlSeconds = 300,
 ): Promise<{ storage_path: string; download_url: string | null; error?: string }> {
   const { error } = await supabase.storage
     .from(GENERATED_DOCUMENT_BUCKET)
@@ -331,6 +331,6 @@ export async function storeGeneratedPdf(
   if (error) return { storage_path: storagePath, download_url: null, error: error.message };
   const { data } = await supabase.storage
     .from(GENERATED_DOCUMENT_BUCKET)
-    .createSignedUrl(storagePath, ttlSeconds);
+    .createSignedUrl(storagePath, Math.min(Math.max(ttlSeconds, 30), 300));
   return { storage_path: storagePath, download_url: data?.signedUrl ?? null };
 }

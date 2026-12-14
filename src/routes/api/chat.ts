@@ -13,6 +13,7 @@ import {
 import { resolveSecret } from "@/modules/secrets/resolver.server";
 import {
   ensureThread,
+  loadThreadMessages,
   loadUserFacts,
   messageText,
   recordFactsFromExchange,
@@ -46,8 +47,9 @@ export const Route = createFileRoute("/api/chat")({
       POST: async ({ request }) => {
         const auth = await getRequestUser(request);
         const workspaceHeader = request.headers.get("X-Atlas-Workspace") === "native-crud";
-        if (workspaceHeader && !auth) {
-          return new Response("Sign in to use Native CRUD", { status: 401 });
+        if (!auth) {
+          // Model calls are metered; only signed-in people may start them.
+          return new Response(workspaceHeader ? "Sign in to use Native CRUD" : "Sign in to chat", { status: 401 });
         }
         const body = (await request.json()) as ChatRequestBody;
         const messages = body.messages;
@@ -97,14 +99,21 @@ export const Route = createFileRoute("/api/chat")({
           return new Response(provider.reason, { status: 503 });
         }
 
-        const uiMessages = messages as UIMessage[];
-        const facts = auth ? await loadUserFacts(auth.supabase, auth.userId) : [];
-        const threadId = auth
-          ? await ensureThread(auth.supabase, auth.userId, persona.slug, atlasContext)
-          : null;
-        if (workspace && !threadId) {
+        const facts = await loadUserFacts(auth.supabase, auth.userId);
+        const threadId = await ensureThread(auth.supabase, auth.userId, persona.slug, atlasContext);
+        if (!threadId) {
           return new Response("Conversation storage is unavailable", { status: 503 });
         }
+        // Assistant turns come only from stored history; the caller contributes new user turns.
+        const stored = await loadThreadMessages(auth.supabase, auth.userId, threadId);
+        const storedIds = new Set(stored.map((m) => m.id));
+        const fresh = (messages as UIMessage[])
+          .filter((m) => m && typeof m === "object" && m.role === "user" && Array.isArray(m.parts) && !storedIds.has(m.id))
+          .slice(-4);
+        if (fresh.length === 0) {
+          return new Response("A new message is required", { status: 400 });
+        }
+        const uiMessages: UIMessage[] = [...stored, ...fresh];
 
         const contextBlock = renderContextBlock(atlasContext);
         const system = auth

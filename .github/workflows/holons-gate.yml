@@ -37,7 +37,14 @@ jobs:
         run: bun run test:holons
 
       - name: Install Puppeteer Chromium (headless shell)
-        run: bunx puppeteer browsers install chrome-headless-shell --install-deps
+        run: |
+          chrome_path="$(bunx --no-install puppeteer browsers install chrome-headless-shell --format '{{path}}')"
+          # Match Puppeteer's Linux dependency installer, elevating only APT.
+          deps="$(paste -sd, -- "$(dirname -- "$chrome_path")/deb.deps")"
+          sudo apt-get update
+          sudo apt-get satisfy -y --no-install-recommends -- "$deps"
+          "$chrome_path" --version
+          printf 'PUPPETEER_EXECUTABLE_PATH=%s\n' "$chrome_path" >> "$GITHUB_ENV"
 
       - name: Holons and Companions browser suites
         env:

@@ -1,4 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
+import { safeIlikePattern } from "@/lib/postgrest-filter";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
 
@@ -18,8 +19,8 @@ export default defineTool({
       .select("id, address_line1, address_line2, suburb, state, postcode, property_type, roof_type, wall_type, storeys, construction_year, notes, created_at")
       .order("created_at", { ascending: false })
       .limit(limit ?? 25);
-    if (search) {
-      const term = `%${search}%`;
+    const term = safeIlikePattern(search);
+    if (term) {
       query = query.or(`address_line1.ilike.${term},suburb.ilike.${term},postcode.ilike.${term}`);
     }
     const { data, error } = await query;

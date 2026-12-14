@@ -16,3 +16,6 @@
 
 # Manual GitLab CI compute
 - Atlas-originated GitLab dispatch verification waits on secure trigger-token configuration; fixed project 90164319 / hometradescompany-director/atlas-compute / main is approved. Operator reports pipeline 3182777994 passed; independent CI Lint and Atlas dispatch remain unverified. Isolated approved deployment remains separate from unrelated pending changes.
+
+# Bounded Diamond/HALO security regression
+- Valid quote browser and database transaction proof waits on an isolated disposable database; local initialization fails loading dict_snowball. Signed-out preview and synthetic handler checks passed.

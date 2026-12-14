@@ -337,10 +337,10 @@
               "type": "boolean"
             },
             "url_ttl_seconds": {
-              "description": "Lifetime of the signed download URLs in seconds (default 3600).",
+              "description": "Lifetime of the signed download URLs in seconds (default and max 300).",
               "type": "integer",
               "minimum": 60,
-              "maximum": 86400
+              "maximum": 300
             }
           }
         },
@@ -473,10 +473,10 @@
               "type": "boolean"
             },
             "url_ttl_seconds": {
-              "description": "Signed URL lifetime (default 600).",
+              "description": "Signed URL lifetime in seconds (max 120).",
               "type": "integer",
-              "minimum": 60,
-              "maximum": 3600
+              "minimum": 30,
+              "maximum": 120
             },
             "limit": {
               "description": "Maximum rows to return (default 25).",
@@ -508,10 +508,10 @@
               "description": "Job photo id."
             },
             "url_ttl_seconds": {
-              "description": "Signed URL lifetime (default 600).",
+              "description": "Signed URL lifetime in seconds (max 120).",
               "type": "integer",
-              "minimum": 60,
-              "maximum": 3600
+              "minimum": 30,
+              "maximum": 120
             }
           },
           "required": [
@@ -1341,10 +1341,10 @@
               "type": "boolean"
             },
             "url_ttl_seconds": {
-              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "description": "Lifetime of the signed download URL in seconds (default and max 300).",
               "type": "integer",
               "minimum": 60,
-              "maximum": 86400
+              "maximum": 300
             }
           },
           "required": [
@@ -1378,10 +1378,10 @@
               "type": "boolean"
             },
             "url_ttl_seconds": {
-              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "description": "Lifetime of the signed download URL in seconds (default and max 300).",
               "type": "integer",
               "minimum": 60,
-              "maximum": 86400
+              "maximum": 300
             }
           },
           "required": [

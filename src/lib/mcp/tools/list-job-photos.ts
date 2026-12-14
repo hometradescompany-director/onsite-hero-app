@@ -13,7 +13,7 @@ export default defineTool({
     customer_id: z.string().uuid().optional().describe("Only photos on jobs belonging to this customer."),
     kind: z.enum(["before", "after", "progress"]).optional().describe("Photo kind filter."),
     include_urls: z.boolean().optional().describe("Include signed view URLs (default true)."),
-    url_ttl_seconds: z.number().int().min(60).max(3600).optional().describe("Signed URL lifetime (default 600)."),
+    url_ttl_seconds: z.number().int().min(30).max(120).optional().describe("Signed URL lifetime in seconds (max 120)."),
     limit: z.number().int().min(1).max(100).optional().describe("Maximum rows to return (default 25)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

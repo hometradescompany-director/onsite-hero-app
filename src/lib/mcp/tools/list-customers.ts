@@ -1,4 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
+import { safeIlikePattern } from "@/lib/postgrest-filter";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
 
@@ -19,8 +20,8 @@ export default defineTool({
       .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(limit ?? 25);
-    if (search) {
-      const term = `%${search}%`;
+    const term = safeIlikePattern(search);
+    if (term) {
       query = query.or(`name.ilike.${term},email.ilike.${term},phone.ilike.${term}`);
     }
     const { data, error } = await query;

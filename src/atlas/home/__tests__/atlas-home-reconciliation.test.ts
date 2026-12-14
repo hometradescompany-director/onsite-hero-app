@@ -4,11 +4,10 @@
 //   - declared progress (incubating / declared hubs) is never triage;
 //   - a preview deployment is derived only from declarations that exist;
 //   - a genuine evidence gap stays typed, honest and actionable.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ATTENTION_FALLBACK_ROUTE,
   attentionQueue,
-  attentionSplit,
   attentionSummary,
   buildAtlasHome,
   derivePreviewDeployment,
@@ -16,6 +15,7 @@ import {
 } from "../model";
 import { INDUSTRY_HUBS } from "../../manifest";
 import { PRODUCTS } from "@/modules/software/registry";
+import * as homeflowProjection from "@/modules/software/homeflow-evidence";
 
 const model = buildAtlasHome();
 const queue = attentionQueue(model);
@@ -90,62 +90,48 @@ describe("Preview deployment is derived, never assumed", () => {
     ).toBeNull();
   });
 
-  it("never silently promotes an unknown that has no declared environment", () => {
+  it("does not derive a preview for HomeFlow; its release has separate evidence", () => {
     const homeflow = PRODUCTS.find((p) => p.id === "product.homeflow")!;
     expect(homeflow.environments).not.toContain("env.preview");
     expect(derivePreviewDeployment(homeflow, undefined)).toBeNull();
-    expect(model.signals.find((s) => s.id === "sig:product.homeflow:deployment")!.tone).not.toBe(
-      "steady",
-    );
+    expect(model.signals.find((s) => s.id === "sig:product.homeflow:deployment")!.tone).toBe("steady");
   });
 });
 
-describe("HomeFlow evidence gaps stay typed, honest and actionable", () => {
-  const { degraded, evidenceGaps } = attentionSplit(queue);
-
-  it("the remaining actionable set is only the HomeFlow release-version gap", () => {
-    expect(queue).toHaveLength(1);
-    expect(degraded).toHaveLength(0);
-    expect(evidenceGaps.map((i) => i.id).sort()).toEqual([
-      "sig:product.homeflow:deployment",
-    ]);
-    expect(degraded.length + evidenceGaps.length).toBe(queue.length);
+describe("HomeFlow release evidence resolves only the witnessed gap", () => {
+  it("removes the release-version alert without adding a health claim", () => {
+    expect(queue.some((item) => item.id.startsWith("sig:product.homeflow:"))).toBe(false);
+    const signal = model.signals.find((item) => item.id === "sig:product.homeflow:deployment")!;
+    expect(signal.tone).toBe("steady");
+    expect(signal.detail).toContain("63649da28e2900e454e43c5df2f01fc98ff2b4b9");
+    expect(signal.detail).toContain("Runtime health remains unknown");
+    expect(signal.basis).toContain("2026-12-13T03:52:06Z");
+    expect(signal.evidenceNeeded).toBeUndefined();
   });
 
-  it("each names the exact missing evidence", () => {
-    const dep = queue.find((i) => i.id === "sig:product.homeflow:deployment")!;
-    expect(dep.evidenceNeeded).toMatch(/production release version.*release-specific witness/i);
-    expect(dep.detail).toContain("is_published=true; publish_audience=public");
-    expect(dep.evidenceNeeded).not.toMatch(/environment|status|health|URL/);
-    expect(dep.kind).toBe("evidence-gap");
+  it("keeps historical product readings and the unmounted product unchanged", () => {
+    const product = PRODUCTS.find((item) => item.id === "product.homeflow")!;
+    expect(product.health["provenance-confidence"]).toBe("strained");
+    expect(product.health.deployment).toBe("unknown");
+    expect(model.objects.find((item) => item.id === "product:product.homeflow")!.to).toBeUndefined();
   });
 
-  it("keeps the underlying declared readings untouched", () => {
-    const homeflow = PRODUCTS.find((p) => p.id === "product.homeflow")!;
-    expect(homeflow.health["provenance-confidence"]).toBe("strained");
-    expect(homeflow.health.deployment).toBe("unknown");
-    expect(queue.map((i) => i.tone).sort()).toEqual(["unresolved"]);
-  });
-
-  it("carries a concrete action even though the object has no route", () => {
-    const obj = model.objects.find((o) => o.id === "product:product.homeflow")!;
-    expect(obj.to).toBeUndefined();
-    for (const i of queue) {
-      expect(i.to.startsWith("/")).toBe(true);
-      expect(i.actionLabel.length).toBeGreaterThan(0);
-    }
-    expect(queue.find((i) => i.id === "sig:product.homeflow:deployment")!.actionLabel).toBe(
-      "Provide HomeFlow production release version evidence",
-    );
-  });
-
-  it("routes to existing inspection surfaces and never invents ownership", () => {
-    const surfaces = new Set([
-      "/more/software/evidence",
-      ATTENTION_FALLBACK_ROUTE,
-      ...model.objects.map((o) => o.to).filter(Boolean),
-    ]);
-    for (const i of queue) expect(surfaces.has(i.to)).toBe(true);
+  it.each(["absent", "unwitnessed"])("retains the release alert when evidence is %s", (condition) => {
+    const evidence = homeflowProjection.homeflowEvidence();
+    const spy = vi.spyOn(homeflowProjection, "homeflowEvidence").mockReturnValue({
+      ...evidence,
+      productionVersion: { ...evidence.productionVersion,
+        ...(condition === "absent" ? { standing: "absent" as const, value: null } : {}),
+        witness: null, at: null },
+    });
+    try {
+      const alert = attentionQueue(buildAtlasHome()).find((item) => item.id === "sig:product.homeflow:deployment")!;
+      expect(alert).toBeDefined();
+      expect(alert.kind).toBe("evidence-gap");
+      expect(alert.evidenceNeeded).toMatch(/production release version.*release-specific witness/i);
+      expect(alert.to).toBe("/more/software/evidence");
+      expect(alert.actionLabel).toBe("Provide HomeFlow production release version evidence");
+    } finally { spy.mockRestore(); }
   });
 });
 
@@ -161,7 +147,7 @@ describe("Queue integrity", () => {
   it("summary counts match the queue exactly", () => {
     const sum = attentionSummary(queue);
     expect(Object.values(sum).reduce((a, b) => a + b, 0)).toBe(queue.length);
-    expect(sum.heartbeat).toBe(1);
+    expect(sum.heartbeat).toBe(0);
   });
 
   it("invents no signal that the model does not declare", () => {
@@ -172,6 +158,14 @@ describe("Queue integrity", () => {
 
 
 describe("Bounded HomeFlow static Heartbeat reconciliation", () => {
+  it("does not suppress a HomeFlow degraded reading with release evidence", () => {
+    const product = PRODUCTS.find((item) => item.id === "product.homeflow")!;
+    const health = product.health;
+    try {
+      product.health = { ...health, deployment: "strained" };
+      expect(attentionQueue(buildAtlasHome()).find((item) => item.id === "sig:product.homeflow:deployment")!.tone).toBe("attention");
+    } finally { product.health = health; }
+  });
   it("removes the resolved repository card while preserving the historical reading", () => {
     expect(queue.some((i) => i.id === "sig:product.homeflow:provenance-confidence")).toBe(false);
     expect(model.signals.find((s) => s.id === "sig:product.homeflow:provenance-confidence")!.tone).toBe("steady");
