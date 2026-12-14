@@ -19,3 +19,8 @@
 
 # Bounded Diamond/HALO security regression
 - Valid quote browser and database transaction proof waits on an isolated disposable database; local initialization fails loading dict_snowball. Signed-out preview and synthetic handler checks passed.
+
+## GitHub write v1 (pull request only)
+- [x] Preview-then-approve PR flow built and tested against a fake GitHub (no real repository touched)
+- [ ] Wire to an owner-only server action, approval storage and a screen — waits on owner approval
+- [ ] First real write — waits on confirming the saved key has write access, and owner approval
