@@ -30,7 +30,8 @@ async function approvedFor(digest: string, over: Partial<ApprovalRecord> = {}): 
     status: "approved", decidedBy: OWNER, decidedAt: "2026-12-14T01:00:00.000Z", reason: "ok", ...over };
 }
 function deps(f: typeof fetch, approval: ApprovalRecord | null, audits: unknown[] = []): PullRequestDeps {
-  return { authorize: async () => {}, readToken: async () => new TextEncoder().encode("ghp_test"), fetch: f,
+  let used = false;
+  return { consumeApproval: async (d) => { if (used) return { ok: false, reason: "already_used" }; if (`plan:${d}` !== approval?.evidenceRef) return { ok: false, reason: "fingerprint_mismatch" }; used = true; return { ok: true }; }, authorize: async () => {}, readToken: async () => new TextEncoder().encode("ghp_test"), fetch: f,
     loadApproval: async () => approval, audit: async (e) => { audits.push(e); }, now: () => new Date("2026-12-15T00:00:00.000Z") };
 }
 async function digest() { const g = fakeGitHub(); const p = await previewPullRequest(input, deps(g.f, null)); if (p.state !== "preview") throw new Error(); return p.plan.digest; }
@@ -70,6 +71,16 @@ describe("GitHub pull request v1", () => {
   it("refuses when main moved after preview", async () => {
     const g = fakeGitHub({ base: "b".repeat(40) }); const r = await openPullRequest(input, REQ, deps(g.f, await approvedFor(await digest())));
     expect(r.state).toBe("refused"); expect(writes(g.calls)).toHaveLength(0);
+  });
+  it("an approval works only once", async () => {
+    const g = fakeGitHub(); const d = deps(g.f, await approvedFor(await digest()));
+    expect((await openPullRequest(input, REQ, d)).state).toBe("opened");
+    const again = await openPullRequest(input, REQ, d);
+    expect(again).toMatchObject({ state: "refused", writes: 0 }); expect(writes(g.calls)).toHaveLength(3);
+  });
+  it("refuses with zero writes when stored approval cannot be used", async () => {
+    const g = fakeGitHub(); const d = { ...deps(g.f, await approvedFor(await digest())), consumeApproval: async () => { throw new Error("db"); } };
+    expect(await openPullRequest(input, REQ, d)).toMatchObject({ state: "refused", writes: 0 }); expect(writes(g.calls)).toHaveLength(0);
   });
   it("stops at the first failure without retrying and records it", async () => {
     const g = fakeGitHub({ failAt: "file" }), audits: unknown[] = [];

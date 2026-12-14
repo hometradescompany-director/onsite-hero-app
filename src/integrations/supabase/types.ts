@@ -17,13 +17,17 @@ export type Database = {
       approval_requests: {
         Row: {
           approver_id: string | null
+          consumed_at: string | null
+          consumed_by: string | null
           decided_at: string | null
           decision_reason: string | null
           entity_id: string | null
           entity_type: string | null
+          expires_at: string | null
           id: string
           payload: NonNullable<Json>
           permission_key: string
+          plan_digest: string | null
           request_reason: string | null
           requested_at: string
           requested_by: string
@@ -32,13 +36,17 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approver_id?: string | null
+          consumed_at?: string | null
+          consumed_by?: string | null
           decided_at?: string | null
           decision_reason?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          expires_at?: string | null
           id?: string
           payload?: NonNullable<Json>
           permission_key: string
+          plan_digest?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by: string
@@ -46,13 +54,17 @@ export type Database = {
         }
         Update: {
           approver_id?: string | null
+          consumed_at?: string | null
+          consumed_by?: string | null
           decided_at?: string | null
           decision_reason?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          expires_at?: string | null
           id?: string
           payload?: NonNullable<Json>
           permission_key?: string
+          plan_digest?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by?: string
@@ -7537,6 +7549,10 @@ export type Database = {
       communication_in_active_org: {
         Args: { _communication_id: string }
         Returns: boolean
+      }
+      consume_github_pr_approval: {
+        Args: { _plan_digest: string; _request_id: string }
+        Returns: Json
       }
       customer_in_active_org: {
         Args: { _customer_id: string }

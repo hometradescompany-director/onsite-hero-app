@@ -22,5 +22,7 @@
 
 ## GitHub write v1 (pull request only)
 - [x] Preview-then-approve PR flow built and tested against a fake GitHub (no real repository touched)
-- [ ] Wire to an owner-only server action, approval storage and a screen — waits on owner approval
+- [x] Durable one-time, non-self approval storage for the exact fingerprint
+- [ ] Live database check of the approval rules as real signed-in users — local test database unavailable
+- [ ] Wire to an owner-only server action and a screen — waits on owner approval
 - [ ] First real write — waits on confirming the saved key has write access, and owner approval

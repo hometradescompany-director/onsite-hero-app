@@ -8,6 +8,8 @@ export interface PullRequestDeps {
   fetch: typeof fetch;
   /** Server-side lookup of the Iris record; never client input. */
   loadApproval: () => Promise<ApprovalRecord | null>;
+  /** Atomic, durable one-time use of the stored approval for this exact digest (consume_github_pr_approval). */
+  consumeApproval: (digest: string) => Promise<{ ok: true } | { ok: false; reason: string }>;
   audit: (event: Record<string, unknown>) => Promise<void>;
   now: () => Date;
 }
@@ -69,6 +71,10 @@ export async function openPullRequest(input: unknown, requesterId: string, deps:
   const plan = await buildPullRequestPlan(input, await readBase(deps, t));
   const gate = pullRequestGate(plan, await deps.loadApproval(), requesterId, deps.now());
   if (!gate.allowed) return { state: "refused", reason: gate.reason, writes: 0 };
+  // Consumed before the first write and never restored: a failed write needs a fresh review.
+  let used: { ok: true } | { ok: false; reason: string };
+  try { used = await deps.consumeApproval(plan.digest); } catch { used = { ok: false, reason: "approval_unavailable" }; }
+  if (!used.ok) return { state: "refused", reason: `Approval could not be used: ${used.reason}.`, writes: 0 };
   let writes = 0;
   const finish = async (r: PullRequestReceipt & { auditRecorded: boolean }) => {
     try { await deps.audit({ name: "github.pull_request." + r.state, digest: plan.digest, branch: plan.branch, writes, ...(r.state === "failed" ? { step: r.step, httpStatus: r.httpStatus } : { number: (r as { number: number }).number }) }); r.auditRecorded = true; }
