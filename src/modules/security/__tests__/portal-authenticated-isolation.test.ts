@@ -83,6 +83,7 @@ describe("authenticated server functions verify role under RLS before privileged
     expect(scopedRpc).toHaveBeenCalledWith("is_staff", { _user_id: SESSION_USER });
     expect(adminRpc).toHaveBeenCalledWith("portal_customer_rotate_token", {
       _customer_id: CUSTOMER_OWNED,
+      _actor: SESSION_USER,
     });
     expect(scopedRpc.mock.invocationCallOrder[0]!).toBeLessThan(adminRpc.mock.invocationCallOrder[0]!);
   });

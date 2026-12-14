@@ -19,14 +19,15 @@ export async function resolvePropertyForCaller(
   if (org.error || !orgId) throw new Error("No active organisation — choose one first.");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: resolved, error } = await supabaseAdmin.rpc("resolve_or_create_property_ex", {
+  const { data: resolved, error } = await supabaseAdmin.rpc("resolve_or_create_property_in_org" as never, {
+    _org_id: orgId,
     _address_line1: address.address_line1,
     _suburb: address.suburb ?? undefined,
     _state: address.state ?? undefined,
     _postcode: address.postcode ?? undefined,
-  });
+  } as never);
   if (error) throw new Error("Property could not be resolved.");
-  const row = Array.isArray(resolved) ? resolved[0] : resolved;
+  const row = (Array.isArray(resolved) ? resolved[0] : resolved) as { property_id?: string; created?: boolean } | undefined;
   const propertyId = (row?.property_id as string | undefined) ?? null;
   if (!propertyId) return null;
 

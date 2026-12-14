@@ -12,6 +12,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export interface AlertDeliveryResult {
   delivered: boolean;
@@ -41,8 +42,12 @@ function validate(input: unknown): AlertDeliveryInput {
 }
 
 export const deliverSyncAlert = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(validate)
-  .handler(async ({ data }): Promise<AlertDeliveryResult> => {
+  .handler(async ({ data, context }): Promise<AlertDeliveryResult> => {
+    // Only signed-in staff may trigger operator alerts.
+    const { data: staff, error } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+    if (error || staff !== true) throw new Error("Forbidden — staff role required");
     const { deliverAlertPayload } = await import("./alert-delivery.server");
     return deliverAlertPayload(data);
   });

@@ -7628,10 +7628,9 @@ export type Database = {
         Args: { _token: string }
         Returns: undefined
       }
-      portal_customer_rotate_token: {
-        Args: { _customer_id: string }
-        Returns: string
-      }
+      portal_customer_rotate_token:
+        | { Args: { _customer_id: string }; Returns: string }
+        | { Args: { _actor: string; _customer_id: string }; Returns: string }
       portal_decline_quote: {
         Args: {
           _email: string
@@ -7722,6 +7721,19 @@ export type Database = {
       resolve_or_create_property_ex: {
         Args: {
           _address_line1: string
+          _postcode?: string
+          _state?: string
+          _suburb?: string
+        }
+        Returns: {
+          created: boolean
+          property_id: string
+        }[]
+      }
+      resolve_or_create_property_in_org: {
+        Args: {
+          _address_line1: string
+          _org_id: string
           _postcode?: string
           _state?: string
           _suburb?: string

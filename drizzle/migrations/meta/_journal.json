@@ -92,6 +92,13 @@
       "when": 1797278109777,
       "tag": "0012_github_pr_one_time_approvals",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797285753521,
+      "tag": "0013_org_scope_portal_and_property_rpcs",
+      "breakpoints": true
     }
   ]
 }
