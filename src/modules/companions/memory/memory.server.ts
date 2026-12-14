@@ -147,7 +147,8 @@ export async function loadThreadMessages(
     .select("id, role, parts, client_message_id")
     .eq("user_id", userId)
     .eq("thread_id", threadId)
-    .order("created_at", { ascending: !strict })
+    // Newest 200, then restored to chronological order so long threads keep recent turns.
+    .order("created_at", { ascending: false })
     .limit(200);
 
   if (error) {
@@ -156,7 +157,7 @@ export async function loadThreadMessages(
     return [];
   }
 
-  const rows = strict ? [...(data ?? [])].reverse() : data ?? [];
+  const rows = [...(data ?? [])].reverse();
   return rows.map((row) => ({
     id: row.client_message_id ?? row.id,
     role: row.role === "user" ? "user" : "assistant",
