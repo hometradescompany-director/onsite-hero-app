@@ -99,6 +99,13 @@
       "when": 1797285753521,
       "tag": "0013_org_scope_portal_and_property_rpcs",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797360206646,
+      "tag": "0014_guard_owner_role_and_invoice_payment_authority",
+      "breakpoints": true
     }
   ]
 }

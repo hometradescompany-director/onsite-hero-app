@@ -15,6 +15,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload, IntakeDocKind } from "../types";
+import { CommitInputSchema, PAYMENT_PERMISSION_KEY, commitRecordsPayment, paymentDecisionAllows } from "./payment-authority";
 
 interface CommitInput {
   documentId: string;
@@ -36,7 +37,7 @@ function norm(s: string) {
 
 export const commitDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: CommitInput) => d)
+  .inputValidator((d: CommitInput) => CommitInputSchema.parse(d) as CommitInput)
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const events: Array<{
@@ -62,6 +63,23 @@ export const commitDocument = createServerFn({ method: "POST" })
     let invoiceId: string | null = data.invoiceId ?? doc.invoice_id ?? null;
     let supplierId: string | null = data.supplierId ?? doc.supplier_id ?? null;
     let createdCustomer = false;
+
+    // ---- PAYMENT AUTHORITY --------------------------------------------
+    // Checked before anything is written: recording an invoice as paid needs
+    // the payment permission, whatever the reviewer's overrides say. The
+    // database enforces the same rule on the invoice row itself.
+    if (commitRecordsPayment({
+      kind, hasExistingInvoice: !!invoiceId,
+      paymentStatus: payload.payment_status, datePaid: payload.date_paid,
+    })) {
+      const { data: decision, error: decisionError } = await supabase.rpc("has_permission", {
+        _user_id: userId, _permission_key: PAYMENT_PERMISSION_KEY,
+      });
+      const row = Array.isArray(decision) ? decision[0] : decision;
+      if (decisionError || !paymentDecisionAllows(row)) {
+        throw new Error("You don't have permission to record an invoice as paid. Ask an office or admin user to import this document.");
+      }
+    }
 
     // ---- CUSTOMER ------------------------------------------------------
     if (!customerId && payload.customer_name && data.createCustomer !== false) {

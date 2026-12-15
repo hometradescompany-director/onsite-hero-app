@@ -28,3 +28,5 @@
 - GitLab smoke stays Atlas-only in Cloud Console: verified owner/admin operators plus active organisation stewardship, code-fixed GitLab.com project/namespace/main ref (no environment target override), signed zero-write preview, service-only atomic event claim, no POST retries or private GitHub clone; keep it outside the portable barrel so target and authority cannot drift in consumers.
 
 - Diamond/HALO regression experiments stay in offline security tests with disposable synthetic storage and virtual time; never import them into runtime or use synthetic duration as live-observation evidence. Receipts redact capabilities, retain explicit evidence gaps, and expire whole runs rather than thinning audit history.
+
+- Invoice payment state (paid/deposit-paid status, paid dates, balance reductions) and the owner role are guarded by database triggers (`guard_invoice_payment_authority`, `guard_owner_role_assignment`); server code adds an early refusal only, because RLS admits all staff and admins and cannot express these rules.
