@@ -27,6 +27,6 @@
 - [ ] Wire to an owner-only server action and a screen — waits on owner approval
 - [ ] First real write — waits on confirming the saved key has write access, and owner approval
 
-## Atlas owner assignment (open)
-- [ ] Set the Atlas owner. Requested account `Jc@Endless-technologies.tech` has not signed in to Atlas yet, so there is nothing to assign the role to. Waiting on: that address signing in once, or the user choosing an existing account. Never create or edit sign-in accounts by hand to satisfy this.
+## Atlas owner assignment
+- [x] Atlas owner set to the existing `hometradescompany@gmail.com` account (user choice); admin role kept alongside.
 - [ ] Flag for the user: an admin role sits on a misspelled address (`…@gmial.com`, last sign-in May 2026). Waiting on the user's decision to keep or remove it.
