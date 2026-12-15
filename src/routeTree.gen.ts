@@ -36,6 +36,7 @@ import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
+import { Route as AppMoreAccessRequestsRouteImport } from './routes/_app.more.access-requests'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCodexRouteImport } from './routes/_app.more.codex'
@@ -316,6 +317,11 @@ const AppJobsIdRoute = AppJobsIdRouteImport.update({
 const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
   id: '/more/',
   path: '/more/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreAccessRequestsRoute = AppMoreAccessRequestsRouteImport.update({
+  id: '/more/access-requests',
+  path: '/more/access-requests',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
@@ -1112,6 +1118,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
@@ -1285,6 +1292,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
@@ -1458,6 +1466,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/cloud': typeof AppMoreCloudRoute
   '/_app/more/codex': typeof AppMoreCodexRoute
@@ -1634,6 +1643,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/access-requests'
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
@@ -1807,6 +1817,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/access-requests'
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
@@ -1979,6 +1990,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
+    | '/_app/more/access-requests'
     | '/_app/more/assemblies'
     | '/_app/more/cloud'
     | '/_app/more/codex'
@@ -2366,6 +2378,13 @@ declare module '@tanstack/react-router' {
       path: '/more'
       fullPath: '/more/'
       preLoaderRoute: typeof AppMoreIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/access-requests': {
+      id: '/_app/more/access-requests'
+      path: '/more/access-requests'
+      fullPath: '/more/access-requests'
+      preLoaderRoute: typeof AppMoreAccessRequestsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/assemblies': {
@@ -3495,6 +3514,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreAccessRequestsRoute: typeof AppMoreAccessRequestsRoute
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCloudRoute: typeof AppMoreCloudRoute
   AppMoreCodexRoute: typeof AppMoreCodexRoute
@@ -3580,6 +3600,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreAccessRequestsRoute: AppMoreAccessRequestsRoute,
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCloudRoute: AppMoreCloudRoute,
   AppMoreCodexRoute: AppMoreCodexRoute,

@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AtlasPublicHero } from "@/components/atlas-public/AtlasPublicHero";
+import { AtlasAccessRequestForm } from "@/components/atlas-public/AtlasAccessRequestForm";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -227,6 +228,9 @@ function IndexPage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <a href="#request-access">Request access</a>
+            </Button>
             <Link
               to="/more/software"
               className="hidden items-center gap-1.5 px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
@@ -243,6 +247,8 @@ function IndexPage() {
 
       <main>
         <AtlasPublicHero primary={primary} loading={loading} />
+
+        <AtlasAccessRequestForm />
 
         <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">

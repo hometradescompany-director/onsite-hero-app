@@ -196,6 +196,37 @@ export type Database = {
           },
         ]
       }
+      atlas_access_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          spam_suspected: boolean
+          team: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          spam_suspected?: boolean
+          team: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          spam_suspected?: boolean
+          team?: string
+        }
+        Relationships: []
+      }
       cloud_budget_settings: {
         Row: {
           bigquery_max_bytes_billed: number
