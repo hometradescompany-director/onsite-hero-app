@@ -32,5 +32,5 @@
 - [ ] Flag for the user: an admin role sits on a misspelled address (`…@gmial.com`, last sign-in May 2026). Waiting on the user's decision to keep or remove it.
 
 ## First ad campaign
-- [ ] Brief in Files (`ads/briefs/atlas_first_campaign.md`); visitor action settled as "request access". Audience, locations and rough budget wait on the owner's answers.
-- [ ] Request-access form on the home page — required before launch; wording waits on the audience answer.
+- [ ] Brief in Files (`ads/briefs/atlas_first_campaign.md`); visitor action (request access), audience (teams running AI agents) and markets (AU, US, UK, CA) settled. Rough budget waits on the owner's answer.
+- [ ] Request-access form on the home page — required before launch; waits on the owner's go-ahead to change the home page.
