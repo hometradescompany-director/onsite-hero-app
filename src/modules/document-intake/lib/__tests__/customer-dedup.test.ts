@@ -30,3 +30,32 @@ describe("reviewer overrides", () => {
     ).not.toThrow();
   });
 });
+
+import { containsPattern, customerSuggestionTerms, mergeById } from "../customer-dedup";
+
+describe("search suggestion terms", () => {
+  it("keeps filter syntax in typed text as literal text in one value", () => {
+    expect(containsPattern("x,id.neq.0)")).toBe("%x,id.neq.0)%");
+    expect(containsPattern("50%_off")).toBe("%50\\%\\_off%");
+    expect(containsPattern("   ")).toBeNull();
+  });
+
+  it("builds one lookup per signal and skips weak ones", () => {
+    expect(
+      customerSuggestionTerms({
+        nameFirstWord: "a",
+        email: "a.b@x.com,name.ilike.%",
+        phoneKey: "0412345678",
+        addressLine1: "12 Oak St",
+      }),
+    ).toEqual([
+      { column: "email", pattern: "%a.b@x.com,name.ilike.\\%%" },
+      { column: "phone", pattern: "%345678%" },
+      { column: "address", pattern: "%12 Oak St%" },
+    ]);
+  });
+
+  it("merges results without duplicates", () => {
+    expect(mergeById([[{ id: "1" }, { id: "2" }], [{ id: "2" }, { id: "3" }]]).map((r) => r.id)).toEqual(["1", "2", "3"]);
+  });
+});
