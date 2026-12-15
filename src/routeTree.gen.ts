@@ -178,6 +178,7 @@ import { Route as AppMoreDiamondRunsRunIdRouteImport } from './routes/_app.more.
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
+import { Route as ApiPublicPortalPhotoTokenPhotoIdRouteImport } from './routes/api/public/portal-photo.$token.$photoId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 import { Route as AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport } from './routes/_app.more.diamond.diff.$baselineRunId.$retestRunId'
 import { Route as ApiPublicV1IntegrationsHomeflowEventsRouteImport } from './routes/api/public/v1/integrations/homeflow/events'
@@ -1062,6 +1063,12 @@ const AppMoreSoftwareEntryEntryIdRoute =
     path: '/entry/$entryId',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicPortalPhotoTokenPhotoIdRoute =
+  ApiPublicPortalPhotoTokenPhotoIdRouteImport.update({
+    id: '/api/public/portal-photo/$token/$photoId',
+    path: '/api/public/portal-photo/$token/$photoId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1GithubReportTokenRoute =
   ApiPublicV1GithubReportTokenRouteImport.update({
     id: '/api/public/v1/github-report/$token',
@@ -1249,6 +1256,7 @@ export interface FileRoutesByFullPath {
   '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1418,6 +1426,7 @@ export interface FileRoutesByTo {
   '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1593,6 +1602,7 @@ export interface FileRoutesById {
   '/_app/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/_app/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/_app/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1768,6 +1778,7 @@ export interface FileRouteTypes {
     | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -1937,6 +1948,7 @@ export interface FileRouteTypes {
     | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -2111,6 +2123,7 @@ export interface FileRouteTypes {
     | '/_app/more/diamond/runs/$runId'
     | '/_app/more/hubs/$hubId/$consoleId'
     | '/_app/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
     | '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -2159,6 +2172,7 @@ export interface RootRouteChildren {
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
+  ApiPublicPortalPhotoTokenPhotoIdRoute: typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
   ApiPublicV1IntegrationsHomeflowEventsRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
@@ -3348,6 +3362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareEntryEntryIdRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/portal-photo/$token/$photoId': {
+      id: '/api/public/portal-photo/$token/$photoId'
+      path: '/api/public/portal-photo/$token/$photoId'
+      fullPath: '/api/public/portal-photo/$token/$photoId'
+      preLoaderRoute: typeof ApiPublicPortalPhotoTokenPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/github-report/$token': {
       id: '/api/public/v1/github-report/$token'
       path: '/api/public/v1/github-report/$token'
@@ -3733,6 +3754,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
+  ApiPublicPortalPhotoTokenPhotoIdRoute: ApiPublicPortalPhotoTokenPhotoIdRoute,
   ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
   ApiPublicV1IntegrationsHomeflowEventsRoute:
     ApiPublicV1IntegrationsHomeflowEventsRoute,

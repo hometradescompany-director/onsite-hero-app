@@ -71,6 +71,7 @@ export default defineConfig({
             {
               urlPattern: ({ url, request }: { url: URL; request: Request }) =>
                 url.origin === self.location.origin &&
+                !url.pathname.startsWith("/api/") &&
                 (request.destination === "script" || request.destination === "style" || request.destination === "image"),
               handler: "CacheFirst",
               options: { cacheName: "atlas-assets", expiration: { maxEntries: 200 } },

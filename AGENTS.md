@@ -30,3 +30,7 @@
 - Diamond/HALO regression experiments stay in offline security tests with disposable synthetic storage and virtual time; never import them into runtime or use synthetic duration as live-observation evidence. Receipts redact capabilities, retain explicit evidence gaps, and expire whole runs rather than thinning audit history.
 
 - Invoice payment state (paid/deposit-paid status, paid dates, balance reductions) and the owner role are guarded by database triggers (`guard_invoice_payment_authority`, `guard_owner_role_assignment`); server code adds an early refusal only, because RLS admits all staff and admins and cannot express these rules.
+
+- Customer portal photos are served only by `/api/public/portal-photo/$token/$photoId`, which re-checks the portal credential on every request; never issue signed storage links for them, because a link outlives a revoked credential.
+- Diamond server functions that contact an address parse it with `parseAtlasOwnOrigin` (src/modules/diamond/lib/atlas-hosts.ts); the linked account on a customer is guarded by the `guard_customer_account_link` trigger (admin/owner only, never the caller's own account) because RLS admits all staff.
+- Untrusted text (document extraction, reviewer overrides) is never spliced into a PostgREST `.or()` string; use one bound-value filter per term and treat a failed lookup as a refusal, so dedup cannot be skipped silently.

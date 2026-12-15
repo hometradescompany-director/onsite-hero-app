@@ -106,6 +106,13 @@
       "when": 1797360206646,
       "tag": "0014_guard_owner_role_and_invoice_payment_authority",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797361618801,
+      "tag": "0015_guard_customer_account_link",
+      "breakpoints": true
     }
   ]
 }

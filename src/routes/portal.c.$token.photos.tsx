@@ -5,6 +5,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import { getCustomerPortalPhotos } from "@/modules/customer-portal/lib/portal.functions";
+import { portalPhotoUrl } from "@/modules/customer-portal/lib/portal-photo";
 
 export const Route = createFileRoute("/portal/c/$token/photos")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -75,7 +76,7 @@ function PhotosGrid() {
               className="group relative rounded-2xl overflow-hidden border hairline glass-strong"
             >
               <img
-                src={p.signed_url ?? undefined}
+                src={portalPhotoUrl(token, p.id)}
                 alt={
                   p.caption
                     ? p.job_title

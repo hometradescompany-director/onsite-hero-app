@@ -16,6 +16,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload, IntakeDocKind } from "../types";
 import { CommitInputSchema, PAYMENT_PERMISSION_KEY, commitRecordsPayment, paymentDecisionAllows } from "./payment-authority";
+import { customerEmailTerm, customerNamePattern } from "./customer-dedup";
 
 interface CommitInput {
   documentId: string;
@@ -84,15 +85,27 @@ export const commitDocument = createServerFn({ method: "POST" })
     // ---- CUSTOMER ------------------------------------------------------
     if (!customerId && payload.customer_name && data.createCustomer !== false) {
       // Last-chance dedup: exact normalized name within already-matched rows.
-      const { data: existing } = await supabase
-        .from("customers")
-        .select("id,name,email,phone,address")
-        .or([
-          payload.customer_name ? `name.ilike.%${payload.customer_name.split(" ")[0]}%` : "",
-          payload.customer_email ? `email.eq.${payload.customer_email}` : "",
-        ].filter(Boolean).join(",") || "name.is.null")
-        .limit(10);
-      const exact = existing?.find((c) =>
+      // Each term is its own query with a single bound value; a failed
+      // lookup stops the commit rather than silently skipping dedup.
+      const namePattern = customerNamePattern(payload.customer_name);
+      const emailTerm = customerEmailTerm(payload.customer_email);
+      const lookups = await Promise.all([
+        namePattern
+          ? supabase.from("customers").select("id,name,email,phone,address").ilike("name", namePattern).limit(10)
+          : null,
+        emailTerm
+          ? supabase.from("customers").select("id,name,email,phone,address").ilike("email", emailTerm).limit(10)
+          : null,
+      ]);
+      const existing: Array<{ id: string; name: string; email: string | null; phone: string | null; address: string | null }> = [];
+      for (const lookup of lookups) {
+        if (!lookup) continue;
+        if (lookup.error) throw new Error("Could not check for an existing customer. Nothing was saved; please try again.");
+        for (const row of lookup.data ?? []) {
+          if (!existing.some((c) => c.id === row.id)) existing.push(row);
+        }
+      }
+      const exact = existing.find((c) =>
         (payload.customer_email && c.email && c.email.toLowerCase() === payload.customer_email!.toLowerCase()) ||
         norm(c.name) === norm(payload.customer_name!)
       );

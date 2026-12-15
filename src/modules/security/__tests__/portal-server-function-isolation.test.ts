@@ -323,11 +323,13 @@ describe("portal server functions: cross-customer isolation", () => {
     ).rejects.toThrow(/permission denied/i);
   });
 
-  it("signs photo URLs only for paths the token's own RPC returned", async () => {
+  it("lists only the token's own photos and never issues a storage link", async () => {
+    returned.length = 0;
     await run(() => portal.getCustomerPortalPhotos({ data: { token: TOKEN_A } }));
-    const paths = createSignedUrls.mock.calls.flatMap(([p]) => p);
-    expect(paths).toEqual([DB.A.photos[0]!.storage_path]);
-    expect(paths).not.toContain(DB.B.photos[0]!.storage_path);
+    const seen = JSON.stringify(returned);
+    expect(seen).toContain(DB.A.photos[0]!.storage_path);
+    expect(seen).not.toContain(DB.B.photos[0]!.storage_path);
+    expect(createSignedUrls).not.toHaveBeenCalled();
   });
 
   it("an unknown but well-formed token reads nothing and writes nothing", async () => {

@@ -75,14 +75,18 @@ export const registerSource = createServerFn({ method: "POST" })
       throw new Error(`Ineligible evidence. ${verdict.reason}`);
     }
 
-    const snapshotPath = `${data.missionId}/${result.hash}.txt`;
+    // Preservation storage is staff-only. The snapshot is written with the
+    // caller's own access so storage rules decide; a source registered by a
+    // non-staff researcher carries no preserved snapshot.
+    let snapshotPath: string | null = `${data.missionId}/${result.hash}.txt`;
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.storage
+      const { error: uploadError } = await context.supabase.storage
         .from("research-snapshots")
         .upload(snapshotPath, new Blob([result.text ?? ""], { type: "text/plain" }), { upsert: true });
+      if (uploadError) snapshotPath = null;
     } catch (err) {
       console.warn("[research] snapshot upload failed", err);
+      snapshotPath = null;
     }
 
     const { data: row, error } = await context.supabase

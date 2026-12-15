@@ -25,6 +25,8 @@ export const CommitInputSchema = z.object({
         .enum(["accepted_quote", "paid_invoice", "material_receipt", "supplier_receipt", "job_document", "unknown"])
         .optional(),
       payment_status: z.enum(["paid", "unpaid", "partial", "accepted", "unknown"]).optional(),
+      customer_name: z.string().max(200).nullable().optional(),
+      customer_email: z.string().max(320).nullable().optional(),
     })
     .optional(),
 });
