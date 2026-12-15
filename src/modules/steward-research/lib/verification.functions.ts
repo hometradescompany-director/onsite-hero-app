@@ -6,6 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { assertSnapshotReader } from "./guards";
 
 async function sha256Hex(input: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
@@ -21,6 +22,9 @@ export const verifySourceFingerprint = createServerFn({ method: "POST" })
     return { sourceId: input.sourceId };
   })
   .handler(async ({ data, context }) => {
+    // Preserved snapshots are staff-only; refuse before any read or write.
+    assertSnapshotReader(await context.supabase.rpc("is_staff", { _user_id: context.userId }));
+
     const { data: source, error } = await context.supabase
       .from("research_sources")
       .select("id, mission_id, url, content_hash, snapshot_path, byte_size")
@@ -57,12 +61,12 @@ export const verifySourceFingerprint = createServerFn({ method: "POST" })
       return await fail("missing_snapshot", null, "No preserved snapshot or recorded fingerprint exists for this source.");
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: blob, error: dlError } = await supabaseAdmin.storage
+    // Read with the caller's own access so storage rules, not this code, decide.
+    const { data: blob, error: dlError } = await context.supabase.storage
       .from("research-snapshots")
       .download(source.snapshot_path);
     if (dlError || !blob) {
-      return await fail("missing_snapshot", null, dlError?.message ?? "Snapshot could not be read from preservation storage.");
+      return await fail("missing_snapshot", null, "Snapshot could not be read from preservation storage.");
     }
 
     const text = await blob.text();
