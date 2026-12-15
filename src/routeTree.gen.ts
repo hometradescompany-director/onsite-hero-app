@@ -164,6 +164,8 @@ import { Route as ApiPublicV1KnowledgeRouteImport } from './routes/api/public/v1
 import { Route as ApiPublicV1KnowledgeOutcomesRouteImport } from './routes/api/public/v1/knowledge-outcomes'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
 import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -988,6 +990,16 @@ const ApiPublicV1ProposalsRoute = ApiPublicV1ProposalsRouteImport.update({
   path: '/api/public/v1/proposals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1217,6 +1229,8 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1384,6 +1398,8 @@ export interface FileRoutesByTo {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1557,6 +1573,8 @@ export interface FileRoutesById {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1730,6 +1748,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1897,6 +1917,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -2069,6 +2091,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -2133,6 +2157,8 @@ export interface RootRouteChildren {
   ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
   ApiPublicV1IntegrationsHomeflowEventsRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
@@ -3224,6 +3250,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ProposalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -3691,6 +3731,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
   ApiPublicV1IntegrationsHomeflowEventsRoute:
     ApiPublicV1IntegrationsHomeflowEventsRoute,
