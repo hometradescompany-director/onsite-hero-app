@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.26.1",
+  "sdk_version": "3.7.1",
   "path": "/mcp",
   "auth": {
     "type": "oauth",
@@ -26,7 +26,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "search": {
@@ -39,7 +39,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -53,7 +54,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "search": {
@@ -66,7 +67,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -80,7 +82,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "property_id": {
@@ -92,7 +94,8 @@
           },
           "required": [
             "property_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -106,7 +109,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "status": {
@@ -125,7 +128,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -139,7 +143,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "status": {
@@ -158,7 +162,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -172,7 +177,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "customer_id": {
@@ -220,7 +225,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -234,7 +240,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "invoice_id": {
@@ -252,7 +258,8 @@
               "description": "Include the originating quote's line items (default true).",
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -267,7 +274,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "date_from": {
@@ -342,7 +349,8 @@
               "minimum": 60,
               "maximum": 300
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -356,7 +364,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "kind": {
@@ -391,7 +399,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -405,7 +414,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "job_id": {
@@ -430,7 +439,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -444,7 +454,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "job_id": {
@@ -484,7 +494,8 @@
               "minimum": 1,
               "maximum": 100
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -498,7 +509,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "photo_id": {
@@ -516,7 +527,8 @@
           },
           "required": [
             "photo_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -531,7 +543,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "job_id": {
@@ -576,7 +588,8 @@
             "kind",
             "file_base64",
             "mime_type"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -590,7 +603,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "name": {
@@ -635,7 +648,8 @@
               "minimum": 1,
               "maximum": 200
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -649,7 +663,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "pillar": {
@@ -670,7 +684,8 @@
               "minimum": 1,
               "maximum": 200
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -684,7 +699,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "kind": {
@@ -705,7 +720,8 @@
               "minimum": 1,
               "maximum": 200
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -719,7 +735,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "window_hours": {
@@ -734,7 +750,8 @@
               "minimum": 100,
               "maximum": 5000
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -748,7 +765,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "window_hours": {
@@ -771,7 +788,8 @@
               "minimum": 100,
               "maximum": 5000
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -785,7 +803,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "stale_after_minutes": {
@@ -800,7 +818,8 @@
               "minimum": 100,
               "maximum": 5000
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -815,7 +834,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "title": {
@@ -850,7 +869,8 @@
           },
           "required": [
             "title"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -865,7 +885,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "job_id": {
@@ -906,13 +926,9 @@
             },
             "completed_at": {
               "description": "ISO timestamp of completion, or null to clear.",
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "string",
+                "null"
               ]
             },
             "note": {
@@ -923,7 +939,8 @@
           },
           "required": [
             "job_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -938,7 +955,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "job_id": {
@@ -996,7 +1013,8 @@
               "description": "Allow a second invoice against a quote that already has one.",
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1011,7 +1029,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "invoice_id": {
@@ -1040,7 +1058,8 @@
           },
           "required": [
             "invoice_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1055,7 +1074,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "invoice_id": {
@@ -1124,7 +1143,8 @@
           },
           "required": [
             "invoice_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1139,7 +1159,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "action": {
@@ -1201,7 +1221,8 @@
             "is_active": {
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1216,7 +1237,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "policy_id": {
@@ -1262,7 +1283,8 @@
               "minimum": 1,
               "maximum": 200
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1277,7 +1299,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "action": {
@@ -1312,7 +1334,8 @@
               "type": "string",
               "maxLength": 300
             }
-          }
+          },
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1327,7 +1350,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "quote_id": {
@@ -1349,7 +1372,8 @@
           },
           "required": [
             "quote_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -1364,7 +1388,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "invoice_id": {
@@ -1386,7 +1410,8 @@
           },
           "required": [
             "invoice_id"
-          ]
+          ],
+          "additionalProperties": false
         },
         "outputSchema": null
       }

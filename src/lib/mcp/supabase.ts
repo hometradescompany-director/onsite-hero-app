@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { ToolContext } from "@lovable.dev/mcp-js";
+import type { JsonValueInput, ToolContext } from "@lovable.dev/mcp-js";
 
 type RuntimeGlobals = typeof globalThis & {
   Deno?: { env?: { get?: (name: string) => string | undefined } };
@@ -72,9 +72,29 @@ export function fail(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
+// Converts any tool result into plain JSON values, so structured results are
+// what the caller actually receives (dates as ISO text, no functions or classes).
+export function toJsonValue(value: unknown): JsonValueInput {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "bigint") return value.toString();
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  if (Array.isArray(value)) return value.map(toJsonValue);
+  if (typeof value === "object") {
+    const out: { [key: string]: JsonValueInput } = {};
+    for (const [key, entry] of Object.entries(value)) {
+      if (entry === undefined || typeof entry === "function" || typeof entry === "symbol") continue;
+      out[key] = toJsonValue(entry);
+    }
+    return out;
+  }
+  return null;
+}
+
 export function ok(data: unknown) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
-    structuredContent: { data } as Record<string, unknown>,
+    structuredContent: { data: toJsonValue(data) },
   };
 }
