@@ -30,3 +30,7 @@
 ## Atlas owner assignment
 - [x] Atlas owner set to the existing `hometradescompany@gmail.com` account (user choice); admin role kept alongside.
 - [ ] Flag for the user: an admin role sits on a misspelled address (`…@gmial.com`, last sign-in May 2026). Waiting on the user's decision to keep or remove it.
+
+## First ad campaign
+- [ ] Brief in Files (`ads/briefs/atlas_first_campaign.md`); visitor action settled as "request access". Audience, locations and rough budget wait on the owner's answers.
+- [ ] Request-access form on the home page — required before launch; wording waits on the audience answer.
