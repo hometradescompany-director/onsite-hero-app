@@ -38,3 +38,6 @@
 
 - Customer quote decisions (accept and decline) both require the verified code; `portal_issue_otp` issues only to the customer email on file and returns the existing code while it is usable, because the link alone is not proof of the customer and a re-issue must not cancel a pending approval.
 - Staff-only stored files open through a session download (`storage.download`), not a signed link, and caller-supplied keys never become column names or prompt text without an allowlist/pattern check, so access ends with the role and requests cannot widen writes.
+
+- Steward Research retrieval contacts only hosts in the code-fixed list in `src/modules/steward-research/lib/source-host-allowlist.ts`, checked for the origin and every redirect hop before any lookup; no request, role or setting widens it, so the server never fetches a caller-chosen site.
+- Job photo MCP tools return image bytes read with the caller's own access and never a signed link, because a link keeps working after access to the job is removed.

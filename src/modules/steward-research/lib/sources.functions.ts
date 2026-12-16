@@ -35,7 +35,10 @@ export const registerSource = createServerFn({ method: "POST" })
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
     const { assessEligibility } = await import("./eligibility");
     const { redirectHopEvents } = await import("./redirect-audit");
-    const result = await fetchSource(data.url);
+    const { isAllowedResearchSourceHost } = await import("./source-host-allowlist");
+    // The server, not the caller, decides which hosts may be contacted; the
+    // rule applies to the address given and to every redirect it leads to.
+    const result = await fetchSource(data.url, { admitHost: isAllowedResearchSourceHost });
 
     // Every hop — followed or refused — is auditable, before any other outcome
     // is recorded.

@@ -1,23 +1,20 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
-import { JOB_PHOTO_BUCKET, signedUrlsFor } from "./job-photo-helpers";
 
 export default defineTool({
   name: "list_job_photos",
   title: "List job photos",
   description:
-    "List before/after/progress photos for jobs, with short-lived signed view URLs. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
+    "List before/after/progress photos for jobs, without the images themselves — use get_job_photo with an id to view one. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
   inputSchema: {
     job_id: z.string().uuid().optional().describe("Only photos for this job."),
     customer_id: z.string().uuid().optional().describe("Only photos on jobs belonging to this customer."),
     kind: z.enum(["before", "after", "progress"]).optional().describe("Photo kind filter."),
-    include_urls: z.boolean().optional().describe("Include signed view URLs (default true)."),
-    url_ttl_seconds: z.number().int().min(30).max(120).optional().describe("Signed URL lifetime in seconds (max 120)."),
     limit: z.number().int().min(1).max(100).optional().describe("Maximum rows to return (default 25)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ job_id, customer_id, kind, include_urls, url_ttl_seconds, limit }, ctx) => {
+  handler: async ({ job_id, customer_id, kind, limit }, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const supabase = supabaseForUser(ctx);
 
@@ -47,16 +44,6 @@ export default defineTool({
     const { data, error } = await query;
     if (error) return fail(error.message);
 
-    const rows = data ?? [];
-    if (include_urls === false || rows.length === 0) return ok(rows);
-
-    const urls = await signedUrlsFor(
-      supabase,
-      rows.map((r) => r.storage_path),
-      url_ttl_seconds ?? 600,
-    );
-    return ok(
-      rows.map((r) => ({ ...r, bucket: JOB_PHOTO_BUCKET, view_url: urls[r.storage_path] ?? null })),
-    );
+    return ok(data ?? []);
   },
 });

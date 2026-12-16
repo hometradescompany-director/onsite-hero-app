@@ -3,29 +3,51 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /** Private bucket holding job photos; reads are gated by `jp_read_scoped`. */
 export const JOB_PHOTO_BUCKET = "job-photos";
 
-/**
- * Signed URLs for storage paths. Storage RLS still applies, so a path the
- * caller may not read simply comes back missing rather than signed.
- */
-/** Short-lived bearer links: revoked access stops working within minutes. */
-export const MAX_SIGNED_URL_SECONDS = 120;
+/** Largest photo the tools accept or return; matches the upload limit. */
+export const MAX_JOB_PHOTO_BYTES = 10 * 1024 * 1024;
 
-export async function signedUrlsFor(
-  supabase: SupabaseClient,
-  paths: string[],
-  ttlSeconds: number,
-): Promise<Record<string, string>> {
-  const unique = [...new Set(paths)].filter(Boolean);
-  if (unique.length === 0) return {};
-  const { data, error } = await supabase.storage
-    .from(JOB_PHOTO_BUCKET)
-    .createSignedUrls(unique, Math.min(Math.max(ttlSeconds, 30), MAX_SIGNED_URL_SECONDS));
-  if (error || !data) return {};
-  const map: Record<string, string> = {};
-  for (const entry of data) {
-    if (entry.signedUrl && entry.path) map[entry.path] = entry.signedUrl;
+const MIME_BY_EXTENSION: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  heic: "image/heic",
+};
+
+export function mimeForStoragePath(path: string): string | null {
+  const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+  return MIME_BY_EXTENSION[extension] ?? null;
+}
+
+/** Encode bytes as base64 without building one argument list per byte. */
+export function encodeBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
-  return map;
+  return btoa(binary);
+}
+
+export type JobPhotoBytes =
+  | { ok: true; base64: string; mimeType: string; byteSize: number }
+  | { ok: false; message: string };
+
+/**
+ * Read one photo with the caller's own access. Nothing that outlives this
+ * request is issued: no link is created, so access ends the moment the
+ * caller's access to the job does.
+ */
+export async function downloadJobPhoto(
+  supabase: SupabaseClient,
+  storagePath: string,
+): Promise<JobPhotoBytes> {
+  const mimeType = mimeForStoragePath(storagePath);
+  if (!mimeType) return { ok: false, message: "This photo is not a supported image type." };
+  const { data, error } = await supabase.storage.from(JOB_PHOTO_BUCKET).download(storagePath);
+  if (error || !data) return { ok: false, message: "Photo not found, or you do not have access to it." };
+  if (data.size > MAX_JOB_PHOTO_BYTES) return { ok: false, message: "This photo is too large to return." };
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  return { ok: true, base64: encodeBase64(bytes), mimeType, byteSize: bytes.byteLength };
 }
 
 /** Decode base64 (with or without a data: prefix) into bytes. */

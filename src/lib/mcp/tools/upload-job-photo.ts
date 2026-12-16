@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
-import { JOB_PHOTO_BUCKET, bytesMatchImageMime, decodeBase64, extensionForMime, signedUrlsFor } from "./job-photo-helpers";
+import { JOB_PHOTO_BUCKET, bytesMatchImageMime, decodeBase64, extensionForMime } from "./job-photo-helpers";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -71,7 +71,6 @@ export default defineTool({
       return fail(insertError.message);
     }
 
-    const urls = await signedUrlsFor(supabase, [storagePath], 120);
-    return ok({ ...row, bucket: JOB_PHOTO_BUCKET, view_url: urls[storagePath] ?? null });
+    return ok(row);
   },
 });
