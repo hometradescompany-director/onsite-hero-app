@@ -37,8 +37,11 @@ function readContext(value: unknown): { kind: string; id: string } | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as { kind?: unknown; id?: unknown };
   if (typeof candidate.kind !== "string" || typeof candidate.id !== "string") return null;
-  if (!candidate.kind || !candidate.id) return null;
-  return { kind: candidate.kind.slice(0, 40), id: candidate.id.slice(0, 80) };
+  // These two values are written into the companion's instructions, so only
+  // plain reference characters pass: no spaces, line breaks or sentences.
+  if (!/^[A-Za-z0-9_.:-]{1,40}$/.test(candidate.kind)) return null;
+  if (!/^[A-Za-z0-9_.:\/-]{1,80}$/.test(candidate.id)) return null;
+  return { kind: candidate.kind, id: candidate.id };
 }
 
 export const Route = createFileRoute("/api/chat")({

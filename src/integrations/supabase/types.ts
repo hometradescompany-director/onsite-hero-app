@@ -7662,17 +7662,30 @@ export type Database = {
       portal_customer_rotate_token:
         | { Args: { _customer_id: string }; Returns: string }
         | { Args: { _actor: string; _customer_id: string }; Returns: string }
-      portal_decline_quote: {
-        Args: {
-          _email: string
-          _ip: string
-          _name: string
-          _reason: string
-          _token: string
-          _ua: string
-        }
-        Returns: Json
-      }
+      portal_decline_quote:
+        | {
+            Args: {
+              _email: string
+              _ip: string
+              _name: string
+              _reason: string
+              _token: string
+              _ua: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _email: string
+              _ip: string
+              _name: string
+              _otp: string
+              _reason: string
+              _token: string
+              _ua: string
+            }
+            Returns: Json
+          }
       portal_get_quote: { Args: { _token: string }; Returns: Json }
       portal_issue_otp: {
         Args: { _email: string; _token: string }

@@ -50,3 +50,29 @@ const EXTENSION_BY_MIME: Record<string, string> = {
 export function extensionForMime(mime: string): string | null {
   return EXTENSION_BY_MIME[mime.toLowerCase()] ?? null;
 }
+
+function startsWith(bytes: Uint8Array, signature: readonly number[], offset = 0): boolean {
+  return signature.every((value, i) => bytes[offset + i] === value);
+}
+
+const HEIC_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"]);
+
+/** True only when the file's own leading bytes are the image type it claims. */
+export function bytesMatchImageMime(bytes: Uint8Array, mime: string): boolean {
+  switch (mime.toLowerCase()) {
+    case "image/jpeg":
+    case "image/jpg":
+      return startsWith(bytes, [0xff, 0xd8, 0xff]);
+    case "image/png":
+      return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    case "image/webp":
+      return startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8);
+    case "image/heic":
+      return (
+        startsWith(bytes, [0x66, 0x74, 0x79, 0x70], 4) &&
+        HEIC_BRANDS.has(String.fromCharCode(...bytes.slice(8, 12)))
+      );
+    default:
+      return false;
+  }
+}

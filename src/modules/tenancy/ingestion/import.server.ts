@@ -24,6 +24,7 @@
 
 import {
   ALLOWED_PAYLOAD_COLUMNS,
+  assertRelationshipColumns,
   planFixtureImport,
   validateAgainstManifest,
   checksumOf,
@@ -262,6 +263,8 @@ export async function importFixture(
     // Relationships resolve from source IDs already mapped (or adopted).
     let unresolved: string | null = null;
     const resolvedRefs: Record<string, string> = {};
+    // Second gate at the write itself: a column name never comes from the request.
+    assertRelationshipColumns(op.target_table, op.relationships);
     for (const [column, sourceRef] of Object.entries(op.relationships)) {
       const canonical = canonicalBySourceId.get(sourceRef);
       if (!canonical) { unresolved = `unresolved-relationship: ${column} -> ${sourceRef} is not mapped yet.`; break; }

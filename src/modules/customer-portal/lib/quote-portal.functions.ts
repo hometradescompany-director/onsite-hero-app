@@ -182,25 +182,31 @@ export const acceptPortalQuote = createServerFn({ method: "POST" })
     return { ok: true, snapshot_id: decision.snapshot_id };
   });
 
+// Declining locks the quote, so it needs the same verified code as accepting:
+// the link alone is not proof that the customer made the decision.
 export const declinePortalQuote = createServerFn({ method: "POST" })
   .inputValidator((raw: {
-    token: string; reason: string; name: string; email: string;
+    token: string; reason: string; name: string; email: string; otp: string;
     ip?: string | null; userAgent?: string | null;
   }) => ({
     token: TokenSchema.parse(raw.token),
     reason: z.string().trim().min(1).max(2000).parse(raw.reason),
     name: z.string().trim().min(1).max(120).parse(raw.name),
     email: z.string().trim().email().max(255).parse(raw.email),
+    otp: z.string().trim().regex(/^\d{6}$/).parse(raw.otp),
     ip: raw.ip ?? null, userAgent: raw.userAgent ?? null,
   }))
   .handler(async ({ data }) => {
     const sb = await portalClient();
+    const { parsePortalDeclineResult } = await import("./portal-otp-response");
     const { data: res, error } = await sb.rpc("portal_decline_quote" as never, {
       _token: data.token, _reason: data.reason, _name: data.name, _email: data.email,
-      _ip: data.ip, _ua: data.userAgent,
+      _otp: data.otp, _ip: data.ip, _ua: data.userAgent,
     } as never);
     if (error) throw new Error(error.message);
-    return res as { ok: boolean; snapshot_id: string };
+    const decision = parsePortalDeclineResult(res);
+    if (!decision.declined) throw new Error(decision.publicMessage);
+    return { ok: true, snapshot_id: decision.snapshot_id };
   });
 
 // ----- Staff (authenticated) ----------------------------------------------

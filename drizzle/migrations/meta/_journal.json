@@ -120,6 +120,13 @@
       "when": 1797364048953,
       "tag": "0016_atlas_access_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797399046179,
+      "tag": "0017_verified_quote_decline_and_bound_otp_issue",
+      "breakpoints": true
     }
   ]
 }

@@ -118,7 +118,7 @@ export async function acceptInvitation(input: { token: string; userId: string; e
   }
   const invitedEmail = String(inv.email ?? "").toLowerCase();
   if (!input.email || input.email.toLowerCase() !== invitedEmail) {
-    throw new Error(`This invitation was issued to ${invitedEmail}. Sign in with that email address.`);
+    throw new Error("This invitation was issued to a different email address. Sign in with the address it was sent to.");
   }
   // The session email claim alone is not proof of mailbox control: require a
   // verified identity for the invited address from the auth server itself.

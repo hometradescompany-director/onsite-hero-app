@@ -10,6 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  assertRelationshipColumns,
   sanitizeRecordPayload,
   TARGET_TABLE,
   type FixturePayload,
@@ -49,6 +50,7 @@ export function validateAndSanitizeFixtureInput(d: { payload: FixturePayload }):
 
     const cleanRel: Record<string, string> = {};
     if (rec.relationships && typeof rec.relationships === "object") {
+      assertRelationshipColumns(targetTable, rec.relationships);
       for (const [k, v] of Object.entries(rec.relationships)) {
         if (typeof v === "string") cleanRel[k] = v;
       }

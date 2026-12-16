@@ -135,7 +135,7 @@ function fakeRpc(name: string, args: Record<string, unknown>): Rpc {
     case "portal_accept_quote":
       return { data: { ok: true, status: "accepted", snapshot_id: id(who, "snap") }, error: null };
     case "portal_decline_quote":
-      return { data: { ok: true, snapshot_id: id(who, "snap") }, error: null };
+      return { data: { ok: true, status: "declined", snapshot_id: id(who, "snap") }, error: null };
     default:
       return denied(`function ${name} is not part of the portal surface`);
   }
@@ -239,7 +239,7 @@ const TOKEN_FUNCTIONS: ReadonlyArray<TokenFn> = [
   {
     name: "declinePortalQuote",
     fn: quotePortal.declinePortalQuote,
-    payload: (t) => ({ token: t, reason: "no", name: "N", email: "n@e.com" }),
+    payload: (t) => ({ token: t, reason: "no", name: "N", email: "n@e.com", otp: "123456" }),
     call(t) {
       return quotePortal.declinePortalQuote({ data: this.payload(t) as never });
     },

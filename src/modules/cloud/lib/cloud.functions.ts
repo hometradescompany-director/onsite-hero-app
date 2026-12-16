@@ -2,6 +2,7 @@
 // All logic lives in ./console.server.ts.
 
 import { createServerFn } from "@tanstack/react-start";
+import { assertSingleReadStatement } from "./console-query-shape";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { CloudBudgetSettings, CloudServiceKey } from "../types";
 
@@ -79,9 +80,7 @@ export const testCloudModelCall = createServerFn({ method: "POST" })
 export const testCloudQuery = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { sql: string }) => {
-    const sql = (i?.sql ?? "").trim();
-    if (!sql) throw new Error("SQL is required.");
-    return { sql: sql.slice(0, 8000) };
+    return { sql: assertSingleReadStatement(typeof i?.sql === "string" ? i.sql : "") };
   })
   .handler(async ({ data, context }) => {
     const m = await import("./console.server");

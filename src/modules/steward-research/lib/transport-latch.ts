@@ -149,6 +149,21 @@ function debugEnabled(): boolean {
   }
 }
 
+/**
+ * Console lines never carry a link's sign-in part, query string or fragment:
+ * source links can hold access tokens there.
+ */
+export function redactUrlsForLog(line: string): string {
+  return line.replace(/\bhttps?:\/\/[^\s"'<>]+/gi, (raw) => {
+    try {
+      const u = new URL(raw);
+      return `${u.protocol}//${u.host}${u.pathname}${u.search || u.hash ? "?[redacted]" : ""}`;
+    } catch {
+      return "[unparseable-url]";
+    }
+  });
+}
+
 function log(entry: LatchLogEntry): void {
   trace.push(entry);
   if (trace.length > TRACE_LIMIT) trace.splice(0, trace.length - TRACE_LIMIT);
@@ -159,7 +174,7 @@ function log(entry: LatchLogEntry): void {
   }
   if (debugEnabled() || entry.event === "violation") {
     const { state, seq, bytes, frames, dials } = entry.snapshot;
-    const line = `[latch ${entry.operationId}] ${entry.event} ${entry.detail} · ${state} seq=${seq} bytes=${bytes} frames=${frames} dials=${dials}`;
+    const line = `[latch ${entry.operationId}] ${entry.event} ${redactUrlsForLog(entry.detail)} · ${state} seq=${seq} bytes=${bytes} frames=${frames} dials=${dials}`;
     if (entry.event === "violation") console.error(line);
     else console.debug(line);
   }

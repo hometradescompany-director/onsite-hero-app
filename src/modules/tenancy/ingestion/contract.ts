@@ -75,6 +75,28 @@ export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
   entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
 };
 
+/** The only relationship columns a fixture record may set, per target table. */
+export const ALLOWED_RELATIONSHIP_COLUMNS: Record<string, ReadonlySet<string>> = {
+  customer_properties: new Set(["customer_id", "property_id"]),
+  leads: new Set(["customer_id", "property_id"]),
+  quotes: new Set(["customer_id", "property_id"]),
+  jobs: new Set(["customer_id", "property_id", "quote_id"]),
+  invoices: new Set(["customer_id", "property_id", "quote_id"]),
+  invoice_payments: new Set(["invoice_id"]),
+  communications: new Set(["customer_id", "job_id"]),
+  entity_attachments: new Set(["entity_id"]),
+};
+
+/** Refuses, rather than drops, a relationship key outside the allowlist. */
+export function assertRelationshipColumns(table: string | null, relationships: Record<string, unknown>): void {
+  const allowed = table ? ALLOWED_RELATIONSHIP_COLUMNS[table] : undefined;
+  for (const key of Object.keys(relationships)) {
+    if (!allowed?.has(key)) {
+      throw new Error(`refused: relationship "${key}" is not allowed for ${table ?? "this record type"}`);
+    }
+  }
+}
+
 export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
   const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
   if (!allowed) return {};

@@ -35,3 +35,6 @@
 - Diamond server functions that contact an address parse it with `parseAtlasOwnOrigin` (src/modules/diamond/lib/atlas-hosts.ts); the linked account on a customer is guarded by the `guard_customer_account_link` trigger (admin/owner only, never the caller's own account) because RLS admits all staff.
 - Untrusted text (document extraction, reviewer overrides) is never spliced into a PostgREST `.or()` string; use one bound-value filter per term and treat a failed lookup as a refusal, so dedup cannot be skipped silently.
 - Atlas public access requests use `atlas_access_requests`, not HTC leads or authority approvals; validate before insert, emit only an opaque ID on the existing event spine, suppress honeypot emails, and read through operator-checked caller RLS so interest never grants access.
+
+- Customer quote decisions (accept and decline) both require the verified code; `portal_issue_otp` issues only to the customer email on file and returns the existing code while it is usable, because the link alone is not proof of the customer and a re-issue must not cancel a pending approval.
+- Staff-only stored files open through a session download (`storage.download`), not a signed link, and caller-supplied keys never become column names or prompt text without an allowlist/pattern check, so access ends with the role and requests cannot widen writes.

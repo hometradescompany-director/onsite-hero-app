@@ -35,6 +35,7 @@ export const recalculateDraftQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { quote_id: string }) => d)
   .handler(async ({ data, context }) => {
+    await requireStaff(context);
     const sb = context.supabase as any;
     const quote = await loadQuote(sb, data.quote_id);
     if (quote.status !== "draft") {
@@ -47,12 +48,17 @@ export const recalculateDraftQuote = createServerFn({ method: "POST" })
     for (const li of lines ?? []) {
       const unit = await currentUnitPriceFor(sb, li);
       const amount = Math.round(unit * Number(li.quantity) * 100) / 100;
-      await sb.from("quote_line_items").update({ unit_price: unit, amount, synced_at: now }).eq("id", li.id);
+      const { data: savedLine, error: lineError } = await sb.from("quote_line_items")
+        .update({ unit_price: unit, amount, synced_at: now }).eq("id", li.id).select("id");
+      if (lineError || !savedLine?.length) throw new Error("The quote could not be recalculated.");
       subtotal += amount;
     }
     const tax = Math.round(subtotal * (Number(quote.tax) / Math.max(Number(quote.subtotal) || 1, 1)) * 100) / 100;
     const total = Math.round((subtotal + tax) * 100) / 100;
-    await sb.from("quotes").update({ subtotal, tax, total }).eq("id", quote.id);
+    const { data: savedQuote, error: quoteError } = await sb.from("quotes")
+      .update({ subtotal, tax, total }).eq("id", quote.id).select("id");
+    // History is written only after the new totals were really saved.
+    if (quoteError || !savedQuote?.length) throw new Error("The quote could not be recalculated.");
     await adminEmitEvents([{
       name: "quote.recalculated", pillar: "operations", cellKind: "quote", cellId: quote.id,
       payload: { number: quote.number, previous_total: Number(quote.total), new_total: total },
