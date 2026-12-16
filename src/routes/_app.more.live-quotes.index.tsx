@@ -7,7 +7,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { Plus, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/live-quotes")({ component: LiveQuotesIndex });
+export const Route = createFileRoute("/_app/more/live-quotes/")({ component: LiveQuotesIndex });
 
 function LiveQuotesIndex() {
   const [rows, setRows] = useState<any[]>([]);

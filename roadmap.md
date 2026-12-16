@@ -34,3 +34,9 @@
 ## First ad campaign
 - [ ] Brief in Files (`ads/briefs/atlas_first_campaign.md`); visitor action (request access), audience (teams running AI agents) and markets (AU, US, UK, CA) settled. Budget question skipped: use A$20/day (about A$600/month) as a planning estimate only; exact spending waits on explicit approval.
 - [x] Request-access form, saved submissions, owner notification and private inbox verified in preview; not published.
+
+## Regression run after the 16 Dec security fixes
+- [x] Staff screens, publish, verification code relay, request changes, accept and decline passed in preview on the approved "SECURITY TEST" customer (quotes Q-SECTEST-ACCEPT / Q-SECTEST-DECLINE, kept: decided quotes are locked).
+- [x] Repaired along the way: quote detail screen showed the list; customer quote page, request changes and post-decision refresh were broken before the security fixes.
+- [ ] Not exercised live: choosing options on a quote with modules, opening an attachment by clicking it, companion chat, Codex submit, warehouse dry run, job photo upload, quote recalculation (unit-tested only).
+- [ ] Publish needed before the live site gets the quote screens and the new decline step.

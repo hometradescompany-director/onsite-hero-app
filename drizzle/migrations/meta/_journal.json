@@ -127,6 +127,27 @@
       "when": 1797399046179,
       "tag": "0017_verified_quote_decline_and_bound_otp_issue",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797400204953,
+      "tag": "0018_repair_portal_get_quote",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797400333003,
+      "tag": "0019_repair_portal_get_quote_option_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797400531510,
+      "tag": "0020_repair_portal_request_changes",
+      "breakpoints": true
     }
   ]
 }

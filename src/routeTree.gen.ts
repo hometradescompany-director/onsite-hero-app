@@ -66,7 +66,6 @@ import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.kn
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreLegacyImportRouteImport } from './routes/_app.more.legacy-import'
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
-import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
@@ -119,6 +118,7 @@ import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.
 import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
 import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
 import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.genesis'
+import { Route as AppMoreLiveQuotesIndexRouteImport } from './routes/_app.more.live-quotes.index'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
@@ -472,11 +472,6 @@ const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
   path: '/more/library',
   getParentRoute: () => AppRoute,
 } as any)
-const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
-  id: '/more/live-quotes',
-  path: '/more/live-quotes',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
   id: '/more/logic',
   path: '/more/logic',
@@ -744,10 +739,15 @@ const AppMoreHubsGenesisRoute = AppMoreHubsGenesisRouteImport.update({
   path: '/more/hubs/genesis',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreLiveQuotesIndexRoute = AppMoreLiveQuotesIndexRouteImport.update({
+  id: '/more/live-quotes/',
+  path: '/more/live-quotes/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppMoreLiveQuotesRoute,
+  id: '/more/live-quotes/$id',
+  path: '/more/live-quotes/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppMorePropertiesIndexRoute = AppMorePropertiesIndexRouteImport.update({
   id: '/more/properties/',
@@ -1148,7 +1148,6 @@ export interface FileRoutesByFullPath {
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
-  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
@@ -1257,6 +1256,7 @@ export interface FileRoutesByFullPath {
   '/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs/': typeof AppMoreHubsIndexRoute
+  '/more/live-quotes/': typeof AppMoreLiveQuotesIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
   '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
@@ -1321,7 +1321,6 @@ export interface FileRoutesByTo {
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
-  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
@@ -1428,6 +1427,7 @@ export interface FileRoutesByTo {
   '/more/diamond': typeof AppMoreDiamondIndexRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs': typeof AppMoreHubsIndexRoute
+  '/more/live-quotes': typeof AppMoreLiveQuotesIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
   '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
@@ -1496,7 +1496,6 @@ export interface FileRoutesById {
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
-  '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
@@ -1605,6 +1604,7 @@ export interface FileRoutesById {
   '/_app/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/hubs/': typeof AppMoreHubsIndexRoute
+  '/_app/more/live-quotes/': typeof AppMoreLiveQuotesIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
   '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
@@ -1673,7 +1673,6 @@ export interface FileRouteTypes {
     | '/more/leads'
     | '/more/legacy-import'
     | '/more/library'
-    | '/more/live-quotes'
     | '/more/logic'
     | '/more/materials'
     | '/more/merge-customers'
@@ -1782,6 +1781,7 @@ export interface FileRouteTypes {
     | '/more/diamond/'
     | '/more/document-intake/'
     | '/more/hubs/'
+    | '/more/live-quotes/'
     | '/more/properties/'
     | '/more/software/'
     | '/portal/c/$token/'
@@ -1846,7 +1846,6 @@ export interface FileRouteTypes {
     | '/more/leads'
     | '/more/legacy-import'
     | '/more/library'
-    | '/more/live-quotes'
     | '/more/logic'
     | '/more/materials'
     | '/more/merge-customers'
@@ -1953,6 +1952,7 @@ export interface FileRouteTypes {
     | '/more/diamond'
     | '/more/document-intake'
     | '/more/hubs'
+    | '/more/live-quotes'
     | '/more/properties'
     | '/more/software'
     | '/portal/c/$token'
@@ -2020,7 +2020,6 @@ export interface FileRouteTypes {
     | '/_app/more/leads'
     | '/_app/more/legacy-import'
     | '/_app/more/library'
-    | '/_app/more/live-quotes'
     | '/_app/more/logic'
     | '/_app/more/materials'
     | '/_app/more/merge-customers'
@@ -2129,6 +2128,7 @@ export interface FileRouteTypes {
     | '/_app/more/diamond/'
     | '/_app/more/document-intake/'
     | '/_app/more/hubs/'
+    | '/_app/more/live-quotes/'
     | '/_app/more/properties/'
     | '/_app/more/software/'
     | '/portal/c/$token/'
@@ -2590,13 +2590,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreLibraryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/live-quotes': {
-      id: '/_app/more/live-quotes'
-      path: '/more/live-quotes'
-      fullPath: '/more/live-quotes'
-      preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/more/logic': {
       id: '/_app/more/logic'
       path: '/more/logic'
@@ -2961,12 +2954,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHubsGenesisRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/live-quotes/': {
+      id: '/_app/more/live-quotes/'
+      path: '/more/live-quotes'
+      fullPath: '/more/live-quotes/'
+      preLoaderRoute: typeof AppMoreLiveQuotesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/live-quotes/$id': {
       id: '/_app/more/live-quotes/$id'
-      path: '/$id'
+      path: '/more/live-quotes/$id'
       fullPath: '/more/live-quotes/$id'
       preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
-      parentRoute: typeof AppMoreLiveQuotesRoute
+      parentRoute: typeof AppRoute
     }
     '/_app/more/properties/': {
       id: '/_app/more/properties/'
@@ -3439,17 +3439,6 @@ const AppMoreDiamondRouteWithChildren = AppMoreDiamondRoute._addFileChildren(
   AppMoreDiamondRouteChildren,
 )
 
-interface AppMoreLiveQuotesRouteChildren {
-  AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
-}
-
-const AppMoreLiveQuotesRouteChildren: AppMoreLiveQuotesRouteChildren = {
-  AppMoreLiveQuotesIdRoute: AppMoreLiveQuotesIdRoute,
-}
-
-const AppMoreLiveQuotesRouteWithChildren =
-  AppMoreLiveQuotesRoute._addFileChildren(AppMoreLiveQuotesRouteChildren)
-
 interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareAgentsRoute: typeof AppMoreSoftwareAgentsRoute
   AppMoreSoftwareBundlesRoute: typeof AppMoreSoftwareBundlesRoute
@@ -3544,7 +3533,6 @@ interface AppRouteChildren {
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLegacyImportRoute: typeof AppMoreLegacyImportRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
-  AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
@@ -3586,11 +3574,13 @@ interface AppRouteChildren {
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
   AppMoreHubsGenesisRoute: typeof AppMoreHubsGenesisRoute
+  AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
   AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
   AppMoreCodexCorpusIndexRoute: typeof AppMoreCodexCorpusIndexRoute
   AppMoreConsolesIndexRoute: typeof AppMoreConsolesIndexRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
   AppMoreHubsIndexRoute: typeof AppMoreHubsIndexRoute
+  AppMoreLiveQuotesIndexRoute: typeof AppMoreLiveQuotesIndexRoute
   AppMorePropertiesIndexRoute: typeof AppMorePropertiesIndexRoute
   AppMoreHubsHubIdConsoleIdRoute: typeof AppMoreHubsHubIdConsoleIdRoute
   AppMoreHubsHubIdIndexRoute: typeof AppMoreHubsHubIdIndexRoute
@@ -3631,7 +3621,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLegacyImportRoute: AppMoreLegacyImportRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
-  AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
@@ -3675,11 +3664,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
   AppMoreHubsGenesisRoute: AppMoreHubsGenesisRoute,
+  AppMoreLiveQuotesIdRoute: AppMoreLiveQuotesIdRoute,
   AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
   AppMoreCodexCorpusIndexRoute: AppMoreCodexCorpusIndexRoute,
   AppMoreConsolesIndexRoute: AppMoreConsolesIndexRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
   AppMoreHubsIndexRoute: AppMoreHubsIndexRoute,
+  AppMoreLiveQuotesIndexRoute: AppMoreLiveQuotesIndexRoute,
   AppMorePropertiesIndexRoute: AppMorePropertiesIndexRoute,
   AppMoreHubsHubIdConsoleIdRoute: AppMoreHubsHubIdConsoleIdRoute,
   AppMoreHubsHubIdIndexRoute: AppMoreHubsHubIdIndexRoute,
