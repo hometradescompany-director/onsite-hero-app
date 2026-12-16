@@ -123,6 +123,22 @@ describe("federation registry", () => {
     expect(swarm.eventHandoff.contracts).toContain("atlas-event/v1");
   });
 
+  it("records the Cloudflare admin template as an observed deployment, never a live product or seam", () => {
+    const d = getFederationDeclaration("saas-admin-template")!;
+    expect(d.classification).toBe("prototype_lineage");
+    expect(d.embodimentState).toBe("prototype");
+    expect(d.lovableProjectId.kind).toBe("unknown");
+    expect(d.canonicalTruthOwner).toBe("unresolved");
+    expect(d.atlasMount.state).toBe("unavailable");
+    expect(d.authority.grantsAuthority).toBe(false);
+    expect(d.eventHandoff.direction).toBe("none");
+    // One dated build log is not a health reading or a release claim.
+    expect(d.health.kind).toBe("unknown");
+    expect(d.releaseStatus).toBe("unknown");
+    expect(d.capabilitiesOffered).toEqual([]);
+    expect(d.capabilitiesConsumed).toEqual([]);
+  });
+
   it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
     const d = getFederationDeclaration("world-weaver")!;
     expect(d.standalone.entry.kind).toBe("known");
