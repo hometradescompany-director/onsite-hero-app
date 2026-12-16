@@ -447,7 +447,7 @@
       {
         "name": "list_job_photos",
         "title": "List job photos",
-        "description": "List before/after/progress photos for jobs, with short-lived signed view URLs. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
+        "description": "List before/after/progress photos for jobs, without the images themselves — use get_job_photo with an id to view one. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -478,16 +478,6 @@
                 "progress"
               ]
             },
-            "include_urls": {
-              "description": "Include signed view URLs (default true).",
-              "type": "boolean"
-            },
-            "url_ttl_seconds": {
-              "description": "Signed URL lifetime in seconds (max 120).",
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 120
-            },
             "limit": {
               "description": "Maximum rows to return (default 25).",
               "type": "integer",
@@ -502,7 +492,7 @@
       {
         "name": "get_job_photo",
         "title": "View a job photo",
-        "description": "Fetch one job photo by id and return a short-lived signed URL for viewing it. Refused unless the signed-in user may see that job.",
+        "description": "Fetch one job photo by id and return the image itself. No link is issued. Refused unless the signed-in user may see that job.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -517,12 +507,6 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "description": "Job photo id."
-            },
-            "url_ttl_seconds": {
-              "description": "Signed URL lifetime in seconds (max 120).",
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 120
             }
           },
           "required": [
