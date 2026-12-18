@@ -1,110 +1,103 @@
-# Ātman / Aether: Genesis — Android architecture plan (plan only, nothing built)
+# Atlas Living Field Interface: next Android slice (plan only)
 
-Read-only inspection of Atlas at commit `f5587c55`. Nothing was edited, scaffolded, deployed or spent.
+Nothing here is built. Each slice below needs Jarrod's explicit approval before it starts. Everything stays in the existing phone app folder inside this project; no second project, no Play Store, no upload, no paid service.
 
-## 1. Findings that change the brief
+## What inspection found
 
-1. **Toolchain is Expo (React Native), not Capacitor.** The only phone-app path this platform offers is an Expo app. Capacitor would wrap the web app in a WebView and is the wrong base for a sensor node. Fully native Kotlin is the strongest technical fit for Yin but cannot be built or previewed here.
-2. **A raw downloadable APK is not confirmed.** Documented delivery is the in-editor phone preview, link-installed device builds and Google Play builds. Whether a sideloadable `.apk` file is handed over is unverified; slice 0 settles it.
-3. **Custom Kotlin is plausible but unproven for our needs.** Lovable's own guidance builds a local Android module from `<app>/modules/` on native rebuild, so the mechanism exists. Foreground service, WorkManager, BLE, hardware-backed keys and raw sensor access through that mechanism are all unverified.
-4. **"In this project" conflicts with "independent, no changes to Atlas main".** A phone app added here lands in an `expo/` folder inside the Atlas repository. Independence needs a separate project, which only you can create. This is the one decision the plan turns on (section 9).
-5. **Atlas is in declared `incubation` posture** (`src/modules/incubation/state.ts`, since 2026-08-05): new modules, routes, tables and registries are forbidden without explicit human override. Slice 1 is therefore designed to need zero Atlas code changes.
-6. **None of the new names exist in Atlas source** (Aether, Ātman, Ichinen, Kairos: 0 files; Holoñata: 4 doc mentions, no code). Every faculty, spoke and the 10×10×10×3 model is proposed, not observed.
-7. **Physics limit, stated up front:** a phone magnetometer resolves roughly microtesla; neural magnetic fields are many orders of magnitude smaller. Yin measures the ambient field and device motion. The app must say so in its UI.
-8. **I cannot verify credit cost per slice.** I will not invent numbers; section 8 uses gates instead.
+1. **Slice 0 is not complete.** The fourth check (recording with the screen off) is still open, and the roadmap still records it as open.
+2. **The current check is weaker than its label.** It passes as soon as any samples arrive while the app is hidden, including switching apps with the screen on. It does not prove screen-off recording.
+3. **Screen-off recording may not hold as built.** The sensor listener lives in the screen-side reader, the background session only shows the notification, and nothing asks the phone to keep its processor awake. On many phones ordinary sensors stop delivering once the screen is off. This is a likely cause, not a confirmed one: it has not been tried on the Fold.
+4. **Only one sensor can stream at a time.** Starting a sensor stops the previous one. Field mode needs four or more together, so the reader must change before any visual work.
+5. **Samples are not kept.** They pass through a 512-sample window on the screen and are dropped. Witness mode has nothing to replay yet.
+6. **"0 ms jitter" needs a second measurement.** A perfectly even hardware timestamp with a 20 ms longest gap suggests the sensor hub stamps on an ideal grid. Arrival time must be recorded beside it, so delivery delay and gaps are shown truthfully.
+7. **The Witness protocol fits, with two limits.** Its record shapes (immutable originals, separate derivatives, typed absence, hash chain) suit sensor sessions. But it has no "sensor stream" kind (only photo, audio, video, document, note), and it signs with a browser feature the phone runtime lacks. Both are solved by an adapter on the phone, without changing Atlas.
+8. **No drawing engine for the scene is installed.** The app has only a basic vector library, too slow for nested animated wireframes.
 
-## 2. Reuse inventory (observed in source)
+## Slices and gates
 
-| Need | Existing Atlas asset | How to reuse |
-|---|---|---|
-| Tamper-evident evidence, device identity, typed absence | `src/witness/` (`protocol/`, `core/chain.ts`, `core/identity.ts`, `core/bundle.ts`, `sdk.ts`): append-only SHA-256 chain, ECDSA P-256 device key, device id derived from public key, eight absence kinds | Strongest reuse. Protocol + core are pure; storage (`indexeddb-store.ts`) is replaced by an encrypted SQLite store behind the same `store.ts` interface |
-| Read-only observation boundary, real vs synthetic | `src/modules/eyes/contracts/observation-adapter.v1.ts` (no write verb; `synthetic_fixture` is a distinct method), `standing.ts` (`observed/derived/asserted/inferred/unknown`) | Reuse standing as-is. Sensor methods are **not** in the v1 union, so define `SensorObservation/v1` beside it, not by widening v1 |
-| Event transport, idempotency, privacy | `src/modules/gateway/lib/event-ingest.ts` (`atlas-event/v1`: consumer-owned UUID idempotency, `occurred_at` ≠ arrival order, forbidden location/PII fields), route `src/routes/api/public/v1/events.ts`, token + capability checks in `pipeline.server.ts` / `capability.ts` | Use unchanged for session receipts. Never for raw samples |
-| Swarm node hand-off | `src/contracts/atlas-swarm-handoff/v1` (`atlas.work.requested` / `swarm.work.result`, result is evidence not command) | Node may answer bounded work requests later; not slice 1 |
-| Heartbeat ladder | `src/modules/auditability/lib/heartbeat.ts` (pure, clock passed in: live/idle/stale/silent/never_seen) | Copy the pure derivation for on-device self-reporting |
-| Device registry, revocation | `public.devices` (`public_key`, `capabilities[]`, status `registered/trusted/revoked/lost`), `src/modules/devices/lib/` | Registration is admin-only and done by you in Atlas by hand. `recordDeviceHeartbeat` is a server function and unusable from a phone |
-| Deterministic simulation | `src/modules/halo/simulation.ts` (`seededRandom`, mulberry32, pure) | Pattern reuse for the game kernel |
-| Replay without rewriting history | `src/modules/epistemic-middleware/lib/replay.ts` | Pattern for Echo comparison |
-| Product independence | `src/contracts/atlas-host-contract.v1.ts` (guest runs with no Atlas present), `src/contracts/product-federation/v0`, `src/library/boundary.ts` (default-deny barrel) | Aether is declared as a guest/federation entry with edge state `declared` |
+### Slice 0b: close the screen-off gate
+- First, no build: on the installed app, start recording, turn the screen off for two minutes, return. Report what "Collected off screen" shows.
+- Then tighten the check so it counts only samples taken while the screen was actually off, measured by the reader itself.
+- If it fails: move the sensor listener into the background session, hold the processor awake only while the notification is showing, with a hard time limit, and stop cleanly on low battery.
+- **Gate:** on the Fold, two minutes screen-off yields samples at close to the requested rate, the longest gap is reported, the notification stays visible, and stopping ends everything. Only then is Slice 0 marked complete.
 
-Not found: any "Repeatability" module (only incidental mentions), BLE, sensor or mobile code.
+### Slice L1: one acquisition pipeline, and Instrument mode
+- One shared, timestamped pipeline feeding every mode: several sensors at once, each with its own bounded buffer, hardware time and arrival time, unit, coordinate frame, calibrated or uncalibrated label, and continuous or on-change label.
+- Each sensor is requested individually and may be refused; a refusal is shown as a typed absence, never a blank or a guess.
+- Instrument mode: raw X, Y, Z, magnitude, timestamps, units, a waveform, a frequency view limited to half the achieved rate with its resolution stated, accuracy, calibrated beside uncalibrated with the bias estimate, and gaps drawn as gaps.
+- Stale data is labelled with its age; nothing is animated to look alive.
+- **Gate:** four streams run together on the Fold for ten minutes with no buffer growth; a deliberately covered or refused sensor shows as absent; the frequency view refuses to show anything above the real limit.
 
-## 3. Module graph
+### Slice L2: Witness mode
+- Explicit "Record session" writes original samples to private storage on the phone, in bounded chunks, directly from the reader so it survives the screen sleeping.
+- Explicit "Seal" fixes the original with a fingerprint and a chained record. No edit path exists afterwards.
+- Replay plays a sealed session through the same pipeline, permanently labelled as replay, never as live.
+- Derived views (filtered, resampled, spectrum) are stored as separate records naming their original and their transform.
+- Export is a manual share of a sealed bundle. No automatic upload, no Atlas sync in this slice.
+- **Gate:** replaying a sealed session twice gives identical results; changing one byte of an original is detected; a session interrupted by the phone killing the app is kept and marked incomplete, not repaired.
 
-```text
-                 kernel (pure TypeScript, no I/O, no clock, no random)
-   ┌──────────────┬───────────────┬──────────────┬─────────────┐
-   │ semantic     │ signal graph  │ witness      │ game sim    │
-   │ invariants   │ (Altar/Loom)  │ (chain, sign)│ (Yang)      │
-   └──────┬───────┴───────┬───────┴──────┬───────┴──────┬──────┘
-          │               │              │              │
-   ┌──────┴───────────────┴──────┐  ┌────┴──────┐  ┌────┴──────┐
-   │ Yin ports: Eyes, Pulse,     │  │ evidence  │  │ save/     │
-   │ Anchor, session lifecycle   │  │ store     │  │ replay    │
-   └──────┬──────────────────────┘  └────┬──────┘  └───────────┘
-   Kotlin sensor module (thin)      encrypted SQLite
-          │                              │
-          └──────── sync outbox ─────────┴──► atlas-event/v1 (receipts only)
-```
+### Slice L3: Field mode
+- Midnight blue and gold: nested wireframe tori, a luminous core, a vertical time spine, spiral trails, golden knots, and rounded sensor pills that expand into the instrument readings.
+- Mappings, each visible in a legend: magnitude drives the core; the X, Y, Z vector orients the geometry; rotation drives the pose; change in magnitude sends ripples; hinge angle folds the form where the phone reports one; active streams orbit as nodes.
+- A missing or stale stream dims and freezes its element with a label. No invented pulse.
+- A standing line states the geometry is an illustration driven by this phone's sensors, not a reconstruction of a field in space and not a reading of a body or brain.
+- Reduced motion: a still composition with numbers, no ripples or orbiting.
+- Drawing runs at the screen's rate from the latest buffered values, independent of sensor rate, and pauses when hidden.
+- **Gate:** smooth on the Fold folded and unfolded for five minutes without the phone heating noticeably; pulling a stream freezes only its element; reduced motion honoured.
 
-Rules: Yang never imports Yin. Yin never imports Yang. The only crossing is an explicit, labelled, bounded `SensorToGameMapping` that the player switches on, and it produces game input only, never rewards.
+The game tab is untouched in all slices and never receives sensor values.
 
-## 4. Typed contracts (proposed, versioned, owned by Aether)
+## Tests
 
-- `SensorDescriptor/v1`: type, vendor, range, resolution, min/max delay, wake-up flag, reporting mode, `provenance: "hardware" | "synthetic_fixture"`.
-- `SensorSample/v1`: sensor id, values + SI unit, `elapsedRealtimeNanos`, wall time (advisory), accuracy, device-frame orientation, calibration ref or typed absence, uncertainty, provenance.
-- `ObservationSession/v1`: consent record, sensors, requested vs achieved rate, dropped count, gaps (typed), battery/thermal at start/stop, stop reason.
-- `SessionReceipt/v1`: session id, Witness chain head, sample count, content digest. This is the only thing synced upstream in slice 1.
-- `SignalGraph/v1`: nodes typed as observation / transform / interpretation / expression / verification; a transform must declare bounds; an interpretation carries standing, never `observed`.
-- `GameCommand/v1` and `GameState/v1`: seed, turn, ledger of commands, state hash.
-- Events (via existing ingest, namespaced `aether.*`): `aether.node.registered`, `aether.node.heartbeat`, `aether.session.sealed`, `aether.session.revoked`. Opaque refs only.
+- **Known vectors:** magnitude of (3, 4, 12) is 13; a pure 5 Hz test tone sampled at 50 Hz peaks at 5 Hz and anything above 25 Hz is refused; fixed rotations give fixed poses; a field along one axis gives a fixed orientation.
+- **Deterministic replay:** the same sealed session always yields the same derived values and the same scene inputs, frame by frame.
+- **Invariants:** originals never change; a derivative always names one original; absence is always typed; replay and test tones can never be labelled live (checked by a test that fails if a screen imports a fixture).
+- **On the phone, by Jarrod:** screen-off test, simultaneous streams, a magnet brought near (interference label), fold and unfold, notification denied, app killed mid-session, restart.
+- Test tones exist only inside tests. They are not shipped in the app.
 
-## 5. Deterministic simulation (Yang slice 1)
+## Cost-aware approach
 
-Pure reducer `step(state, command) -> state`; one seeded generator; integer arithmetic only; no wall clock; content tables versioned. A save is `seed + content version + command log`; replay must reproduce the identical state hash on phone and in tests. Turn loop borrows the structure of classic trading games (travel, market, encounter, risk), with original fantasy/educational content. State composition starts small: a handful of modes with weighted co-presence, not 3,000 materialised states.
+- Order is 0b, L1, L2, L3: the cheap, risky plumbing first, the expensive visuals last, so a failed gate stops spending early.
+- All calculations are plain, testable code checked here without a phone. Each slice needs exactly one new private APK and one session on the Fold.
+- I am not quoting credit figures: I have no reliable basis for them. Relative size: 0b small, L1 medium, L2 medium, L3 largest.
+- L3 adds a drawing engine, which makes every later APK build slower. That is why it comes last.
 
-## 6. Storage, sync, security
+## APK path
 
-- Local-first encrypted SQLite; key in Android Keystore. Raw samples stay on the device by default.
-- Bounded ring buffer per sensor with explicit overflow recorded as a typed gap.
-- Outbox with consumer-owned UUIDs, so retries are idempotent against the existing ingest.
-- Device key signs every Witness entry; revocation is `devices.status = revoked` in Atlas, checked on sync.
-- Connection grants nothing: the gateway token carries one narrow capability (write own `aether.*` events).
+Unchanged: the existing private build recipe, release variant with a generated debug key, no secrets, receipt with SHA-256, installed by sideloading. This workspace still cannot compile Android itself, so each APK comes from that recipe.
 
-## 7. Android lifecycle and permissions
+## Risks and unknowns
 
-| Capability | Permission | Denied behaviour |
-|---|---|---|
-| Motion, field, pressure, light | none at ordinary rates; `HIGH_SAMPLING_RATE_SENSORS` above 200 Hz | n/a |
-| Active session | `FOREGROUND_SERVICE` (+ typed variant), `POST_NOTIFICATIONS` | no notification allowed means no background session; screen-on only |
-| Deferred sync | WorkManager, network constraint | stays queued |
-| BLE EEG/EMG/HRV | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT` | adapter listed as unavailable |
-| Acoustic features | `RECORD_AUDIO`, off by default, features only, no raw audio stored | feature absent, typed |
+- Screen-off sensor delivery on this Samsung is unproven; some sensors may only deliver with the screen on. If so, that is reported per sensor, not hidden.
+- Which half of the Fold carries the magnetometer is unknown, so the frame may shift when folding. Shown as unknown until measured.
+- Whether the hinge angle sensor is among the 54 is not visible in the screenshots.
+- Long sessions at several streams cost battery; limits are fixed in L1 from measured drain, not assumed.
+- Signing sealed records with a key held by the phone's secure hardware is desirable but unproven here; until proven, records carry a typed "signature absent" finding rather than a weaker substitute.
 
-Process death: session marked `interrupted`, gap typed, never back-filled. Reboot: no auto-resume; user restarts. Battery/thermal ceilings stop the session with a recorded reason.
+## Technical details
 
-## 8. Slices, acceptance and gates
+**Slice 0b**
+- `expo/modules/aether-sensors/android/.../AetherSessionService.kt`: own the `SensorEventListener`; `PARTIAL_WAKE_LOCK` with timeout; battery-low stop.
+- `.../AetherSensorsModule.kt`: delegate to the service; tally samples while `PowerManager.isInteractive` is false; add arrival `elapsedRealtimeNanos`.
+- `.../AndroidManifest.xml`: add `WAKE_LOCK`.
+- `expo/lib/aether/sample-stats.ts` (+ test): gate uses `collectedWhileScreenOff`; delivery-latency stats.
+- `expo/app/(tabs)/index.tsx`, `roadmap.md`.
 
-**Slice 0 — feasibility spike (gate before anything else).** Empty app with one Kotlin module that lists sensors and streams the magnetometer with hardware timestamps under a foreground notification. Pass only if it installs and runs on your physical phone. If it fails, stop and choose between a reduced Yin on stock Expo sensors or fully native Kotlin outside Lovable.
+**Slice L1**
+- Reader: multi-stream `start(streams[])` returning a per-stream outcome; per-stream ring buffers; types 1, 2, 4, 6, 9, 11, 14, 15, 16, 5 and hinge angle (36) where listed.
+- New pure modules in `expo/lib/aether/`: `stream.ts` (`SensorDescriptor/v1`, `SensorSample/v1`, frame, mode, calibration), `ring-buffer.ts`, `pipeline.ts` (one source interface: live or replay), `spectrum.ts` (windowed FFT, Nyquist guard), `gaps.ts`, `frames.ts` (device to world via rotation vector), each with tests.
+- Screens: `expo/app/(tabs)/index.tsx` becomes a three-mode shell using the existing `SegmentedControl`; `expo/components/aether/InstrumentView.tsx`, `Waveform.tsx`, `SpectrumView.tsx`, `SensorPill.tsx`, `StaleBadge.tsx`.
 
-**Slice 1 — real end-to-end loop.** Node identity + sensor discovery + one consented session + sealed Witness chain + receipt delivered to Atlas + playable text game with save/replay, sensors optional. No BLE, no audio, no Altar editor.
+**Slice L2**
+- Reader: chunked append-only binary writer in app-private files.
+- `expo/lib/witness-adapter/v0_1/` (`canonical.ts`, `entry.ts`, `chain.ts`, `absence.ts`, `session.ts`): reproduces the `witness/0.1` wire format; samples carried as kind `document` with a dedicated media type, so `src/witness` is unchanged. SHA-256 via `expo-crypto`.
+- Conformance test in the Atlas test suite comparing adapter output with `src/witness` on shared vectors (test-time only; no runtime import of `src/`).
+- `expo/lib/aether/replay-source.ts`, `derivatives.ts`; `expo/components/aether/WitnessView.tsx`, `SessionRow.tsx`; `expo-sharing` for manual export.
+- No Atlas table, route or event in this slice.
 
-**Slice 2 — Anchor calibration, Echo/replay, Altar graph (read-only presets), offline replay, WorkManager.** Then BLE adapters and interactive gameplay, after you supply precise references for "Tulsa Turtles" and "VR Defender"; I found neither in the source and will not guess.
+**Slice L3**
+- `@shopify/react-native-skia` through the app's standard installer (chosen over a 3D engine: lighter, lower battery, and the projection maths stays plain testable code).
+- `expo/lib/aether/scene-model.ts` (pure: stream state to scene parameters) and `torus-projection.ts`, with tests.
+- `expo/components/aether/FieldScene.tsx`, `FieldLegend.tsx`, `TimeSpine.tsx`; colours added to `expo/global.css` and `expo/lib/theme.ts`; motion gated by `expo/lib/motion.ts`.
 
-Executable invariants (run in tests, no device needed): synthetic samples can never carry `hardware` provenance; an interpretation can never be stored as `observed`; a halt is recorded distinctly from convergence; unknown vocabulary stays unresolved rather than mapped; conflicting evidence is retained, not overwritten; permission without execution emits no effect; a sensor mapping cannot change rewards; same seed + commands gives the same hash; a broken chain link is detected; replayed sync creates no duplicate.
-
-Physical-device checks (you, on a phone; I cannot do these): sensor list matches the handset, notification visible throughout, session survives screen-off, kill and reboot produce typed gaps, permission denial degrades cleanly, airplane-mode session syncs once later.
-
-**Credit gates:** approve slice 0 alone; I report actual spend when it ends; you approve slice 1 against the remaining budget. No slice starts on an estimate.
-
-## 9. Decision needed from you
-
-- **A. Separate project (recommended).** True independence; contracts shared as pinned, hash-checked copies with a conformance test. You create the project; Atlas is untouched.
-- **B. `expo/` folder inside this project.** Fastest start, but it lives in the Atlas repository and needs your explicit incubation override.
-
-## 10. Risks and challenges to the brief
-
-- "One APK, two halves" doubles review surface; a store reviewer may treat sensor + wellbeing language as a health app. Keep claims observational.
-- The vocabulary is large relative to slice 1. Only Eyes, Pulse, Witness, Admin and the game need to exist first; naming the rest in code before it works is the overgrowth failure mode.
-- Sensor "synchronisation" on Android means a shared monotonic clock, not simultaneous sampling; the contract must say so.
-- Unknown: handset model, Android version, BLE device models, Google Play intent, and whether Swarm-Home-Hub accepts node registration (not readable from here).
+**Project rules:** two AGENTS.md lines when built (one acquisition pipeline for all modes; the witness adapter never imports `src/`).
