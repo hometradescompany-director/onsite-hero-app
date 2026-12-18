@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, FlatList, PermissionsAndroid, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { fieldContext, magnitude, slice0Gate, timingReport, type GateLine, type TimingReport } from "@/lib/aether/sample-stats";
@@ -37,6 +38,7 @@ async function allowNotifications(): Promise<boolean> {
 
 export default function NodeScreen() {
   const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const available = AetherSensors !== null;
 
   const sensors = useMemo<SensorDescriptor[]>(() => AetherSensors?.listSensors() ?? [], []);
@@ -239,7 +241,7 @@ export default function NodeScreen() {
         ListHeaderComponent={header}
         contentContainerStyle={{
           paddingTop: insets.top + 20,
-          paddingBottom: insets.bottom + 120,
+          paddingBottom: clearance + 120,
           paddingHorizontal: 20,
           gap: 12,
         }}
@@ -260,7 +262,7 @@ export default function NodeScreen() {
       {available ? (
         <View
           className="absolute left-0 right-0 bottom-0 gap-stack bg-background px-margin pt-item"
-          style={{ paddingBottom: insets.bottom + 12 }}
+          style={{ paddingBottom: clearance + 12 }}
         >
           {problem ? (
             <Text variant="caption" className="text-destructive">

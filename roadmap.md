@@ -43,4 +43,6 @@
 
 ## Ātman / Aether: Genesis phone app (incubation override approved by Jarrod 2026-12-18, option B)
 - [ ] Slice 0: sensor feasibility spike. Built: Android sensor reader (`expo/modules/aether-sensors`), node screen with the four-line check, timing tests (11 pass). Verified: Quick view and Android emulator open the screen. NOT verified: the Kotlin reader has never been compiled; the emulator's install did not contain it. Waits on a fresh Android build, then on Jarrod running the four checks on his physical phone.
-- [ ] Slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas, text game with save/replay.
+- [ ] Private Android APK (approved 2026-12-18, Google Play deferred): build workflow `.github/workflows/aether-android-apk.yml` and `docs/aether/private-android-apk.md` written; Android project generation and sensor-reader linking verified here. NOT done: the Gradle compile (no Java or Android SDK in this workspace), so no APK or SHA-256 exists yet. Waits on the workflow running on GitHub, or the owner pressing Install on an Android phone.
+- [x] Text game (first part of slice 1): seeded trading game with save and replay, 8 rule tests pass, opens in Quick view. Not yet opened on a phone.
+- [ ] Rest of slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas.

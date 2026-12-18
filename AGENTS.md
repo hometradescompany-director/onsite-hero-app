@@ -44,3 +44,5 @@
 
 - The Aether Genesis phone app lives in `expo/` (Jarrod's incubation override, 2026-12-18) and shares Atlas contracts only through explicit versioned adapters; it never imports `src/` runtime internals, so Atlas main stays unchanged by the phone app.
 - Aether sensor code never labels invented data as hardware: a build without the native reader shows an unavailable state, and synthetic fixtures carry their own provenance, because real observations and simulated ones must stay distinguishable.
+- Private Aether test APKs come only from `.github/workflows/aether-android-apk.yml` (release variant, generated debug key, no secrets, receipt with SHA-256); never add store credentials or a real keystore there, so a test build cannot become a store release by accident.
+- The Aether text game kernel (`expo/lib/yang/game.ts`) imports nothing and is replayed from seed plus command log; screens own storage and seed choice, so no sensor reading can alter or reward the game.
