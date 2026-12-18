@@ -41,3 +41,6 @@
 
 - Steward Research retrieval contacts only hosts in the code-fixed list in `src/modules/steward-research/lib/source-host-allowlist.ts`, checked for the origin and every redirect hop before any lookup; no request, role or setting widens it, so the server never fetches a caller-chosen site.
 - Job photo MCP tools return image bytes read with the caller's own access and never a signed link, because a link keeps working after access to the job is removed.
+
+- The Aether Genesis phone app lives in `expo/` (Jarrod's incubation override, 2026-12-18) and shares Atlas contracts only through explicit versioned adapters; it never imports `src/` runtime internals, so Atlas main stays unchanged by the phone app.
+- Aether sensor code never labels invented data as hardware: a build without the native reader shows an unavailable state, and synthetic fixtures carry their own provenance, because real observations and simulated ones must stay distinguishable.

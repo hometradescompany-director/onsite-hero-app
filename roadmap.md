@@ -40,3 +40,7 @@
 - [x] Repaired along the way: quote detail screen showed the list; customer quote page, request changes and post-decision refresh were broken before the security fixes.
 - [ ] Not exercised live: choosing options on a quote with modules, opening an attachment by clicking it, companion chat, Codex submit, warehouse dry run, job photo upload, quote recalculation (unit-tested only).
 - [ ] Publish needed before the live site gets the quote screens and the new decline step.
+
+## Ātman / Aether: Genesis phone app (incubation override approved by Jarrod 2026-12-18, option B)
+- [ ] Slice 0: sensor feasibility spike. Built: Android sensor reader (`expo/modules/aether-sensors`), node screen with the four-line check, timing tests (11 pass). Verified: Quick view and Android emulator open the screen. NOT verified: the Kotlin reader has never been compiled; the emulator's install did not contain it. Waits on a fresh Android build, then on Jarrod running the four checks on his physical phone.
+- [ ] Slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas, text game with save/replay.

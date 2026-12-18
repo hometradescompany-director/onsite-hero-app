@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Atlas Project",
+    "name": "Aether Genesis",
     "slug": "pd387b6209214499c9e871890a12131ad",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pd387b6209214499c9e871890a12131ad",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
