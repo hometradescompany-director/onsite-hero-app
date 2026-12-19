@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Aether Genesis: Magnetic Field",
+        "subtitle": "Magnetometer and trading game",
+        "description": "See the invisible force around you. Aether Genesis reads the magnetic field at your phone and shows it in microtesla, with a stream quality indicator so you know how steady the signal is.\n\nThen put your curiosity to play. Open the game tab to visit a market, trade coins one batch at a time, and travel onward to see what the next stop offers.\n\nTwo experiences, one app: a live look at the world your senses cannot detect, and a trading game to enjoy when you want something lighter.\n\nOpen it, hold your phone steady, and watch the numbers move as you change position.",
+        "keywords": [
+          "compass",
+          "sensor",
+          "gauge",
+          "tesla",
+          "detector",
+          "coins",
+          "market",
+          "travel",
+          "strength",
+          "reading",
+          "science",
+          "measure"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Aether Genesis",
+        "shortDescription": "Measure the magnetic field at your phone and play a coin trading game.",
+        "fullDescription": "Aether Genesis turns your phone into a window on the invisible. The home screen displays the magnetic field at your device in microtesla (µT), along with a stream quality indicator that shows how reliable the incoming signal is.\n\nWalk across a room, move near different objects, or simply rotate your handset, and watch the reading respond. It is a simple way to explore how the world around you behaves, whether you are curious about science or just want to see what your sensor can pick up.\n\nA second tab adds a game. Visit the market, trade coins at a time, and travel to new places as you build up your holdings. The game gives you a relaxed break from the readings, and it lives right alongside them in the same app.\n\nWhat you can do:\n- View a live magnetic field value in microtesla\n- Check the stream quality of the sensor feed\n- Trade coins in a market, one trade at a time\n- Travel between locations in the game\n- Switch between the readout and the game using the tab bar\n\nThe interface is clean, with smooth animation and haptic feedback that make each interaction feel responsive. Install it, open the first tab, and see what the field around you looks like right now."
+      }
+    }
+  }
+}
