@@ -37,7 +37,7 @@ jobs:
         run: bun run test:holons
 
       - name: Install Puppeteer Chromium (headless shell)
-        run: bunx puppeteer browsers install chrome-headless-shell --install-deps
+        run: sudo env "PATH=$PATH" "HOME=$HOME" bunx puppeteer browsers install chrome-headless-shell --install-deps
 
       - name: Holons and Companions browser suites
         env:
