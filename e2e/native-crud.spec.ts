@@ -70,7 +70,7 @@ test.describe("Native CRUD conversational workspace", () => {
     }
     await expect(
       page.getByRole("combobox", { name: "Model / provider", exact: true }),
-    ).not.toBeEnabled();
+    ).toBeEnabled();
     const box = await page
       .getByRole("region", { name: "Conversation workspace", exact: true })
       .boundingBox();

@@ -75,6 +75,37 @@ export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
   entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
 };
 
+/** Relationship columns observed in the approved synthetic fixture payloads. */
+export const ALLOWED_RELATIONSHIP_COLUMNS: Record<FixtureRecordType, ReadonlySet<string>> = {
+  customer: new Set(),
+  property: new Set(),
+  customer_property: new Set(["customer_id", "property_id"]),
+  lead: new Set(["customer_id", "property_id"]),
+  quote: new Set(["customer_id", "property_id"]),
+  job: new Set(["customer_id", "property_id", "quote_id"]),
+  invoice: new Set(["customer_id", "property_id", "quote_id"]),
+  payment: new Set(["invoice_id"]),
+  message: new Set(["customer_id", "job_id"]),
+  photo_evidence: new Set(["entity_id"]),
+  time_entry: new Set(),
+};
+
+export function validateRecordRelationships(type: FixtureRecordType, relationships: unknown): void {
+  const allowed = Object.hasOwn(ALLOWED_RELATIONSHIP_COLUMNS, type)
+    ? ALLOWED_RELATIONSHIP_COLUMNS[type] : undefined;
+  if (!allowed) throw new Error(`refused: unsupported record type "${String(type)}"`);
+  if (relationships === undefined) return;
+  if (!relationships || typeof relationships !== "object" || Array.isArray(relationships)) {
+    throw new Error(`refused: invalid relationships for ${type}`);
+  }
+  for (const [column, sourceId] of Object.entries(relationships)) {
+    if (!allowed.has(column)) throw new Error(`refused: relationship "${column}" is not allowed for ${type}`);
+    if (typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new Error(`refused: invalid source ID for ${type}.${column}`);
+    }
+  }
+}
+
 export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
   const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
   if (!allowed) return {};
