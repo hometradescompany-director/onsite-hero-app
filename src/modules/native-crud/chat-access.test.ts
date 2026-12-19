@@ -118,11 +118,13 @@ describe("existing chat endpoint: Native CRUD authentication before paid work", 
     expect(mocked.stream).toHaveBeenCalledWith(expect.objectContaining({ model: "mock-model" }));
     expect(mocked.provider).toHaveBeenCalledTimes(1);
   });
-  it("refuses anonymous companion chat before any paid model work", async () => {
-    expect((await post({ request: request({}) })).status).toBe(401);
-    expect(mocked.provider).not.toHaveBeenCalled();
+  it("allows anonymous companion chat without persistent memory", async () => {
+    expect((await post({ request: request({}) })).status).toBe(200);
+    expect(mocked.provider).toHaveBeenCalled();
     expect(mocked.staff).not.toHaveBeenCalled();
     expect(mocked.thread).not.toHaveBeenCalled();
+    expect(mocked.history).not.toHaveBeenCalled();
+    expect(mocked.facts).not.toHaveBeenCalled();
   });
   it("refuses a workspace response when canonical thread storage is unavailable", async () => {
     mocked.auth.mockResolvedValue({ userId: "actor", supabase: { rpc: mocked.staff } });

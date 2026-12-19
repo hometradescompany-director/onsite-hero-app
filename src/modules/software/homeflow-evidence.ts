@@ -286,7 +286,7 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
     absences: [productionVersion, runtimeHealth].filter((fact) => fact.standing === "absent"),
     noClaims: [
       "No repository was created, cloned, mirrored, mutated or synced.",
-      "No deployment was published or created.",
+      "Atlas did not publish or create a deployment.",
       "Repository identity and default branch are observed. Production version has a dated release-specific witness; runtime health, synchronization and gateway activation require separate evidence.",
       "Connector-visible admin permission is not an exercise of authority.",
     ],

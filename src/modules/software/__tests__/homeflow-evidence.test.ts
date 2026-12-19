@@ -96,6 +96,7 @@ describe("HomeFlow canonical evidence projection", () => {
 
   it("claims no mutation, sync or resolution", () => {
     expect(p.noClaims.join(" ")).toMatch(/no repository was created/i);
+    expect(p.noClaims.join(" ")).toMatch(/Atlas did not publish or create a deployment/i);
     expect(p.noClaims.join(" ")).toMatch(/require separate evidence/i);
   });
 });
