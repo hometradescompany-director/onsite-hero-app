@@ -18,9 +18,12 @@ export function checkoutEvidence(log) {
   return { checkout, passed: tests ? Number(tests[1]) : null, total: tests ? Number(tests[2]) : null,
     lineCoverage: coverage ? Number(coverage[1]) : null, threshold: coverage ? Number(coverage[2]) : null };
 }
+let logOptions;
 function readJobEvidence(id) {
   try {
-    const log = execFileSync('gh', ['api', 'repos/'+repo+'/actions/jobs/'+id+'/logs'],
+    logOptions ??= execFileSync('gh', ['api', '--help'], {encoding:'utf8'}).includes('--allow-escape-sequences')
+      ? ['--allow-escape-sequences'] : [];
+    const log = execFileSync('gh', ['api', ...logOptions, 'repos/'+repo+'/actions/jobs/'+id+'/logs'],
       { encoding: 'utf8', maxBuffer: 24 * 1024 * 1024, timeout: 30000, stdio:['ignore','pipe','pipe'] });
     return checkoutEvidence(log);
   } catch {

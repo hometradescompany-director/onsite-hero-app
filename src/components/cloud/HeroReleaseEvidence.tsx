@@ -28,6 +28,7 @@ export function HeroReleaseEvidence() {
       <p>{receipt.jobCount} CI job observations. Evidence SHA-256 <code>{receipt.digest}</code></p>
       <p>Inspection log ID <code>{receipt.inspectionId}</code></p>
       <a href={receipt.source} className="underline">Read the observations and source links</a>
+      <p><a className="underline" href="https://github.com/hometradescompany-director/onsite-hero-app/actions/workflows/federation-promotion-intake.yml">Inspect later release Witness runs</a></p>
     </div>}
   </HtcCard>;
 }
