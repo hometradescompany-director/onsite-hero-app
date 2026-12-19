@@ -14,6 +14,7 @@ export type RefusalCode =
   | "invalid_url"
   | "unsupported_scheme"
   | "private_host"
+  | "host_not_allowed"
   | "dns_private_address"
   | "redirect_no_location"
   | "redirect_invalid_location"

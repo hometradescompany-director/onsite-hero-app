@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. An observatory at night: the
+   same deep ground in both appearances, with the brass of a compass needle as the one accent. */
+@layer base {
+  :root {
+    --background: 11 18 32;
+    --foreground: 238 242 248;
+    --card: 20 29 48;
+    --card-foreground: 238 242 248;
+    --primary: 242 169 59;
+    --primary-foreground: 26 18 6;
+    --secondary: 28 39 64;
+    --secondary-foreground: 238 242 248;
+    --muted: 28 39 64;
+    --muted-foreground: 154 167 189;
+    --destructive: 255 107 94;
+    --destructive-foreground: 26 6 3;
+    --border: 38 51 82;
+    --input: 28 39 64;
+  }
+
+  .dark:root {
+    --background: 11 18 32;
+    --foreground: 238 242 248;
+    --card: 20 29 48;
+    --card-foreground: 238 242 248;
+    --primary: 242 169 59;
+    --primary-foreground: 26 18 6;
+    --secondary: 28 39 64;
+    --secondary-foreground: 238 242 248;
+    --muted: 28 39 64;
+    --muted-foreground: 154 167 189;
+    --destructive: 255 107 94;
+    --destructive-foreground: 26 6 3;
+    --border: 38 51 82;
+    --input: 28 39 64;
+  }
+}
+
+/* react-native-web lets Text flex-shrink (native Yoga does not), so a one-line
+   tab label in the fixed-height tab item gets squeezed and clips its glyphs. */
+[role="tablist"] [role="tab"] > div[dir] {
+  flex-shrink: 0;
+}

@@ -65,6 +65,12 @@ export async function writeBudgetSettings(
 ): Promise<CloudBudgetSettings> {
   // Validate the EFFECTIVE settings (current row + patch), so a partial patch is
   // never judged against unrelated defaults and cross-field rules stay truthful.
+  // Only the documented budget fields may be written; everything else is dropped.
+  const allowed = new Set(Object.keys(DEFAULT_BUDGET_SETTINGS));
+  patch = Object.fromEntries(
+    Object.entries(patch ?? {}).filter(([k]) => allowed.has(k)),
+  ) as Partial<CloudBudgetSettings>;
+  if (Object.keys(patch).length === 0) throw new Error("No budget settings were supplied.");
   const current = await readBudgetSettings(supabase);
   const errors = validateBudgetSettings({ ...current, ...patch });
   if (errors.length > 0) throw new Error(errors.join(" "));

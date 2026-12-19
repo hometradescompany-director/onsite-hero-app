@@ -13,7 +13,15 @@ export async function selectChatProvider(input: {
   resolveOpenAi: () => Promise<{ value: string | null; state: string }>;
   lovableKey: string | undefined;
   model: string | undefined;
+  /** An explicit choice: never fall back to the other provider. */
+  only?: "openai" | "gateway";
+  gatewayModel?: string;
 }): Promise<ChatProvider> {
+  if (input.only === "gateway") {
+    return input.lovableKey
+      ? { kind: "gateway", apiKey: input.lovableKey, model: input.gatewayModel ?? GATEWAY_CHAT_MODEL }
+      : { kind: "unavailable", reason: "Lovable AI is not configured." };
+  }
   const openai = await input.resolveOpenAi();
   if (openai.value) {
     return { kind: "openai", apiKey: openai.value, model: input.model?.trim() || DEFAULT_OPENAI_CHAT_MODEL };
@@ -22,6 +30,7 @@ export async function selectChatProvider(input: {
   if (openai.state === "permission_denied" || openai.state === "unavailable") {
     return { kind: "unavailable", reason: "The OpenAI key could not be read from Atlas's secret store." };
   }
+  if (input.only === "openai") return { kind: "unavailable", reason: "The owner's OpenAI key is not set." };
   if (input.lovableKey) return { kind: "gateway", apiKey: input.lovableKey, model: GATEWAY_CHAT_MODEL };
   return { kind: "unavailable", reason: "No chat provider is configured." };
 }

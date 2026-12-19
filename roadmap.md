@@ -1,93 +1,48 @@
-# Roadmap
+# Open items (Iris / HALO)
+- Send one real low-cost reply per model in Native CRUD while signed in as staff (not yet run; needs a staff session).
+- Confirm "GPT-5.6 Sol" and "GPT-6.1 Sol" are accepted by the owner's OpenAI account.
+- Fresh deep security scan (not run since dd168ec).
+- Live document-extraction and device-approval checks (only unit-tested).
+- PostgreSQL OTP lockout cases (skipped without local PostgreSQL).
+- Auditable approval queue before "Request approval" can be enabled.
+- Canonical Atlas exact-HEAD reconciliation before publishing.
 
-## Active
+# Direct GitHub / shared identity
+- Live GitHub credential verification waits on the owner entering a real token in Cloud Console.
+- Separate sibling identity rollout waits on the target projects and their existing identity/access contracts.
 
-- [~] Replace Playwright with Puppeteer browser harness (Chromium-only, WebdriverIO-ready adapter); migrate e2e suites, scripts, workflow (revert PR #248 runner pin), lockfiles; PR #252 stays open untouched.
+# Delegated GitHub authorization
+- Live Path C authorization and renewal wait on owner GitHub App registration/installation, saving its app configuration in Cloud Console, and publication of the callback.
 
-- [ ] Swarm live hand-off — blocked: no deployed Swarm Home Hub ingress (POST /swarm-home/events) exists to point SWARM_HANDOFF_URL at.
-- [x] Codex corpus pages, glossary, campaign-lens projection (2026-10-06).
-- [x] Submit example Codex document and confirm it lands in Documents.
+# Manual GitLab CI compute
+- Atlas-originated GitLab dispatch verification waits on secure trigger-token configuration; fixed project 90164319 / hometradescompany-director/atlas-compute / main is approved. Operator reports pipeline 3182777994 passed; independent CI Lint and Atlas dispatch remain unverified. Isolated approved deployment remains separate from unrelated pending changes.
 
-- Enable Google Cloud for Atlas (Vertex, BigQuery, Cloud Storage, Cloud Run, Secret Manager, Drive, Maps) using existing connectors/secrets where possible.
+# Bounded Diamond/HALO security regression
+- Valid quote browser and database transaction proof waits on an isolated disposable database; local initialization fails loading dict_snowball. Signed-out preview and synthetic handler checks passed.
 
+## GitHub write v1 (pull request only)
+- [x] Preview-then-approve PR flow built and tested against a fake GitHub (no real repository touched)
+- [x] Durable one-time, non-self approval storage for the exact fingerprint
+- [ ] Live database check of the approval rules as real signed-in users — local test database unavailable
+- [ ] Wire to an owner-only server action and a screen — waits on owner approval
+- [ ] First real write — waits on confirming the saved key has write access, and owner approval
 
-## This pass (2026-09-09, corrected scope)
+## Atlas owner assignment
+- [x] Atlas owner set to the existing `hometradescompany@gmail.com` account (user choice); admin role kept alongside.
+- [ ] Flag for the user: an admin role sits on a misspelled address (`…@gmial.com`, last sign-in May 2026). Waiting on the user's decision to keep or remove it.
 
-- [x] Keep `seed.wearable-hud` promoted (desktop + mobile views); keep `seed.wearable-hud-ar` deferred.
-- [x] Report the Diamond identity conflict; split the bounded Atlas interface onto its own
-      seed identity with an append-only corrective receipt; return
-      `seed.diamond-runtime-expansion` to deferred. Historical receipt preserved.
-- [x] Registry mapping of the manifest definitions to owner modules — inspection only,
-      drift reported separately. No manifest, database or mirror write.
-- [x] HomeFlow evidence-intake surface inside Atlas. Typed absences preserved; nothing
-      recorded as canonical.
-- [x] Publication held. Corrected Home state is `Evidence needed · 2`.
+## First ad campaign
+- [ ] Brief in Files (`ads/briefs/atlas_first_campaign.md`); visitor action (request access), audience (teams running AI agents) and markets (AU, US, UK, CA) settled. Budget question skipped: use A$20/day (about A$600/month) as a planning estimate only; exact spending waits on explicit approval.
+- [x] Request-access form, saved submissions, owner notification and private inbox verified in preview; not published.
 
-## Held / requires authority
+## Regression run after the 16 Dec security fixes
+- [x] Staff screens, publish, verification code relay, request changes, accept and decline passed in preview on the approved "SECURITY TEST" customer (quotes Q-SECTEST-ACCEPT / Q-SECTEST-DECLINE, kept: decided quotes are locked).
+- [x] Repaired along the way: quote detail screen showed the list; customer quote page, request changes and post-decision refresh were broken before the security fixes.
+- [ ] Not exercised live: choosing options on a quote with modules, opening an attachment by clicking it, companion chat, Codex submit, warehouse dry run, job photo upload, quote recalculation (unit-tested only).
+- [ ] Publish needed before the live site gets the quote screens and the new decline step.
 
-- Publishing the Home page.
-- Applying any registry manifest correction from the dry-run report.
-- Promoting any HomeFlow intake draft into canonical declarations.
-- AR glasses embodiment, Threshold Guardian runtime, Diamond runtime/commercial expansion.
-
-## P0 polymorphic scope hardening (2026-09-15)
-
-- [x] Make entity scope resolution fail closed: unknown/unsupported/missing/unresolved
-      must never be equivalent to Atlas-global.
-- [x] Preserve `legacy_customer` lineage by resolving through the canonical customer id.
-- [x] Relationship write guard must refuse unresolved endpoints, service-role included.
-- [x] Focused regression coverage + live verification of the nine stated cases.
-- [ ] (Paused, next turn) Finish the three synthetic fixture book loads.
-
-## P0 identity-integrity hardening (2026-09-15)
-
-- [x] Ledger truth verification: null or dangling targets are typed stale, never success.
-- [x] Resolve-before-create for customer / property / customer↔property, org-scoped only.
-- [x] `adopted_existing` decision recorded with evidence in the existing ledger fields.
-- [x] Dry-run mode with zero writes and per-record decisions.
-- [x] Focused tests (17) + typecheck.
-- [ ] (Held, requires authority) TestBrush dry-run report — parsed payload not present in
-      this environment; recorded as a typed absence.
-- [ ] (Held, requires authority) Live reconciliation of the 42 customer pairs.
-
-## Compass lineage reconciliation (2026-09-15)
-
-- [x] Declare the three unregistered workspace projects with typed unknowns.
-- [x] Correct the Diamond Shield Suite project id; prior claim preserved as superseded.
-- [x] Record the Reaction Studio / Skills Foundry display-name drift by id.
-- [x] Compass maturity ladder mapped to federation edge states (derivation one-way).
-- [x] Federation + compass-status tests (245 in the software suite) and typecheck.
-- [ ] (Held, requires authority) Inspect Diamond Shield Suite and Causal Trajectory.
-- [ ] (Held, requires authority) Correct the Compass-side claims (Property Hubs BUILT,
-      Tradie Onboarding BUILT, Stewardship PLANNED) at their source.
-- [ ] (Held, requires authority) GitHub push of this reconciliation pass.
-
-## Five-part pass + authority architecture (2026-10-05)
-
-- [x] Parse TestBrush / TestFlow / TestBuilt books; zero-write dry-run (TFP 1,070 and TBM 807 would insert cleanly; TBP blocked by 556 stale mappings + 2 changed customers).
-- [ ] Live fixture loads — blocked: needs user approval after dry-run reports; TBP needs reconciliation first.
-- [x] Steward reference tables locked to admin/owner reads; induction reads narrowed server-side.
-- [x] MCP manifest regenerated from registered tools (29).
-- [x] Atlas -> Swarm hand-off contract + server functions (fail closed).
-- [x] Align Atlas hand-off with Swarm PR #416 ingress (top-level fields, 202 ack + correlation check)
-- [x] Canonical spec docs/integration/atlas-swarm-handoff-v1.md (#416 merged; distinct from #417 peer handshake)
-- [x] Gateway client swarm-home-hub + observe:event narrowed to swarm.work.result (enforced in events route)
-- [x] Swarm return reporter (swarm.work.result) written + tested locally; pushed to PR #417 branch with CI typecheck fix
-- [x] Swarm Atlas gateway token issued (hash in DB; raw in Atlas secret SWARM_ATLAS_GATEWAY_TOKEN, prefixed atlas_gw_); authenticated result delivery verified
-- [ ] Swarm live round trip — blocked: no deployed Swarm host; SWARM_HANDOFF_URL/SWARM_HANDOFF_TOKEN unset.
-- [x] Branch checkpoint dry-run vs GitHub main (39 new, 18 changed, 1 GitHub-only).
-- [ ] Push checkpoint branch — blocked: user approval of dry-run.
-- [x] Authority/identity/capability inspection + staged plan written.
-- [ ] Authority stages 1–6 — blocked: user approval per stage.
-
-## Bounded declaration reconciliation (2026-11-14 Australia/Brisbane)
-
-- [x] Correct existing Trade/Property/HomeFlow/Diamond evidence and store native ten-repository receipt; operational federation remains separately scoped.
-- [ ] OpenAI companion chat: key saved to Secret Manager 2026-11-15T09:28Z (atlas-openai-api-key); live chat reply not yet tested
-
-## Provider credential registry V1 (2026-11-15)
-
-- [x] OpenAI/Gemini provider catalog, tenant-scoped bindings (owner, purpose, 90-day default expiry), references + fingerprints only, owner/admin + active-organisation steward checks, revoke, server-side check.
-- [x] First real save — atlas-openai-api-key created 2026-11-15T09:28Z. Save-history audit was silently failing (system_events upsert vs partial index); fixed in adminEmitEvents, today’s 3 records not backfilled.
-- [ ] Companion chat reading tenant bindings — not wired (declared runtimeConsumers: []); needs its own approval.
-- [ ] Deferred, unchanged: MTP execution route; Gemini chat model selector.
+## Ātman / Aether: Genesis phone app (incubation override approved by Jarrod 2026-12-18, option B)
+- [ ] Slice 0: sensor feasibility spike. Built: Android sensor reader (`expo/modules/aether-sensors`), node screen with the four-line check, timing tests (11 pass). Verified: Quick view and Android emulator open the screen. NOT verified: the Kotlin reader has never been compiled; the emulator's install did not contain it. Waits on a fresh Android build, then on Jarrod running the four checks on his physical phone.
+- [ ] Private Android APK (approved 2026-12-18, Google Play deferred): build workflow `.github/workflows/aether-android-apk.yml` and `docs/aether/private-android-apk.md` written; Android project generation and sensor-reader linking verified here. NOT done: the Gradle compile (no Java or Android SDK in this workspace), so no APK or SHA-256 exists yet. Waits on the workflow running on GitHub, or the owner pressing Install on an Android phone.
+- [x] Text game (first part of slice 1): seeded trading game with save and replay, 8 rule tests pass, opens in Quick view. Not yet opened on a phone.
+- [ ] Rest of slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas.

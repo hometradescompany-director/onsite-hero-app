@@ -75,6 +75,12 @@ function iso(value: string, field: string): string {
 
 export function normalizeChatTurnCapture(input: ChatTurnCaptureInput): NormalizedChatTurnCaptureInput {
   if (!input || typeof input !== "object") throw new Error("capture input is required");
+  if (!input.source || typeof input.source !== "object") throw new Error("source is required");
+  if (input.source.provider !== "chatgpt") throw new Error("source.provider must be chatgpt");
+  if (input.source.identityStanding !== "source_native" && input.source.identityStanding !== "caller_minted") {
+    throw new Error("source.identityStanding must be source_native or caller_minted");
+  }
+  if (input.source.previousMessageRef === undefined) throw new Error("source.previousMessageRef must be a ref or null");
   requireOpaqueRef(input.source.accountRef, "source.accountRef");
   requireOpaqueRef(input.source.conversationRef, "source.conversationRef");
   requireOpaqueRef(input.source.messageRef, "source.messageRef");
@@ -96,8 +102,19 @@ export function normalizeChatTurnCapture(input: ChatTurnCaptureInput): Normalize
   const observedAt = iso(input.observedAt, "observedAt");
   const occurredAt = input.occurredAt === null ? null : iso(input.occurredAt, "occurredAt");
 
+  // Rebuilt field by field: nothing the caller adds beyond the contract is
+  // carried into the custody record.
   return {
-    ...input,
+    source: {
+      provider: input.source.provider,
+      accountRef: input.source.accountRef,
+      conversationRef: input.source.conversationRef,
+      messageRef: input.source.messageRef,
+      previousMessageRef: input.source.previousMessageRef,
+      identityStanding: input.source.identityStanding,
+    },
+    role: input.role,
+    content: input.content,
     occurredAt,
     observedAt,
     sourceTimeStanding: occurredAt ? "source_asserted" : "capture_time_only",

@@ -15,6 +15,7 @@ import {
   type LatchSnapshot,
   type TransportLatch,
 } from "./transport-latch";
+import { HOST_NOT_ALLOWED_MESSAGE } from "./source-host-allowlist";
 
 
 
@@ -377,6 +378,12 @@ export interface FetchSourceOptions {
    * Whichever side wins the race, the ledger records one freeze reason.
    */
   signal?: AbortSignal;
+  /**
+   * Server-chosen destination rule. When given, the origin and every redirect
+   * hop must satisfy it before any DNS lookup or request is issued for that
+   * host; a refused host is never contacted.
+   */
+  admitHost?: (hostname: string) => boolean;
 }
 
 export async function fetchSource(
@@ -386,6 +393,9 @@ export async function fetchSource(
   const hops: RedirectHop[] = [];
   const latch = options.latch ?? createTransportLatch();
   const origin = assertSafeUrl(raw);
+  if (options.admitHost && !options.admitHost(origin.hostname)) {
+    throw refusal(HOST_NOT_ALLOWED_MESSAGE, origin.toString(), "host_not_allowed", "url_admission");
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -487,6 +497,12 @@ export async function fetchSource(
       if (seen.has(key)) {
         refuse(
           refusal("Refused: redirect loop detected.", key, "redirect_loop", "redirect_admission"),
+          key,
+        );
+      }
+      if (options.admitHost && !options.admitHost(next.hostname)) {
+        return refuse(
+          refusal(HOST_NOT_ALLOWED_MESSAGE, key, "host_not_allowed", "redirect_admission"),
           key,
         );
       }

@@ -20,7 +20,6 @@ import { Route as ProvenanceRouteImport } from './routes/provenance'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -32,12 +31,12 @@ import { Route as AtlasMapRouteImport } from './routes/atlas.map'
 import { Route as ExploreTreeRouteImport } from './routes/explore.tree'
 import { Route as PortalIndexRouteImport } from './routes/portal.index'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app.customers.index'
 import { Route as AppCustomersIdRouteImport } from './routes/_app.customers.$id'
 import { Route as AppJobsIndexRouteImport } from './routes/_app.jobs.index'
 import { Route as AppJobsIdRouteImport } from './routes/_app.jobs.$id'
 import { Route as AppMoreIndexRouteImport } from './routes/_app.more.index'
+import { Route as AppMoreAccessRequestsRouteImport } from './routes/_app.more.access-requests'
 import { Route as AppMoreAssembliesRouteImport } from './routes/_app.more.assemblies'
 import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCodexRouteImport } from './routes/_app.more.codex'
@@ -67,12 +66,12 @@ import { Route as AppMoreKnowledgeGraphRouteImport } from './routes/_app.more.kn
 import { Route as AppMoreLeadsRouteImport } from './routes/_app.more.leads'
 import { Route as AppMoreLegacyImportRouteImport } from './routes/_app.more.legacy-import'
 import { Route as AppMoreLibraryRouteImport } from './routes/_app.more.library'
-import { Route as AppMoreLiveQuotesRouteImport } from './routes/_app.more.live-quotes'
 import { Route as AppMoreLogicRouteImport } from './routes/_app.more.logic'
 import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materials'
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
+import { Route as AppMoreNativeCrudRouteImport } from './routes/_app.more.native-crud'
 import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
@@ -84,6 +83,7 @@ import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
+import { Route as AppMoreStewardPilotRouteImport } from './routes/_app.more.steward-pilot'
 import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
@@ -118,6 +118,7 @@ import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.
 import { Route as AppMoreHubsIndexRouteImport } from './routes/_app.more.hubs.index'
 import { Route as AppMoreHubsComparisonRouteImport } from './routes/_app.more.hubs.comparison'
 import { Route as AppMoreHubsGenesisRouteImport } from './routes/_app.more.hubs.genesis'
+import { Route as AppMoreLiveQuotesIndexRouteImport } from './routes/_app.more.live-quotes.index'
 import { Route as AppMoreLiveQuotesIdRouteImport } from './routes/_app.more.live-quotes.$id'
 import { Route as AppMorePropertiesIndexRouteImport } from './routes/_app.more.properties.index'
 import { Route as AppMorePropertiesIdRouteImport } from './routes/_app.more.properties.$id'
@@ -145,6 +146,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicGithubAuthorizeCallbackRouteImport } from './routes/api/public/github/authorize-callback'
 import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
@@ -163,6 +165,8 @@ import { Route as ApiPublicV1KnowledgeRouteImport } from './routes/api/public/v1
 import { Route as ApiPublicV1KnowledgeOutcomesRouteImport } from './routes/api/public/v1/knowledge-outcomes'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
 import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as PortalCTokenIndexRouteImport } from './routes/portal.c.$token.index'
 import { Route as PortalCTokenDocumentsRouteImport } from './routes/portal.c.$token.documents'
 import { Route as PortalCTokenInvoicesRouteImport } from './routes/portal.c.$token.invoices'
@@ -175,6 +179,7 @@ import { Route as AppMoreDiamondRunsRunIdRouteImport } from './routes/_app.more.
 import { Route as AppMoreHubsHubIdIndexRouteImport } from './routes/_app.more.hubs.$hubId.index'
 import { Route as AppMoreHubsHubIdConsoleIdRouteImport } from './routes/_app.more.hubs.$hubId.$consoleId'
 import { Route as AppMoreSoftwareEntryEntryIdRouteImport } from './routes/_app.more.software.entry.$entryId'
+import { Route as ApiPublicPortalPhotoTokenPhotoIdRouteImport } from './routes/api/public/portal-photo.$token.$photoId'
 import { Route as ApiPublicV1GithubReportTokenRouteImport } from './routes/api/public/v1/github-report.$token'
 import { Route as AppMoreDiamondDiffBaselineRunIdRetestRunIdRouteImport } from './routes/_app.more.diamond.diff.$baselineRunId.$retestRunId'
 import { Route as ApiPublicV1IntegrationsHomeflowEventsRouteImport } from './routes/api/public/v1/integrations/homeflow/events'
@@ -233,12 +238,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -295,12 +294,6 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -324,6 +317,11 @@ const AppJobsIdRoute = AppJobsIdRouteImport.update({
 const AppMoreIndexRoute = AppMoreIndexRouteImport.update({
   id: '/more/',
   path: '/more/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreAccessRequestsRoute = AppMoreAccessRequestsRouteImport.update({
+  id: '/more/access-requests',
+  path: '/more/access-requests',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreAssembliesRoute = AppMoreAssembliesRouteImport.update({
@@ -474,11 +472,6 @@ const AppMoreLibraryRoute = AppMoreLibraryRouteImport.update({
   path: '/more/library',
   getParentRoute: () => AppRoute,
 } as any)
-const AppMoreLiveQuotesRoute = AppMoreLiveQuotesRouteImport.update({
-  id: '/more/live-quotes',
-  path: '/more/live-quotes',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppMoreLogicRoute = AppMoreLogicRouteImport.update({
   id: '/more/logic',
   path: '/more/logic',
@@ -502,6 +495,11 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
 const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
   id: '/more/module-builder',
   path: '/more/module-builder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreNativeCrudRoute = AppMoreNativeCrudRouteImport.update({
+  id: '/more/native-crud',
+  path: '/more/native-crud',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
@@ -558,6 +556,11 @@ const AppMoreStewardEvaluationRoute =
 const AppMoreStewardInductionRoute = AppMoreStewardInductionRouteImport.update({
   id: '/more/steward-induction',
   path: '/more/steward-induction',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreStewardPilotRoute = AppMoreStewardPilotRouteImport.update({
+  id: '/more/steward-pilot',
+  path: '/more/steward-pilot',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreStewardResearchRoute = AppMoreStewardResearchRouteImport.update({
@@ -736,10 +739,15 @@ const AppMoreHubsGenesisRoute = AppMoreHubsGenesisRouteImport.update({
   path: '/more/hubs/genesis',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreLiveQuotesIndexRoute = AppMoreLiveQuotesIndexRouteImport.update({
+  id: '/more/live-quotes/',
+  path: '/more/live-quotes/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreLiveQuotesIdRoute = AppMoreLiveQuotesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AppMoreLiveQuotesRoute,
+  id: '/more/live-quotes/$id',
+  path: '/more/live-quotes/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppMorePropertiesIndexRoute = AppMorePropertiesIndexRouteImport.update({
   id: '/more/properties/',
@@ -883,6 +891,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicGithubAuthorizeCallbackRoute =
+  ApiPublicGithubAuthorizeCallbackRouteImport.update({
+    id: '/api/public/github/authorize-callback',
+    path: '/api/public/github/authorize-callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksChatgptProvenanceRoute =
   ApiPublicHooksChatgptProvenanceRouteImport.update({
     id: '/api/public/hooks/chatgpt-provenance',
@@ -983,6 +997,16 @@ const ApiPublicV1ProposalsRoute = ApiPublicV1ProposalsRouteImport.update({
   path: '/api/public/v1/proposals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalCTokenIndexRoute = PortalCTokenIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1045,6 +1069,12 @@ const AppMoreSoftwareEntryEntryIdRoute =
     path: '/entry/$entryId',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicPortalPhotoTokenPhotoIdRoute =
+  ApiPublicPortalPhotoTokenPhotoIdRouteImport.update({
+    id: '/api/public/portal-photo/$token/$photoId',
+    path: '/api/public/portal-photo/$token/$photoId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1GithubReportTokenRoute =
   ApiPublicV1GithubReportTokenRouteImport.update({
     id: '/api/public/v1/github-report/$token',
@@ -1075,7 +1105,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -1087,9 +1116,9 @@ export interface FileRoutesByFullPath {
   '/atlas/': typeof AtlasIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
@@ -1119,12 +1148,12 @@ export interface FileRoutesByFullPath {
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
-  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1136,6 +1165,7 @@ export interface FileRoutesByFullPath {
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1193,6 +1223,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1211,6 +1242,8 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1223,12 +1256,14 @@ export interface FileRoutesByFullPath {
   '/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs/': typeof AppMoreHubsIndexRoute
+  '/more/live-quotes/': typeof AppMoreLiveQuotesIndexRoute
   '/more/properties/': typeof AppMorePropertiesIndexRoute
   '/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1244,7 +1279,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -1256,9 +1290,9 @@ export interface FileRoutesByTo {
   '/atlas': typeof AtlasIndexRoute
   '/portal': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/customers/$id': typeof AppCustomersIdRoute
   '/jobs/$id': typeof AppJobsIdRoute
+  '/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/more/assemblies': typeof AppMoreAssembliesRoute
   '/more/cloud': typeof AppMoreCloudRoute
   '/more/codex': typeof AppMoreCodexRoute
@@ -1287,12 +1321,12 @@ export interface FileRoutesByTo {
   '/more/leads': typeof AppMoreLeadsRoute
   '/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/more/library': typeof AppMoreLibraryRoute
-  '/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/more/logic': typeof AppMoreLogicRoute
   '/more/materials': typeof AppMoreMaterialsRoute
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1303,6 +1337,7 @@ export interface FileRoutesByTo {
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1359,6 +1394,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1377,6 +1413,8 @@ export interface FileRoutesByTo {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1389,12 +1427,14 @@ export interface FileRoutesByTo {
   '/more/diamond': typeof AppMoreDiamondIndexRoute
   '/more/document-intake': typeof AppMoreDocumentIntakeIndexRoute
   '/more/hubs': typeof AppMoreHubsIndexRoute
+  '/more/live-quotes': typeof AppMoreLiveQuotesIndexRoute
   '/more/properties': typeof AppMorePropertiesIndexRoute
   '/more/software': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token': typeof PortalCTokenIndexRoute
   '/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/more/hubs/$hubId': typeof AppMoreHubsHubIdIndexRoute
   '/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1413,7 +1453,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -1425,9 +1464,9 @@ export interface FileRoutesById {
   '/atlas/': typeof AtlasIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_app/customers/$id': typeof AppCustomersIdRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
+  '/_app/more/access-requests': typeof AppMoreAccessRequestsRoute
   '/_app/more/assemblies': typeof AppMoreAssembliesRoute
   '/_app/more/cloud': typeof AppMoreCloudRoute
   '/_app/more/codex': typeof AppMoreCodexRoute
@@ -1457,12 +1496,12 @@ export interface FileRoutesById {
   '/_app/more/leads': typeof AppMoreLeadsRoute
   '/_app/more/legacy-import': typeof AppMoreLegacyImportRoute
   '/_app/more/library': typeof AppMoreLibraryRoute
-  '/_app/more/live-quotes': typeof AppMoreLiveQuotesRouteWithChildren
   '/_app/more/logic': typeof AppMoreLogicRoute
   '/_app/more/materials': typeof AppMoreMaterialsRoute
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/_app/more/native-crud': typeof AppMoreNativeCrudRoute
   '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1474,6 +1513,7 @@ export interface FileRoutesById {
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/_app/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/_app/more/steward-research': typeof AppMoreStewardResearchRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1531,6 +1571,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1549,6 +1590,8 @@ export interface FileRoutesById {
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/portal/c/$token/documents': typeof PortalCTokenDocumentsRoute
   '/portal/c/$token/invoices': typeof PortalCTokenInvoicesRoute
   '/portal/c/$token/jobs': typeof PortalCTokenJobsRoute
@@ -1561,12 +1604,14 @@ export interface FileRoutesById {
   '/_app/more/diamond/': typeof AppMoreDiamondIndexRoute
   '/_app/more/document-intake/': typeof AppMoreDocumentIntakeIndexRoute
   '/_app/more/hubs/': typeof AppMoreHubsIndexRoute
+  '/_app/more/live-quotes/': typeof AppMoreLiveQuotesIndexRoute
   '/_app/more/properties/': typeof AppMorePropertiesIndexRoute
   '/_app/more/software/': typeof AppMoreSoftwareIndexRoute
   '/portal/c/$token/': typeof PortalCTokenIndexRoute
   '/_app/more/diamond/runs/$runId': typeof AppMoreDiamondRunsRunIdRoute
   '/_app/more/hubs/$hubId/$consoleId': typeof AppMoreHubsHubIdConsoleIdRoute
   '/_app/more/software/entry/$entryId': typeof AppMoreSoftwareEntryEntryIdRoute
+  '/api/public/portal-photo/$token/$photoId': typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   '/api/public/v1/github-report/$token': typeof ApiPublicV1GithubReportTokenRoute
   '/_app/more/hubs/$hubId/': typeof AppMoreHubsHubIdIndexRoute
   '/_app/more/diamond/diff/$baselineRunId/$retestRunId': typeof AppMoreDiamondDiffBaselineRunIdRetestRunIdRoute
@@ -1585,7 +1630,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/api/chat'
@@ -1597,9 +1641,9 @@ export interface FileRouteTypes {
     | '/atlas/'
     | '/portal/'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/access-requests'
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
@@ -1629,12 +1673,12 @@ export interface FileRouteTypes {
     | '/more/leads'
     | '/more/legacy-import'
     | '/more/library'
-    | '/more/live-quotes'
     | '/more/logic'
     | '/more/materials'
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1646,6 +1690,7 @@ export interface FileRouteTypes {
     | '/more/software'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1703,6 +1748,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -1721,6 +1767,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1733,12 +1781,14 @@ export interface FileRouteTypes {
     | '/more/diamond/'
     | '/more/document-intake/'
     | '/more/hubs/'
+    | '/more/live-quotes/'
     | '/more/properties/'
     | '/more/software/'
     | '/portal/c/$token/'
     | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId/'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -1754,7 +1804,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/api/chat'
@@ -1766,9 +1815,9 @@ export interface FileRouteTypes {
     | '/atlas'
     | '/portal'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/customers/$id'
     | '/jobs/$id'
+    | '/more/access-requests'
     | '/more/assemblies'
     | '/more/cloud'
     | '/more/codex'
@@ -1797,12 +1846,12 @@ export interface FileRouteTypes {
     | '/more/leads'
     | '/more/legacy-import'
     | '/more/library'
-    | '/more/live-quotes'
     | '/more/logic'
     | '/more/materials'
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1813,6 +1862,7 @@ export interface FileRouteTypes {
     | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1869,6 +1919,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -1887,6 +1938,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -1899,12 +1952,14 @@ export interface FileRouteTypes {
     | '/more/diamond'
     | '/more/document-intake'
     | '/more/hubs'
+    | '/more/live-quotes'
     | '/more/properties'
     | '/more/software'
     | '/portal/c/$token'
     | '/more/diamond/runs/$runId'
     | '/more/hubs/$hubId/$consoleId'
     | '/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/more/hubs/$hubId'
     | '/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -1922,7 +1977,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
-    | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_app/dashboard'
     | '/api/chat'
@@ -1934,9 +1988,9 @@ export interface FileRouteTypes {
     | '/atlas/'
     | '/portal/'
     | '/.lovable/oauth/consent'
-    | '/.mcp/invoke-tool/$tool'
     | '/_app/customers/$id'
     | '/_app/jobs/$id'
+    | '/_app/more/access-requests'
     | '/_app/more/assemblies'
     | '/_app/more/cloud'
     | '/_app/more/codex'
@@ -1966,12 +2020,12 @@ export interface FileRouteTypes {
     | '/_app/more/leads'
     | '/_app/more/legacy-import'
     | '/_app/more/library'
-    | '/_app/more/live-quotes'
     | '/_app/more/logic'
     | '/_app/more/materials'
     | '/_app/more/merge-customers'
     | '/_app/more/messages'
     | '/_app/more/module-builder'
+    | '/_app/more/native-crud'
     | '/_app/more/permissions'
     | '/_app/more/property-os'
     | '/_app/more/quote-modules'
@@ -1983,6 +2037,7 @@ export interface FileRouteTypes {
     | '/_app/more/software'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
+    | '/_app/more/steward-pilot'
     | '/_app/more/steward-research'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-events'
@@ -2040,6 +2095,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -2058,6 +2114,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/knowledge-outcomes'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/portal/c/$token/documents'
     | '/portal/c/$token/invoices'
     | '/portal/c/$token/jobs'
@@ -2070,12 +2128,14 @@ export interface FileRouteTypes {
     | '/_app/more/diamond/'
     | '/_app/more/document-intake/'
     | '/_app/more/hubs/'
+    | '/_app/more/live-quotes/'
     | '/_app/more/properties/'
     | '/_app/more/software/'
     | '/portal/c/$token/'
     | '/_app/more/diamond/runs/$runId'
     | '/_app/more/hubs/$hubId/$consoleId'
     | '/_app/more/software/entry/$entryId'
+    | '/api/public/portal-photo/$token/$photoId'
     | '/api/public/v1/github-report/$token'
     | '/_app/more/hubs/$hubId/'
     | '/_app/more/diamond/diff/$baselineRunId/$retestRunId'
@@ -2094,17 +2154,16 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
   ExploreTreeRoute: typeof ExploreTreeRoute
   PortalIndexRoute: typeof PortalIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
-  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicTwilioSmsRoute: typeof ApiPublicTwilioSmsRoute
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicGithubAuthorizeCallbackRoute: typeof ApiPublicGithubAuthorizeCallbackRoute
   ApiPublicHooksChatgptProvenanceRoute: typeof ApiPublicHooksChatgptProvenanceRoute
   ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -2123,6 +2182,9 @@ export interface RootRouteChildren {
   ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
+  ApiPublicPortalPhotoTokenPhotoIdRoute: typeof ApiPublicPortalPhotoTokenPhotoIdRoute
   ApiPublicV1GithubReportTokenRoute: typeof ApiPublicV1GithubReportTokenRoute
   ApiPublicV1IntegrationsHomeflowEventsRoute: typeof ApiPublicV1IntegrationsHomeflowEventsRoute
 }
@@ -2206,13 +2268,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/list-tools': {
-      id: '/.mcp/list-tools'
-      path: '/.mcp/list-tools'
-      fullPath: '/.mcp/list-tools'
-      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -2290,13 +2345,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_app/customers/': {
       id: '/_app/customers/'
       path: '/customers'
@@ -2330,6 +2378,13 @@ declare module '@tanstack/react-router' {
       path: '/more'
       fullPath: '/more/'
       preLoaderRoute: typeof AppMoreIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/access-requests': {
+      id: '/_app/more/access-requests'
+      path: '/more/access-requests'
+      fullPath: '/more/access-requests'
+      preLoaderRoute: typeof AppMoreAccessRequestsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/assemblies': {
@@ -2535,13 +2590,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreLibraryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/more/live-quotes': {
-      id: '/_app/more/live-quotes'
-      path: '/more/live-quotes'
-      fullPath: '/more/live-quotes'
-      preLoaderRoute: typeof AppMoreLiveQuotesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/more/logic': {
       id: '/_app/more/logic'
       path: '/more/logic'
@@ -2575,6 +2623,13 @@ declare module '@tanstack/react-router' {
       path: '/more/module-builder'
       fullPath: '/more/module-builder'
       preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/native-crud': {
+      id: '/_app/more/native-crud'
+      path: '/more/native-crud'
+      fullPath: '/more/native-crud'
+      preLoaderRoute: typeof AppMoreNativeCrudRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/permissions': {
@@ -2652,6 +2707,13 @@ declare module '@tanstack/react-router' {
       path: '/more/steward-induction'
       fullPath: '/more/steward-induction'
       preLoaderRoute: typeof AppMoreStewardInductionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/steward-pilot': {
+      id: '/_app/more/steward-pilot'
+      path: '/more/steward-pilot'
+      fullPath: '/more/steward-pilot'
+      preLoaderRoute: typeof AppMoreStewardPilotRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/steward-research': {
@@ -2892,12 +2954,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHubsGenesisRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/live-quotes/': {
+      id: '/_app/more/live-quotes/'
+      path: '/more/live-quotes'
+      fullPath: '/more/live-quotes/'
+      preLoaderRoute: typeof AppMoreLiveQuotesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/live-quotes/$id': {
       id: '/_app/more/live-quotes/$id'
-      path: '/$id'
+      path: '/more/live-quotes/$id'
       fullPath: '/more/live-quotes/$id'
       preLoaderRoute: typeof AppMoreLiveQuotesIdRouteImport
-      parentRoute: typeof AppMoreLiveQuotesRoute
+      parentRoute: typeof AppRoute
     }
     '/_app/more/properties/': {
       id: '/_app/more/properties/'
@@ -3081,6 +3150,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/github/authorize-callback': {
+      id: '/api/public/github/authorize-callback'
+      path: '/api/public/github/authorize-callback'
+      fullPath: '/api/public/github/authorize-callback'
+      preLoaderRoute: typeof ApiPublicGithubAuthorizeCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/chatgpt-provenance': {
       id: '/api/public/hooks/chatgpt-provenance'
       path: '/api/public/hooks/chatgpt-provenance'
@@ -3207,6 +3283,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ProposalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/c/$token/': {
       id: '/portal/c/$token/'
       path: '/'
@@ -3291,6 +3381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareEntryEntryIdRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/portal-photo/$token/$photoId': {
+      id: '/api/public/portal-photo/$token/$photoId'
+      path: '/api/public/portal-photo/$token/$photoId'
+      fullPath: '/api/public/portal-photo/$token/$photoId'
+      preLoaderRoute: typeof ApiPublicPortalPhotoTokenPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/github-report/$token': {
       id: '/api/public/v1/github-report/$token'
       path: '/api/public/v1/github-report/$token'
@@ -3341,17 +3438,6 @@ const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
 const AppMoreDiamondRouteWithChildren = AppMoreDiamondRoute._addFileChildren(
   AppMoreDiamondRouteChildren,
 )
-
-interface AppMoreLiveQuotesRouteChildren {
-  AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
-}
-
-const AppMoreLiveQuotesRouteChildren: AppMoreLiveQuotesRouteChildren = {
-  AppMoreLiveQuotesIdRoute: AppMoreLiveQuotesIdRoute,
-}
-
-const AppMoreLiveQuotesRouteWithChildren =
-  AppMoreLiveQuotesRoute._addFileChildren(AppMoreLiveQuotesRouteChildren)
 
 interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareAgentsRoute: typeof AppMoreSoftwareAgentsRoute
@@ -3417,6 +3503,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCustomersIdRoute: typeof AppCustomersIdRoute
   AppJobsIdRoute: typeof AppJobsIdRoute
+  AppMoreAccessRequestsRoute: typeof AppMoreAccessRequestsRoute
   AppMoreAssembliesRoute: typeof AppMoreAssembliesRoute
   AppMoreCloudRoute: typeof AppMoreCloudRoute
   AppMoreCodexRoute: typeof AppMoreCodexRoute
@@ -3446,12 +3533,12 @@ interface AppRouteChildren {
   AppMoreLeadsRoute: typeof AppMoreLeadsRoute
   AppMoreLegacyImportRoute: typeof AppMoreLegacyImportRoute
   AppMoreLibraryRoute: typeof AppMoreLibraryRoute
-  AppMoreLiveQuotesRoute: typeof AppMoreLiveQuotesRouteWithChildren
   AppMoreLogicRoute: typeof AppMoreLogicRoute
   AppMoreMaterialsRoute: typeof AppMoreMaterialsRoute
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreModuleBuilderRoute: typeof AppMoreModuleBuilderRoute
+  AppMoreNativeCrudRoute: typeof AppMoreNativeCrudRoute
   AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
@@ -3463,6 +3550,7 @@ interface AppRouteChildren {
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
+  AppMoreStewardPilotRoute: typeof AppMoreStewardPilotRoute
   AppMoreStewardResearchRoute: typeof AppMoreStewardResearchRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemEventsRoute: typeof AppMoreSystemEventsRoute
@@ -3486,11 +3574,13 @@ interface AppRouteChildren {
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
   AppMoreHubsGenesisRoute: typeof AppMoreHubsGenesisRoute
+  AppMoreLiveQuotesIdRoute: typeof AppMoreLiveQuotesIdRoute
   AppMorePropertiesIdRoute: typeof AppMorePropertiesIdRoute
   AppMoreCodexCorpusIndexRoute: typeof AppMoreCodexCorpusIndexRoute
   AppMoreConsolesIndexRoute: typeof AppMoreConsolesIndexRoute
   AppMoreDocumentIntakeIndexRoute: typeof AppMoreDocumentIntakeIndexRoute
   AppMoreHubsIndexRoute: typeof AppMoreHubsIndexRoute
+  AppMoreLiveQuotesIndexRoute: typeof AppMoreLiveQuotesIndexRoute
   AppMorePropertiesIndexRoute: typeof AppMorePropertiesIndexRoute
   AppMoreHubsHubIdConsoleIdRoute: typeof AppMoreHubsHubIdConsoleIdRoute
   AppMoreHubsHubIdIndexRoute: typeof AppMoreHubsHubIdIndexRoute
@@ -3500,6 +3590,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCustomersIdRoute: AppCustomersIdRoute,
   AppJobsIdRoute: AppJobsIdRoute,
+  AppMoreAccessRequestsRoute: AppMoreAccessRequestsRoute,
   AppMoreAssembliesRoute: AppMoreAssembliesRoute,
   AppMoreCloudRoute: AppMoreCloudRoute,
   AppMoreCodexRoute: AppMoreCodexRoute,
@@ -3530,12 +3621,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreLeadsRoute: AppMoreLeadsRoute,
   AppMoreLegacyImportRoute: AppMoreLegacyImportRoute,
   AppMoreLibraryRoute: AppMoreLibraryRoute,
-  AppMoreLiveQuotesRoute: AppMoreLiveQuotesRouteWithChildren,
   AppMoreLogicRoute: AppMoreLogicRoute,
   AppMoreMaterialsRoute: AppMoreMaterialsRoute,
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreModuleBuilderRoute: AppMoreModuleBuilderRoute,
+  AppMoreNativeCrudRoute: AppMoreNativeCrudRoute,
   AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
@@ -3547,6 +3638,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
+  AppMoreStewardPilotRoute: AppMoreStewardPilotRoute,
   AppMoreStewardResearchRoute: AppMoreStewardResearchRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemEventsRoute: AppMoreSystemEventsRoute,
@@ -3572,11 +3664,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,
   AppMoreHubsGenesisRoute: AppMoreHubsGenesisRoute,
+  AppMoreLiveQuotesIdRoute: AppMoreLiveQuotesIdRoute,
   AppMorePropertiesIdRoute: AppMorePropertiesIdRoute,
   AppMoreCodexCorpusIndexRoute: AppMoreCodexCorpusIndexRoute,
   AppMoreConsolesIndexRoute: AppMoreConsolesIndexRoute,
   AppMoreDocumentIntakeIndexRoute: AppMoreDocumentIntakeIndexRoute,
   AppMoreHubsIndexRoute: AppMoreHubsIndexRoute,
+  AppMoreLiveQuotesIndexRoute: AppMoreLiveQuotesIndexRoute,
   AppMorePropertiesIndexRoute: AppMorePropertiesIndexRoute,
   AppMoreHubsHubIdConsoleIdRoute: AppMoreHubsHubIdConsoleIdRoute,
   AppMoreHubsHubIdIndexRoute: AppMoreHubsHubIdIndexRoute,
@@ -3640,18 +3734,17 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,
   ExploreTreeRoute: ExploreTreeRoute,
   PortalIndexRoute: PortalIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
-  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicTwilioSmsRoute: ApiPublicTwilioSmsRoute,
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicGithubAuthorizeCallbackRoute: ApiPublicGithubAuthorizeCallbackRoute,
   ApiPublicHooksChatgptProvenanceRoute: ApiPublicHooksChatgptProvenanceRoute,
   ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:
@@ -3671,6 +3764,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
+  ApiPublicPortalPhotoTokenPhotoIdRoute: ApiPublicPortalPhotoTokenPhotoIdRoute,
   ApiPublicV1GithubReportTokenRoute: ApiPublicV1GithubReportTokenRoute,
   ApiPublicV1IntegrationsHomeflowEventsRoute:
     ApiPublicV1IntegrationsHomeflowEventsRoute,

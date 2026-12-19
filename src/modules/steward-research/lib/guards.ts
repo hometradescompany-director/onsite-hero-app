@@ -59,3 +59,15 @@ export function resolveIdentity(
 
   return { identityId: null, reason: "new" };
 }
+
+/**
+ * Preserved snapshots are staff-only. Only an explicit, error-free `true`
+ * staff check may read or verify one; errors and malformed results deny.
+ */
+export function assertSnapshotReader(
+  check: { data: unknown; error: unknown } | null | undefined,
+): void {
+  if (!check || check.error || check.data !== true) {
+    throw new Error("Forbidden: staff access is required to check a preserved snapshot.");
+  }
+}

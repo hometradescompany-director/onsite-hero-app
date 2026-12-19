@@ -8,6 +8,7 @@
 //    documents by vendor+doc_number)
 //
 // Read-only — never mutates. UI calls this on the review screen.
+import { containsPattern, customerSuggestionTerms, mergeById } from "./customer-dedup";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload } from "../types";
@@ -92,26 +93,24 @@ export const findMatches = createServerFn({ method: "POST" })
     // We OR across every available signal so a single strong identifier
     // (email or phone) is enough to surface a candidate even when the name
     // on the document differs (married name, business vs personal, typos).
-    const ors: string[] = [];
-    if (p.customer_name) {
-      const first = norm(p.customer_name).split(/\s+/)[0];
-      if (first && first.length >= 2) ors.push(`name.ilike.%${first}%`);
-    }
-    if (emailLc) ors.push(`email.ilike.%${emailLc}%`);
-    if (phoneK && phoneK.length >= 6) ors.push(`phone.ilike.%${phoneK.slice(-6)}%`);
-    if (addrLine1 && addrLine1.length >= 4) {
-      ors.push(`address.ilike.%${addrLine1.replace(/[,%]/g, "")}%`);
-    }
-
-    let rows: any[] = [];
-    if (ors.length) {
-      const { data: r } = await supabase
-        .from("customers")
-        .select("id,name,email,phone,address")
-        .or(ors.join(","))
-        .limit(40);
-      rows = r ?? [];
-    }
+    // Document text is untrusted: each signal is its own bound-value lookup,
+    // never spliced into a filter expression.
+    const terms = customerSuggestionTerms({
+      nameFirstWord: p.customer_name ? norm(p.customer_name).split(/\s+/)[0] : null,
+      email: emailLc,
+      phoneKey: phoneK,
+      addressLine1: addrLine1,
+    });
+    const found = await Promise.all(
+      terms.map((t) =>
+        supabase
+          .from("customers")
+          .select("id,name,email,phone,address")
+          .ilike(t.column, t.pattern)
+          .limit(40),
+      ),
+    );
+    const rows: any[] = mergeById(found.map((f) => f.data ?? [])).slice(0, 40);
 
     const customers: CustomerCandidate[] = rows.map((c) => {
       const reasons: string[] = [];
@@ -170,11 +169,14 @@ export const findMatches = createServerFn({ method: "POST" })
     let supplier: MatchResult["supplier"] = null;
     if (p.vendor_name) {
       const n = norm(p.vendor_name);
-      const { data: sup } = await supabase
-        .from("suppliers")
-        .select("id,name,normalized_name")
-        .or(`normalized_name.eq.${n},name.ilike.%${p.vendor_name.split(/\s+/)[0]}%`)
-        .limit(5);
+      const supplierPattern = containsPattern(p.vendor_name.trim().split(/\s+/)[0]);
+      const [byNorm, byName] = await Promise.all([
+        supabase.from("suppliers").select("id,name,normalized_name").eq("normalized_name", n).limit(5),
+        supplierPattern
+          ? supabase.from("suppliers").select("id,name,normalized_name").ilike("name", supplierPattern).limit(5)
+          : Promise.resolve({ data: [] as { id: string; name: string; normalized_name: string | null }[] }),
+      ]);
+      const sup = mergeById([byNorm.data ?? [], byName.data ?? []]);
       const exact = sup?.find((s) => s.normalized_name === n)
                  ?? sup?.find((s) => norm(s.name) === n);
       if (exact) supplier = { id: exact.id, name: exact.name };

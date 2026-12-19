@@ -2,6 +2,7 @@
 // link customer, update components. All authenticated.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertCanLinkCustomerToProperty } from "./property-link-auth";
 import type {
   PropertyRow, CustomerPropertyRole, PropertyComponentKind,
   PropertyComponentCondition, PropertyRiskLevel, PropertyTimelineEntry,
@@ -18,19 +19,12 @@ interface ResolveInput {
 export const resolveOrCreateProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: ResolveInput) => d)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     if (!data.address_line1?.trim()) throw new Error("Address required");
-    // Privileged RPC (service-role only); reached through this authenticated
-    // server function rather than directly from the Data API.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: id, error } = await supabaseAdmin.rpc("resolve_or_create_property", {
-      _address_line1: data.address_line1,
-      _suburb: data.suburb ?? undefined,
-      _state: data.state ?? undefined,
-      _postcode: data.postcode ?? undefined,
-    });
-    if (error) throw error;
-    return { propertyId: id as string };
+    const { resolvePropertyForCaller } = await import("./resolve-property.server");
+    const resolved = await resolvePropertyForCaller(context.supabase as never, context.userId, data);
+    if (!resolved) throw new Error("Address required");
+    return { propertyId: resolved.propertyId };
   });
 
 export const listProperties = createServerFn({ method: "GET" })
@@ -112,6 +106,15 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
     const role = data.role ?? "owner";
     const wantsPrimary = data.is_primary ?? (role === "owner");
 
+    // Explicit server-side staff + matching non-null organisation_id + in_active_org
+    // check for EVERY mutation (customer SELECT policies do not grant mutation authority).
+    await assertCanLinkCustomerToProperty({
+      supabase,
+      userId: context.userId,
+      propertyId: data.property_id,
+      customerId: data.customer_id,
+    });
+
     // Two paths:
     //   (a) is_primary owner → atomic transfer RPC closes any prior primary
     //       owner on this property; emits property.owner_changed when so.
@@ -121,7 +124,8 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
 
     if (wantsPrimary && role === "owner") {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary", {
+      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary_for_actor", {
+        _actor_user_id: context.userId,
         _property_id: data.property_id,
         _customer_id: data.customer_id,
         _role: role,

@@ -38,7 +38,7 @@ export interface HistoricalSearch {
 // ---------------------------------------------------------------------------
 
 /** Directly observed through the connected GitHub API on 2026-09-11. */
-export const HOMEFLOW_GITHUB_OBSERVATION = {
+export const HOMEFLOW_GITHUB_OBSERVATION_SEPTEMBER = {
   observedAt: "2026-09-11",
   witness: "Connected GitHub API, direct observation",
   fullName: "hometradescompany-director/homeflow",
@@ -48,6 +48,13 @@ export const HOMEFLOW_GITHUB_OBSERVATION = {
   cloneUrl: "https://github.com/hometradescompany-director/homeflow.git",
   htmlUrl: "https://github.com/hometradescompany-director/homeflow",
   connectorPermissions: "read/write/admin visible to the connector",
+} as const;
+
+/** Same repository observation, re-confirmed by GitHub on 2026-12-06. */
+export const HOMEFLOW_GITHUB_OBSERVATION = {
+  ...HOMEFLOW_GITHUB_OBSERVATION_SEPTEMBER,
+  observedAt: "2026-12-06",
+  witness: "GitHub repository response supplied by Jarrod Cobb, 2026-12-06",
 } as const;
 
 /** Directly observed through the connected Lovable API on 2026-09-09. */
@@ -62,6 +69,38 @@ export const HOMEFLOW_LOVABLE_OBSERVATION = {
   projectStatus: "ready/completed",
   published: false,
   lastEditedAt: "2026-08-28T16:13:36.956Z",
+} as const;
+
+/** Provider response supplied by Jarrod; not an independent runtime probe. */
+export const HOMEFLOW_PUBLICATION_OBSERVATION = {
+  observedAt: "2026-12-06",
+  witness: "Lovable get_project response supplied by Jarrod Cobb, 2026-12-06",
+  projectId: HOMEFLOW_LOVABLE_OBSERVATION.projectId,
+  published: true,
+  publishAudience: "public",
+  projectStatus: "ready",
+  editorHead: "43be1b9d22c87e9442925352340764260b17f7f1",
+} as const;
+
+/** Release-specific independent observations supplied by Jarrod; not agent probes.
+ * Owns dated Atlas evidence only; relates the existing product/project and public
+ * publication. Emits no events, changes no authority and owns no HomeFlow data.
+ */
+export const HOMEFLOW_RELEASE_WITNESS = {
+  observedAt: "2026-12-13T03:52:06Z",
+  witness: "Independent Windows NewBook_11 GET and connected Lovable observations supplied by Jarrod Cobb, 2026-12-13; historical Lovable publish-settings investigation dated 2026-12-06",
+  projectId: HOMEFLOW_LOVABLE_OBSERVATION.projectId,
+  publishedUrl: "https://habitat-hacks.lovable.app/",
+  publishedAt: "2026-09-15T23:57:42Z",
+  publishedSourceVersion: "63649da28e2900e454e43c5df2f01fc98ff2b4b9",
+  servedCommitSha: "63649da28e2900e454e43c5df2f01fc98ff2b4b9",
+  status: 200,
+  pageTitle: "Hometradesco - Designing homes that finally feel right",
+  responseDate: "Sun 13 Dec 2026 03:52:06 GMT",
+  deploymentId: "psr2.80a4afe5-0072-4711-b1c6-9c1101f47cfb.1797738724.tWcbtDHbwZqwmM_FU4ZyYaQkX4_DuC7YufMEKyN_WcM",
+  published: true,
+  publishAudience: "public",
+  editorHead: "43be1b9d22c87e9442925352340764260b17f7f1",
 } as const;
 
 /**
@@ -101,6 +140,9 @@ export interface HomeFlowEvidenceProjection {
   lovableSource: EvidenceFact;
   deployment: EvidenceFact;
   productionDeployment: EvidenceFact;
+  workspaceHead: EvidenceFact;
+  productionVersion: EvidenceFact;
+  runtimeHealth: EvidenceFact;
   historicalSearches: readonly HistoricalSearch[];
   gitRemoteRule: string;
   boundary: {
@@ -164,17 +206,45 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
     standing: "observed",
     witness: lv.witness,
     at: lv.observedAt,
-    note: "Observed unpublished (is_published: false). A reachable preview is not a production deployment.",
+    note: "Historical September snapshot: observed unpublished (is_published: false). A reachable preview is not a production deployment.",
   };
 
+  const publication = HOMEFLOW_PUBLICATION_OBSERVATION;
   const productionDeployment: EvidenceFact = {
     id: "homeflow.deployment.production",
-    label: "Production deployment",
+    label: "Provider-attested public publication",
+    value: "is_published=true; publish_audience=public",
+    standing: "observed",
+    witness: publication.witness,
+    at: publication.observedAt,
+    note: "Lovable attests public publication. project.status=ready describes the workspace, not runtime health or the deployed release version.",
+  };
+  const workspaceHead: EvidenceFact = {
+    id: "homeflow.source.editorHead",
+    label: "Workspace/editor head",
+    value: publication.editorHead,
+    standing: "observed",
+    witness: publication.witness,
+    at: publication.observedAt,
+    note: "latest_commit_sha is the editor head, not a release-specific production witness.",
+  };
+  const productionVersion: EvidenceFact = {
+    id: "homeflow.deployment.productionVersion",
+    label: "Production release version",
+    value: HOMEFLOW_RELEASE_WITNESS.publishedSourceVersion,
+    standing: "observed",
+    witness: HOMEFLOW_RELEASE_WITNESS.witness,
+    at: HOMEFLOW_RELEASE_WITNESS.observedAt,
+    note: `Served HTML data-commit-sha matches the historical Lovable published source version at ${HOMEFLOW_RELEASE_WITNESS.publishedUrl} (published_at ${HOMEFLOW_RELEASE_WITNESS.publishedAt}). The editor head is separate; x-deployment-id may rotate and alone does not attest a source commit. This dated witness is not runtime-health evidence.`,
+  };
+  const runtimeHealth: EvidenceFact = {
+    id: "homeflow.deployment.runtimeHealth",
+    label: "Runtime health",
     value: null,
     standing: "absent",
     witness: null,
     at: null,
-    note: "No production embodiment observed or declared. Deployment health for product.homeflow stays unknown.",
+    note: "Runtime health remains unknown; a single HTTP 200 release witness, public publication and workspace readiness do not establish runtime health.",
   };
 
   return {
@@ -185,6 +255,9 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
     lovableSource,
     deployment,
     productionDeployment,
+    workspaceHead,
+    productionVersion,
+    runtimeHealth,
     historicalSearches: HISTORICAL_SEARCHES,
     gitRemoteRule: LOVABLE_URL_IS_NOT_A_GIT_REMOTE,
     boundary: {
@@ -210,11 +283,11 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
         "Contract versions consumed from Atlas",
       ],
     },
-    absences: [productionDeployment],
+    absences: [productionVersion, runtimeHealth].filter((fact) => fact.standing === "absent"),
     noClaims: [
       "No repository was created, cloned, mirrored, mutated or synced.",
       "No deployment was published or created.",
-      "Observation of a repository does not resolve repo.homeflow's canonical registry declaration; a steward must record it.",
+      "Repository identity and default branch are observed. Production version has a dated release-specific witness; runtime health, synchronization and gateway activation require separate evidence.",
       "Connector-visible admin permission is not an exercise of authority.",
     ],
   };
@@ -223,7 +296,7 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
 /** Facts that are directly observed, in projection order. */
 export function observedFacts(): EvidenceFact[] {
   const p = homeflowEvidence();
-  return [p.repositoryIdentity, p.gitRemote, p.defaultBranch, p.lovableSource, p.deployment].filter(
+  return [p.repositoryIdentity, p.gitRemote, p.defaultBranch, p.lovableSource, p.deployment, p.productionDeployment, p.workspaceHead, p.productionVersion].filter(
     (f) => f.standing === "observed",
   );
 }

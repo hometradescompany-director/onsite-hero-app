@@ -1,5 +1,6 @@
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import type { UIMessage } from "ai";
+import { companionTransport } from "@/modules/companions/chat/transport";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -52,14 +53,12 @@ function PersonaConversation({
 
   const transport = useMemo(
     () =>
-      new DefaultChatTransport({
-        api: "/api/chat",
-        body: { personaSlug: persona.slug, context },
-        // The hall only remembers people it can recognise.
-        headers: async (): Promise<Record<string, string>> => {
+      companionTransport({
+        personaSlug: persona.slug,
+        context,
+        getToken: async () => {
           const { data } = await supabase.auth.getSession();
-          const token = data.session?.access_token;
-          return token ? { Authorization: `Bearer ${token}` } : {};
+          return data.session?.access_token;
         },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,9 +195,7 @@ function PersonaConversation({
         })}
 
         {status === "submitted" ? (
-          <p className="text-[13px] italic text-muted-foreground">
-            {persona.name} considers this…
-          </p>
+          <p className="text-[13px] italic text-muted-foreground">{persona.name} considers this…</p>
         ) : null}
 
         {error ? (
@@ -208,7 +205,10 @@ function PersonaConversation({
         ) : null}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-border/60 px-5 py-4">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-end gap-2 border-t border-border/60 px-5 py-4"
+      >
         <textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}

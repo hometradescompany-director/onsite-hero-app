@@ -5,6 +5,7 @@
 // unbound, builds the bounded fan-out, and returns turns with their evidence.
 
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { currentSeatStatuses, invokeSeat } from "../council.server";
 import {
@@ -47,6 +48,7 @@ export const getCouncilSeatStatus = createServerFn({ method: "GET" }).handler(
 );
 
 export const runCouncilRound = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: CouncilRoundInput) => {
     if (!data || typeof data !== "object") throw new Error("Invalid input");
     if (typeof data.topic !== "string" || data.topic.trim().length === 0) {
@@ -73,7 +75,10 @@ export const runCouncilRound = createServerFn({ method: "POST" })
       priorTurns: Array.isArray(data.priorTurns) ? (data.priorTurns as CouncilTurn[]) : [],
     } satisfies CouncilRoundInput;
   })
-  .handler(async ({ data }): Promise<CouncilRoundResult> => {
+  .handler(async ({ data, context }): Promise<CouncilRoundResult> => {
+    const { data: staff } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+    if (staff !== true) throw new Error("Forbidden — council rounds require staff access.");
+
     const statuses = currentSeatStatuses();
     const byId = new Map(statuses.map((s) => [s.seat.id, s]));
 

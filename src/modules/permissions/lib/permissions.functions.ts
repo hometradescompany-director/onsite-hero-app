@@ -263,6 +263,14 @@ export const assignUserRole = createServerFn({ method: "POST" })
     scope_id: i.scope_id ?? null,
   }))
   .handler(async ({ data, context }) => {
+    // Only an existing owner may grant the owner role; the database enforces
+    // the same rule, this gives a clear refusal. Errors deny.
+    if (data.role === "owner") {
+      const { data: isOwner, error: ownerError } = await context.supabase.rpc("has_role", {
+        _user_id: context.userId, _role: "owner",
+      });
+      if (ownerError || isOwner !== true) throw new Error("Only an existing owner can grant the owner role");
+    }
     const { error } = await context.supabase.from("user_roles").insert({
       user_id: data.user_id, role: data.role,
       scope_type: data.scope_type, scope_id: data.scope_id,

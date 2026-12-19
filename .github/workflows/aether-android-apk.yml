@@ -1,0 +1,119 @@
+name: Aether Genesis private Android APK
+
+# Compiles the phone app in expo/ into one directly installable APK for private
+# testing on a physical phone. Nothing is published: no store upload, no secrets,
+# no deployment, and the Atlas web app is not built or touched.
+#
+# The APK is the release variant (JavaScript bundled inside, opens without a
+# computer) signed with the public Android debug key that Expo's generated
+# project ships. A debug key is fine for sideloading and useless for a store,
+# which is the intent. The "developer" choice builds assembleDebug instead: that
+# variant is a developer shell that needs a computer serving the code.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "standalone = opens on its own (default); developer = assembleDebug shell"
+        type: choice
+        options: [standalone, developer]
+        default: standalone
+  push:
+    branches: [main]
+    paths:
+      - "expo/**"
+      - ".github/workflows/aether-android-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build private test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: expo
+    env:
+      CI: "true"
+      VARIANT: ${{ inputs.variant || 'standalone' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install phone app dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run phone app logic tests
+        run: bun test lib 2>&1 | tee "$RUNNER_TEMP/test-receipt.txt"
+
+      - name: Generate the Android project
+        run: bunx expo prebuild --platform android --no-install --clean
+
+      - name: Require the sensor reader in the build
+        run: |
+          bunx expo-modules-autolinking resolve --platform android --json > "$RUNNER_TEMP/autolinking.json"
+          grep -q "expo.modules.aethersensors.AetherSensorsModule" "$RUNNER_TEMP/autolinking.json" \
+            || { echo "The Aether sensor reader is not linked; refusing to produce an APK without it."; exit 1; }
+
+      - name: Compile the APK
+        working-directory: expo/android
+        run: |
+          if [ "$VARIANT" = "developer" ]; then TASK=":app:assembleDebug"; else TASK=":app:assembleRelease"; fi
+          ./gradlew "$TASK" --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Collect the APK and its receipt
+        id: collect
+        run: |
+          set -euo pipefail
+          if [ "$VARIANT" = "developer" ]; then DIR=android/app/build/outputs/apk/debug; else DIR=android/app/build/outputs/apk/release; fi
+          SRC="$(ls "$DIR"/*.apk | head -n 1)"
+          VERSION="$(node -p "require('./app.json').expo.version")"
+          NAME="aether-genesis-${VERSION}-${GITHUB_SHA::7}-${VARIANT}-private.apk"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$SRC" "$RUNNER_TEMP/out/$NAME"
+          cd "$RUNNER_TEMP/out"
+          sha256sum "$NAME" > "$NAME.sha256"
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          {
+            echo "Aether Genesis private test APK"
+            echo "file: $NAME"
+            echo "sha256: $(cut -d' ' -f1 "$NAME.sha256")"
+            echo "bytes: $(stat -c %s "$NAME")"
+            echo "variant: $VARIANT"
+            echo "source commit: $GITHUB_SHA"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "--- package (aapt2 dump badging) ---"
+            "$TOOLS/aapt2" dump badging "$NAME" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|uses-permission)" || true
+            echo
+            echo "--- signature (apksigner) ---"
+            "$TOOLS/apksigner" verify --print-certs "$NAME" || true
+            echo
+            echo "--- logic tests ---"
+            tail -n 8 "$RUNNER_TEMP/test-receipt.txt"
+            echo
+            echo "Not verified by this run: installing or opening the app on a phone, and any sensor behaviour."
+          } > receipt.txt
+          { echo '```'; cat receipt.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-genesis-private-apk
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 30

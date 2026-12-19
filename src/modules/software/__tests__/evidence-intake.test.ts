@@ -22,9 +22,9 @@ describe("HomeFlow observed evidence — defaults, never canon", () => {
     expect(validateDraft(gapById("homeflow.repository")!, repo).kind).toBe("complete");
 
     const dep = withObservedDefaults("homeflow.deployment", undefined);
-    expect(dep.version).toBe("280aaee9ccbb7794b9cad7fe7b70f4b0e00b2093");
-    expect(dep.url).toBe(HOMEFLOW_OBSERVED.previewUrl);
-    expect(validateDraft(gapById("homeflow.deployment")!, dep).kind).toBe("complete");
+    expect(dep.version).toBe("");
+    expect(dep.url).toBeUndefined();
+    expect(validateDraft(gapById("homeflow.deployment")!, dep).kind).toBe("empty");
   });
 
   it("carries the observed default branch and stays a draft", () => {
@@ -56,7 +56,7 @@ describe("HomeFlow observed evidence — defaults, never canon", () => {
 
   it("records the unpublished limitation and keeps the old search as history only", () => {
     expect(HOMEFLOW_OBSERVED.published).toBe(false);
-    expect(PUBLICATION_LIMITATION).toContain("unpublished");
+    expect(PUBLICATION_LIMITATION).toContain("is_published=true");
     expect(GITHUB_TYPED_ABSENCE_HISTORICAL).toBe("searched with no adequate match");
     expect(REPOSITORY_QUALIFICATION).toContain("can never satisfy a Git remote");
     expect(REPOSITORY_QUALIFICATION).toContain("hometradescompany-director/homeflow");
@@ -69,7 +69,7 @@ describe("HomeFlow evidence intake — declares the gap, never fills it", () => 
     expect(EVIDENCE_GAPS).toHaveLength(2);
     for (const g of EVIDENCE_GAPS) {
       expect(g.missing.length).toBeGreaterThan(10);
-      expect(g.absenceSource).toContain("src/modules/software/registry.ts");
+      expect(g.absenceSource).toContain("src/modules/software/");
       expect(g.inspectionRoute.startsWith("/more/software/")).toBe(true);
       expect(g.fields.some((f) => f.key === "witnessedBy" && f.required)).toBe(true);
     }
@@ -77,8 +77,8 @@ describe("HomeFlow evidence intake — declares the gap, never fills it", () => 
 
   it("leaves the canonical HomeFlow absences untouched", () => {
     const repo = REPOSITORIES.find((r) => r.id === "repo.homeflow")!;
-    expect(repo.provider.kind).not.toBe("known");
-    expect(repo.url.kind).not.toBe("known");
+    expect(repo.provider.kind).toBe("known");
+    expect(repo.url.kind).toBe("known");
     const product = PRODUCTS.find((p) => p.id === "product.homeflow")!;
     expect(product.health.deployment).toBe("unknown");
   });
@@ -115,5 +115,23 @@ describe("HomeFlow evidence intake — draft validation", () => {
     const text = draftDeclaration(gapById("homeflow.deployment")!, { environment: "production" }, "2026-09-09");
     expect(text).toContain("version: (absent — not declared)");
     expect(text).not.toContain("version: unknown");
+  });
+});
+
+
+describe("Production release evidence boundary", () => {
+  const gap = gapById("homeflow.deployment")!;
+  it("asks only for the missing release version and its release-specific witness", () => {
+    expect(gap.fields.map((f) => f.key)).toEqual(["version", "witnessedBy"]);
+    expect(gap.missing).toContain("Production release version");
+  });
+  it("does not accept historical preview defaults or project metadata as a release witness", () => {
+    expect(validateDraft(gap, {version: HOMEFLOW_OBSERVED.version, witnessedBy: "connected Lovable API 2026-09-09"}).kind).toBe("incomplete");
+    expect(validateDraft(gap, {version: "43be1b9d22c87e9442925352340764260b17f7f1", witnessedBy: "Lovable get_project"}).kind).toBe("incomplete");
+    expect(validateDraft(gap, {version: HOMEFLOW_OBSERVED.previewUrl, witnessedBy: "release receipt"}).kind).toBe("incomplete");
+  });
+  it("allows a released commit only with an explicit release witness, as a draft not a promotion", () => {
+    expect(validateDraft(gap, {version: "43be1b9d22c87e9442925352340764260b17f7f1", witnessedBy: "production release receipt release-123"}).kind).toBe("complete");
+    expect(PRODUCTS.find((p) => p.id === "product.homeflow")!.health.deployment).toBe("unknown");
   });
 });

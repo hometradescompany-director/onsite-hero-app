@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HISTORICAL_SEARCHES,
   HOMEFLOW_GITHUB_OBSERVATION,
+  HOMEFLOW_RELEASE_WITNESS,
   LOVABLE_URL_IS_NOT_A_GIT_REMOTE,
   homeflowEvidence,
   observedFacts,
@@ -21,7 +22,7 @@ describe("HomeFlow canonical evidence projection", () => {
 
   it("records the GitHub remote and default branch", () => {
     expect(p.gitRemote.value).toBe("https://github.com/hometradescompany-director/homeflow.git");
-    expect(p.gitRemote.at).toBe("2026-09-11");
+    expect(p.gitRemote.at).toBe("2026-12-06");
     expect(p.defaultBranch.value).toBe("main");
   });
 
@@ -35,10 +36,32 @@ describe("HomeFlow canonical evidence projection", () => {
     expect(p.deployment.note).toMatch(/unpublished/i);
   });
 
-  it("keeps production deployment a typed absence", () => {
-    expect(p.productionDeployment.standing).toBe("absent");
-    expect(p.productionDeployment.value).toBeNull();
-    expect(p.absences.map((a) => a.id)).toContain("homeflow.deployment.production");
+  it("separates publication, editor head, production version and runtime health", () => {
+    expect(p.productionDeployment.standing).toBe("observed");
+    expect(p.productionDeployment.value).toBe("is_published=true; publish_audience=public");
+    expect(p.productionDeployment.at).toBe("2026-12-06");
+    expect(p.workspaceHead.value).toBe("43be1b9d22c87e9442925352340764260b17f7f1");
+    expect(p.productionVersion.standing).toBe("observed");
+    expect(p.productionVersion.value).toBe("63649da28e2900e454e43c5df2f01fc98ff2b4b9");
+    expect(p.productionVersion.value).not.toBe(p.workspaceHead.value);
+    expect(p.productionVersion.value).not.toBe(HOMEFLOW_RELEASE_WITNESS.deploymentId);
+    expect(p.productionVersion.at).toBe("2026-12-13T03:52:06Z");
+    expect(p.productionVersion.witness).toContain("supplied by Jarrod Cobb");
+    expect(p.runtimeHealth.standing).toBe("absent");
+    expect(p.deployment.at).toBe("2026-09-09");
+    expect(p.deployment.note).toContain("unpublished");
+  });
+
+  it("binds served source to the historical public release without treating reachability as health", () => {
+    expect(HOMEFLOW_RELEASE_WITNESS.servedCommitSha).toBe(HOMEFLOW_RELEASE_WITNESS.publishedSourceVersion);
+    expect(HOMEFLOW_RELEASE_WITNESS.publishedUrl).toBe("https://habitat-hacks.lovable.app/");
+    expect(HOMEFLOW_RELEASE_WITNESS.publishedAt).toBe("2026-09-15T23:57:42Z");
+    expect(HOMEFLOW_RELEASE_WITNESS.projectId).toBe("bf557339-512f-4d4a-bd60-035578465ed6");
+    expect(HOMEFLOW_RELEASE_WITNESS.editorHead).toBe(p.workspaceHead.value);
+    expect(p.absences.map((fact) => fact.id)).toEqual(["homeflow.deployment.runtimeHealth"]);
+    expect(p.runtimeHealth.value).toBeNull();
+    expect(p.runtimeHealth.witness).toBeNull();
+    expect(observedFacts()).toContainEqual(p.productionVersion);
   });
 
   it("separates observed from declared standing and witnesses every observation", () => {
@@ -73,7 +96,7 @@ describe("HomeFlow canonical evidence projection", () => {
 
   it("claims no mutation, sync or resolution", () => {
     expect(p.noClaims.join(" ")).toMatch(/no repository was created/i);
-    expect(p.noClaims.join(" ")).toMatch(/does not resolve/i);
+    expect(p.noClaims.join(" ")).toMatch(/require separate evidence/i);
   });
 });
 

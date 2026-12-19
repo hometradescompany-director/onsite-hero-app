@@ -29,6 +29,125 @@
       "when": 1794736448483,
       "tag": "0003_codex_record_refused_authority_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795650516717,
+      "tag": "0004_steward_feed_private_doorbell",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796430525411,
+      "tag": "0005_steward_pilot_dashboard_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796583885040,
+      "tag": "0006_property_transfer_atomic_org_and_device_owner_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796591354612,
+      "tag": "0007_harden_portal_otp_and_document_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796601556598,
+      "tag": "0008_durable_portal_otp_lockout",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796876554391,
+      "tag": "0009_github_delegated_authorization",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796937027675,
+      "tag": "0010_atlas_gitlab_smoke_claim",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796941126994,
+      "tag": "0011_harden_scope_helpers_and_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797278109777,
+      "tag": "0012_github_pr_one_time_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797285753521,
+      "tag": "0013_org_scope_portal_and_property_rpcs",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797360206646,
+      "tag": "0014_guard_owner_role_and_invoice_payment_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797361618801,
+      "tag": "0015_guard_customer_account_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797364048953,
+      "tag": "0016_atlas_access_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797399046179,
+      "tag": "0017_verified_quote_decline_and_bound_otp_issue",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797400204953,
+      "tag": "0018_repair_portal_get_quote",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797400333003,
+      "tag": "0019_repair_portal_get_quote_option_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797400531510,
+      "tag": "0020_repair_portal_request_changes",
+      "breakpoints": true
     }
   ]
 }

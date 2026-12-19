@@ -53,7 +53,7 @@ export const getCustomerPortalInvoices = createServerFn({ method: "POST" })
   .handler(async ({ data }) => (await callRpc("portal_customer_invoices", data.token)) as PortalInvoice[] | null);
 
 // The job-photos bucket is private: the token-gated RPC decides which rows the
-// customer may see, then we mint short-lived signed URLs for exactly those.
+// customer may see. Images are served by /api/public/portal-photo, never by link.
 export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
   .inputValidator(parseToken)
   .handler(async ({ data }) => {
@@ -77,17 +77,9 @@ export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
       outcome: "success",
       detail: { photo_count: rows.length },
     });
-    if (!rows.length) return rows;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const paths = rows.map((r) => r.storage_path).filter(Boolean);
-    const { data: signed } = await supabaseAdmin.storage
-      .from("job-photos")
-      .createSignedUrls(paths, 600);
-    const map = new Map<string, string>();
-    for (const entry of signed ?? []) {
-      if (entry.path && entry.signedUrl) map.set(entry.path, entry.signedUrl);
-    }
-    return rows.map((r) => ({ ...r, signed_url: map.get(r.storage_path) ?? null }));
+    // No storage links are issued: the gallery loads each image through the
+    // portal photo address, which re-checks this credential on every request.
+    return rows;
   });
 
 
@@ -109,7 +101,7 @@ export const rotateCustomerPortalToken = createServerFn({ method: "POST" })
 
     const sb = await portalClient();
     const { data: token, error } = await sb.rpc("portal_customer_rotate_token" as never, {
-      _customer_id: data.customerId,
+      _customer_id: data.customerId, _actor: context.userId,
     } as never);
     if (error) throw new Error(error.message);
     return { token: token as unknown as string };
@@ -182,7 +174,6 @@ export type PortalPhoto = {
   caption: string | null;
   created_at: string;
   job_title: string | null;
-  signed_url?: string | null;
 };
 
 export type PortalDoc = {

@@ -23,14 +23,18 @@
 // left absent rather than invented.
 
 import {
+  ALLOWED_PAYLOAD_COLUMNS,
+  assertRelationshipColumns,
   planFixtureImport,
   validateAgainstManifest,
   checksumOf,
+  sanitizeRecordPayload,
   type ExistingLedgerRow,
   type FixturePayload,
   type FixturePlan,
   type PlannedOperation,
 } from "./contract";
+export { ALLOWED_PAYLOAD_COLUMNS, sanitizeRecordPayload };
 import {
   resolveCustomer,
   resolveProperty,
@@ -253,12 +257,14 @@ export async function importFixture(
     const stale = staleBySourceId.get(op.source_id);
 
     const record = payload.records.find((r) => r.source_id === op.source_id)!;
-    const row: Record<string, unknown> = { ...record.payload };
+    const row: Record<string, unknown> = sanitizeRecordPayload(op.target_table!, record.payload);
     if (TENANT_ROOT_TABLES.has(op.target_table!)) row["organisation_id"] = organisationId;
 
     // Relationships resolve from source IDs already mapped (or adopted).
     let unresolved: string | null = null;
     const resolvedRefs: Record<string, string> = {};
+    // Second gate at the write itself: a column name never comes from the request.
+    assertRelationshipColumns(op.target_table, op.relationships);
     for (const [column, sourceRef] of Object.entries(op.relationships)) {
       const canonical = canonicalBySourceId.get(sourceRef);
       if (!canonical) { unresolved = `unresolved-relationship: ${column} -> ${sourceRef} is not mapped yet.`; break; }

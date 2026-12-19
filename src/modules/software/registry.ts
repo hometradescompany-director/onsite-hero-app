@@ -5,6 +5,7 @@
 // than guessed. Anything not observable from this repository is flagged
 // `mocked: true` or given `confidence: "mocked"`.
 
+import { HOMEFLOW_GITHUB_OBSERVATION } from "./homeflow-evidence";
 import { ONTOLOGY_ACTORS, ONTOLOGY_INVARIANTS, ONTOLOGY_RELATIONS } from "./identity-ontology";
 import {
   k,
@@ -36,6 +37,12 @@ const repoSource = (path: string): ProvenanceRef => ({
 
 const observed = (path: string): ProvenanceRef => ({ source: path, confidence: "observed" });
 const mockedFrom = (note: string): ProvenanceRef => ({ source: note, confidence: "mocked" });
+
+const homeflowRepositorySource: ProvenanceRef = {
+  source: HOMEFLOW_GITHUB_OBSERVATION.witness,
+  confidence: "observed",
+  at: HOMEFLOW_GITHUB_OBSERVATION.observedAt,
+};
 
 // ── Repositories ─────────────────────────────────────────────────────────
 
@@ -142,11 +149,11 @@ export const REPOSITORIES: Repository[] = [
       "Residential construction and maintenance product surface. Calls Atlas through documented contracts; never merged into Atlas.",
       repoSource("mem/features/atlas-homeflow-integration.md"),
     ),
-    provider: u("not-yet-declared", "Which provider and URL hosts the HomeFlow repository?"),
-    url: u("not-yet-declared"),
+    provider: k("GitHub", homeflowRepositorySource),
+    url: k(HOMEFLOW_GITHUB_OBSERVATION.htmlUrl, homeflowRepositorySource),
     languages: u("cannot-locate"),
     frameworks: u("cannot-locate"),
-    defaultBranch: u("cannot-locate"),
+    defaultBranch: k(HOMEFLOW_GITHUB_OBSERVATION.defaultBranch, homeflowRepositorySource),
     currentBranch: u("cannot-locate"),
     latestCommit: u("cannot-locate"),
     openPullRequests: u("cannot-locate"),
@@ -219,7 +226,6 @@ export const PRODUCTS: Product[] = [
     environments: ["env.unknown"],
     responsibleParty: k("Endless Technologies", repoSource("scope note")),
     risks: [
-      "HomeFlow's own repository URL is still undeclared (repo.homeflow.url is typed unknown)",
       "Superseded claim: onsite-hero-app was once attributed to HomeFlow; corrected 2026-08-28",
     ],
     openQuestionIds: ["q.repo-identity"],

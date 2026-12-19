@@ -6,13 +6,34 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
+import path from "node:path";
+import { loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+
+const serverEnv = loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), "");
+Object.assign(process.env, serverEnv);
 
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
   vite: {
+    resolve: {
+      alias: [
+        {
+          find: "entities/lib/decode.js",
+          replacement: path.resolve(process.cwd(), "node_modules/entities/lib/decode.js"),
+        },
+        {
+          find: "entities/lib/encode.js",
+          replacement: path.resolve(process.cwd(), "node_modules/entities/lib/encode.js"),
+        },
+        {
+          find: /^entities$/,
+          replacement: path.resolve(process.cwd(), "node_modules/entities"),
+        },
+      ],
+    },
     plugins: [
       mcpPlugin(),
       // Witness is offline-first: the field device must keep recording with no
@@ -40,7 +61,7 @@ export default defineConfig({
           ],
         },
         workbox: {
-          navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//],
+          navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//, /^\/lovable\//],
           runtimeCaching: [
             {
               urlPattern: ({ request }: { request: Request }) => request.mode === "navigate",
@@ -50,6 +71,7 @@ export default defineConfig({
             {
               urlPattern: ({ url, request }: { url: URL; request: Request }) =>
                 url.origin === self.location.origin &&
+                !url.pathname.startsWith("/api/") &&
                 (request.destination === "script" || request.destination === "style" || request.destination === "image"),
               handler: "CacheFirst",
               options: { cacheName: "atlas-assets", expiration: { maxEntries: 200 } },

@@ -5,6 +5,7 @@
  * change a review state or promote anything — those paths do not exist here.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { safeFilterToken } from "@/lib/postgrest-filter";
 
 import type { KnowledgeRequest, KnowledgeResponse } from "@/contracts/atlas-knowledge/v1";
 import { allowedReviewStates, buildKnowledgeResponse, type ClaimRow, type DomainState } from "./contract";
@@ -53,8 +54,9 @@ export async function queryKnowledge(
     .order("confidence", { ascending: false })
     .limit(request.limit ?? 50);
 
-  if (request.query.orientation) {
-    query = query.or(`orientation.eq.${request.query.orientation},orientation_dependent.eq.false`);
+  const orientation = safeFilterToken(request.query.orientation);
+  if (orientation) {
+    query = query.or(`orientation.eq.${orientation},orientation_dependent.eq.false`);
   }
   if (request.query.intended_outcome) {
     query = query.eq("intended_outcome", request.query.intended_outcome);

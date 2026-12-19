@@ -229,7 +229,15 @@ export const evaluateDenialAlertSubscriptions = createServerFn({ method: "POST" 
       if (planned) raised.push(planned);
     }
 
-    if (raised.length > 0) {
+    // Persisting alert state is an admin/owner write; staff evaluation stays read-only.
+    const [adminRole, ownerRole] = await Promise.all([
+      db.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      db.rpc("has_role", { _user_id: context.userId, _role: "owner" }),
+    ]);
+    const canPersist =
+      (!adminRole.error && adminRole.data === true) || (!ownerRole.error && ownerRole.data === true);
+
+    if (raised.length > 0 && canPersist) {
       const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
       await adminEmitEvents(
         raised.map((alert) => ({

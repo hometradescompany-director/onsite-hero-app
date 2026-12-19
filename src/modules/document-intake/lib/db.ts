@@ -1,6 +1,7 @@
 // Browser-side DB helpers for the Document Intake module.
 import { supabase } from "@/integrations/supabase/client";
 import type { DocumentUploadRow } from "../types";
+import { containsPattern, mergeById } from "./customer-dedup";
 
 export const INTAKE_BUCKET = "document-intake";
 
@@ -49,13 +50,17 @@ export async function getIntakeDoc(id: string) {
 
 export async function searchCustomers(q: string) {
   if (!q.trim()) return [];
-  const { data, error } = await supabase
-    .from("customers")
-    .select("id,name,address,phone,email")
-    .or(`name.ilike.%${q}%,address.ilike.%${q}%`)
-    .limit(8);
-  if (error) throw error;
-  return data ?? [];
+  // Typed text is passed as one bound value per column, never as filter syntax.
+  const pattern = containsPattern(q);
+  if (!pattern) return [];
+  const [byName, byAddress] = await Promise.all(
+    (["name", "address"] as const).map((column) =>
+      supabase.from("customers").select("id,name,address,phone,email").ilike(column, pattern).limit(8),
+    ),
+  );
+  if (byName.error) throw byName.error;
+  if (byAddress.error) throw byAddress.error;
+  return mergeById([byName.data ?? [], byAddress.data ?? []]).slice(0, 8);
 }
 
 export async function jobsForCustomer(customerId: string) {

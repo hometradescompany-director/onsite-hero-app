@@ -12,7 +12,7 @@ import { z } from "zod";
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 
 const Input = z.object({
-  address: z.string().trim().min(6).max(300),
+  token: z.string().uuid(),
   size: z.enum(["hero", "twin"]).optional(),
 });
 
@@ -21,18 +21,39 @@ export type PropertyHero =
   | { available: false; reason: "no_imagery" | "invalid_address" | "unavailable" };
 
 export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
-  .inputValidator((raw: { address: string; size?: "hero" | "twin" }) => Input.parse(raw))
+  .inputValidator((raw: { token: string; size?: "hero" | "twin" }) => Input.parse(raw))
   .handler(async ({ data }): Promise<PropertyHero> => {
     const lovableKey = process.env["LOVABLE_API_KEY"];
     const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
     if (!lovableKey || !mapsKey) return { available: false, reason: "unavailable" };
+
+    // Verify the customer portal token server-side and derive the address from
+    // the portal record — never accept an arbitrary address from the caller.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: home, error: portalErr } = await supabaseAdmin.rpc(
+      "portal_customer_get" as never,
+      { _token: data.token } as never,
+    );
+    if (portalErr || !home) return { available: false, reason: "unavailable" };
+
+    const portalHome = home as {
+      properties?: Array<{ address_line1?: string | null; suburb?: string | null; state?: string | null; postcode?: string | null; is_primary?: boolean }>;
+      customer?: { address?: string | null };
+    };
+    const primary = portalHome.properties?.find((p) => p.is_primary) ?? portalHome.properties?.[0];
+    const derivedAddress = primary
+      ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
+      : (portalHome.customer?.address ?? "");
+    if (!derivedAddress || derivedAddress.trim().length < 6) {
+      return { available: false, reason: "invalid_address" };
+    }
 
     const headers = {
       Authorization: `Bearer ${lovableKey}`,
       "X-Connection-Api-Key": mapsKey,
     };
     const size = data.size === "twin" ? "640x800" : "640x400";
-    const location = encodeURIComponent(data.address);
+    const location = encodeURIComponent(derivedAddress.trim().slice(0, 300));
 
     try {
       // 1. Metadata probe — free, tells us whether imagery exists at all.

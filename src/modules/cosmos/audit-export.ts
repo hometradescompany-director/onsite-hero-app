@@ -1,3 +1,4 @@
+import { neutralizeCsvFormula } from "@/lib/csv-safe";
 // Cosmos audit export — pure.
 //
 // An export is a projection of what the drawer is currently showing, never a
@@ -45,8 +46,8 @@ export interface AuditExportInput {
 export type AuditExportFormat = "csv" | "json";
 
 function csvCell(value: unknown): string {
-  const s = value === null || value === undefined ? "" : String(value);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const s = neutralizeCsvFormula(value === null || value === undefined ? "" : String(value));
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 function csvRows(rows: Array<Array<unknown>>): string {
