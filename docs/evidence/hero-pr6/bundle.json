@@ -1,0 +1,122 @@
+{
+  "protocolVersion": "witness/0.1",
+  "bundleId": "wbun_02f18fd37cc97239cf4589a2",
+  "exportedAt": "2026-12-19T05:07:58.030Z",
+  "exportedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2",
+  "entries": [
+    {
+      "protocolVersion": "witness/0.1",
+      "entryId": "wobs_01MA6B66YAE8BBDS3HNHW1Q76D",
+      "sequence": 0,
+      "previousEntryHash": null,
+      "recordedAt": "2026-12-19T05:07:58.026Z",
+      "recorderVersion": "witness-recorder/0.1.0",
+      "deviceId": "wdev_2cefddd2d3c07f75112344d5f0bd67d2",
+      "type": "OBSERVATION",
+      "observation": {
+        "subject": {
+          "absent": false,
+          "value": "hometradescompany-director/onsite-hero-app#6@07b2290c6a6f2339da635ac860a59814ef8a26e3"
+        },
+        "note": {
+          "absent": true,
+          "type": "NEVER_EXISTED",
+          "reason": "No note was supplied for this observation.",
+          "observedAt": "2026-12-19T05:07:58.026Z",
+          "observedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2"
+        },
+        "location": {
+          "absent": true,
+          "type": "NOT_LOCATED",
+          "reason": "No location fix was supplied for this observation.",
+          "observedAt": "2026-12-19T05:07:58.026Z",
+          "observedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2"
+        },
+        "artifacts": [
+          {
+            "artifactId": "wart_01MA6B66YAS6KP4WVXSS0HZSFK",
+            "kind": "document",
+            "mimeType": "application/json",
+            "byteLength": 44691,
+            "contentHash": "7d1da5b2a7e894a4e49197a1b27a11246558862b6fb21a79fe7fdb2a247dedec",
+            "capturedAt": "2026-12-19T05:07:58.026Z",
+            "immutable": true,
+            "capturedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2",
+            "location": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "No location fix was reported by the capture device for this artifact.",
+              "observedAt": "2026-12-19T05:07:58.026Z",
+              "observedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2"
+            },
+            "durationSeconds": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "No duration was reported by the capture device for this artifact.",
+              "observedAt": "2026-12-19T05:07:58.026Z",
+              "observedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2"
+            },
+            "pixelSize": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "No pixel size was reported by the capture device for this artifact.",
+              "observedAt": "2026-12-19T05:07:58.026Z",
+              "observedBy": "wdev_2cefddd2d3c07f75112344d5f0bd67d2"
+            }
+          }
+        ],
+        "tags": []
+      },
+      "entryHash": "cd216894c0f9609fce2c8a5380df8781dd72fa8577b12dbb63e1f2d88e47bb7b",
+      "signature": {
+        "absent": false,
+        "value": {
+          "suite": "ECDSA-P256-SHA256",
+          "deviceId": "wdev_2cefddd2d3c07f75112344d5f0bd67d2",
+          "value": "9fa7105c8aa7e5153151222d018be8be117c3cfe3323b72503aaeb8c0a864d9683273ffd044f84f400446490c95cf992055427a78131468b45a0d9fcfced2fd4"
+        }
+      }
+    }
+  ],
+  "devices": [
+    {
+      "deviceId": "wdev_2cefddd2d3c07f75112344d5f0bd67d2",
+      "publicKeyJwk": {
+        "crv": "P-256",
+        "ext": true,
+        "key_ops": [
+          "verify"
+        ],
+        "kty": "EC",
+        "x": "DUqKX96g7IHGZxALJycMMFa3qD-DoY6TEYlQPGEwSO8",
+        "y": "Ouuh1Gt8jAG9G2Kozoic7xlIkqBar967EArbCDkkkZs"
+      },
+      "signatureSuite": "ECDSA-P256-SHA256",
+      "createdAt": "2026-12-19T05:07:58.024Z",
+      "label": {
+        "absent": false,
+        "value": "Release Witness"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "artifactId": "wart_01MA6B66YAS6KP4WVXSS0HZSFK",
+      "role": "original",
+      "mimeType": "application/json",
+      "contentHash": "7d1da5b2a7e894a4e49197a1b27a11246558862b6fb21a79fe7fdb2a247dedec",
+      "byteLength": 44691,
+      "parentArtifactId": null
+    }
+  ],
+  "headHash": "cd216894c0f9609fce2c8a5380df8781dd72fa8577b12dbb63e1f2d88e47bb7b",
+  "verification": {
+    "protocolVersion": "witness/0.1",
+    "verifiedAt": "2026-12-19T05:07:58.030Z",
+    "entryCount": 1,
+    "headHash": "cd216894c0f9609fce2c8a5380df8781dd72fa8577b12dbb63e1f2d88e47bb7b",
+    "intact": true,
+    "signaturesChecked": 1,
+    "findings": []
+  }
+}

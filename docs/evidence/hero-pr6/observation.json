@@ -1,0 +1,1172 @@
+{
+  "schema": 1,
+  "identity": "hometradescompany-director/onsite-hero-app#6@07b2290c6a6f2339da635ac860a59814ef8a26e3",
+  "observations": [
+    {
+      "key": "merge/07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/pull/6",
+      "at": "2026-12-19T04:35:14Z",
+      "author": "hometradescompany-director",
+      "merger": "hometradescompany-director",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "revision": "07b2290c6a6f2339da635ac860a59814ef8a26e3"
+    },
+    {
+      "key": "job/155614278940",
+      "at": "2026-12-19T02:53:10Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434060048/job/155614278940",
+      "run": 50434060048,
+      "attempt": 1,
+      "workflow": "Addressing comment on PR #6",
+      "name": "copilot",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613145681",
+      "at": "2026-12-19T02:48:26Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433715256/job/155613145681",
+      "run": 50433715256,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613354704",
+      "at": "2026-12-19T02:49:11Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702086/job/155613354704",
+      "run": 50433702086,
+      "attempt": 2,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "artifact/17287581692",
+      "at": "2026-12-19T02:49:07Z",
+      "run": 50433702086,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702086/artifacts/17287581692",
+      "name": "steward-research-coverage",
+      "digest": "sha256:24dc5ac6a4b1024f8f267d15ca2e8e1d824a8edf655fa544f519072dcb5b2a91"
+    },
+    {
+      "key": "job/155613347492",
+      "at": "2026-12-19T02:49:59Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702037/job/155613347492",
+      "run": 50433702037,
+      "attempt": 2,
+      "workflow": "Model Commons guard",
+      "name": "validate",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613351887",
+      "at": "2026-12-19T02:51:21Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702080/job/155613351887",
+      "run": 50433702080,
+      "attempt": 2,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155613351457",
+      "at": "2026-12-19T02:48:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702053/job/155613351457",
+      "run": 50433702053,
+      "attempt": 2,
+      "workflow": "Holons gate",
+      "name": "Authority seam + browser suites",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Install Puppeteer Chromium (headless shell)"
+      ]
+    },
+    {
+      "key": "artifact/17286982581",
+      "at": "2026-12-19T02:48:34Z",
+      "run": 50433702053,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702053/artifacts/17286982581",
+      "name": "holons-browser-results",
+      "digest": "sha256:b3deb42b480e4b65e61aa008db90e72e55d0244f601f9bc81b4fa76a2cb9c797"
+    },
+    {
+      "key": "job/155613354052",
+      "at": "2026-12-19T02:48:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702094/job/155613354052",
+      "run": 50433702094,
+      "attempt": 2,
+      "workflow": "Read-only normalization gate",
+      "name": "Equivalence-class regression check",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613354814",
+      "at": "2026-12-19T02:48:28Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702109/job/155613354814",
+      "run": 50433702109,
+      "attempt": 2,
+      "workflow": "Protected migrations",
+      "name": "guard",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613351625",
+      "at": "2026-12-19T02:48:27Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702078/job/155613351625",
+      "run": 50433702078,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Manifest invariants (offline)",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155613351996",
+      "at": "2026-12-19T02:48:57Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702078/job/155613351996",
+      "run": 50433702078,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Live refusal checks",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17286763742",
+      "at": "2026-12-19T02:48:55Z",
+      "run": 50433702078,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702078/artifacts/17286763742",
+      "name": "security-regression-results",
+      "digest": "sha256:79555924eb1b47e3d7c6197a00e4b19944ce4b150f898053b5cb8134c153d9c1"
+    },
+    {
+      "key": "job/155613355602",
+      "at": "2026-12-19T02:48:59Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702108/job/155613355602",
+      "run": 50433702108,
+      "attempt": 2,
+      "workflow": "Cloud coverage gate",
+      "name": "Adapter + budget-ceiling suites with coverage ratchet",
+      "head": "19d5765b5d2e7d7fa77a4f59a6e009da2c7e1afa",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17286633415",
+      "at": "2026-12-19T02:48:56Z",
+      "run": 50433702108,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50433702108/artifacts/17286633415",
+      "name": "cloud-coverage-gate",
+      "digest": "sha256:f5c6133439d5288e6612e7126a22c236bcdc7477ecbeba88c8c27baec00cc1a5"
+    },
+    {
+      "key": "job/155630245662",
+      "at": "2026-12-19T03:43:48Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50438930861/job/155630245662",
+      "run": 50438930861,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155629673237",
+      "at": "2026-12-19T03:40:19Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50438757651/job/155629673237",
+      "run": 50438757651,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155629598759",
+      "at": "2026-12-19T03:39:36Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50438736028/job/155629598759",
+      "run": 50438736028,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155614878714",
+      "at": "2026-12-19T02:54:11Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434242588/job/155614878714",
+      "run": 50434242588,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155617168739",
+      "at": "2026-12-19T03:00:43Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231353/job/155617168739",
+      "run": 50434231353,
+      "attempt": 2,
+      "workflow": "Protected migrations",
+      "name": "guard",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155617175136",
+      "at": "2026-12-19T03:00:50Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231327/job/155617175136",
+      "run": 50434231327,
+      "attempt": 2,
+      "workflow": "Read-only normalization gate",
+      "name": "Equivalence-class regression check",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155617153950",
+      "at": "2026-12-19T03:00:44Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231323/job/155617153950",
+      "run": 50434231323,
+      "attempt": 2,
+      "workflow": "Cloud coverage gate",
+      "name": "Adapter + budget-ceiling suites with coverage ratchet",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17288265337",
+      "at": "2026-12-19T03:00:42Z",
+      "run": 50434231323,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231323/artifacts/17288265337",
+      "name": "cloud-coverage-gate",
+      "digest": "sha256:3eb3d52400e7f1410f538eafd97e396097a767cd39a70f3172f61e10b784c977"
+    },
+    {
+      "key": "job/155617168596",
+      "at": "2026-12-19T03:00:52Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/job/155617168596",
+      "run": 50434231345,
+      "attempt": 2,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "job/155621340841",
+      "at": "2026-12-19T03:13:20Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/job/155621340841",
+      "run": 50434231345,
+      "attempt": 3,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "job/155621942239",
+      "at": "2026-12-19T03:15:14Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/job/155621942239",
+      "run": 50434231345,
+      "attempt": 4,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "job/155629923923",
+      "at": "2026-12-19T03:40:10Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/job/155629923923",
+      "run": 50434231345,
+      "attempt": 5,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "artifact/17288973556",
+      "at": "2026-12-19T03:40:07Z",
+      "run": 50434231345,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/artifacts/17288973556",
+      "name": "steward-research-coverage",
+      "digest": "sha256:0817a810db957afe1a469085a977afa58ebbbd2a5548302753add91f41d24a71"
+    },
+    {
+      "key": "artifact/17288955071",
+      "at": "2026-12-19T03:13:16Z",
+      "run": 50434231345,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/artifacts/17288955071",
+      "name": "steward-research-coverage",
+      "digest": "sha256:549a919e42591b91aa3730a867870dd5d60ef33d21ed2fe22ddf117d62356053"
+    },
+    {
+      "key": "artifact/17287938302",
+      "at": "2026-12-19T03:15:11Z",
+      "run": 50434231345,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/artifacts/17287938302",
+      "name": "steward-research-coverage",
+      "digest": "sha256:b1896173eba2425195d70232b4a3dcfad8fe83d4804b4ef1b326e262078ab865"
+    },
+    {
+      "key": "artifact/17287104849",
+      "at": "2026-12-19T03:00:51Z",
+      "run": 50434231345,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231345/artifacts/17287104849",
+      "name": "steward-research-coverage",
+      "digest": "sha256:316b5205494e991a3a6ad06dc47bdecb7dd9672908d27ec1171539d7176fa31b"
+    },
+    {
+      "key": "job/155617165353",
+      "at": "2026-12-19T03:03:22Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231339/job/155617165353",
+      "run": 50434231339,
+      "attempt": 2,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155620130620",
+      "at": "2026-12-19T03:12:04Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231339/job/155620130620",
+      "run": 50434231339,
+      "attempt": 3,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155629924857",
+      "at": "2026-12-19T03:43:26Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231339/job/155629924857",
+      "run": 50434231339,
+      "attempt": 4,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155617169553",
+      "at": "2026-12-19T03:01:05Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231410/job/155617169553",
+      "run": 50434231410,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Live refusal checks",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155617169987",
+      "at": "2026-12-19T03:00:42Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231410/job/155617169987",
+      "run": 50434231410,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Manifest invariants (offline)",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17287399954",
+      "at": "2026-12-19T03:01:02Z",
+      "run": 50434231410,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231410/artifacts/17287399954",
+      "name": "security-regression-results",
+      "digest": "sha256:516731d2efc717856a9262f7c97952e9fadf93ad2b288566374d4a2d7e9173f8"
+    },
+    {
+      "key": "job/155617176689",
+      "at": "2026-12-19T03:02:10Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231407/job/155617176689",
+      "run": 50434231407,
+      "attempt": 2,
+      "workflow": "Holons gate",
+      "name": "Authority seam + browser suites",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17287024880",
+      "at": "2026-12-19T03:02:07Z",
+      "run": 50434231407,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231407/artifacts/17287024880",
+      "name": "holons-browser-results",
+      "digest": "sha256:aa12ccda9c6ff2815c3ede24150056b5dec9054a6bb49a50e944616839816e01"
+    },
+    {
+      "key": "job/155617175728",
+      "at": "2026-12-19T03:02:44Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50434231389/job/155617175728",
+      "run": 50434231389,
+      "attempt": 2,
+      "workflow": "Model Commons guard",
+      "name": "validate",
+      "head": "fdcfedd30adfbf1a4ef498f26077e547d71e9f14",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155633464304",
+      "at": "2026-12-19T03:52:40Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50439920395/job/155633464304",
+      "run": 50439920395,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "74b75b19a0d3dfa10ebb5e86ac760f8de471bbc7",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155633464624",
+      "at": "2026-12-19T03:53:42Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50439920561/job/155633464624",
+      "run": 50439920561,
+      "attempt": 1,
+      "workflow": "Addressing comment on PR #6",
+      "name": "copilot",
+      "head": "74b75b19a0d3dfa10ebb5e86ac760f8de471bbc7",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155631877035",
+      "at": "2026-12-19T03:47:58Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50439432124/job/155631877035",
+      "run": 50439432124,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "74b75b19a0d3dfa10ebb5e86ac760f8de471bbc7",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155631089883",
+      "at": "2026-12-19T03:45:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50439188379/job/155631089883",
+      "run": 50439188379,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "74b75b19a0d3dfa10ebb5e86ac760f8de471bbc7",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155635911315",
+      "at": "2026-12-19T04:05:05Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440659416/job/155635911315",
+      "run": 50440659416,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634750618",
+      "at": "2026-12-19T03:56:27Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440311643/job/155634750618",
+      "run": 50440311643,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634051065",
+      "at": "2026-12-19T03:55:13Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440099015/job/155634051065",
+      "run": 50440099015,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634678637",
+      "at": "2026-12-19T03:57:05Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090481/job/155634678637",
+      "run": 50440090481,
+      "attempt": 2,
+      "workflow": "Holons gate",
+      "name": "Authority seam + browser suites",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17289877315",
+      "at": "2026-12-19T03:57:02Z",
+      "run": 50440090481,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090481/artifacts/17289877315",
+      "name": "holons-browser-results",
+      "digest": "sha256:fd3575842dec976cb7a3b1f3f27585626974bbce03a2fd59ab27cc0fa0da5b2a"
+    },
+    {
+      "key": "job/155634673676",
+      "at": "2026-12-19T03:57:01Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090483/job/155634673676",
+      "run": 50440090483,
+      "attempt": 2,
+      "workflow": "Model Commons guard",
+      "name": "validate",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634679637",
+      "at": "2026-12-19T03:55:36Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090509/job/155634679637",
+      "run": 50440090509,
+      "attempt": 2,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "job/155635008818",
+      "at": "2026-12-19T03:56:53Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090509/job/155635008818",
+      "run": 50440090509,
+      "attempt": 3,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run Steward failure-state suite with coverage"
+      ]
+    },
+    {
+      "key": "artifact/17290057294",
+      "at": "2026-12-19T03:56:49Z",
+      "run": 50440090509,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090509/artifacts/17290057294",
+      "name": "steward-research-coverage",
+      "digest": "sha256:7d93c5f0e363d0216679b631fe5ff1dcdfb24df54580bed41a2ded7294b74e6a"
+    },
+    {
+      "key": "artifact/17289877168",
+      "at": "2026-12-19T03:55:34Z",
+      "run": 50440090509,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090509/artifacts/17289877168",
+      "name": "steward-research-coverage",
+      "digest": "sha256:b836dffaac3fb9e9b5fd09a8f8faebaefd2c615d3f00ea86190dc667332e5b3a"
+    },
+    {
+      "key": "job/155634678885",
+      "at": "2026-12-19T03:59:12Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090489/job/155634678885",
+      "run": 50440090489,
+      "attempt": 2,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155634681713",
+      "at": "2026-12-19T03:55:38Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090563/job/155634681713",
+      "run": 50440090563,
+      "attempt": 2,
+      "workflow": "Read-only normalization gate",
+      "name": "Equivalence-class regression check",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634679630",
+      "at": "2026-12-19T03:55:50Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090522/job/155634679630",
+      "run": 50440090522,
+      "attempt": 2,
+      "workflow": "Cloud coverage gate",
+      "name": "Adapter + budget-ceiling suites with coverage ratchet",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17290320966",
+      "at": "2026-12-19T03:55:47Z",
+      "run": 50440090522,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090522/artifacts/17290320966",
+      "name": "cloud-coverage-gate",
+      "digest": "sha256:9f2080bc8cbf0231dc9a3fe6e147d029f9bb5a8b472b9714ebcffc3b401557f0"
+    },
+    {
+      "key": "job/155634683190",
+      "at": "2026-12-19T03:55:43Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090631/job/155634683190",
+      "run": 50440090631,
+      "attempt": 2,
+      "workflow": "Protected migrations",
+      "name": "guard",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634679332",
+      "at": "2026-12-19T03:56:15Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090501/job/155634679332",
+      "run": 50440090501,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Live refusal checks",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155634679835",
+      "at": "2026-12-19T03:55:33Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090501/job/155634679835",
+      "run": 50440090501,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Manifest invariants (offline)",
+      "head": "f21ed44e2511563aa2d112eab7b0bd11dcb4eae4",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17289674132",
+      "at": "2026-12-19T03:56:11Z",
+      "run": 50440090501,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090501/artifacts/17289674132",
+      "name": "security-regression-results",
+      "digest": "sha256:ab7f289b164bfa862d8d7f81ba1c32f16627fdf5ac8ce9a114ff6fc959a86d52"
+    },
+    {
+      "key": "job/155646717376",
+      "at": "2026-12-19T04:35:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444008352/job/155646717376",
+      "run": 50444008352,
+      "attempt": 1,
+      "workflow": "Agent Merge on PR #6",
+      "name": "copilot",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155636990306",
+      "at": "2026-12-19T04:04:42Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50441001394/job/155636990306",
+      "run": 50441001394,
+      "attempt": 1,
+      "workflow": "Running Copilot Code Review",
+      "name": "copilot-pull-request-reviewer",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155645385683",
+      "at": "2026-12-19T04:30:51Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440992036/job/155645385683",
+      "run": 50440992036,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Live refusal checks",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155645385868",
+      "at": "2026-12-19T04:30:28Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440992036/job/155645385868",
+      "run": 50440992036,
+      "attempt": 2,
+      "workflow": "Security regression",
+      "name": "Manifest invariants (offline)",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17291297540",
+      "at": "2026-12-19T04:30:49Z",
+      "run": 50440992036,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440992036/artifacts/17291297540",
+      "name": "security-regression-results",
+      "digest": "sha256:68270b255aefab6be396354ecd7cf469332226f0bbbc6184adb0d9585d5b7619"
+    },
+    {
+      "key": "job/155645382936",
+      "at": "2026-12-19T04:32:27Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440992025/job/155645382936",
+      "run": 50440992025,
+      "attempt": 2,
+      "workflow": "Model Commons guard",
+      "name": "validate",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155645382283",
+      "at": "2026-12-19T04:30:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440992018/job/155645382283",
+      "run": 50440992018,
+      "attempt": 2,
+      "workflow": "Protected migrations",
+      "name": "guard",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155645381721",
+      "at": "2026-12-19T04:30:35Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991977/job/155645381721",
+      "run": 50440991977,
+      "attempt": 2,
+      "workflow": "Read-only normalization gate",
+      "name": "Equivalence-class regression check",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155645376652",
+      "at": "2026-12-19T04:30:35Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991913/job/155645376652",
+      "run": 50440991913,
+      "attempt": 2,
+      "workflow": "Cloud coverage gate",
+      "name": "Adapter + budget-ceiling suites with coverage ratchet",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17292010981",
+      "at": "2026-12-19T04:30:33Z",
+      "run": 50440991913,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991913/artifacts/17292010981",
+      "name": "cloud-coverage-gate",
+      "digest": "sha256:804cb8fdf956395d641b5476a7fd040d42b43572e8940bef02b7fc0cf9136bb2"
+    },
+    {
+      "key": "job/155645380333",
+      "at": "2026-12-19T04:30:40Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991961/job/155645380333",
+      "run": 50440991961,
+      "attempt": 2,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17291590980",
+      "at": "2026-12-19T04:30:38Z",
+      "run": 50440991961,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991961/artifacts/17291590980",
+      "name": "steward-research-coverage",
+      "digest": "sha256:152d27feaee9c6bf9cba1f519164ddd44d689a6da71d8102476e6b4140113a5e"
+    },
+    {
+      "key": "job/155645379008",
+      "at": "2026-12-19T04:31:37Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991928/job/155645379008",
+      "run": 50440991928,
+      "attempt": 2,
+      "workflow": "Holons gate",
+      "name": "Authority seam + browser suites",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17291403022",
+      "at": "2026-12-19T04:31:35Z",
+      "run": 50440991928,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991928/artifacts/17291403022",
+      "name": "holons-browser-results",
+      "digest": "sha256:b58df2af3c12d6f4a959e82d8c43ced25abb306aeed27bd85349a83c3756e537"
+    },
+    {
+      "key": "job/155645383783",
+      "at": "2026-12-19T04:34:13Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991998/job/155645383783",
+      "run": 50440991998,
+      "attempt": 2,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155647004619",
+      "at": "2026-12-19T04:39:20Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440991998/job/155647004619",
+      "run": 50440991998,
+      "attempt": 3,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "a7ef8881476f0c6a392e0229a42aaa626def5b83",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155646968637",
+      "at": "2026-12-19T04:35:53Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089070/job/155646968637",
+      "run": 50444089070,
+      "attempt": 1,
+      "workflow": "Provenance docs gate",
+      "name": "Supplement preservation check",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646968931",
+      "at": "2026-12-19T04:35:45Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089089/job/155646968931",
+      "run": 50444089089,
+      "attempt": 1,
+      "workflow": "Eyes doctrine gate",
+      "name": "Provenance lint and coupling check",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646968881",
+      "at": "2026-12-19T04:35:52Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089122/job/155646968881",
+      "run": 50444089122,
+      "attempt": 1,
+      "workflow": "Protected migrations",
+      "name": "guard",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646969170",
+      "at": "2026-12-19T04:36:17Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089140/job/155646969170",
+      "run": 50444089140,
+      "attempt": 1,
+      "workflow": "Security regression",
+      "name": "Live refusal checks",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646969513",
+      "at": "2026-12-19T04:35:47Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089140/job/155646969513",
+      "run": 50444089140,
+      "attempt": 1,
+      "workflow": "Security regression",
+      "name": "Manifest invariants (offline)",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17291344221",
+      "at": "2026-12-19T04:36:13Z",
+      "run": 50444089140,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089140/artifacts/17291344221",
+      "name": "security-regression-results",
+      "digest": "sha256:f3b517cff28004023c7c234afcc6db3325e91c049850fde2b6ac6247341209e7"
+    },
+    {
+      "key": "job/155646968573",
+      "at": "2026-12-19T04:36:45Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089096/job/155646968573",
+      "run": 50444089096,
+      "attempt": 1,
+      "workflow": "Holons gate",
+      "name": "Authority seam + browser suites",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17292021442",
+      "at": "2026-12-19T04:36:44Z",
+      "run": 50444089096,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089096/artifacts/17292021442",
+      "name": "holons-browser-results",
+      "digest": "sha256:64fc87645b0d75c17dfceb2a08ed135baf54da310c8991b5bcca2f49e0da6dfd"
+    },
+    {
+      "key": "job/155646968682",
+      "at": "2026-12-19T04:40:48Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089098/job/155646968682",
+      "run": 50444089098,
+      "attempt": 1,
+      "workflow": "Full suite certification",
+      "name": "Full Vitest suite and production build",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run complete unit and contract suite"
+      ]
+    },
+    {
+      "key": "job/155646968234",
+      "at": "2026-12-19T04:35:49Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089023/job/155646968234",
+      "run": 50444089023,
+      "attempt": 1,
+      "workflow": "Read-only normalization gate",
+      "name": "Equivalence-class regression check",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646968649",
+      "at": "2026-12-19T04:35:49Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089037/job/155646968649",
+      "run": 50444089037,
+      "attempt": 1,
+      "workflow": "Steward Research guards",
+      "name": "Failure-state suite + coverage ratchet",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17291551719",
+      "at": "2026-12-19T04:35:47Z",
+      "run": 50444089037,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089037/artifacts/17291551719",
+      "name": "steward-research-coverage",
+      "digest": "sha256:3f371b33db6590a39380d5295b37bc6fc87ba210b85d9166f70288f1f300be44"
+    },
+    {
+      "key": "job/155646968349",
+      "at": "2026-12-19T04:36:02Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089027/job/155646968349",
+      "run": 50444089027,
+      "attempt": 1,
+      "workflow": "HomeFlow boundary gate",
+      "name": "Atlas v1 conformance",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "job/155646968516",
+      "at": "2026-12-19T04:36:07Z",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089033/job/155646968516",
+      "run": 50444089033,
+      "attempt": 1,
+      "workflow": "Cloud coverage gate",
+      "name": "Adapter + budget-ceiling suites with coverage ratchet",
+      "head": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "checkout": null,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "key": "artifact/17292050879",
+      "at": "2026-12-19T04:36:04Z",
+      "run": 50444089033,
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50444089033/artifacts/17292050879",
+      "name": "cloud-coverage-gate",
+      "digest": "sha256:7fb4a69b5fc5c835880ef0326b0c2e5e674983fb37f6635869d04604a16c61cf"
+    },
+    {
+      "key": "http/2026-12-19T05:07:10.837Z",
+      "at": "2026-12-19T05:07:10.837Z",
+      "source": "https://endless-technologies.tech",
+      "status": 200,
+      "revision": null
+    },
+    {
+      "key": "editor/07b2290c6a6f2339da635ac860a59814ef8a26e3/20261219",
+      "source": "https://lovable.dev/projects/d387b620-9214-499c-9e87-1890a12131ad",
+      "revision": "07b2290c6a6f2339da635ac860a59814ef8a26e3",
+      "observedOn": "2026-12-19",
+      "observer": "Alice out of WonderLand ? get_project"
+    },
+    {
+      "key": "editor/395f2ff52f1b0ae17a067156f1b1a1268598e08e/2026-12-19T05:01:24.745Z",
+      "source": "https://lovable.dev/projects/d387b620-9214-499c-9e87-1890a12131ad",
+      "revision": "395f2ff52f1b0ae17a067156f1b1a1268598e08e",
+      "providerLastEdited": "2026-12-19T05:01:24.745Z",
+      "observer": "Alice out of WonderLand ? get_project",
+      "observedOn": "2026-12-19"
+    },
+    {
+      "key": "log/155635008818/checkout-and-coverage",
+      "source": "https://github.com/hometradescompany-director/onsite-hero-app/actions/runs/50440090509/job/155635008818",
+      "at": "2026-12-19T03:56:48.3355257Z",
+      "checkout": "addf37714c635793bdad5e0319c4c9cfbbc67f50",
+      "testsPassed": 805,
+      "testsTotal": 805,
+      "linesPercent": 88.48,
+      "requiredPercent": 89,
+      "conclusion": "failure"
+    }
+  ],
+  "gaps": {
+    "runtimeLogs": "No provider log reference collected"
+  }
+}
