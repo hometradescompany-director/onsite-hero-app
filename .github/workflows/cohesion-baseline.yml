@@ -38,7 +38,10 @@ jobs:
       - run: bun run cohesion:dashboard
       - run: git diff --exit-code -- docs/cohesion-baseline-dashboard.md
       - run: bun run test
+      # The Nitro cloudflare-module server bundle exceeds V8's default ~4 GiB heap.
       - run: bun run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - name: Record inherited repository lint debt
         continue-on-error: true
         run: bun run lint
