@@ -20,6 +20,6 @@ export const inspectHeroRelease = createServerFn({ method: "GET" })
       servedRevision: served?.revision ?? null, httpStatus: served?.status ?? null,
       observedAt: served?.at ?? null, jobCount: records.filter(row => row.key.startsWith("job/")).length,
       digest: bundle.artifacts[0].contentHash, inspectionId,
-      source: "https://github.com/hometradescompany-director/onsite-hero-app/blob/reconciliation/hero-evidence-20261219/docs/evidence/hero-pr6/observation.json",
+      source: "https://github.com/hometradescompany-director/onsite-hero-app/blob/31de947da02c8cf0476e89dea902ac6ce97b07e8/docs/evidence/hero-pr6/observation.json",
     };
   });

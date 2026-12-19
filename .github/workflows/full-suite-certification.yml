@@ -26,6 +26,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - name: Verify historical release Witness and replay
+        run: |
+          node --test scripts/release-witness.test.mjs
+          bun scripts/verify-release-witness.ts docs/evidence/hero-pr6/observation.json docs/evidence/hero-pr6/bundle.json
+
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Run complete unit and contract suite

@@ -1,0 +1,22 @@
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { buildEvidenceBundle, type EvidenceBundle } from "../src/witness/core/bundle";
+import { reconcile } from "./release-witness.mjs";
+
+const [observationPath, bundlePath] = process.argv.slice(2);
+const bytes = await readFile(observationPath);
+const { identity, observations } = JSON.parse(bytes.toString("utf8"));
+const bundle: EvidenceBundle = JSON.parse(await readFile(bundlePath, "utf8"));
+const verified = await buildEvidenceBundle(bundle);
+assert.equal(verified.verification.intact, true);
+assert.equal(verified.verification.signaturesChecked, 1);
+assert.equal(verified.headHash, bundle.headHash);
+assert.equal(verified.bundleId, bundle.bundleId);
+assert.equal(verified.entries.length, 1);
+assert.equal(verified.artifacts.length, 1);
+assert.deepEqual(verified.artifacts, bundle.artifacts);
+assert.equal(verified.artifacts[0].contentHash, createHash("sha256").update(bytes).digest("hex"));
+const replay = reconcile(observations, observations);
+assert.deepEqual(replay, observations);
+console.log(JSON.stringify({ identity, observations: replay.length, replayAdded: 0, head: verified.headHash, signatures: verified.verification.signaturesChecked }));
