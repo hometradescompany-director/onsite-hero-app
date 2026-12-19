@@ -113,6 +113,8 @@ describe("authenticated server functions verify role under RLS before privileged
   it.each([
     ["a non-staff caller", { data: false, error: null }],
     ["an unverifiable role", { data: null, error: { message: "role lookup failed" } }],
+    ["a true result with an error", { data: true, error: { message: "role lookup failed" } }],
+    ["a malformed role", { data: "true", error: null }],
   ])("refuses %s before reaching the privileged RPC", async (_label, answer) => {
     staffAnswer = answer as { data: unknown; error: unknown };
     await expect(

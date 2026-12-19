@@ -108,7 +108,15 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("Conversation storage is unavailable", { status: 503 });
         }
         // Assistant turns come only from stored history; the caller contributes new user turns.
-        const stored = await loadThreadMessages(auth.supabase, auth.userId, threadId);
+        let stored: UIMessage[];
+        try {
+          stored = await loadThreadMessages(auth.supabase, auth.userId, threadId, workspace);
+        } catch {
+          if (workspace) {
+            return new Response("Conversation history is unavailable", { status: 503 });
+          }
+          throw new Error("Conversation history is unavailable");
+        }
         const storedIds = new Set(stored.map((m) => m.id));
         const fresh = (messages as UIMessage[])
           .filter((m) => m && typeof m === "object" && m.role === "user" && Array.isArray(m.parts) && !storedIds.has(m.id))

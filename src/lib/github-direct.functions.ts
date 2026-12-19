@@ -25,7 +25,7 @@ export const saveAtlasGitHubToken = createServerFn({ method: "POST" })
       authorize: () => requireGitHubOwner(context.supabase, context.userId), write: createSecretManagerSecret,
       audit: async () => {
         const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
-        await adminEmitEvents({
+        return adminEmitEvents({
           name: "secret.provider_key.saved", pillar: "steward", cellKind: "secret_descriptor", cellId: "GITHUB_ATLAS_TOKEN",
           payload: { secret_ref: "atlas-github-api-token", saved_at: new Date().toISOString(), source: "secret_manager" },
         }, { actorUserId: context.userId });

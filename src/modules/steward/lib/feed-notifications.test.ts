@@ -1,17 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import {
   createFeedRefreshController,
   createFeedTelemetryStore,
+  reconcileFeedQuery,
   stewardFeedTopic,
 } from "./feed-notifications";
 
 describe("Steward mini-feed doorbell", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  const setup = (stale = false) => {
+  const setup = () => {
     const refresh = vi.fn();
     let visible = true;
-    const controller = createFeedRefreshController({ refresh, isStale: () => stale, isVisible: () => visible });
+    const controller = createFeedRefreshController({ refresh, isVisible: () => visible });
     return { controller, refresh, hide: () => { visible = false; } };
   };
 
@@ -23,17 +25,58 @@ describe("Steward mini-feed doorbell", () => {
     vi.advanceTimersByTime(1);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
-  it("preserves the initial fetch without duplicating a fresh in-flight read", () => {
+
+  describe("feed query reconciliation", () => {
+    beforeEach(() => vi.useRealTimers());
+    it("replaces a read started before the subscription, even without cached data", async () => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const key = ["steward.events.mini", "staff-a"];
+      let finishOld!: (value: string) => void;
+      const oldRead = new Promise<string>((resolve) => { finishOld = resolve; });
+      const queryFn = vi.fn().mockReturnValueOnce(oldRead).mockResolvedValueOnce("after join");
+      const observer = new QueryObserver(client, { queryKey: key, queryFn, staleTime: 60_000 });
+      const unsubscribe = observer.subscribe(() => {});
+
+      await reconcileFeedQuery(client, key, () => true);
+      expect(queryFn).toHaveBeenCalledTimes(2);
+      expect(client.getQueryData(key)).toBe("after join");
+      finishOld("before join");
+      await oldRead;
+      expect(client.getQueryData(key)).toBe("after join");
+      unsubscribe();
+      client.clear();
+    });
+
+    it("does not start a replacement read if the feed leaves view during cancellation", async () => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const key = ["steward.events.mini", "staff-a"];
+      const queryFn = vi.fn().mockReturnValue(new Promise(() => {}));
+      const observer = new QueryObserver(client, { queryKey: key, queryFn });
+      const unsubscribe = observer.subscribe(() => {});
+      let visible = true;
+      const reconciliation = reconcileFeedQuery(client, key, () => visible);
+      visible = false;
+      await reconciliation;
+      expect(queryFn).toHaveBeenCalledTimes(1);
+      unsubscribe();
+      client.clear();
+    });
+  });
+  it("reconciles on the first subscription even with a fresh cache", () => {
     const { controller, refresh } = setup();
     controller.status("SUBSCRIBED");
     vi.runAllTimers();
-    expect(refresh).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
-  it("refetches stale cached data on the first subscription", () => {
-    const { controller, refresh } = setup(true);
+  it("reconciles again after a visibility-driven new subscription", () => {
+    const { controller, refresh } = setup();
     controller.status("SUBSCRIBED");
     vi.runAllTimers();
-    expect(refresh).toHaveBeenCalledTimes(1);
+    controller.dispose();
+    const next = createFeedRefreshController({ refresh, isVisible: () => true });
+    next.status("SUBSCRIBED");
+    vi.runAllTimers();
+    expect(refresh).toHaveBeenCalledTimes(2);
   });
   it("recovers missed events after a transport disconnect", () => {
     const { controller, refresh } = setup();
@@ -52,8 +95,15 @@ describe("Steward mini-feed doorbell", () => {
     vi.runAllTimers();
     expect(refresh).not.toHaveBeenCalled();
   });
+  it("does not reconcile a join if the feed leaves the viewport before its timer", () => {
+    const { controller, refresh, hide } = setup();
+    controller.status("SUBSCRIBED");
+    hide();
+    vi.runAllTimers();
+    expect(refresh).not.toHaveBeenCalled();
+  });
   it("cancels timers and late status callbacks on unmount", () => {
-    const { controller, refresh } = setup(true);
+    const { controller, refresh } = setup();
     controller.notify();
     controller.dispose();
     controller.status("SUBSCRIBED");
@@ -71,7 +121,6 @@ describe("Steward mini-feed doorbell", () => {
     let visible = true;
     const controller = createFeedRefreshController({
       refresh,
-      isStale: () => false,
       isVisible: () => visible,
       onNotification: (coalesced) => store.recordNotification(coalesced, "2026-12-05T00:00:00Z"),
       onRefresh: (reason) => store.recordRefresh(reason),
@@ -84,6 +133,7 @@ describe("Steward mini-feed doorbell", () => {
     controller.status("SUBSCRIBED");
     expect(store.getSnapshot().status).toBe("connected");
     expect(store.getSnapshot().recoveries).toBe(0);
+    vi.advanceTimersByTime(250);
 
     controller.notify();
     controller.notify();

@@ -102,4 +102,18 @@ describe("Secret Manager setup", () => {
     expect(result).toMatchObject({ saved: true, auditRecorded: false });
     expect(write).toHaveBeenCalledTimes(1); expect(audit).toHaveBeenCalledTimes(1);
   });
+  it.each([0, 2])("does not acknowledge an audit that inserted %i rows", async (inserted) => {
+    const write = vi.fn(async () => {});
+    const audit = vi.fn(async () => inserted);
+    const result = await saveGitHubDirectToken({ token: syntheticToken, dryRun: false, confirmed: true }, { authorize: async () => {}, write, audit });
+    expect(result).toMatchObject({ saved: true, auditRecorded: false });
+    expect(write).toHaveBeenCalledTimes(1); expect(audit).toHaveBeenCalledTimes(1);
+  });
+  it("acknowledges an audit only when exactly one row was inserted", async () => {
+    const write = vi.fn(async () => {});
+    const audit = vi.fn(async () => 1);
+    const result = await saveGitHubDirectToken({ token: syntheticToken, dryRun: false, confirmed: true }, { authorize: async () => {}, write, audit });
+    expect(result.auditRecorded).toBe(true);
+    expect(write).toHaveBeenCalledTimes(1); expect(audit).toHaveBeenCalledTimes(1);
+  });
 });

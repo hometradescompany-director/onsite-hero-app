@@ -33,10 +33,10 @@ import {
 type Sb = { from: (t: string) => any; rpc: (n: string, a: unknown) => any };
 
 export async function requireCloudAdmin(supabase: Sb, userId: string): Promise<void> {
-  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (isAdmin) return;
-  const { data: isOwner } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
-  if (!isOwner) throw new Error("Forbidden: admin or owner role required for cloud integrations.");
+  const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (!adminError && isAdmin === true) return;
+  const { data: isOwner, error: ownerError } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
+  if (ownerError || isOwner !== true) throw new Error("Forbidden: admin or owner role required for cloud integrations.");
 }
 
 // ---------------------------------------------------------------- settings

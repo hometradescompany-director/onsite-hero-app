@@ -29,6 +29,7 @@ import {
   validateAgainstManifest,
   checksumOf,
   sanitizeRecordPayload,
+  validateRecordRelationships,
   type ExistingLedgerRow,
   type FixturePayload,
   type FixturePlan,
@@ -125,6 +126,12 @@ export async function importFixture(
   }
   if (payload.synthetic !== true) {
     return { ok: false, fixture_id: payload.fixture_id, refused: "refused: only payloads explicitly marked synthetic may be imported.", ...empty };
+  }
+
+  try {
+    for (const record of payload.records) validateRecordRelationships(record.type, record.relationships);
+  } catch (error) {
+    return { ok: false, fixture_id: payload.fixture_id, refused: error instanceof Error ? error.message : "refused: invalid relationships", ...empty };
   }
 
   const validation = validateAgainstManifest(payload);

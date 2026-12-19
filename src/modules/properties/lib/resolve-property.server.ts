@@ -31,12 +31,19 @@ export async function resolvePropertyForCaller(
   const propertyId = (row?.property_id as string | undefined) ?? null;
   if (!propertyId) return null;
 
-  const { data: prop } = await supabaseAdmin
+  const { data: prop, error: ownerError } = await supabaseAdmin
     .from("properties").select("organisation_id").eq("id", propertyId).maybeSingle();
-  const owner = (prop?.organisation_id as string | null | undefined) ?? null;
+  if (ownerError || !prop || !("organisation_id" in prop)) {
+    throw new Error("Property ownership could not be verified.");
+  }
+  const owner = prop.organisation_id;
   if (owner === null) {
-    if (row?.created) {
-      await supabaseAdmin.from("properties").update({ organisation_id: orgId }).eq("id", propertyId).is("organisation_id", null);
+    if (row?.created !== true) throw new Error("Property ownership could not be verified.");
+    const { data: assigned, error: assignError } = await supabaseAdmin
+      .from("properties").update({ organisation_id: orgId }).eq("id", propertyId)
+      .is("organisation_id", null).select("organisation_id").maybeSingle();
+    if (assignError || assigned?.organisation_id !== orgId) {
+      throw new Error("Property ownership could not be verified.");
     }
   } else if (owner !== orgId) {
     // Never reveal another organisation's property reference.
