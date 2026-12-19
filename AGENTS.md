@@ -46,3 +46,7 @@
 - Aether sensor code never labels invented data as hardware: a build without the native reader shows an unavailable state, and synthetic fixtures carry their own provenance, because real observations and simulated ones must stay distinguishable.
 - Private Aether test APKs come only from `.github/workflows/aether-android-apk.yml` (release variant, generated debug key, no secrets, receipt with SHA-256); never add store credentials or a real keystore there, so a test build cannot become a store release by accident.
 - The Aether text game kernel (`expo/lib/yang/game.ts`) imports nothing and is replayed from seed plus command log; screens own storage and seed choice, so no sensor reading can alter or reward the game.
+
+- Work handed to Swarm passes `parseSwarmHandoffInput` (src/modules/gateway/lib/swarm-handoff-bounds.ts): code-fixed work kinds and flat primitive parameters only, so a request never chooses what leaves Atlas. Paid lookups reachable by a portal link (Street View) go through a stored copy keyed by record id (`street-view-cache.ts`), so a link cannot repeat the charge. Diamond runs pass `refreshTarget` so permission is re-read before every probe; unknown permission halts the run.
+- Invoice price reductions and every payment-ledger write are enforced by database triggers (`guard_invoice_payment_authority`, `guard_invoice_payment_ledger`); tools add an early refusal only.
+

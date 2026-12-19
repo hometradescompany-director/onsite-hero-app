@@ -12,6 +12,7 @@ import {
   WORK_REQUESTED_EVENT,
   WORK_RESULT_EVENT,
 } from "@/contracts/atlas-swarm-handoff/v1";
+import { parseSwarmHandoffInput } from "./swarm-handoff-bounds";
 
 async function requireAdminOrOwner(context: { supabase: any; userId: string }) {
   const [{ data: admin }, { data: owner }] = await Promise.all([
@@ -23,7 +24,8 @@ async function requireAdminOrOwner(context: { supabase: any; userId: string }) {
 
 export const handWorkToSwarm = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { work_kind: string; subject_ref: string; parameters?: Record<string, unknown> }) => i)
+  // Only code-fixed work kinds and a small flat parameter set may leave Atlas.
+  .inputValidator((i: unknown) => parseSwarmHandoffInput(i))
   .handler(async ({ data, context }) => {
     await requireAdminOrOwner(context);
     const envelope = buildWorkRequest({

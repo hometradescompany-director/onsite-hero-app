@@ -198,6 +198,12 @@ export interface RunPlan {
   emergencyStop: boolean;
   /** When true every probe is refused: discovery is never authorisation. */
   discoveredByAgent?: boolean;
+  /**
+   * Re-reads the target and its permission immediately before each probe, so a
+   * permission withdrawn while the run is underway stops the next request.
+   * Returning null or throwing halts the run: unknown permission is no permission.
+   */
+  refreshTarget?: () => Promise<DiamondTarget | null>;
 }
 
 /**
@@ -282,10 +288,27 @@ export async function executeRun(
       pre = checkEnvelope(envelope, state);
     }
 
+    let currentTarget: DiamondTarget = plan.target;
+    if (plan.refreshTarget) {
+      let fresh: DiamondTarget | null = null;
+      try {
+        fresh = await plan.refreshTarget();
+      } catch (e) {
+        console.error("[diamond] permission re-check failed", e instanceof Error ? e.message : e);
+      }
+      if (!fresh) {
+        const reason = "Permission for this target could not be confirmed before the next request; the run stopped.";
+        await emitResult({ probeId, outcome: "refused", observation: reason, absenceKind: "rejected", durationMs: 0 });
+        state = abortRun(state, reason);
+        break;
+      }
+      currentTarget = fresh;
+    }
+
     const decision = evaluateDiamondAction({
       intent: "run_probe",
       tier: probe.tier,
-      target: plan.target,
+      target: currentTarget,
       actors: plan.actors,
       requestUrl,
       envelope,
