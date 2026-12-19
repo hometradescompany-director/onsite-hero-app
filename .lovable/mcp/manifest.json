@@ -1050,7 +1050,7 @@
       {
         "name": "record_invoice_payment",
         "title": "Record invoice payment",
-        "description": "Record a customer payment against an invoice, reverse a previously recorded payment, or list an invoice's payment ledger. Recording or reversing recalculates the invoice's deposit, balance due and status (sent / deposit_paid / paid) from the surviving payments. Staff only for writes.",
+        "description": "Record a customer payment against an invoice, reverse a previously recorded payment, or list an invoice's payment ledger. Recording or reversing recalculates the invoice's deposit, balance due and status (sent / deposit_paid / paid) from the surviving payments. Writes need the invoice payment permission.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
