@@ -9,6 +9,24 @@ const api = (path, paginate = false) => {
   const args = ['api', ...(paginate ? ['--paginate', '--slurp'] : []), 'repos/' + repo + '/' + path];
   return JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
 };
+// Only retain the checkout SHA and numeric test/coverage results from hosted logs.
+export function checkoutEvidence(log) {
+  const clean = log.replace(/\x1b\[[\d;]*m/g, '');
+  const checkout = /git log -1 --format=['"]?%H['"]?\r?\n[\dT:.\-]+Z ([0-9a-f]{40})\b/.exec(clean)?.[1] ?? null;
+  const tests = /^\S+Z\s+Tests\s+(\d+) passed \((\d+)\)\s*$/m.exec(clean);
+  const coverage = /ERROR: Coverage for lines \(([\d.]+)%\) does not meet global threshold \(([\d.]+)%\)/.exec(clean);
+  return { checkout, passed: tests ? Number(tests[1]) : null, total: tests ? Number(tests[2]) : null,
+    lineCoverage: coverage ? Number(coverage[1]) : null, threshold: coverage ? Number(coverage[2]) : null };
+}
+function readJobEvidence(id) {
+  try {
+    const log = execFileSync('gh', ['api', 'repos/'+repo+'/actions/jobs/'+id+'/logs'],
+      { encoding: 'utf8', maxBuffer: 24 * 1024 * 1024, timeout: 30000, stdio:['ignore','pipe','pipe'] });
+    return checkoutEvidence(log);
+  } catch {
+    return checkoutEvidence('');
+  }
+}
 export function reconcile(previous, observations) {
   const byKey = new Map(previous.map(o => [o.key, o]));
   for (const observation of observations) {
@@ -57,12 +75,14 @@ async function main() {
   for (const sha of shas) {
     const runs = api('actions/runs?per_page=100&head_sha='+sha,true).flatMap(p=>p.workflow_runs);
     for (const run of runs) {
-      if (run.event==='pull_request' && !run.pull_requests.some(p=>p.number===Number(number)) && run.head_branch!==pr.head.ref) continue;
+      if (run.event==='pull_request' && (run.pull_requests.length
+          ? !run.pull_requests.some(p=>p.number===Number(number))
+          : run.head_repository?.full_name!==pr.head.repo?.full_name || run.head_branch!==pr.head.ref)) continue;
       for(let attempt=1;attempt<=run.run_attempt;attempt++) {
         const jobs = api('actions/runs/'+run.id+'/attempts/'+attempt+'/jobs?per_page=100',true).flatMap(p=>p.jobs);
         for(const j of jobs.filter(j=>j.completed_at)) records.push({
           key:'job/'+j.id, at:j.completed_at, source:j.html_url, run:run.id, attempt,
-          workflow:run.name, name:j.name, head:sha, checkout:null, conclusion:j.conclusion,
+          workflow:run.name, name:j.name, head:sha, ...readJobEvidence(j.id), conclusion:j.conclusion,
           failedSteps:(j.steps??[]).filter(s=>s.conclusion==='failure').map(s=>s.name)
         });
       }
