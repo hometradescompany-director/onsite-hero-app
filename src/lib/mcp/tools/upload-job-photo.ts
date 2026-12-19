@@ -68,7 +68,7 @@ export default defineTool({
       return fail(insertError.message);
     }
 
-    const urls = await signedUrlsFor(supabase, [storagePath], 600);
+    const urls = await signedUrlsFor(supabase, [storagePath], 120);
     return ok({ ...row, bucket: JOB_PHOTO_BUCKET, view_url: urls[storagePath] ?? null });
   },
 });

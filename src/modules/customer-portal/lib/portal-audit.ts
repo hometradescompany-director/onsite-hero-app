@@ -38,6 +38,7 @@ export function maskEmail(email: string | null | undefined): string | null {
 /** Coarse failure classification — never carries the provider message verbatim. */
 export function classifyOtpFailure(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("too many") || m.includes("locked")) return "code_locked";
   if (m.includes("expired")) return "code_expired";
   if (m.includes("invalid") || m.includes("incorrect") || m.includes("mismatch")) {
     return "code_invalid";

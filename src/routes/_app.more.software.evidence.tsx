@@ -34,13 +34,13 @@ export const Route = createFileRoute("/_app/more/software/evidence")({
       {
         name: "description",
         content:
-          "Draft the missing HomeFlow repository and deployment evidence. Drafts are never canonical; the recorded typed absences stand until a steward records the evidence.",
+          "Review witnessed HomeFlow repository and publication evidence; draft the outstanding production release version. Drafts are never canonical; the recorded typed absences stand until a steward records the evidence.",
       },
       { property: "og:title", content: "Evidence Intake — Atlas Software Hub" },
       {
         property: "og:description",
         content:
-          "A drafting surface for the two outstanding HomeFlow evidence gaps. Nothing here resolves an absence or invents a fact.",
+          "A drafting surface for the outstanding HomeFlow production release version. Nothing here resolves an absence or invents a fact.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

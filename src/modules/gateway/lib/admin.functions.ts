@@ -23,6 +23,7 @@ async function emit(admin: any, name: string, cellId: string | null, payload: Re
 export const listGatewayClients = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const db = context.supabase as any;
     const [clients, caps, tokens] = await Promise.all([
       db.from("gateway_clients").select("*").order("created_at", { ascending: false }),
@@ -187,6 +188,7 @@ export const revokeGatewayToken = createServerFn({ method: "POST" })
 export const listGatewayTraffic = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const db = context.supabase as any;
     const [requests, capsules] = await Promise.all([
       db.from("gateway_requests").select("*").order("created_at", { ascending: false }).limit(100),
@@ -201,6 +203,7 @@ export const listGatewayTraffic = createServerFn({ method: "GET" })
 export const listGatewayProposals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const { data, error } = await (context.supabase as any)
       .from("gateway_proposals").select("*").order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error(error.message);

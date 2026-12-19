@@ -1,3 +1,4 @@
+import { neutralizeCsvFormula } from "@/lib/csv-safe";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { fail, ok, supabaseForUser, unauthenticated } from "../supabase";
@@ -32,7 +33,7 @@ const CSV_COLUMNS = [
 
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const text = String(value);
+  const text = neutralizeCsvFormula(String(value));
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
@@ -105,9 +106,9 @@ export default defineTool({
       .number()
       .int()
       .min(60)
-      .max(86400)
+      .max(300)
       .optional()
-      .describe("Lifetime of the signed download URLs in seconds (default 3600)."),
+      .describe("Lifetime of the signed download URLs in seconds (default and max 300)."),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async (input, ctx) => {
@@ -134,7 +135,7 @@ export default defineTool({
     }
 
     const field = date_field ?? "created_at";
-    const ttl = url_ttl_seconds ?? 3600;
+    const ttl = url_ttl_seconds ?? 300;
 
     let query = supabase
       .from("invoices")
@@ -242,7 +243,7 @@ export default defineTool({
     if (csvUploadError) return fail(`Could not store the CSV export: ${csvUploadError.message}`);
     const { data: csvSigned } = await supabase.storage
       .from(GENERATED_DOCUMENT_BUCKET)
-      .createSignedUrl(csvPath, ttl);
+      .createSignedUrl(csvPath, Math.min(Math.max(ttl, 30), 300));
 
     let pdfResult: { storage_path: string; download_url: string | null; error?: string } | null = null;
     if (include_pdf) {

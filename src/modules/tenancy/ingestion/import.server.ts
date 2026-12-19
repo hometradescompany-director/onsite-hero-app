@@ -23,14 +23,18 @@
 // left absent rather than invented.
 
 import {
+  ALLOWED_PAYLOAD_COLUMNS,
   planFixtureImport,
   validateAgainstManifest,
   checksumOf,
+  sanitizeRecordPayload,
+  validateRecordRelationships,
   type ExistingLedgerRow,
   type FixturePayload,
   type FixturePlan,
   type PlannedOperation,
 } from "./contract";
+export { ALLOWED_PAYLOAD_COLUMNS, sanitizeRecordPayload };
 import {
   resolveCustomer,
   resolveProperty,
@@ -121,6 +125,12 @@ export async function importFixture(
   }
   if (payload.synthetic !== true) {
     return { ok: false, fixture_id: payload.fixture_id, refused: "refused: only payloads explicitly marked synthetic may be imported.", ...empty };
+  }
+
+  try {
+    for (const record of payload.records) validateRecordRelationships(record.type, record.relationships);
+  } catch (error) {
+    return { ok: false, fixture_id: payload.fixture_id, refused: error instanceof Error ? error.message : "refused: invalid relationships", ...empty };
   }
 
   const validation = validateAgainstManifest(payload);
@@ -253,7 +263,7 @@ export async function importFixture(
     const stale = staleBySourceId.get(op.source_id);
 
     const record = payload.records.find((r) => r.source_id === op.source_id)!;
-    const row: Record<string, unknown> = { ...record.payload };
+    const row: Record<string, unknown> = sanitizeRecordPayload(op.target_table!, record.payload);
     if (TENANT_ROOT_TABLES.has(op.target_table!)) row["organisation_id"] = organisationId;
 
     // Relationships resolve from source IDs already mapped (or adopted).

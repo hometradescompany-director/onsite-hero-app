@@ -7,6 +7,9 @@ export const JOB_PHOTO_BUCKET = "job-photos";
  * Signed URLs for storage paths. Storage RLS still applies, so a path the
  * caller may not read simply comes back missing rather than signed.
  */
+/** Short-lived bearer links: revoked access stops working within minutes. */
+export const MAX_SIGNED_URL_SECONDS = 120;
+
 export async function signedUrlsFor(
   supabase: SupabaseClient,
   paths: string[],
@@ -16,7 +19,7 @@ export async function signedUrlsFor(
   if (unique.length === 0) return {};
   const { data, error } = await supabase.storage
     .from(JOB_PHOTO_BUCKET)
-    .createSignedUrls(unique, ttlSeconds);
+    .createSignedUrls(unique, Math.min(Math.max(ttlSeconds, 30), MAX_SIGNED_URL_SECONDS));
   if (error || !data) return {};
   const map: Record<string, string> = {};
   for (const entry of data) {

@@ -2,15 +2,18 @@
 //
 // Everything here is presence, posture and cost. No credential value ever
 // crosses this boundary: the server sends booleans, not secrets.
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
+import { ConnectorCatalogPanel } from "@/components/cloud/ConnectorCatalogPanel";
 import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPanel";
 import { TokenCalculatorCard } from "@/components/cloud/TokenCalculatorCard";
 import { OpenAiKeyCard } from "@/components/cloud/OpenAiKeyCard";
 import { ProviderCredentialsCard } from "@/components/cloud/ProviderCredentialsCard";
+import { GitHubDirectCard } from "@/components/cloud/GitHubDirectCard";
+import { GitLabSmokeCard } from "@/components/cloud/GitLabSmokeCard";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +71,7 @@ function money(n: number): string {
 }
 
 function CloudConsole() {
+  const [view, setView] = useState<"cloud" | "connectors">("cloud");
   const qc = useQueryClient();
   const fetchOverview = useServerFn(getCloudOverview);
   const toggle = useServerFn(setCloudIntegrationEnabled);
@@ -135,6 +139,15 @@ function CloudConsole() {
     );
   }
 
+  const viewSelector = (
+    <nav className="px-4 py-2 flex flex-wrap gap-2" aria-label="Cloud console views">
+      <Button variant={view === "cloud" ? "default" : "outline"} aria-pressed={view === "cloud"} onClick={() => setView("cloud")}>Cloud Console</Button>
+      <Button variant={view === "connectors" ? "default" : "outline"} aria-pressed={view === "connectors"} onClick={() => setView("connectors")}>Connectors</Button>
+    </nav>
+  );
+  if (view === "connectors") {
+    return <div className="pb-24"><PageHeader title="Connectors" subtitle="Discover integration seams without conflating declarations and authority." />{viewSelector}<ConnectorCatalogPanel /></div>;
+  }
   const { integrations, settings, spend } = data;
   const enabledCount = integrations.filter((i) => i.row?.enabled).length;
   const healthy = integrations.filter((i) => i.status === "healthy").length;
@@ -145,8 +158,12 @@ function CloudConsole() {
         title="Cloud Console"
         subtitle="Google Cloud is an adapter, never a dependency. Nothing spends without a purpose, a ceiling and a recorded event."
       />
+      {viewSelector}
+      <div className="px-4 py-4"><Button asChild variant="outline"><Link to="/more/steward-pilot"><Activity className="h-4 w-4" />Steward pilot dashboard</Link></Button></div>
       <OpenAiKeyCard />
       <ProviderCredentialsCard />
+      <GitHubDirectCard />
+      <GitLabSmokeCard />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-4">
         <MetricCard label="Integrations enabled" value={`${enabledCount}/${integrations.length}`} icon={Cloud} />

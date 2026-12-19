@@ -73,6 +73,7 @@ import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materia
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
+import { Route as AppMoreNativeCrudRouteImport } from './routes/_app.more.native-crud'
 import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
 import { Route as AppMoreQuoteModulesRouteImport } from './routes/_app.more.quote-modules'
@@ -84,6 +85,7 @@ import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
+import { Route as AppMoreStewardPilotRouteImport } from './routes/_app.more.steward-pilot'
 import { Route as AppMoreStewardResearchRouteImport } from './routes/_app.more.steward-research'
 import { Route as AppMoreSupplierHubRouteImport } from './routes/_app.more.supplier-hub'
 import { Route as AppMoreSystemEventsRouteImport } from './routes/_app.more.system-events'
@@ -145,6 +147,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicGithubAuthorizeCallbackRouteImport } from './routes/api/public/github/authorize-callback'
 import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
@@ -504,6 +507,11 @@ const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
   path: '/more/module-builder',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreNativeCrudRoute = AppMoreNativeCrudRouteImport.update({
+  id: '/more/native-crud',
+  path: '/more/native-crud',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMorePermissionsRoute = AppMorePermissionsRouteImport.update({
   id: '/more/permissions',
   path: '/more/permissions',
@@ -558,6 +566,11 @@ const AppMoreStewardEvaluationRoute =
 const AppMoreStewardInductionRoute = AppMoreStewardInductionRouteImport.update({
   id: '/more/steward-induction',
   path: '/more/steward-induction',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreStewardPilotRoute = AppMoreStewardPilotRouteImport.update({
+  id: '/more/steward-pilot',
+  path: '/more/steward-pilot',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreStewardResearchRoute = AppMoreStewardResearchRouteImport.update({
@@ -883,6 +896,12 @@ const AppMoreSoftwareRepositoriesRoute =
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const ApiPublicGithubAuthorizeCallbackRoute =
+  ApiPublicGithubAuthorizeCallbackRouteImport.update({
+    id: '/api/public/github/authorize-callback',
+    path: '/api/public/github/authorize-callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksChatgptProvenanceRoute =
   ApiPublicHooksChatgptProvenanceRouteImport.update({
     id: '/api/public/hooks/chatgpt-provenance',
@@ -1125,6 +1144,7 @@ export interface FileRoutesByFullPath {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1136,6 +1156,7 @@ export interface FileRoutesByFullPath {
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1193,6 +1214,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1293,6 +1315,7 @@ export interface FileRoutesByTo {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
   '/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1303,6 +1326,7 @@ export interface FileRoutesByTo {
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/more/steward-research': typeof AppMoreStewardResearchRoute
   '/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1359,6 +1383,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1463,6 +1488,7 @@ export interface FileRoutesById {
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/_app/more/native-crud': typeof AppMoreNativeCrudRoute
   '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
   '/_app/more/quote-modules': typeof AppMoreQuoteModulesRoute
@@ -1474,6 +1500,7 @@ export interface FileRoutesById {
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
+  '/_app/more/steward-pilot': typeof AppMoreStewardPilotRoute
   '/_app/more/steward-research': typeof AppMoreStewardResearchRoute
   '/_app/more/supplier-hub': typeof AppMoreSupplierHubRoute
   '/_app/more/system-events': typeof AppMoreSystemEventsRoute
@@ -1531,6 +1558,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/github/authorize-callback': typeof ApiPublicGithubAuthorizeCallbackRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -1635,6 +1663,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1646,6 +1675,7 @@ export interface FileRouteTypes {
     | '/more/software'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1703,6 +1733,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -1803,6 +1834,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
     | '/more/quote-modules'
@@ -1813,6 +1845,7 @@ export interface FileRouteTypes {
     | '/more/skill-diagnostics'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
+    | '/more/steward-pilot'
     | '/more/steward-research'
     | '/more/supplier-hub'
     | '/more/system-events'
@@ -1869,6 +1902,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -1972,6 +2006,7 @@ export interface FileRouteTypes {
     | '/_app/more/merge-customers'
     | '/_app/more/messages'
     | '/_app/more/module-builder'
+    | '/_app/more/native-crud'
     | '/_app/more/permissions'
     | '/_app/more/property-os'
     | '/_app/more/quote-modules'
@@ -1983,6 +2018,7 @@ export interface FileRouteTypes {
     | '/_app/more/software'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
+    | '/_app/more/steward-pilot'
     | '/_app/more/steward-research'
     | '/_app/more/supplier-hub'
     | '/_app/more/system-events'
@@ -2040,6 +2076,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/github/authorize-callback'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
@@ -2105,6 +2142,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicGithubAuthorizeCallbackRoute: typeof ApiPublicGithubAuthorizeCallbackRoute
   ApiPublicHooksChatgptProvenanceRoute: typeof ApiPublicHooksChatgptProvenanceRoute
   ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
@@ -2577,6 +2615,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/native-crud': {
+      id: '/_app/more/native-crud'
+      path: '/more/native-crud'
+      fullPath: '/more/native-crud'
+      preLoaderRoute: typeof AppMoreNativeCrudRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/permissions': {
       id: '/_app/more/permissions'
       path: '/more/permissions'
@@ -2652,6 +2697,13 @@ declare module '@tanstack/react-router' {
       path: '/more/steward-induction'
       fullPath: '/more/steward-induction'
       preLoaderRoute: typeof AppMoreStewardInductionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/steward-pilot': {
+      id: '/_app/more/steward-pilot'
+      path: '/more/steward-pilot'
+      fullPath: '/more/steward-pilot'
+      preLoaderRoute: typeof AppMoreStewardPilotRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/steward-research': {
@@ -3081,6 +3133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/api/public/github/authorize-callback': {
+      id: '/api/public/github/authorize-callback'
+      path: '/api/public/github/authorize-callback'
+      fullPath: '/api/public/github/authorize-callback'
+      preLoaderRoute: typeof ApiPublicGithubAuthorizeCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/chatgpt-provenance': {
       id: '/api/public/hooks/chatgpt-provenance'
       path: '/api/public/hooks/chatgpt-provenance'
@@ -3452,6 +3511,7 @@ interface AppRouteChildren {
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreModuleBuilderRoute: typeof AppMoreModuleBuilderRoute
+  AppMoreNativeCrudRoute: typeof AppMoreNativeCrudRoute
   AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
   AppMoreQuoteModulesRoute: typeof AppMoreQuoteModulesRoute
@@ -3463,6 +3523,7 @@ interface AppRouteChildren {
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
+  AppMoreStewardPilotRoute: typeof AppMoreStewardPilotRoute
   AppMoreStewardResearchRoute: typeof AppMoreStewardResearchRoute
   AppMoreSupplierHubRoute: typeof AppMoreSupplierHubRoute
   AppMoreSystemEventsRoute: typeof AppMoreSystemEventsRoute
@@ -3536,6 +3597,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreModuleBuilderRoute: AppMoreModuleBuilderRoute,
+  AppMoreNativeCrudRoute: AppMoreNativeCrudRoute,
   AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,
   AppMoreQuoteModulesRoute: AppMoreQuoteModulesRoute,
@@ -3547,6 +3609,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
+  AppMoreStewardPilotRoute: AppMoreStewardPilotRoute,
   AppMoreStewardResearchRoute: AppMoreStewardResearchRoute,
   AppMoreSupplierHubRoute: AppMoreSupplierHubRoute,
   AppMoreSystemEventsRoute: AppMoreSystemEventsRoute,
@@ -3652,6 +3715,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicGithubAuthorizeCallbackRoute: ApiPublicGithubAuthorizeCallbackRoute,
   ApiPublicHooksChatgptProvenanceRoute: ApiPublicHooksChatgptProvenanceRoute,
   ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:

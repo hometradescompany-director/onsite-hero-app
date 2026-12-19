@@ -136,6 +136,9 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "cloud.budget.exceeded",
   "cloud.call.recorded",
   "cloud.call.refused",
+  // ---- Manual hosted CI (existing operator integration; never a schedule)
+  "ci.gitlab.claimed",
+  "ci.gitlab.observed",
   // ---- Provider credential registry (references + fingerprints only)
   "secret.provider_key.saved",
   "credential.binding.registered",

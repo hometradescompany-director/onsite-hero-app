@@ -2,18 +2,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import { getCustomerPortalPhotos } from "@/modules/customer-portal/lib/portal.functions";
 
 export const Route = createFileRoute("/portal/c/$token/photos")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
-  component: () => (
-    <Suspense fallback={<Skeleton />}>
-      <PhotosGrid />
-    </Suspense>
-  ),
+  component: PhotosPage,
 });
+
+function PhotosPage() {
+  const { token } = Route.useParams();
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <PhotosGrid key={token} token={token} />
+    </Suspense>
+  );
+}
 
 function Header({ count }: { count: number }) {
   return (
@@ -55,14 +60,40 @@ function EmptyState() {
   );
 }
 
-function PhotosGrid() {
-  const { token } = Route.useParams();
+export function createPhotoRenewalController(renew: () => Promise<unknown>) {
+  const attempted = new Set<string>();
+  let inFlight: Promise<unknown> | undefined;
+  return {
+    loaded(id: string) {
+      attempted.delete(id);
+    },
+    failed(id: string) {
+      if (attempted.has(id)) return;
+      attempted.add(id);
+      if (!inFlight) {
+        inFlight = Promise.resolve().then(renew).catch(() => undefined).finally(() => {
+          inFlight = undefined;
+        });
+      }
+    },
+  };
+}
+
+export function PhotosGrid({ token }: { token: string }) {
   const load = useServerFn(getCustomerPortalPhotos);
-  const photos = useSuspenseQuery({
+  const { data, refetch } = useSuspenseQuery({
     queryKey: ["portal-photos", token],
     queryFn: () => load({ data: { token } }),
     staleTime: 30_000,
-  }).data ?? [];
+    retry: false,
+    refetchInterval: false,
+    refetchIntervalInBackground: false,
+  });
+  const renewal = useMemo(
+    () => createPhotoRenewalController(() => refetch({ cancelRefetch: false })),
+    [refetch],
+  );
+  const photos = data ?? [];
 
   return (
     <>
@@ -86,6 +117,8 @@ function PhotosGrid() {
                       : "Site record image from work carried out at your property"
                 }
                 loading="lazy"
+                onLoad={() => renewal.loaded(p.id)}
+                onError={() => renewal.failed(p.id)}
                 className="w-full aspect-square object-cover transition-transform duration-500 group-active:scale-[1.02]"
               />
               {(p.caption || p.job_title) && (

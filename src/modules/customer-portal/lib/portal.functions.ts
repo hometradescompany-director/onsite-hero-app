@@ -82,7 +82,7 @@ export const getCustomerPortalPhotos = createServerFn({ method: "POST" })
     const paths = rows.map((r) => r.storage_path).filter(Boolean);
     const { data: signed } = await supabaseAdmin.storage
       .from("job-photos")
-      .createSignedUrls(paths, 600);
+      .createSignedUrls(paths, 60);
     const map = new Map<string, string>();
     for (const entry of signed ?? []) {
       if (entry.path && entry.signedUrl) map.set(entry.path, entry.signedUrl);
@@ -105,11 +105,12 @@ export const rotateCustomerPortalToken = createServerFn({ method: "POST" })
       _user_id: context.userId,
     });
     if (roleErr) throw roleErr;
-    if (!staff) throw new Error("Forbidden — staff role required");
+    if (staff !== true) throw new Error("Forbidden — staff role required");
 
     const sb = await portalClient();
     const { data: token, error } = await sb.rpc("portal_customer_rotate_token" as never, {
       _customer_id: data.customerId,
+      _actor: context.userId,
     } as never);
     if (error) throw new Error(error.message);
     return { token: token as unknown as string };

@@ -97,12 +97,7 @@ function PortalHome() {
   }
 
   // Street View hero — falls back to the branded silhouette when unavailable.
-  const primaryProperty = home.properties.find((p) => p.is_primary) ?? home.properties[0];
-  const fullAddress = primaryProperty
-    ? [primaryProperty.address_line1, primaryProperty.suburb, primaryProperty.state, primaryProperty.postcode]
-        .filter(Boolean).join(", ")
-    : home.customer.address;
-  const { heroUrl } = usePropertyHero(fullAddress, "hero");
+  const { heroUrl } = usePropertyHero(token, "hero");
 
   return (
     <div className="space-y-4">

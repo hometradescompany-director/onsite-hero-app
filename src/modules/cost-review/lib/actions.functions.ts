@@ -7,6 +7,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
 
+async function requireStaff(context: { supabase: any; userId: string }): Promise<void> {
+  const { data, error } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+  if (error || data !== true) throw new Error("Forbidden: staff access is required.");
+}
+
 async function loadQuote(sb: any, quoteId: string) {
   const { data, error } = await sb.from("quotes").select("*").eq("id", quoteId).single();
   if (error) throw error;
@@ -59,6 +64,7 @@ export const preserveQuoteSnapshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { quote_id: string; reason?: string }) => d)
   .handler(async ({ data, context }) => {
+    await requireStaff(context);
     const sb = context.supabase as any;
     const quote = await loadQuote(sb, data.quote_id);
     await adminEmitEvents([{
@@ -111,8 +117,14 @@ export const duplicateQuoteWithCurrentPricing = createServerFn({ method: "POST" 
 
 export const markImpactReviewed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { entity_kind: string; entity_id: string; notes?: string }) => d)
+  .inputValidator((d: { entity_kind: string; entity_id: string; notes?: string }) => ({
+    entity_kind: String(d?.entity_kind ?? "").slice(0, 40),
+    entity_id: String(d?.entity_id ?? "").slice(0, 80),
+    notes: typeof d?.notes === "string" ? d.notes.slice(0, 2000) : undefined,
+  }))
   .handler(async ({ data, context }) => {
+    await requireStaff(context);
+    if (!/^[a-z_]{1,40}$/.test(data.entity_kind) || !data.entity_id) throw new Error("A valid entity is required.");
     await adminEmitEvents([{
       name: "cost.impact_reviewed", pillar: "intelligence",
       cellKind: data.entity_kind, cellId: data.entity_id,

@@ -57,6 +57,65 @@ export const TARGET_TABLE: Record<FixtureRecordType, string | null> = {
   time_entry: null,
 };
 
+/** Explicit per-table column allowlist for synthetic fixture payload writes. */
+export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
+  customers: new Set(["name", "email", "phone", "address", "notes"]),
+  properties: new Set([
+    "address_line1", "address_line2", "suburb", "state", "postcode", "country",
+    "property_type", "construction_year", "storeys", "roof_type", "wall_type",
+    "ownership_status", "notes",
+  ]),
+  customer_properties: new Set(["role", "is_primary", "valid_from", "valid_to", "notes"]),
+  leads: new Set(["title", "category", "source", "stage", "value_estimate", "notes"]),
+  quotes: new Set(["number", "title", "category", "status", "subtotal", "tax", "total", "gst_rate", "notes"]),
+  jobs: new Set(["title", "description", "category", "status", "address", "scheduled_at"]),
+  invoices: new Set(["number", "status", "subtotal", "tax", "total", "balance_due", "due_date"]),
+  invoice_payments: new Set(["amount", "method", "reference", "is_deposit", "paid_at"]),
+  communications: new Set(["channel", "direction", "body", "source", "external_id", "dedup_hash", "occurred_at", "attachments"]),
+  entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
+};
+
+/** Relationship columns observed in the approved synthetic fixture payloads. */
+export const ALLOWED_RELATIONSHIP_COLUMNS: Record<FixtureRecordType, ReadonlySet<string>> = {
+  customer: new Set(),
+  property: new Set(),
+  customer_property: new Set(["customer_id", "property_id"]),
+  lead: new Set(["customer_id", "property_id"]),
+  quote: new Set(["customer_id", "property_id"]),
+  job: new Set(["customer_id", "property_id", "quote_id"]),
+  invoice: new Set(["customer_id", "property_id", "quote_id"]),
+  payment: new Set(["invoice_id"]),
+  message: new Set(["customer_id", "job_id"]),
+  photo_evidence: new Set(["entity_id"]),
+  time_entry: new Set(),
+};
+
+export function validateRecordRelationships(type: FixtureRecordType, relationships: unknown): void {
+  const allowed = Object.hasOwn(ALLOWED_RELATIONSHIP_COLUMNS, type)
+    ? ALLOWED_RELATIONSHIP_COLUMNS[type] : undefined;
+  if (!allowed) throw new Error(`refused: unsupported record type "${String(type)}"`);
+  if (relationships === undefined) return;
+  if (!relationships || typeof relationships !== "object" || Array.isArray(relationships)) {
+    throw new Error(`refused: invalid relationships for ${type}`);
+  }
+  for (const [column, sourceId] of Object.entries(relationships)) {
+    if (!allowed.has(column)) throw new Error(`refused: relationship "${column}" is not allowed for ${type}`);
+    if (typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new Error(`refused: invalid source ID for ${type}.${column}`);
+    }
+  }
+}
+
+export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
+  const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
+  if (!allowed) return {};
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (allowed.has(key)) clean[key] = value;
+  }
+  return clean;
+}
+
 export const UNSUPPORTED_REASON: Partial<Record<FixtureRecordType, string>> = {
   time_entry:
     "unsupported-in-current-schema: no per-job time-entry ledger exists; labour_tasks is a task-definition catalogue, not time worked.",

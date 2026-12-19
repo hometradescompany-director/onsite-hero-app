@@ -89,9 +89,11 @@ export const runDiamondAssessment = createServerFn({ method: "POST" })
     if (!i?.targetId) throw new Error("targetId is required");
     let origin: string;
     try {
-      origin = new URL(i.origin).origin;
+      const url = new URL(i.origin);
+      if (url.protocol !== "https:" || !isAtlasOwnHost(url.hostname)) throw new Error("not atlas");
+      origin = url.origin;
     } catch {
-      throw new Error("origin must be an absolute URL such as https://example.com");
+      throw new Error("Diamond only assesses Atlas's own published or preview addresses.");
     }
     return { targetId: i.targetId, origin, reason: (i.reason ?? "").trim(), probeIds: i.probeIds as never };
   })
@@ -226,6 +228,17 @@ export const recordDiamondRemediationFix = createServerFn({ method: "POST" })
     await mod.assertDiamondAction(context.supabase, context.userId, "diamond.remediation.claim");
     return mod.recordRemediationFix({ operatorId: context.userId, ...data });
   });
+
+const ATLAS_PROJECT_ID = "d387b620-9214-499c-9e87-1890a12131ad";
+
+/** Server-fixed targets: Atlas's own domain and its Lovable preview/published hosts. */
+function isAtlasOwnHost(host: string): boolean {
+  const h = host.toLowerCase();
+  if (h === "endless-technologies.tech" || h === "www.endless-technologies.tech" || h === "endless-technologies-tech.lovable.app") return true;
+  return (
+    /^[a-z0-9-]+\.(lovable\.app|lovableproject\.com)$/.test(h) && h.split(".")[0]!.includes(ATLAS_PROJECT_ID)
+  );
+}
 
 export const assessAtlasPrePublication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

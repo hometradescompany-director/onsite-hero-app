@@ -43,16 +43,31 @@ function focusOf(input: unknown): string {
     : "hometradescompany-director";
 }
 
+type WatchContext = { userId: string; supabase: { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> } };
+
+/** Admin/owner, or the user who created the schedule. Errors deny. */
+async function canAccessWatch(context: WatchContext, createdBy: string | null | undefined): Promise<boolean> {
+  if (createdBy != null && createdBy === context.userId) return true;
+  const [admin, owner] = await Promise.all([
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "owner" }),
+  ]);
+  return (!admin.error && admin.data === true) || (!owner.error && owner.data === true);
+}
+
+const FORBIDDEN = "Forbidden — only an admin or the schedule owner can manage this watch.";
+
 export const getGithubWatchState = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({ focusAccount: focusOf(input) }))
-  .handler(async ({ data }): Promise<WatchStateView> => {
+  .handler(async ({ data, context }): Promise<WatchStateView> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: schedule } = await supabaseAdmin
       .from("github_watch_schedules")
       .select("*")
       .eq("focus_account", data.focusAccount)
       .maybeSingle();
+    if (!(await canAccessWatch(context as WatchContext, schedule?.created_by ?? null))) throw new Error(FORBIDDEN);
 
     if (!schedule) {
       return {
@@ -128,12 +143,19 @@ export const saveGithubWatch = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("github_watch_schedules")
+      .select("created_by")
+      .eq("focus_account", data.focusAccount)
+      .maybeSingle();
+    // A new schedule needs admin/owner; an existing one its creator or an admin/owner.
+    if (!(await canAccessWatch(context as WatchContext, existing?.created_by ?? null))) throw new Error(FORBIDDEN);
     const { error } = await supabaseAdmin.from("github_watch_schedules").upsert(
       {
         focus_account: data.focusAccount,
         enabled: data.enabled,
         interval_minutes: data.intervalMinutes,
-        created_by: (context as { userId?: string }).userId ?? null,
+        created_by: existing?.created_by ?? (context as { userId?: string }).userId ?? null,
       },
       { onConflict: "focus_account" },
     );
@@ -144,7 +166,7 @@ export const saveGithubWatch = createServerFn({ method: "POST" })
 export const runGithubWatchNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({ focusAccount: focusOf(input) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runWatchForSchedule } = await import("./github-watch.server");
     const { data: schedule } = await supabaseAdmin
@@ -153,6 +175,8 @@ export const runGithubWatchNow = createServerFn({ method: "POST" })
       .eq("focus_account", data.focusAccount)
       .maybeSingle();
     if (!schedule) throw new Error("No watch is configured for this account yet.");
+
+    if (!(await canAccessWatch(context as WatchContext, schedule.created_by))) throw new Error(FORBIDDEN);
     const outcome = await runWatchForSchedule(supabaseAdmin, schedule as any, "manual");
     return {
       status: outcome.status,
@@ -172,25 +196,22 @@ export const acknowledgeGithubWatchAlerts = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: schedule } = await supabaseAdmin
+      .from("github_watch_schedules")
+      .select("id, created_by")
+      .eq("focus_account", data.focusAccount)
+      .maybeSingle();
+    if (!schedule) return { acknowledged: 0 };
+    if (!(await canAccessWatch(context as WatchContext, schedule.created_by))) throw new Error(FORBIDDEN);
     let query = supabaseAdmin
       .from("github_watch_alerts")
       .update({
         acknowledged_at: new Date().toISOString(),
         acknowledged_by: (context as { userId?: string }).userId ?? null,
       })
-      .is("acknowledged_at", null);
-
-    if (data.alertIds.length > 0) {
-      query = query.in("id", data.alertIds);
-    } else {
-      const { data: schedule } = await supabaseAdmin
-        .from("github_watch_schedules")
-        .select("id")
-        .eq("focus_account", data.focusAccount)
-        .maybeSingle();
-      if (!schedule) return { acknowledged: 0 };
-      query = query.eq("schedule_id", schedule.id);
-    }
+      .is("acknowledged_at", null)
+      .eq("schedule_id", schedule.id);
+    if (data.alertIds.length > 0) query = query.in("id", data.alertIds);
 
     const { data: rows, error } = await query.select("id");
     if (error) throw new Error(`Could not acknowledge: ${error.message}`);

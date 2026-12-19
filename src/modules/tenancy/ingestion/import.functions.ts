@@ -9,13 +9,79 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { FixturePayload } from "./contract";
+import {
+  sanitizeRecordPayload,
+  TARGET_TABLE,
+  validateRecordRelationships,
+  type FixturePayload,
+  type FixtureRecord,
+  type FixtureRecordType,
+} from "./contract";
 
-function validatePayload(d: { payload: FixturePayload }) {
+const VALID_RECORD_TYPES = new Set<string>(Object.keys(TARGET_TABLE));
+
+export function validateAndSanitizeFixtureInput(d: { payload: FixturePayload }): { payload: FixturePayload } {
   if (!d?.payload || typeof d.payload !== "object") throw new Error("payload is required");
-  if (d.payload.synthetic !== true) throw new Error("refused: payload is not marked synthetic");
-  if (!Array.isArray(d.payload.records)) throw new Error("payload.records must be an array");
-  return d;
+  const p = d.payload;
+  if (p.synthetic !== true) throw new Error("refused: payload is not marked synthetic");
+  if (typeof p.fixture_id !== "string" || !p.fixture_id.trim()) throw new Error("payload.fixture_id is required");
+  if (typeof p.source_name !== "string" || !p.source_name.trim()) throw new Error("payload.source_name is required");
+  if (typeof p.source_seed !== "string" || !p.source_seed.trim()) throw new Error("payload.source_seed is required");
+  if (typeof p.period_start !== "string" || typeof p.period_end !== "string") {
+    throw new Error("payload.period_start and period_end are required");
+  }
+  if (!p.business || typeof p.business.slug !== "string" || typeof p.business.name !== "string") {
+    throw new Error("payload.business.slug and name are required");
+  }
+  if (!Array.isArray(p.records)) throw new Error("payload.records must be an array");
+
+  const cleanRecords: FixtureRecord[] = p.records.map((rec, idx) => {
+    if (!rec || typeof rec !== "object") throw new Error(`records[${idx}] must be an object`);
+    if (typeof rec.type !== "string" || !VALID_RECORD_TYPES.has(rec.type)) {
+      throw new Error(`refused: unsupported record type "${String(rec.type)}" at records[${idx}]`);
+    }
+    if (typeof rec.source_id !== "string" || !rec.source_id.trim()) {
+      throw new Error(`records[${idx}].source_id is required`);
+    }
+    const recordType = rec.type as FixtureRecordType;
+    const targetTable = TARGET_TABLE[recordType];
+    const rawPayload = rec.payload && typeof rec.payload === "object" ? rec.payload : {};
+    const cleanPayload = targetTable ? sanitizeRecordPayload(targetTable, rawPayload) : {};
+
+    validateRecordRelationships(recordType, rec.relationships);
+    const cleanRel: Record<string, string> = {};
+    if (rec.relationships && typeof rec.relationships === "object") {
+      for (const [k, v] of Object.entries(rec.relationships)) {
+        if (typeof v === "string") cleanRel[k] = v;
+      }
+    }
+
+    return {
+      type: recordType,
+      source_id: rec.source_id,
+      ...(rec.occurred_at !== undefined ? { occurred_at: rec.occurred_at } : {}),
+      ...(Object.keys(cleanRel).length > 0 ? { relationships: cleanRel } : {}),
+      payload: cleanPayload,
+    };
+  });
+
+  return {
+    payload: {
+      fixture_id: p.fixture_id,
+      source_name: p.source_name,
+      ...(typeof p.source_file === "string" ? { source_file: p.source_file } : {}),
+      source_seed: p.source_seed,
+      period_start: p.period_start,
+      period_end: p.period_end,
+      synthetic: true,
+      business: {
+        slug: p.business.slug,
+        name: p.business.name,
+        ...(typeof p.business.legal_name === "string" ? { legal_name: p.business.legal_name } : {}),
+      },
+      records: cleanRecords,
+    },
+  };
 }
 
 function refusal(fixtureId: string, dryRun: boolean) {
@@ -31,7 +97,7 @@ function refusal(fixtureId: string, dryRun: boolean) {
 
 export const importSyntheticFixture = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validatePayload)
+  .inputValidator(validateAndSanitizeFixtureInput)
   .handler(async ({ data, context }) => {
     // Authorisation is checked as the caller, before any privileged client.
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
@@ -51,7 +117,7 @@ export const importSyntheticFixture = createServerFn({ method: "POST" })
  */
 export const dryRunSyntheticFixture = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validatePayload)
+  .inputValidator(validateAndSanitizeFixtureInput)
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
