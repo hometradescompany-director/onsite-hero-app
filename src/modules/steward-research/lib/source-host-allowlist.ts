@@ -43,12 +43,13 @@ export const RESEARCH_SOURCE_HOST_SUFFIXES: readonly string[] = [
 ];
 
 function normalizeHost(hostname: string): string {
-  return hostname.trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+  return hostname.trim().toLowerCase().replace(/\.+$/, "");
 }
 
 /** True only for an approved publisher host or one of its subdomains. */
 export function isAllowedResearchSourceHost(hostname: string): boolean {
   const host = normalizeHost(hostname);
+  if (host.includes("[") || host.includes("]")) return false;
   if (!host || host.includes(":") || /^[0-9.]+$/.test(host)) return false; // never an address literal
   return RESEARCH_SOURCE_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
 }
