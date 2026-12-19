@@ -92,7 +92,7 @@ export async function probeGitHubDirect(input: GitHubProbeInput, deps: GitHubDir
 export interface GitHubSaveDeps {
   authorize: () => Promise<void>;
   write: (name: string, bytes: Uint8Array) => Promise<void>;
-  audit?: () => Promise<void>;
+  audit?: () => Promise<number>;
 }
 
 /** Setup preview performs no cloud writes. Commit requires an explicit human confirmation of that exact plan. */
@@ -106,7 +106,7 @@ export async function saveGitHubDirectToken(input: { token: string; dryRun: bool
   catch { throw new Error("Secret Manager could not save the token. Check cloud identity and Secret Manager permissions; no fallback was used."); }
   let auditRecorded = false;
   if (deps.audit) {
-    try { await deps.audit(); auditRecorded = true; } catch { /* The save already committed. Never retry it for a lost audit acknowledgement. */ }
+    try { auditRecorded = (await deps.audit()) === 1; } catch { /* The save already committed. Never retry it for a lost audit acknowledgement. */ }
   }
   return { saved: true, dryRun: false, target: GITHUB_ATLAS_SECRET_NAME, executionEnabled: false, auditRecorded } as const;
 }

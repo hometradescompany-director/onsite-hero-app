@@ -46,12 +46,12 @@ describe("Native CRUD canonical history", () => {
     const { db } = client([{ data: { id: "thread" }, error: null }, { data: null, error: {} }]);
     await expect(loadWorkspaceHistory(db, "owner", "thread")).rejects.toThrow("unavailable");
   });
-  it("saves only new messages under the verified owner and canonical thread", async () => {
+  it.each([true, false])("saves only new messages under the verified owner and canonical thread (strict: %s)", async (strict) => {
     const { db, calls } = client([{ data: [{ client_message_id: "old" }], error: null }, { data: null, error: null }]);
     await saveMessages(db, "owner", "thread", [
       { id: "old", role: "user", parts: [{ type: "text", text: "Old" }] },
       { id: "new", role: "assistant", parts: [{ type: "text", text: "New" }] },
-    ], true);
+    ], strict);
     expect(calls.find(([method]) => method === "insert")?.[1]).toEqual([[{
       thread_id: "thread", user_id: "owner", role: "assistant", parts: [{ type: "text", text: "New" }], client_message_id: "new",
       created_at: expect.any(String),
@@ -62,9 +62,9 @@ describe("Native CRUD canonical history", () => {
     await expect(saveMessages(db, "owner", "thread", [{ id: "new", role: "user", parts: [] }], true)).rejects.toThrow("could not be saved");
     if (lookup) expect(calls.some(([method]) => method === "insert")).toBe(false);
   });
-  it("preserves chronological user/assistant order within one batch insert", async () => {
+  it.each([true, false])("preserves chronological user/assistant order within one batch insert (strict: %s)", async (strict) => {
     const { db, calls } = client([{ data: [], error: null }, { data: null, error: null }]);
-    await saveMessages(db, "owner", "thread", [{ id: "prompt", role: "user", parts: [] }, { id: "reply", role: "assistant", parts: [] }], true);
+    await saveMessages(db, "owner", "thread", [{ id: "prompt", role: "user", parts: [] }, { id: "reply", role: "assistant", parts: [] }], strict);
     const rows = calls.find(([method]) => method === "insert")?.[1][0] as { created_at: string }[];
     expect(Date.parse(rows[1]!.created_at)).toBeGreaterThan(Date.parse(rows[0]!.created_at));
   });

@@ -8,7 +8,7 @@ export const ATLAS_ONLY_MESSAGE = "Diamond only assesses Atlas's own published o
 /** Atlas's own domain and its Lovable preview/published hosts. */
 export function isAtlasOwnHost(host: string): boolean {
   const h = host.toLowerCase();
-  if (h === "endless-technologies.tech" || h === "www.endless-technologies.tech") return true;
+  if (h === "endless-technologies.tech" || h === "www.endless-technologies.tech" || h === "endless-technologies-tech.lovable.app") return true;
   return (
     /^[a-z0-9-]+\.(lovable\.app|lovableproject\.com)$/.test(h) && h.split(".")[0]!.includes(ATLAS_PROJECT_ID)
   );

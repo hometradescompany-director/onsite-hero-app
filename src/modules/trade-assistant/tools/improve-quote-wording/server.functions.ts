@@ -21,8 +21,8 @@ export const improveQuoteWording = createServerFn({ method: "POST" })
     return data;
   })
   .handler(async ({ data, context }): Promise<ImproveQuoteWordingResult> => {
-    const { data: staff } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
-    if (staff !== true) throw new Error("Forbidden — staff access required.");
+    const { data: staff, error } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+    if (error || staff !== true) throw new Error("Forbidden — staff access required.");
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("AI assistant is not configured (missing LOVABLE_API_KEY).");

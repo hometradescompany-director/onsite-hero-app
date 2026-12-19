@@ -11,10 +11,8 @@ export function gitLabSmokeDeps(client: GitHubOwnerClient, actorId: string): Git
     config: async () => {
       const root = process.env['ATLAS_ROOT_SECRET'] ?? '';
       if (!root) return null;
-      // Existing secure configuration: explicit project secret wins, otherwise fixed Secret Manager name.
-      const configured = process.env['ATLAS_GITLAB_PIPELINE_TRIGGER_TOKEN'];
-      const bytes = configured ? null : await readSecretManager(GITLAB_TRIGGER_SECRET);
-      const token = configured ?? (bytes ? new TextDecoder().decode(bytes).trim() : '');
+      const bytes = await readSecretManager(GITLAB_TRIGGER_SECRET);
+      const token = bytes ? new TextDecoder().decode(bytes).trim() : '';
       return { projectId: GITLAB_SMOKE_PROJECT_ID, token, root };
     },
     claim: async (requestId, projectId) => {

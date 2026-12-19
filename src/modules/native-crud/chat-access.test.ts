@@ -130,6 +130,14 @@ describe("existing chat endpoint: Native CRUD authentication before paid work", 
     expect((await post({ request: request({ workspace: "native-crud" }) })).status).toBe(503);
     expect(mocked.stream).not.toHaveBeenCalled();
   });
+  it("fails closed before streaming when workspace history cannot be read", async () => {
+    mocked.auth.mockResolvedValue({ userId: "actor", supabase: { rpc: mocked.staff } });
+    mocked.history.mockRejectedValue(new Error("history read failed"));
+    const response = await post({ request: request({ workspace: "native-crud" }) });
+    expect(response.status).toBe(503);
+    expect(mocked.history).toHaveBeenCalledWith(expect.anything(), "actor", "owned-thread", true);
+    expect(mocked.stream).not.toHaveBeenCalled();
+  });
   it("saves the completed streamed exchange through the verified owner's lifecycle", async () => {
     const client = { rpc: mocked.staff };
     mocked.auth.mockResolvedValue({ userId: "actor", supabase: client });

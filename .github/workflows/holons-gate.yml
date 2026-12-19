@@ -56,6 +56,7 @@ jobs:
           sudo apt-get satisfy -y --no-install-recommends -- "$deps"
           "$chrome_path" --version
           node --version
+          printf 'PUPPETEER_EXECUTABLE_PATH=%s\n' "$chrome_path" >> "$GITHUB_ENV"
 
       - name: Holons and Companions browser suites
         env:

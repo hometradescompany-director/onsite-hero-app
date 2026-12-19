@@ -199,7 +199,7 @@ export async function saveMessages(
       client_message_id: m.id,
       // A batch INSERT otherwise gives every turn the same timestamp; latest-first
       // reads must still recover the original user/assistant order.
-      ...(strict ? { created_at: new Date(batchTime - batch.length + index).toISOString() } : {}),
+      created_at: new Date(batchTime - batch.length + index).toISOString(),
     }));
 
   if (rows.length === 0) return;

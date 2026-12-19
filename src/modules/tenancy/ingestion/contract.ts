@@ -97,6 +97,22 @@ export function assertRelationshipColumns(table: string | null, relationships: R
   }
 }
 
+export function validateRecordRelationships(type: FixtureRecordType, relationships: unknown): void {
+  const allowed = Object.hasOwn(TARGET_TABLE, type)
+    ? (ALLOWED_RELATIONSHIP_COLUMNS[TARGET_TABLE[type] ?? ""] ?? new Set<string>()) : undefined;
+  if (!allowed) throw new Error(`refused: unsupported record type "${String(type)}"`);
+  if (relationships === undefined) return;
+  if (!relationships || typeof relationships !== "object" || Array.isArray(relationships)) {
+    throw new Error(`refused: invalid relationships for ${type}`);
+  }
+  for (const [column, sourceId] of Object.entries(relationships)) {
+    if (!allowed.has(column)) throw new Error(`refused: relationship "${column}" is not allowed for ${type}`);
+    if (typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new Error(`refused: invalid source ID for ${type}.${column}`);
+    }
+  }
+}
+
 export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
   const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
   if (!allowed) return {};
