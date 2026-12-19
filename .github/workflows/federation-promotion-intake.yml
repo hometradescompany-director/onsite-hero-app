@@ -29,5 +29,34 @@ jobs:
           marker="Federation intake: PR #$PR ($MERGE_SHA)"
           existing=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" --jq '.[].title' | grep -Fx "$marker" || true)
           if [[ -n "$existing" ]]; then exit 0; fi
-          body=$(printf '%s\n' "Source: $REPO PR #$PR" "Merge commit: $MERGE_SHA" "" "Review compatible, independently testable changes against current destination main. See docs/federation-continuity.md. Record no-op when nothing qualifies. Never mirror entire trees or bypass destination review.")
+          body=$(printf '%s\n' "Source: $REPO PR #$PR" "Merge commit: $MERGE_SHA" "" "Release Witness run: https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID" "" "Review compatible, independently testable changes against current destination main. See docs/federation-continuity.md. Record no-op when nothing qualifies. Never mirror entire trees or bypass destination review.")
           gh issue create --repo "$REPO" --title "$marker" --body "$body"
+
+  witness:
+    if: github.event.pull_request.merged == true && !startsWith(github.event.pull_request.head.ref, 'federation/promotion/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Collect and verify release evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          node --test scripts/release-witness.test.mjs
+          mkdir -p release-witness
+          node scripts/release-witness.mjs "$PR" release-witness/observation.json >> "$GITHUB_STEP_SUMMARY"
+          bun scripts/seal-release-witness.ts release-witness/observation.json release-witness/bundle.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-witness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-witness/
+          if-no-files-found: error
