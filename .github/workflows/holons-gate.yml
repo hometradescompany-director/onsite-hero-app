@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Puppeteer's --install-deps fails without root; install prerequisites here
+      # so the PR-controlled Puppeteer CLI can run without elevated privileges.
       - name: Install Chromium system dependencies
         run: |
           sudo apt-get update
