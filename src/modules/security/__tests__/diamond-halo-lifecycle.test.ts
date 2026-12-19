@@ -189,7 +189,13 @@ describe("bounded Diamond/HALO seven-day synthetic lifecycle experiment", () => 
   });
   it("redacts capabilities and fixture identity, bounds retention, and makes evidence gaps explicit", async () => {
     const rows = await experiment(7);
-    const text = JSON.stringify(rows);
+    const redactionText = (value: unknown) => JSON.stringify(value, (key, item: unknown) =>
+      key === "latency_ms" && typeof item === "number" && !Number.isInteger(item) ? null : item);
+    expect(redactionText({ latency_ms: 0.12345699999991666 })).not.toContain("123456");
+    expect(redactionText({ leaked: "prefix123456suffix" })).toContain("123456");
+    expect(redactionText({ leaked: 123456 })).toContain("123456");
+    expect(redactionText({ leaked: 1234567 })).toContain("123456");
+    const text = redactionText(rows);
     for (const value of [TOKEN, FOREIGN, OWN_INSTANCE, FOREIGN_INSTANCE, "fixture@example.invalid", "123456", "synthetic-snapshot"]) expect(text).not.toContain(value);
     expect(rows.length).toBeLessThanOrEqual(MAX_EVENTS);
     expect(rows.every((r) => r.mode === "synthetic_virtual_clock" && r.retention.ttl_hours === 24 && r.evidence_gaps.length === 3 && r.latency_ms >= 0)).toBe(true);
