@@ -183,6 +183,15 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
   { path: "src/cropzero", name: "CropZero SDK", klass: "C", product: "cropzero", truthOwner: "product", interfaceMode: "read_only", rationale: "Bounded media SDK. Release lifecycle undeclared; not extracted in this pass." },
 
   // ---------------- D · incubation seed ----------------
+  {
+    path: "src/modules/alice-solitaire",
+    name: "Alice Solitaire chamber kernel",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Deterministic experiment with local Witness receipts; no public route, model execution or automatic runtime activation.",
+  },
   { path: "src/modules/native-crud", name: "Native CRUD conversational workspace", klass: "D", truthOwner: "atlas", interfaceMode: "internal_only",
     rationale: "Editor-local incubation surface over existing companion conversations; no independent authority or public execution contract." },
   { path: "src/modules/halo", name: "HALO (formerly CAT/JAZZA) simulation", klass: "D", truthOwner: "atlas", interfaceMode: "internal_only",

@@ -4,7 +4,7 @@
 Atlas owns canonical identity, authority and continuity. Onsite Hero App is the application twin and Lovable delivery source only after exact source/HEAD verification. Swarm Home Hub owns residence and readiness. Its public source may contribute to private twins; private code or metadata must never flow into public Swarm. Other repositories opt in explicitly. Existing operational mirrors and immutable custody remain separate.
 
 ## Merge intake
-On a merged PR targeting main, the native workflow creates a source-local review issue keyed by PR and merge SHA. Promotion branches named federation/promotion/* are excluded to avoid feedback loops. This is an intake queue, NOT an automatic code copier. Direct pushes are not covered. No cross-repository token is required for intake; issue creation requires Actions issue-write permissions.
+On a merged PR targeting main, the native workflow creates a source-local review issue keyed by PR and merge SHA. Promotion branches named federation/promotion/* are excluded to avoid feedback loops. This is an intake queue, NOT an automatic code copier. A separate direct-push workflow records main ranges keyed by their ending SHA and skips exact merged PR heads already covered by the PR workflow. A maintainer can replay a known main range via workflow dispatch. No cross-repository token is required for intake; issue creation requires Actions issue-write permissions.
 
 ## Promotion protocol
 1. Verify merged source PR, exact commit, changed files, licence and current destination main.
