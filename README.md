@@ -11,12 +11,17 @@ not consume HomeFlow; HomeFlow calls into Atlas across a governed boundary.
 Built on **React 19 + TanStack Start + Vite 7 + Tailwind v4 + Supabase** (via
 Lovable Cloud).
 
-> **Release boundary.** Atlas has not said "Hello, World" yet. Atlas↔HomeFlow
-> synchronisation is **disabled**: the receiver contracts, gateway client and
-> tests exist, but there is no active gateway token for `homeflow` and no
-> approved knowledge claims to serve. The immediate milestone is repository
-> truthfulness and a verified receiver — not enabling sync, not new
-> architecture.
+> **Release boundary.** [Release 1](mem/doctrine/compilation-release-1.md)
+> records the 2026-08-09 doctrinal compilation and its historical "Hello, World"
+> milestone. Compilation is not current proof of runtime operation, deployment,
+> token configuration, approved claims, federation connectivity or federation
+> authority. At that release boundary, Atlas↔HomeFlow synchronisation was
+> **disabled**: receiver contracts, a gateway client and tests existed, while
+> the release record declared no active `homeflow` token and zero approved
+> knowledge claims. Current runtime, deployment, token, claim and federation
+> state must be verified separately before asserting readiness.
+> See the [current-facing documentation reconciliation](docs/integration/atlas-current-state-reconciliation-2026-10-12.md).
+> The immediate milestone remains repository truthfulness and a verified receiver.
 
 ## What is actually implemented
 

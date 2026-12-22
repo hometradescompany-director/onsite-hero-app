@@ -28,13 +28,18 @@ async function existingCapture(dedupKey: string): Promise<ChatTurnCaptureReceipt
     .from("system_events")
     .select("payload")
     .eq("dedup_key", dedupKey)
+    .eq("name", CHAT_TURN_CAPTURE_EVENT)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
   const receipt = data?.payload && typeof data.payload === "object"
     ? (data.payload as Record<string, unknown>)["capture_receipt"]
     : null;
-  return receipt && typeof receipt === "object" ? receipt as ChatTurnCaptureReceipt : null;
+  // A matching persisted event is itself confirmation, even when the embedded
+  // receipt was assembled before insertion and says not_confirmed.
+  return receipt && typeof receipt === "object"
+    ? { ...(receipt as ChatTurnCaptureReceipt), eventEmission: "recorded_or_duplicate" }
+    : null;
 }
 
 export async function captureChatTurn(
@@ -98,8 +103,10 @@ export async function captureChatTurn(
     },
   });
 
-  return {
-    ...receipt,
-    eventEmission: inserted > 0 ? "recorded_or_duplicate" : "not_confirmed",
-  };
+  if (inserted > 0) {
+    return { ...receipt, eventEmission: "recorded_or_duplicate" };
+  }
+  // Zero may mean duplicate OR database failure. Only a persisted matching
+  // event can confirm the former; retain not_confirmed for the latter.
+  return (await existingCapture(dedupKey)) ?? receipt;
 }

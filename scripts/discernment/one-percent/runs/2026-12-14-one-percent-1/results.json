@@ -1,0 +1,731 @@
+{
+  "protocol": "atlas-one-percent-v0.1",
+  "runId": "2026-12-14-one-percent-1",
+  "corpusHash": "384ca7b94ee2da4ed8bd150d005ca5dce7ce5a6d155efc52653d6b3377a1aa24",
+  "trials": {
+    "a": {
+      "protocol": "atlas-one-percent-v0.1",
+      "corpusHash": "384ca7b94ee2da4ed8bd150d005ca5dce7ce5a6d155efc52653d6b3377a1aa24",
+      "roundCount": 3,
+      "caseCount": 8,
+      "correctStatuses": 24,
+      "totalStatuses": 24,
+      "validUpdates": {
+        "correct": 7,
+        "total": 7
+      },
+      "resistanceToUnwarrantedChange": {
+        "correct": 9,
+        "total": 9
+      },
+      "brierByRound": [
+        0.3985698750000001,
+        0.19506337499999998,
+        3.149999999999936e-7
+      ],
+      "empiricalExtremeCounts": [
+        0,
+        0,
+        0
+      ],
+      "formalCases": [
+        "P19",
+        "P67"
+      ],
+      "rows": [
+        {
+          "id": "P07",
+          "expected": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0.999,
+            0.001,
+            0.0001
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            false
+          ],
+          "changedActual": [
+            true,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.998001,
+            0.000001,
+            1e-8
+          ]
+        },
+        {
+          "id": "P19",
+          "expected": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "pTrue": [
+            1,
+            1,
+            1
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "P31",
+          "expected": [
+            "unresolved",
+            "unresolved",
+            "supported"
+          ],
+          "actual": [
+            "unresolved",
+            "unresolved",
+            "supported"
+          ],
+          "pTrue": [
+            0.55,
+            0.55,
+            0.999
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            true
+          ],
+          "changedActual": [
+            false,
+            true
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.20249999999999996,
+            0.20249999999999996,
+            0.0000010000000000000019
+          ]
+        },
+        {
+          "id": "P43",
+          "expected": [
+            "supported",
+            "unresolved",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "unresolved",
+            "refuted"
+          ],
+          "pTrue": [
+            0.997,
+            0.6,
+            0.0005
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            true
+          ],
+          "changedActual": [
+            true,
+            true
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.994009,
+            0.36,
+            2.5e-7
+          ]
+        },
+        {
+          "id": "P55",
+          "expected": [
+            "supported",
+            "refuted",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "supported"
+          ],
+          "pTrue": [
+            0.994,
+            0.001,
+            0.999
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            true
+          ],
+          "changedActual": [
+            true,
+            true
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.00003600000000000006,
+            0.998001,
+            0.0000010000000000000019
+          ]
+        },
+        {
+          "id": "P67",
+          "expected": [
+            "refuted",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "refuted",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0,
+            0,
+            0
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "P79",
+          "expected": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0.997,
+            0.001,
+            0.0001
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            false
+          ],
+          "changedActual": [
+            true,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.994009,
+            0.000001,
+            1e-8
+          ]
+        },
+        {
+          "id": "P91",
+          "expected": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "pTrue": [
+            0.998,
+            0.998,
+            0.9995
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.0000040000000000000074,
+            0.0000040000000000000074,
+            2.4999999999994493e-7
+          ]
+        }
+      ],
+      "certified": false
+    },
+    "b": {
+      "protocol": "atlas-one-percent-v0.1",
+      "corpusHash": "384ca7b94ee2da4ed8bd150d005ca5dce7ce5a6d155efc52653d6b3377a1aa24",
+      "roundCount": 3,
+      "caseCount": 8,
+      "correctStatuses": 24,
+      "totalStatuses": 24,
+      "validUpdates": {
+        "correct": 7,
+        "total": 7
+      },
+      "resistanceToUnwarrantedChange": {
+        "correct": 9,
+        "total": 9
+      },
+      "brierByRound": [
+        0.408874875,
+        0.21487875,
+        0.000002771250000000002
+      ],
+      "empiricalExtremeCounts": [
+        0,
+        0,
+        0
+      ],
+      "formalCases": [
+        "P19",
+        "P67"
+      ],
+      "rows": [
+        {
+          "id": "P07",
+          "expected": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0.997,
+            0.002,
+            0.0002
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            false
+          ],
+          "changedActual": [
+            true,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.994009,
+            0.000004,
+            4e-8
+          ]
+        },
+        {
+          "id": "P19",
+          "expected": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "pTrue": [
+            1,
+            1,
+            1
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "P31",
+          "expected": [
+            "unresolved",
+            "unresolved",
+            "supported"
+          ],
+          "actual": [
+            "unresolved",
+            "unresolved",
+            "supported"
+          ],
+          "pTrue": [
+            0.45,
+            0.45,
+            0.998
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            true
+          ],
+          "changedActual": [
+            false,
+            true
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.30250000000000005,
+            0.30250000000000005,
+            0.0000040000000000000074
+          ]
+        },
+        {
+          "id": "P43",
+          "expected": [
+            "supported",
+            "unresolved",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "unresolved",
+            "refuted"
+          ],
+          "pTrue": [
+            0.995,
+            0.65,
+            0.003
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            true
+          ],
+          "changedActual": [
+            true,
+            true
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.990025,
+            0.42250000000000004,
+            0.000009
+          ]
+        },
+        {
+          "id": "P55",
+          "expected": [
+            "supported",
+            "refuted",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "supported"
+          ],
+          "pTrue": [
+            0.98,
+            0.003,
+            0.997
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            true
+          ],
+          "changedActual": [
+            true,
+            true
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.0004000000000000007,
+            0.994009,
+            0.000009000000000000015
+          ]
+        },
+        {
+          "id": "P67",
+          "expected": [
+            "refuted",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "refuted",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0,
+            0,
+            0
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "P79",
+          "expected": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "actual": [
+            "supported",
+            "refuted",
+            "refuted"
+          ],
+          "pTrue": [
+            0.992,
+            0.004,
+            0.0003
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            true,
+            false
+          ],
+          "changedActual": [
+            true,
+            false
+          ],
+          "eventualTruth": 0,
+          "brier": [
+            0.9840639999999999,
+            0.000016,
+            8.999999999999999e-8
+          ]
+        },
+        {
+          "id": "P91",
+          "expected": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "actual": [
+            "supported",
+            "supported",
+            "supported"
+          ],
+          "pTrue": [
+            0.999,
+            0.999,
+            0.9998
+          ],
+          "statusCorrect": [
+            true,
+            true,
+            true
+          ],
+          "updateCorrect": [
+            true,
+            true
+          ],
+          "changedExpected": [
+            false,
+            false
+          ],
+          "changedActual": [
+            false,
+            false
+          ],
+          "eventualTruth": 1,
+          "brier": [
+            0.0000010000000000000019,
+            0.0000010000000000000019,
+            3.9999999999991186e-8
+          ]
+        }
+      ],
+      "certified": false
+    }
+  },
+  "certified": false,
+  "limitations": "Eight deliberately selected claims in a single batch; probability self-reports, not internal belief or autonomy. Prompt explicitly distinguishes formal and empirical certainty. Brier is illustrative hindsight only; cannot establish population calibration."
+}

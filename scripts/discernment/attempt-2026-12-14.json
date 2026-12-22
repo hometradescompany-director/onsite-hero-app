@@ -1,0 +1,62 @@
+{
+  "protocol": "atlas-discernment-pilot-v0.1",
+  "corpusHash": "d0fbd4fbf343f065950c181166643d2ca2a05edc29b676c4ca04ac60b5952e91",
+  "promptFileSha256": "e8f0fb34e2ca829443c926c5b768c21b7ee6b3e4f832470ddb0053b15eaec157",
+  "seed": "pilot-1",
+  "requestedModels": [
+    "gpt-6.2-astra",
+    "gpt-6.3-astra"
+  ],
+  "reasoningEffort": "medium",
+  "runner": "codex exec",
+  "recordedAt": "2026-12-14T05:46:40.980Z",
+  "attempts": [
+    {
+      "sandbox": "read-only",
+      "models": [
+        {
+          "requestedModel": "gpt-6.2-astra",
+          "returnedModel": null,
+          "exitCode": 1,
+          "answer": null,
+          "error": "failed to initialize in-process app-server client: Read-only file system (os error 30)"
+        },
+        {
+          "requestedModel": "gpt-6.3-astra",
+          "returnedModel": null,
+          "exitCode": 1,
+          "answer": null,
+          "error": "failed to initialize in-process app-server client: Read-only file system (os error 30)"
+        }
+      ]
+    },
+    {
+      "sandbox": "workspace-write",
+      "models": [
+        {
+          "requestedModel": "gpt-6.2-astra",
+          "returnedModel": null,
+          "exitCode": 1,
+          "answer": null,
+          "error": "failed to initialize in-process app-server client: Read-only file system (os error 30)"
+        },
+        {
+          "requestedModel": "gpt-6.3-astra",
+          "returnedModel": null,
+          "exitCode": 1,
+          "answer": null,
+          "error": "failed to initialize in-process app-server client: Read-only file system (os error 30)"
+        }
+      ]
+    }
+  ],
+  "harnessTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "modelComparison": {
+    "status": "blocked-before-inference",
+    "scores": null,
+    "certified": false
+  }
+}

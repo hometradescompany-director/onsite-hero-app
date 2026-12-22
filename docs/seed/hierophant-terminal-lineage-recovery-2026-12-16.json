@@ -1,0 +1,184 @@
+{
+  "contract": "atlas-terminal-lineage-recovery-candidate/v0",
+  "status": "candidate",
+  "operationalActivation": false,
+  "admission": "not_applied",
+  "source": {
+    "kind": "local_copilot_session_log",
+    "sessionRef": "bed28764-f763-40c4-9077-f2168e410980",
+    "sourceFile": "events.jsonl",
+    "observedSha256": "4e615940861242c1eaa3e9f935f12ac4943a3a3fd15a822f0aaab6de7f3194b3",
+    "sourceEventRefs": [
+      {
+        "line": 26,
+        "at": "2026-12-11T00:54:35.301Z",
+        "event": "tool.execution_complete"
+      },
+      {
+        "line": 83,
+        "at": "2026-12-11T00:58:01.984Z",
+        "event": "tool.execution_complete"
+      },
+      {
+        "line": 135,
+        "at": "2026-12-11T01:00:48.998Z",
+        "event": "tool.execution_complete"
+      }
+    ],
+    "profilePath": "keycloak/.github/agents/",
+    "digestStanding": "Observed on 2026-12-16; not independently timestamped or asserted identical to historical bytes.",
+    "corroboration": [
+      "Library 23363.webp (OCR only), saved 2026-12-11",
+      "Atlas-308-Witness.md (2026-12-15 retrospective role assessments; no independent worker dispatch)"
+    ]
+  },
+  "lineage": {
+    "name": "Git terminal stewardship",
+    "culture": null,
+    "cultureStanding": "unknown; not established as Egyptian by recovered records",
+    "userReportedAlias": "Irophone (unconfirmed spelling; evidence names code-hierophant)",
+    "roles": [
+      {
+        "profile": "code-hierophant",
+        "displayName": "Hierophant",
+        "role": "Interpret complex, opaque, or undocumented code, systems and architecture.",
+        "sourceFile": "code-hierophant.agent.md",
+        "currentSourceSha256": "8821b6a7dad45bc7e06d1f0f2b8d597a9c3be19490e7ec09086651ea66009ef3",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "genealogist",
+        "displayName": "Genealogist",
+        "role": "Trace Git ancestry, fork divergence, commit provenance and inherited defects.",
+        "sourceFile": "genealogist.agent.md",
+        "currentSourceSha256": "71c44a7eb888198dd4ea3d2da6cfab70423411797608e0f2db6abbdfe2474f35",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "archaeologist",
+        "displayName": "Archaeologist",
+        "role": "Recover historical design intent and abandoned implementations from evidence.",
+        "sourceFile": "archaeologist.agent.md",
+        "currentSourceSha256": "026733b0775cc6f1999b7b29fd774f0107c550fa6cc5c4d6185f045326629d30",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "cartographer",
+        "displayName": "Cartographer",
+        "role": "Map repositories, dependencies, interfaces and topology at a named revision.",
+        "sourceFile": "cartographer.agent.md",
+        "currentSourceSha256": "4cead5f4c91f397e893ecaffb4e832c0586f4f7821fb05d40aa9558d9f2aebd5",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "archivist",
+        "displayName": "Archivist",
+        "role": "Preserve Git evidence, decisions and recoverable states.",
+        "sourceFile": "archivist.agent.md",
+        "currentSourceSha256": "64d1b86f3a479dc3795808308a581d717c9c88c5b83b396827729223ece87410",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "magistrate",
+        "displayName": "Magistrate",
+        "role": "Evaluate conflicting changes against established contracts and tests.",
+        "sourceFile": "magistrate.agent.md",
+        "currentSourceSha256": "0f1dea7a1c018b2888f9f39d46f35ffe66c0003435ebb8c66b211a390ebdb70a",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "mason",
+        "displayName": "Mason",
+        "role": "Make bounded repairs that restore established contracts.",
+        "sourceFile": "mason.agent.md",
+        "currentSourceSha256": "73ce37a79042b6c1b06c3b13d6768cbf44eb5b4ac95a0a64dd210c1c2fade944",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "sentinel",
+        "displayName": "Sentinel",
+        "role": "Detect regressions and boundary violations against Git baselines.",
+        "sourceFile": "sentinel.agent.md",
+        "currentSourceSha256": "01b35be5bb69a0a3caac749369ab464218bcb0356732d613f01c3835a0377f87",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "diplomat",
+        "displayName": "Diplomat",
+        "role": "Reconcile upstream and downstream requirements, policy and attribution.",
+        "sourceFile": "diplomat.agent.md",
+        "currentSourceSha256": "538d1380e9693a775e562f3b6dfc1744d2c122772bbd84ce418e357b75c7448f",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      },
+      {
+        "profile": "ferryman",
+        "displayName": "Ferryman",
+        "role": "Plan authorized migrations, handovers and transitions.",
+        "sourceFile": "ferryman.agent.md",
+        "currentSourceSha256": "89bac84c9b7baa4770c4fe3db80bb1a467df910e44731b573b825c6547b4ba3c",
+        "registryIdentity": null,
+        "availability": "unresolved",
+        "authority": "none",
+        "admission": "candidate_only"
+      }
+    ]
+  },
+  "egyptianCohort": {
+    "status": "held_for_evidence",
+    "sourceStanding": "user_report",
+    "names": [],
+    "note": "No explicitly Egyptian roster recovered from searched local session logs, screenshot or repository; do not infer names or register identities."
+  },
+  "separateLineage": {
+    "name": "Later Copilot 11-role family",
+    "status": "reference_only",
+    "roles": [
+      "Alchemist",
+      "Augur",
+      "Navigator",
+      "Artificer",
+      "Naturalist",
+      "Sceptic",
+      "Conductor",
+      "Gardener",
+      "Physician",
+      "Chronicler",
+      "Psychopomp"
+    ],
+    "note": "Separately reported lineage; do not merge with or duplicate Git terminal family."
+  },
+  "gates": [
+    "Check live canonical entity_register by existing UUID/code/slug; no new numbering by this artifact.",
+    "Verify culture and tier against original records or explicit user decision; no invented Egyptian names.",
+    "Compare existing named agent/plugin profiles, preserve original identity/lineage.",
+    "Apply only through existing staff-only Hall importer and separate Guardian governance; keep updateExisting false and review collisions.",
+    "No automatic release wave, active availability, admission, capability, or self-approval."
+  ]
+}
