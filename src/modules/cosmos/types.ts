@@ -2,7 +2,8 @@
 //
 // Doctrine: Cosmos is not decoration. Every visible object MUST correspond
 // to a real system object declared elsewhere (Domain, Console, Module,
-// Registry). Cosmos owns no data. It owns only geometry and legibility.
+// Registry, or reconciled Software identity). Cosmos owns no data. It owns
+// only geometry and legibility.
 //
 //   Universe      Atlas, the whole system
 //   Galaxy        Domain (Operations, Intelligence, ...)
@@ -10,10 +11,11 @@
 //   Planet        Module mounted into a Console
 //   Moon          Registry owned by that module
 //   Belt object   Registry owned by the Domain but not yet by a module
+//   Star          Reconciled software/federation identity in the software lens
 //   Orbit         Subscription / recurring dependency
 //   Constellation Cross-domain relationship (subscriber -> owner)
-//   Light         Observed liveness (status)
-//   Dark object   Declared but not yet observed (planned)
+//   Light         Evidence/observability standing appropriate to the active lens
+//   Dark object   Declared but not yet observed (planned / missing embodiment)
 
 export type CosmosKind =
   | "universe"
@@ -21,9 +23,10 @@ export type CosmosKind =
   | "system"
   | "planet"
   | "moon"
-  | "belt";
+  | "belt"
+  | "star";
 
-/** Observability of the underlying system object. */
+/** Observability/evidence standing of the underlying system object. */
 export type CosmosLuminosity = "bright" | "lit" | "dim" | "dark";
 
 export interface CosmosNode {
