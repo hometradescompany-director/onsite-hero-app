@@ -41,7 +41,7 @@ jobs:
       # The Nitro cloudflare-module server bundle exceeds V8's default ~4 GiB heap.
       - run: bun run build
         env:
-          NODE_OPTIONS: --max-old-space-size=6144
+          NODE_OPTIONS: --max-old-space-size=8192
       - name: Record inherited repository lint debt
         continue-on-error: true
         run: bun run lint
