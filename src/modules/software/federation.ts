@@ -264,6 +264,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     uncertainty: [
       "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
       "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
+      "The neural-forge-scape sender was merged to main by PR #1 (2026-11-27, with planning PR #2); merged source, CI and a published project do not prove an authenticated runtime roundtrip. The Lovable-managed project had not synchronised that merge at last report.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
   },

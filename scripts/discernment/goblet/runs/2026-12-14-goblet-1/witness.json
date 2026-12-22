@@ -1,0 +1,160 @@
+{
+  "format": "Goblet native Witness research bundle",
+  "sourceCommit": "6e10a83edb9a9171cb6568e6e686d2bf14190fe8",
+  "device": {
+    "deviceId": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+    "publicKeyJwk": {
+      "key_ops": [
+        "verify"
+      ],
+      "ext": true,
+      "kty": "EC",
+      "x": "cP5Eb9FFZClF3ltWu8cG-PGYVFm-AQFRbfPIXfXSlLk",
+      "y": "Ey-6pzrIed5E3LT9uDOeipGqxdzlOXN2WpIxTDn-jjM",
+      "crv": "P-256"
+    },
+    "signatureSuite": "ECDSA-P256-SHA256",
+    "createdAt": "2026-12-14T06:03:09.474Z",
+    "label": {
+      "absent": false,
+      "value": "Goblet local ephemeral research recorder, not provider identity"
+    }
+  },
+  "entries": [
+    {
+      "protocolVersion": "witness/0.1",
+      "entryId": "wobs_01M9SJBNS2PDFFD99Z53MD7BWV",
+      "sequence": 0,
+      "previousEntryHash": null,
+      "recordedAt": "2026-12-14T06:03:09.474Z",
+      "recorderVersion": "witness-recorder/0.1.0",
+      "deviceId": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+      "type": "OBSERVATION",
+      "observation": {
+        "subject": {
+          "absent": false,
+          "value": "Goblet staged and exploratory final model responses"
+        },
+        "note": {
+          "absent": false,
+          "value": "Prompt strings and separate original final-response payloads as received by parent; model selectors are not provider-attested."
+        },
+        "location": {
+          "absent": true,
+          "type": "NEVER_EXISTED",
+          "reason": "Synthetic run",
+          "observedAt": "2026-12-14T06:03:09.474Z",
+          "observedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569"
+        },
+        "tags": [
+          "aidb",
+          "goblet",
+          "research-only"
+        ],
+        "artifacts": [
+          {
+            "artifactId": "wart_01M9SJBNS213WJPFAM8JHKZM0H",
+            "kind": "document",
+            "mimeType": "application/json",
+            "capturedAt": "2026-12-14T06:03:09.474Z",
+            "capturedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+            "location": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Synthetic digital capture",
+              "observedAt": "2026-12-14T06:03:09.474Z",
+              "observedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569"
+            },
+            "durationSeconds": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Not audiovisual",
+              "observedAt": "2026-12-14T06:03:09.474Z",
+              "observedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569"
+            },
+            "pixelSize": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Not image",
+              "observedAt": "2026-12-14T06:03:09.474Z",
+              "observedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569"
+            },
+            "byteLength": 23855,
+            "contentHash": "1bfc45b3cbb35e1a12d089705d94ab7e8ff6e7602af2a02144d65837b8e679dd",
+            "immutable": true
+          }
+        ]
+      },
+      "entryHash": "24fb7171500f0ed98dd3077bc6d85e1afbf61a094711a90b552d2fb5f6db7d06",
+      "signature": {
+        "absent": false,
+        "value": {
+          "suite": "ECDSA-P256-SHA256",
+          "deviceId": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+          "value": "350ecbaf690191b8f15d3234404e5dc521cab20c89d8812d955c7588b9d67f5b16677264f7892d8a6026d269bc4eb9f1dffe6a7b830d1f21a9d6e42a80ea9fbb"
+        }
+      }
+    },
+    {
+      "protocolVersion": "witness/0.1",
+      "entryId": "wobs_01M9SJBNS2510P3YFNEJGS5A4N",
+      "sequence": 1,
+      "previousEntryHash": "24fb7171500f0ed98dd3077bc6d85e1afbf61a094711a90b552d2fb5f6db7d06",
+      "recordedAt": "2026-12-14T06:03:09.474Z",
+      "recorderVersion": "witness-recorder/0.1.0",
+      "deviceId": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+      "type": "DERIVATIVE",
+      "derivative": {
+        "derivativeId": "wder_01M9SJBNS232W5ESMR6C0JPS29",
+        "parentArtifactId": "wart_01M9SJBNS213WJPFAM8JHKZM0H",
+        "relation": "DERIVED_FROM_ORIGINAL",
+        "transform": "Frozen Goblet staged scorer and exhaustive exploratory final scorer",
+        "transformParameters": {
+          "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b"
+        },
+        "producedBy": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+        "producedAt": "2026-12-14T06:03:09.474Z",
+        "mimeType": "application/json",
+        "byteLength": 13555,
+        "contentHash": {
+          "absent": false,
+          "value": "bd4ac525be263a836163087f33cd60b391b39c7b74ef25ddf7695bec86bdcc2f"
+        },
+        "immutable": false
+      },
+      "entryHash": "ec858f8fef37781b8039406de13a2617d2e5c09e800df15544b91722c5834efe",
+      "signature": {
+        "absent": false,
+        "value": {
+          "suite": "ECDSA-P256-SHA256",
+          "deviceId": "wdev_8eb906a80fe29d512f4ec21c3d254569",
+          "value": "3fd816c94df7999c23e0d5500886ff38e343a037f0e005e09cba5ae385893efda39ec742a9b20457124c2a234fe7a47e02afe24443ad0680dd65d0209e0a3542"
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "file": "capture.json",
+      "artifactId": "wart_01M9SJBNS213WJPFAM8JHKZM0H",
+      "sha256": "1bfc45b3cbb35e1a12d089705d94ab7e8ff6e7602af2a02144d65837b8e679dd"
+    },
+    {
+      "file": "results.json",
+      "derivativeId": "wder_01M9SJBNS232W5ESMR6C0JPS29",
+      "sha256": "bd4ac525be263a836163087f33cd60b391b39c7b74ef25ddf7695bec86bdcc2f"
+    }
+  ],
+  "verification": {
+    "protocolVersion": "witness/0.1",
+    "verifiedAt": "2026-12-14T06:03:09.474Z",
+    "entryCount": 2,
+    "headHash": "ec858f8fef37781b8039406de13a2617d2e5c09e800df15544b91722c5834efe",
+    "intact": true,
+    "signaturesChecked": 2,
+    "findings": []
+  },
+  "tamperDetected": true,
+  "productionLedgerWritten": false,
+  "attribution": "Ephemeral local recorder signature only; not provider identity verification."
+}

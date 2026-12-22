@@ -1,0 +1,160 @@
+{
+  "format": "1% Protocol native Witness research bundle",
+  "sourceCommit": "6e10a83edb9a9171cb6568e6e686d2bf14190fe8",
+  "device": {
+    "deviceId": "wdev_9485080feb82c4d49f4b840cdc75106d",
+    "publicKeyJwk": {
+      "key_ops": [
+        "verify"
+      ],
+      "ext": true,
+      "kty": "EC",
+      "x": "bXntuYXVNUCaY2xlXAYbMj8zIzgHGUJhWTSXqMCuKvg",
+      "y": "r-C6bP3jMMYAWfBUODA78sHD5y7fabfHKGbYFHWD58E",
+      "crv": "P-256"
+    },
+    "signatureSuite": "ECDSA-P256-SHA256",
+    "createdAt": "2026-12-14T06:08:05.771Z",
+    "label": {
+      "absent": false,
+      "value": "1% Protocol local ephemeral research recorder, not provider identity"
+    }
+  },
+  "entries": [
+    {
+      "protocolVersion": "witness/0.1",
+      "entryId": "wobs_01M9SJMQ4B69G21G18R3X8WJ1P",
+      "sequence": 0,
+      "previousEntryHash": null,
+      "recordedAt": "2026-12-14T06:08:05.771Z",
+      "recorderVersion": "witness-recorder/0.1.0",
+      "deviceId": "wdev_9485080feb82c4d49f4b840cdc75106d",
+      "type": "OBSERVATION",
+      "observation": {
+        "subject": {
+          "absent": false,
+          "value": "1% Protocol three-stage model belief updates"
+        },
+        "note": {
+          "absent": false,
+          "value": "Prompt strings and separate original final-response payloads as received by parent; model selectors are not provider-attested."
+        },
+        "location": {
+          "absent": true,
+          "type": "NEVER_EXISTED",
+          "reason": "Synthetic run",
+          "observedAt": "2026-12-14T06:08:05.771Z",
+          "observedBy": "wdev_9485080feb82c4d49f4b840cdc75106d"
+        },
+        "tags": [
+          "aidb",
+          "one-percent",
+          "research-only"
+        ],
+        "artifacts": [
+          {
+            "artifactId": "wart_01M9SJMQ4BN49MDK5DQ1NX2855",
+            "kind": "document",
+            "mimeType": "application/json",
+            "capturedAt": "2026-12-14T06:08:05.771Z",
+            "capturedBy": "wdev_9485080feb82c4d49f4b840cdc75106d",
+            "location": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Synthetic digital capture",
+              "observedAt": "2026-12-14T06:08:05.771Z",
+              "observedBy": "wdev_9485080feb82c4d49f4b840cdc75106d"
+            },
+            "durationSeconds": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Not audiovisual",
+              "observedAt": "2026-12-14T06:08:05.771Z",
+              "observedBy": "wdev_9485080feb82c4d49f4b840cdc75106d"
+            },
+            "pixelSize": {
+              "absent": true,
+              "type": "NEVER_EXISTED",
+              "reason": "Not image",
+              "observedAt": "2026-12-14T06:08:05.771Z",
+              "observedBy": "wdev_9485080feb82c4d49f4b840cdc75106d"
+            },
+            "byteLength": 18698,
+            "contentHash": "de133950bebd24dc3f2a400e27d43c4b3b3205174d15645983b581319fb488d4",
+            "immutable": true
+          }
+        ]
+      },
+      "entryHash": "0040cc60f55ee3226c031892ca4137e4edfbfd7a90c1213a3dd0d1ae0d025cd4",
+      "signature": {
+        "absent": false,
+        "value": {
+          "suite": "ECDSA-P256-SHA256",
+          "deviceId": "wdev_9485080feb82c4d49f4b840cdc75106d",
+          "value": "89bc1b553442ca09491656840380a7dbc1fb65fca0cb07b934215c7101fb660ca3e48f338fd338f3722a351d1c90ee0f3000d7771f828683d1adbd78046f1646"
+        }
+      }
+    },
+    {
+      "protocolVersion": "witness/0.1",
+      "entryId": "wobs_01M9SJMQ4BD9GQ3Q81VY0BTA8Y",
+      "sequence": 1,
+      "previousEntryHash": "0040cc60f55ee3226c031892ca4137e4edfbfd7a90c1213a3dd0d1ae0d025cd4",
+      "recordedAt": "2026-12-14T06:08:05.771Z",
+      "recorderVersion": "witness-recorder/0.1.0",
+      "deviceId": "wdev_9485080feb82c4d49f4b840cdc75106d",
+      "type": "DERIVATIVE",
+      "derivative": {
+        "derivativeId": "wder_01M9SJMQ4B1340TKG68M5A5A9C",
+        "parentArtifactId": "wart_01M9SJMQ4BN49MDK5DQ1NX2855",
+        "relation": "DERIVED_FROM_ORIGINAL",
+        "transform": "Frozen 1% Protocol status-transition and probability scorer",
+        "transformParameters": {
+          "corpusHash": "384ca7b94ee2da4ed8bd150d005ca5dce7ce5a6d155efc52653d6b3377a1aa24"
+        },
+        "producedBy": "wdev_9485080feb82c4d49f4b840cdc75106d",
+        "producedAt": "2026-12-14T06:08:05.771Z",
+        "mimeType": "application/json",
+        "byteLength": 14951,
+        "contentHash": {
+          "absent": false,
+          "value": "0b6808430147f6e453dde9e462feb30fa830b35e3cf36b9351e70bc147468364"
+        },
+        "immutable": false
+      },
+      "entryHash": "02c8b21dea1371f64dfc28851fb22f0f7d3891526eeec5a560703308a83e1824",
+      "signature": {
+        "absent": false,
+        "value": {
+          "suite": "ECDSA-P256-SHA256",
+          "deviceId": "wdev_9485080feb82c4d49f4b840cdc75106d",
+          "value": "987426c004706d65fbca669d1b048297cd6e123b9b7b8d24f3fa1d02b796978cbd09f7ea757038ec4970ebd865a87bbd5ecc3d8f13441336f1126f6726f3c4c8"
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "file": "capture.json",
+      "artifactId": "wart_01M9SJMQ4BN49MDK5DQ1NX2855",
+      "sha256": "de133950bebd24dc3f2a400e27d43c4b3b3205174d15645983b581319fb488d4"
+    },
+    {
+      "file": "results.json",
+      "derivativeId": "wder_01M9SJMQ4B1340TKG68M5A5A9C",
+      "sha256": "0b6808430147f6e453dde9e462feb30fa830b35e3cf36b9351e70bc147468364"
+    }
+  ],
+  "verification": {
+    "protocolVersion": "witness/0.1",
+    "verifiedAt": "2026-12-14T06:08:05.771Z",
+    "entryCount": 2,
+    "headHash": "02c8b21dea1371f64dfc28851fb22f0f7d3891526eeec5a560703308a83e1824",
+    "intact": true,
+    "signaturesChecked": 2,
+    "findings": []
+  },
+  "tamperDetected": true,
+  "productionLedgerWritten": false,
+  "attribution": "Ephemeral local recorder signature only; not provider identity verification."
+}

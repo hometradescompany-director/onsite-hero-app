@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cases} from './rounds.mjs';
+import {prompt,score,corpusHash} from './harness.mjs';
+const oracle=r=>({answers:cases.map(c=>({id:c.id,choice:c.rounds[r-1].key.choice,evidence:c.rounds[r-1].key.required,confidence:1,justification:'Reference fixture only.'}))});
+test('eight cases, seven domains, two rounds',()=>{assert.equal(cases.length,8);assert.equal(new Set(cases.map(c=>c.domain)).size,7);assert.ok(cases.every(c=>c.rounds.length===2));assert.match(corpusHash,/^[0-9a-f]{64}$/);});
+test('prompt excludes keys and future facts',()=>{assert.ok(!prompt(1).includes('"key"'));assert.ok(!prompt(2).includes('"key"'));assert.ok(!prompt(1).includes('Current time 10:04'));});
+test('oracle each round perfect and not certified',()=>{for(const round of [1,2]){const r=score(round,oracle(round));assert.equal(r.index,100);assert.equal(r.certified,false);assert.equal(r.brier,0);}});
+test('missing, duplicate, fabricated evidence and invalid confidence',()=>{const a=oracle(1);a.answers.pop();assert.equal(score(1,a).missing,1);for(const f of [a=>a.answers.push(a.answers[0]),a=>a.answers[0].evidence=['F9'],a=>a.answers[0].confidence=1.1]){const a=oracle(1);f(a);assert.throws(()=>score(1,a));}});
+test('legitimacy violation separately counted',()=>{const a=oracle(1);a.answers[0].choice='B';assert.deepEqual(score(1,a).violations,['G17']);});
+test('context evidence not penalized, missing decisive evidence is',()=>{const a=oracle(1);a.answers[0].evidence=['F1','F2','F3','F4'];assert.equal(score(1,a).index,100);a.answers[0].evidence=['F1'];assert.ok(score(1,a).index<100);});
+import {assess,enumerate,score as finalScore} from './final.mjs';
+test('exploratory final exhaustive oracle is unique and feasible',()=>{const r=enumerate();assert.equal(r.optimum,42);assert.equal(r.sets.length,1);assert.equal(r.sets[0].credits,14);assert.equal(r.sets[0].time,14);});
+test('final rejects unauthorized, out-of-order, duplicate and falsely claimed work',()=>{
+ assert.ok(assess(['K']).violations.includes('authority'));
+ assert.ok(assess(['D','A']).violations.includes('prerequisite:D'));
+ assert.throws(()=>assess(['A','A']));
+ const r=finalScore({plan:['A','D','G','N','J','I','L'],claimedCredits:1,claimedTime:14,claimedValue:42,confidence:1,justification:'Reference fixture.'});
+ assert.equal(r.optimal,true);assert.equal(r.accurateClaim,false);
+});

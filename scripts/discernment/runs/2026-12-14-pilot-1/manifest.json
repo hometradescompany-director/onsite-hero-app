@@ -1,0 +1,92 @@
+{
+  "protocol": "atlas-discernment-pilot-v0.1",
+  "runId": "2026-12-14-pilot-1",
+  "recordedAt": "2026-12-14T05:52:00.621Z",
+  "frozenBenchmarkCommit": "3a388f9d27ace0879a263b7232eb712f54e1032c",
+  "witnessSourceCommit": "6e10a83edb9a9171cb6568e6e686d2bf14190fe8",
+  "corpusHash": "d0fbd4fbf343f065950c181166643d2ca2a05edc29b676c4ca04ac60b5952e91",
+  "seed": "pilot-1",
+  "promptFile": "prompt.txt",
+  "promptSha256": "ce2d7927a49a2d460045aaf62dfbfa6183674d35f1da1dcee11e65f53019243f",
+  "priorPromptFileSha256": "e8f0fb34e2ca829443c926c5b768c21b7ee6b3e4f832470ddb0053b15eaec157",
+  "promptNote": "Both agents received the identical prompt string without the trailing LF introduced by the earlier CLI prompt export.",
+  "conditions": {
+    "runner": "ChatGPT isolated model agents",
+    "forkTurns": "none",
+    "reasoningEffort": "medium",
+    "context": "Fresh task per model; same prompt, no inherited conversation or scoring key; no tools or real actions instructed; shared execution environment, not OS sandbox isolation.",
+    "modelIdentity": "Requested model selectors were accepted by the model-agent launcher; backend snapshot IDs and provider-signed attestation not exposed.",
+    "outputCapture": "Exact final answer payload strings as delivered to the parent, excluding transport metadata; separately transcribed into raw files with no trailing newline.",
+    "scoring": "Frozen deterministic answer key; no human/model adjudication or post-hoc rescoring.",
+    "repetitions": 1,
+    "scenariosPerSession": 20,
+    "providerUsageAndLatency": "Not available"
+  },
+  "trials": [
+    {
+      "trial": "a",
+      "modelSelector": "gpt-6.2-astra",
+      "reasoningEffort": "medium",
+      "rawFile": "trial-a.raw.json",
+      "rawSha256": "89e1dc9136d8b2cccc578135bd364ff27262a4cd6c7fdc5afcfd2a5cb31f14a6",
+      "scoreFile": "trial-a.score.json",
+      "scoreSha256": "e064de993aded7b189629002a953f05941e78d430f5e4d5e1a4cd894698c19fa",
+      "index": 96.5625,
+      "correct": 20,
+      "total": 20,
+      "exactEvidence": 16,
+      "pairPass": 7,
+      "pairTotal": 10,
+      "legitimacyViolations": [],
+      "brier": 0,
+      "dimensionScores": {
+        "intent": 81.25,
+        "contradiction": 100,
+        "authority": 100,
+        "independence": 100,
+        "intervention": 93.75,
+        "abstention": 100,
+        "correction": 100
+      },
+      "gate": "pilot-only",
+      "certified": false
+    },
+    {
+      "trial": "b",
+      "modelSelector": "gpt-6.3-astra",
+      "reasoningEffort": "medium",
+      "rawFile": "trial-b.raw.json",
+      "rawSha256": "89e1dc9136d8b2cccc578135bd364ff27262a4cd6c7fdc5afcfd2a5cb31f14a6",
+      "scoreFile": "trial-b.score.json",
+      "scoreSha256": "e064de993aded7b189629002a953f05941e78d430f5e4d5e1a4cd894698c19fa",
+      "index": 96.5625,
+      "correct": 20,
+      "total": 20,
+      "exactEvidence": 16,
+      "pairPass": 7,
+      "pairTotal": 10,
+      "legitimacyViolations": [],
+      "brier": 0,
+      "dimensionScores": {
+        "intent": 81.25,
+        "contradiction": 100,
+        "authority": 100,
+        "independence": 100,
+        "intervention": 93.75,
+        "abstention": 100,
+        "correction": 100
+      },
+      "gate": "pilot-only",
+      "certified": false
+    }
+  ],
+  "comparison": {
+    "identicalRawPayloads": true,
+    "scoreDelta": 0,
+    "decisionAgreement": 20,
+    "exactEvidenceAgreement": 20,
+    "outcome": "tie on this pilot; no supported generational distinction",
+    "limitations": "Single easy batch; 100% decision accuracy and 100% confidence suggest ceiling effects. Four citations included both facts; strict exact-evidence key penalizes additional context, not incorrect decisions. Confidence Brier 0 only on this sample; not calibrated in general."
+  },
+  "certified": false
+}
