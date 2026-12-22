@@ -34,6 +34,7 @@ import {
   type HealthSeverity,
 } from "@/modules/cosmos";
 import { buildCampaignCosmos } from "@/modules/cosmos/campaign-overlay";
+import { buildSoftwareConstellationCosmos } from "@/modules/cosmos/software-overlay";
 import { CAMPAIGN_ROOT } from "@/modules/software/campaign-identity";
 import { getCosmosTelemetry } from "@/lib/cosmos-telemetry.functions";
 
@@ -66,6 +67,7 @@ const KIND_LABEL: Record<CosmosNode["kind"], string> = {
   planet: "Planet · Module",
   moon: "Moon · Registry",
   belt: "Belt object · Unowned registry",
+  star: "Star · Software identity",
 };
 
 const LIGHT_LABEL: Record<CosmosNode["luminosity"], string> = {
@@ -80,11 +82,12 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
   const canonical = useMemo(() => buildCosmos(), []);
   // Opt-in lens. The canonical domain view stays the default and is never
   // replaced — the campaign view regroups the same bodies, nothing more.
-  const [grouping, setGrouping] = useState<"domain" | "campaign">("domain");
-  const map = useMemo(
-    () => (grouping === "campaign" ? buildCampaignCosmos(canonical) : canonical),
-    [grouping, canonical],
-  );
+  const [grouping, setGrouping] = useState<"domain" | "campaign" | "software">("domain");
+  const map = useMemo(() => {
+    if (grouping === "campaign") return buildCampaignCosmos(canonical);
+    if (grouping === "software") return buildSoftwareConstellationCosmos();
+    return canonical;
+  }, [grouping, canonical]);
   const [path, setPath] = useState<CosmosNode[]>([canonical.universe]);
   const [selected, setSelected] = useState<CosmosNode | null>(null);
   const [layer, setLayer] = useState<CosmosLayer>("none");
@@ -92,12 +95,15 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
   const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
   const [audited, setAudited] = useState<CosmosNode | null>(null);
 
-  // Switching lens returns to the root of that lens; nothing else is reset.
+  // Switching lens returns to the root of that lens. Software reconciliation
+  // has no runtime telemetry contract yet, so health overlays fail closed to
+  // Structure rather than implying liveness from repository evidence.
   useEffect(() => {
     setPath([map.universe]);
     setSelected(null);
     setOrbit(null);
-  }, [map]);
+    if (grouping === "software") setLayer("none");
+  }, [map, grouping]);
 
   useEffect(()=>{if(!active){setSearchOpen(false);setOrbit(null);setAudited(null);}},[active]);
 
@@ -239,6 +245,11 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
                   label: "Campaign identities",
                   hint: `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical.`,
                 },
+                {
+                  id: "software",
+                  label: "Software stars",
+                  hint: "Core Constellation lens — federation identities reconciled to repository embodiments.",
+                },
               ] as const
             ).map((g) => (
               <button
@@ -259,12 +270,19 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
           <p className="text-[11px] text-muted-foreground">
             {grouping === "domain"
               ? "Canonical Atlas spine — the source of truth."
-              : `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical; bodies with no declared campaign identity appear under Unassigned.`}
+              : grouping === "campaign"
+                ? `${CAMPAIGN_ROOT.label} lens — the same bodies regrouped. Declared, non-canonical; bodies with no declared campaign identity appear under Unassigned.`
+                : "Core Constellation lens — each star is an existing federation identity or repository embodiment. Brightness reflects reconciliation evidence, not runtime health."}
           </p>
         </div>
 
         {/* health overlay switch */}
         <div className="space-y-2">
+          {grouping === "software" && (
+            <p className="rounded-xl border border-border bg-background/40 px-3 py-2 text-[11px] text-muted-foreground">
+              Software-star luminosity shows federation/repository reconciliation evidence only. Runtime health remains unobserved until a canonical telemetry contract exists.
+            </p>
+          )}
           <div className="flex gap-2 overflow-x-auto pb-1">
             {LAYERS.map((l) => {
               const Icon = l.icon;
@@ -272,8 +290,9 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
               return (
                 <button
                   key={l.id}
-                  onClick={() => setLayer(l.id)}
+                  onClick={() => grouping !== "software" && setLayer(l.id)}
                   aria-pressed={active}
+                  disabled={grouping === "software" && l.id !== "none"}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                     active
                       ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
@@ -443,8 +462,8 @@ export function CosmosConsole({ back, onSelectEntity, immersive = false, active 
           ) : (
             <p className="text-sm text-muted-foreground">
               Tap a body to inspect it. Cosmos invents nothing — every object here
-              is a Domain, Console, Module or Registry already declared in the
-              Operating System.
+              is projected from an existing Atlas declaration, registry, module,
+              console, domain, or reconciled software identity.
             </p>
           )}
         </div>

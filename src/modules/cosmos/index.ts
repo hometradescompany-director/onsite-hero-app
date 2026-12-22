@@ -7,3 +7,5 @@ export * from "./audit";
 export * from "./audit-links";
 export * from "./audit-export";
 export * from "./denial-alerts";
+export * from "./software-overlay";
+export * from "./scene-window";

@@ -1,12 +1,17 @@
 import { CosmicSubstrate } from './CosmicSubstrate';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  CosmosLayer,
-  CosmosMap,
-  CosmosNode,
-  HealthSeverity,
-  NodeHealth,
-  CosmosOrbit,
+import { CosmosBackdrop } from "@/components/cosmos/CosmosBackdrop";
+import {
+  layoutSceneBodies,
+  projectSceneWindow,
+  worldBoundsForCamera,
+  type CosmosLayer,
+  type CosmosMap,
+  type CosmosNode,
+  type CosmosOrbit,
+  type CosmosPlacedBody,
+  type HealthSeverity,
+  type NodeHealth,
 } from "@/modules/cosmos";
 
 const SEVERITY_FILL: Record<HealthSeverity, string> = {
@@ -37,50 +42,6 @@ const LIGHT_OPACITY: Record<CosmosNode["luminosity"], number> = {
   dim: 0.5,
   dark: 0.28,
 };
-
-interface Placed {
-  node: CosmosNode;
-  x: number;
-  y: number;
-  r: number;
-  ring: number;
-}
-
-/** Deterministic orbital layout for the children of the focused body. */
-function place(focus: CosmosNode): Placed[] {
-  const inner = focus.children.filter((c) => c.kind !== "belt");
-  const belt = focus.children.filter((c) => c.kind === "belt");
-  const out: Placed[] = [];
-
-  const ringFor = (count: number, base: number) =>
-    count <= 6 ? base : base + Math.min(120, (count - 6) * 8);
-
-  const innerRing = ringFor(inner.length, focus.kind === "universe" ? 250 : 200);
-  inner.forEach((node, i) => {
-    const a = (i / Math.max(1, inner.length)) * Math.PI * 2 - Math.PI / 2;
-    out.push({
-      node,
-      x: CENTER + Math.cos(a) * innerRing,
-      y: CENTER + Math.sin(a) * innerRing * 0.72,
-      r: 16 + node.mass * 10,
-      ring: innerRing,
-    });
-  });
-
-  const beltRing = innerRing + 130;
-  belt.forEach((node, i) => {
-    const a = (i / Math.max(1, belt.length)) * Math.PI * 2 - Math.PI / 2 + 0.18;
-    out.push({
-      node,
-      x: CENTER + Math.cos(a) * beltRing,
-      y: CENTER + Math.sin(a) * beltRing * 0.72,
-      r: 6 + node.mass * 4,
-      ring: beltRing,
-    });
-  });
-
-  return out;
-}
 
 export interface CosmosViewProps {
   map: CosmosMap;
@@ -117,7 +78,7 @@ export function CosmosView({
 }: CosmosViewProps) {
 
   const focus = path[path.length - 1] ?? map.universe;
-  const bodies = useMemo(() => place(focus), [focus]);
+  const candidates = useMemo(() => layoutSceneBodies(focus), [focus]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -155,15 +116,15 @@ export function CosmosView({
     return { vbW, vbH, minX: CENTER - vbW / 2, minY: CENTER - vbH / 2, pxPerUnit: Math.min(w, h) / VIEW };
   }, [box]);
 
-  /** Base scale that makes the placed system fill the available box. */
+  /** Base scale that makes the focused scene fill the available box. */
   const fit = useMemo(() => {
-    const extent = bodies.reduce((acc, b) => {
+    const extent = candidates.reduce((acc, b) => {
       const dx = Math.abs(b.x - CENTER) + b.r + 46;
       const dy = Math.abs(b.y - CENTER) + b.r + 46;
       return Math.max(acc, dx, dy);
     }, 200);
     return Math.max(0.6, Math.min(2.6, Math.min(view.vbW, view.vbH) / 2 / extent));
-  }, [bodies, view]);
+  }, [candidates, view]);
 
   // Reset the camera whenever we descend or ascend.
   useEffect(() => {
@@ -284,19 +245,40 @@ export function CosmosView({
   /** A tap only counts when the gesture never became a pan or pinch. */
   const isTap = () => !moved.current;
 
+  const k = zoom * fit;
+
+  const scene = useMemo(() => {
+    const bounds = worldBoundsForCamera({
+      viewMinX: view.minX,
+      viewMinY: view.minY,
+      viewWidth: view.vbW,
+      viewHeight: view.vbH,
+      offsetX: offset.x,
+      offsetY: offset.y,
+      scale: k,
+    });
+    return projectSceneWindow(focus, {
+      bounds,
+      scale: k,
+      selectedId,
+      overscan: 90 / Math.max(0.4, k),
+      maxBodies: box.w > 0 && box.w < 640 ? 72 : 128,
+    });
+  }, [focus, view, offset.x, offset.y, k, selectedId, box.w]);
+
+  const bodies = scene.bodies;
+
   const galaxyPositions = useMemo(() => {
-    if (focus.kind !== "universe") return new Map<string, Placed>();
+    if (focus.kind !== "universe") return new Map<string, CosmosPlacedBody>();
     return new Map(bodies.map((b) => [b.node.id, b]));
   }, [bodies, focus.kind]);
-
-  const k = zoom * fit;
 
   return (
     <div
       data-cosmos-viewport
       style={immersive ? { height: "100%", minHeight: 0, aspectRatio: "auto" } : undefined}
       ref={wrapRef}
-      className="relative w-full overflow-hidden rounded-3xl border border-border bg-background touch-none select-none h-[78dvh] min-h-[380px] md:h-auto md:min-h-0 md:aspect-square"
+      className="relative w-full overflow-hidden rounded-3xl border border-border/70 bg-black touch-none select-none h-[78dvh] min-h-[380px] shadow-[inset_0_0_90px_rgba(0,0,0,0.9),0_0_40px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-square"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endGesture}
@@ -308,6 +290,7 @@ export function CosmosView({
         viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
         className="relative w-full h-full"
       >
+        <CosmosBackdrop />
         <defs>
           <radialGradient id="cosmos-core">
             <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
@@ -402,10 +385,13 @@ export function CosmosView({
             })}
 
           {/* the focused body itself */}
-          <g className="text-primary">
+          <g className="text-primary" filter="url(#cosmos-core-glow)">
             <circle cx={CENTER} cy={CENTER} r={150} fill="url(#cosmos-core)" />
           </g>
-          <circle cx={CENTER} cy={CENTER} r={26} className="fill-primary" />
+          <circle cx={CENTER} cy={CENTER} r={26} className="fill-primary" filter="url(#cosmos-star-glow)" />
+          <circle cx={CENTER} cy={CENTER} r={42} className="fill-none stroke-primary" strokeOpacity={0.28} strokeWidth={1} />
+          <line x1={CENTER - 68} y1={CENTER} x2={CENTER + 68} y2={CENTER} className="stroke-primary" strokeOpacity={0.20} strokeWidth={0.8} />
+          <line x1={CENTER} y1={CENTER - 68} x2={CENTER} y2={CENTER + 68} className="stroke-primary" strokeOpacity={0.20} strokeWidth={0.8} />
           <text
             x={CENTER}
             y={CENTER + 58}
@@ -471,7 +457,23 @@ export function CosmosView({
                     strokeWidth={1}
                   />
                 ) : (
-                  <circle cx={b.x} cy={b.y} r={b.r} className={tone} />
+                  <>
+                    <circle
+                      cx={b.x}
+                      cy={b.y}
+                      r={b.r * 1.8}
+                      className={tone}
+                      opacity={0.11}
+                      filter="url(#cosmos-star-glow)"
+                    />
+                    <circle
+                      cx={b.x}
+                      cy={b.y}
+                      r={b.r}
+                      className={tone}
+                      filter="url(#cosmos-star-glow)"
+                    />
+                  </>
                 )}
 
                 {/* moons */}
@@ -506,24 +508,29 @@ export function CosmosView({
                 )}
 
 
-                <text
-                  x={b.x}
-                  y={b.y + b.r + 26}
-                  textAnchor="middle"
-                  className="fill-foreground text-[11px] font-medium"
-                >
-                  {b.node.label}
-                </text>
+                {(scene.lod !== "overview" || selected) && (
+                  <text
+                    x={b.x}
+                    y={b.y + b.r + 26}
+                    textAnchor="middle"
+                    className="fill-foreground text-[11px] font-medium"
+                  >
+                    {b.node.label}
+                  </text>
+                )}
               </g>
             );
           })}
         </g>
       </svg>
 
-      <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        <span className="md:hidden">drag to pan · pinch to zoom · tap a body to inspect · tap an orbit for its timeline</span>
-        <span className="hidden md:inline">drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline</span>
-      </p>
+      <div className="pointer-events-none absolute bottom-3 left-0 right-0 space-y-1 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        <p>{scene.bodies.length}/{scene.candidateCount} bodies · {scene.lod} detail</p>
+        <p>
+          <span className="md:hidden">drag to pan · pinch to zoom · tap a body to inspect · tap an orbit for its timeline</span>
+          <span className="hidden md:inline">drag to pan · scroll to zoom · tap a body to inspect · tap an orbit for its timeline</span>
+        </p>
+      </div>
     </div>
   );
 }
