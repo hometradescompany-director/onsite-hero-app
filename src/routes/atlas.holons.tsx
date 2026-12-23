@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,6 +10,7 @@ import { GalleryBanter } from "@/modules/companions/components/GalleryBanter";
 import { PersonaChat } from "@/modules/companions/components/PersonaChat";
 import { PortraitFrame } from "@/modules/companions/components/PortraitFrame";
 import { TalkToAliceEntry } from "@/modules/companions/components/TalkToAliceEntry";
+import { ALICE_PERSONA, matchesTalkToAlice } from "@/modules/companions/registry/alice";
 import { getActiveEntityPage } from "@/modules/companions/registry/entities.functions";
 import { toPersona } from "@/modules/companions/registry/to-persona";
 import type { Persona } from "@/modules/companions/registry/personas";
@@ -46,6 +47,9 @@ export const Route = createFileRoute("/atlas/holons")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  // `?chat=alice` opens the chat on arrival, so search and the landing page can link to it.
+  validateSearch: (raw: Record<string, unknown>): { chat?: "alice" } =>
+    raw["chat"] === "alice" ? { chat: "alice" } : {},
   component: HolonsLens,
 });
 
@@ -60,6 +64,21 @@ function HolonsLens() {
   const [inspected, setInspected] = useState<HolonTemplate | null>(null);
   const [cohortOnly, setCohortOnly] = useState(false);
   const [standing, setStanding] = useState<HolonStage | "all">("all");
+
+  const { chat } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  useEffect(() => {
+    if (chat === "alice") setSummoned(ALICE_PERSONA);
+  }, [chat]);
+
+  const closeChat = () => {
+    setSummoned(null);
+    // Drop the shortcut from the address so the same link opens the chat again later.
+    if (chat) {
+      void navigate({ to: ".", search: ({ chat: _opened, ...rest }) => rest, replace: true });
+    }
+  };
 
   const context = selection ? { kind: selection.kind, id: selection.id } : null;
 
@@ -214,6 +233,27 @@ function HolonsLens() {
               </div>
             ) : null}
 
+            {matchesTalkToAlice(query) ? (
+              <div
+                data-testid="talk-to-alice-search-result"
+                className="glass grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/40 p-4"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">Talk to Alice</p>
+                  <p className="text-[12px] leading-snug text-muted-foreground">
+                    Conversation only · Alice holds no professional or delegated authority.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSummoned(ALICE_PERSONA)}
+                  className="min-h-11 shrink-0 rounded-xl gradient-primary px-4 py-2 text-[13px] font-semibold text-primary-foreground shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Open chat
+                </button>
+              </div>
+            ) : null}
+
             {templates.length === 0 ? (
               <EmptyState
                 title="No template matches that search"
@@ -297,7 +337,7 @@ function HolonsLens() {
       </div>
 
       <GalleryBanter summonedSlug={summoned?.slug ?? null} />
-      <PersonaChat persona={summoned} context={context} onClose={() => setSummoned(null)} />
+      <PersonaChat persona={summoned} context={context} onClose={closeChat} />
     </div>
   );
 }

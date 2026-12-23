@@ -37,3 +37,19 @@ behave in practice. Ask one question at a time when something is unclear. Never 
 export function alwaysAvailablePersona(slug: string): Persona | undefined {
   return slug === ALICE_SLUG ? ALICE_PERSONA : undefined;
 }
+
+/** Where a shortcut sends a signed-in person to open the chat straight away. */
+export const TALK_TO_ALICE_PATH = "/atlas/holons?chat=alice" as const;
+
+const TALK_TO_ALICE_TERMS = ["talk to alice", "alice", "talk", "chat"];
+
+/**
+ * True when a search is plausibly looking for the chat: the typed text starts
+ * one of the words in "Talk to Alice" or "chat". Two letters minimum, so a
+ * single keystroke does not put the chat above every template.
+ */
+export function matchesTalkToAlice(query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return false;
+  return TALK_TO_ALICE_TERMS.some((term) => term.startsWith(q) || q.includes(term));
+}

@@ -191,6 +191,10 @@ function IndexPage() {
         ? { to: "/portal" as const, label: "Open your portal" }
         : { to: "/login" as const, label: "Sign in" };
 
+  // Staff go straight to the chat; signed-out visitors sign in first and land on it.
+  // Signed-in people without staff access cannot open Holons, so they are not offered it.
+  const alice = isStaff ? "chat" : user ? "hidden" : "sign-in";
+
   return (
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="safe-top relative z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl">
@@ -246,7 +250,7 @@ function IndexPage() {
       </header>
 
       <main>
-        <AtlasPublicHero primary={primary} loading={loading} />
+        <AtlasPublicHero primary={primary} loading={loading} alice={alice} />
 
         <AtlasAccessRequestForm />
 

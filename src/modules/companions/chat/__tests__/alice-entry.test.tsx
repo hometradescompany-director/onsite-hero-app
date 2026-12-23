@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TalkToAliceEntry } from "../../components/TalkToAliceEntry";
-import { ALICE_PERSONA, ALICE_SLUG, alwaysAvailablePersona } from "../../registry/alice";
+import {
+  ALICE_PERSONA,
+  ALICE_SLUG,
+  TALK_TO_ALICE_PATH,
+  alwaysAvailablePersona,
+  matchesTalkToAlice,
+} from "../../registry/alice";
 import { personaBySlug } from "../../registry/personas";
 import { describeChatFailure } from "../failure";
 
@@ -40,6 +46,37 @@ describe("Talk to Alice entry", () => {
     expect(ALICE_PERSONA.systemPrompt).toContain("no delegated authority");
     const html = renderToStaticMarkup(<TalkToAliceEntry onTalk={() => undefined} />);
     expect(html).toContain("no professional or delegated authority");
+  });
+});
+
+describe("Talk to Alice shortcuts", () => {
+  it.each(["alice", "Alice", "talk", "Talk to Alice", "chat", "al", " talk to "])(
+    "search %j finds the chat",
+    (query) => {
+      expect(matchesTalkToAlice(query)).toBe(true);
+    },
+  );
+
+  it.each(["", "a", "plumber", "electrician", "t"])("search %j does not", (query) => {
+    expect(matchesTalkToAlice(query)).toBe(false);
+  });
+
+  it("Holons opens the chat from the shortcut address and from its own search", () => {
+    const source = readFileSync("src/routes/atlas.holons.tsx", "utf8");
+    expect(TALK_TO_ALICE_PATH).toBe("/atlas/holons?chat=alice");
+    expect(source).toContain('raw["chat"] === "alice"');
+    expect(source).toContain('if (chat === "alice") setSummoned(ALICE_PERSONA)');
+    expect(source).toContain("matchesTalkToAlice(query)");
+  });
+
+  it("Search everything and the landing page both link to the chat", () => {
+    const palette = readFileSync("src/components/CommandPalette.tsx", "utf8");
+    expect(palette).toContain('label: "Talk to Alice"');
+    expect(palette).toContain('search: { chat: "alice" }');
+    const hero = readFileSync("src/components/atlas-public/AtlasPublicHero.tsx", "utf8");
+    expect(hero).toContain('data-testid="landing-talk-to-alice"');
+    // Signed-out visitors sign in first and are returned to the chat.
+    expect(hero).toContain("search={{ next: TALK_TO_ALICE_PATH }}");
   });
 });
 

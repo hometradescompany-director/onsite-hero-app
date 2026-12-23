@@ -20,6 +20,8 @@ interface Entry {
   label: string;
   hint?: string;
   to: string;
+  /** Search params for the destination, when the entry opens something on arrival. */
+  search?: Record<string, string>;
   icon: React.ComponentType<{ className?: string }>;
   group: string;
 }
@@ -46,6 +48,7 @@ const ENTRIES: Entry[] = [
 
   // "Companions" is kept in the search value so the historical name still finds the successor.
   { label: "Holons", hint: "formerly Companions · occupational identities", to: "/atlas/holons", icon: Users, group: "Intelligence" },
+  { label: "Talk to Alice", hint: "Holons · chat with Alice · no delegated authority", to: "/atlas/holons", search: { chat: "alice" }, icon: MessageSquare, group: "Intelligence" },
 
   { label: "Communications", to: "/more/communications", icon: MessageSquare, group: "Comms" },
   { label: "Messages", to: "/more/messages", icon: MessageSquare, group: "Comms" },
@@ -87,12 +90,12 @@ export function CommandPalette() {
               const Icon = e.icon;
               return (
                 <CommandItem
-                  key={e.to}
+                  key={`${e.to}:${e.label}`}
                   value={`${e.label} ${e.hint ?? ""} ${e.group}`}
                   onSelect={() => {
                     setOpen(false);
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    navigate({ to: e.to as any });
+                    navigate({ to: e.to as any, ...(e.search ? { search: e.search as any } : {}) });
                   }}
                 >
                   <Icon className="h-4 w-4" />
