@@ -23,6 +23,7 @@ import {
 } from "@/modules/companions/memory/memory.server";
 import { loadEntityBySlug } from "@/modules/companions/registry/entity-register.server";
 import { personaBySlug } from "@/modules/companions/registry/personas";
+import { alwaysAvailablePersona } from "@/modules/companions/registry/alice";
 import { getRequestUser } from "@/lib/supabase-auth.server";
 
 type ChatRequestBody = {
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/api/chat")({
         const entry = slug ? await loadEntityBySlug(slug) : null;
         const persona = entry
           ? { slug: entry.slug, systemPrompt: entry.system_prompt }
-          : personaBySlug[slug];
+          : personaBySlug[slug] ?? alwaysAvailablePersona(slug);
 
         if (!Array.isArray(messages) || !persona) {
           return new Response("Messages and a known companion are required", { status: 400 });

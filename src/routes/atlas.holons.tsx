@@ -9,6 +9,7 @@ import { BanterControls } from "@/modules/companions/components/BanterControls";
 import { GalleryBanter } from "@/modules/companions/components/GalleryBanter";
 import { PersonaChat } from "@/modules/companions/components/PersonaChat";
 import { PortraitFrame } from "@/modules/companions/components/PortraitFrame";
+import { TalkToAliceEntry } from "@/modules/companions/components/TalkToAliceEntry";
 import { getActiveEntityPage } from "@/modules/companions/registry/entities.functions";
 import { toPersona } from "@/modules/companions/registry/to-persona";
 import type { Persona } from "@/modules/companions/registry/personas";
@@ -98,6 +99,8 @@ function HolonsLens() {
       />
 
       <div className="space-y-5 px-4 pb-16 pt-3">
+        <TalkToAliceEntry onTalk={setSummoned} />
+
         <div className="glass flex flex-wrap items-center gap-2 rounded-2xl p-2">
           {(
             [
