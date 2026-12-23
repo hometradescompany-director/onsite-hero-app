@@ -66,6 +66,12 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   // ---- Generic messaging (legacy)
   "message.sent",
   "message.received",
+  // ---- Message envelope v1 (admission and independently attested receipts)
+  "message.envelope.admitted",
+  "message.receipt.accepted",
+  "message.receipt.delivered",
+  "message.receipt.observed",
+  "message.receipt.acted",
   // ---- People
   "employee.added",
   // ---- Cost review / price impact

@@ -25,6 +25,18 @@ vi.mock("@/modules/companions/registry/entity-register.server", () => ({
   loadEntityBySlug: mocked.registry,
 }));
 vi.mock("@/modules/secrets/resolver.server", () => ({ resolveSecret: vi.fn() }));
+// Envelope admission has its own suites; here every turn is admitted so the
+// access checks before paid work stay the subject of this file.
+vi.mock("@/modules/gateway/lib/message-ledger.server", () => ({ loadSpineMessageStore: async () => ({}) }));
+vi.mock("@/modules/companions/chat/envelope.server", () => ({
+  admitCompanionMessage: async (input: { clientMessageId: string }) => ({
+    admitted: true,
+    envelope: { id: "chat:test" },
+    clientMessageId: input.clientMessageId,
+  }),
+  attestCompanionAccepted: async () => undefined,
+  attestCompanionOutcome: async () => undefined,
+}));
 vi.mock("@/lib/ai-gateway.server", () => ({
   createLovableAiGatewayProvider: () => () => "mock-model",
 }));

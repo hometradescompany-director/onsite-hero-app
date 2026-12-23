@@ -12,6 +12,7 @@ import {
 } from "@/components/htc-ui";
 import { VirtualTimeline } from "@/components/virtual";
 import { Activity, Radio, Bell } from "lucide-react";
+import { MessageReceiptsPanel } from "@/components/htc/MessageReceiptsPanel";
 
 export const Route = createFileRoute("/_app/more/system-events")({ component: EventsPage });
 
@@ -57,6 +58,8 @@ function EventsPage() {
           <MetricCard label="Pillars" value={pillarOptions.length - 1} icon={<Radio className="h-4 w-4" />} />
           <MetricCard label="Filtered" value={filtered.length} icon={<Bell className="h-4 w-4" />} />
         </div>
+
+        <MessageReceiptsPanel />
 
         <StickyActionBar>
           <div className="space-y-2">

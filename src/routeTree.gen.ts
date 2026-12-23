@@ -165,6 +165,8 @@ import { Route as ApiPublicV1EventsRouteImport } from './routes/api/public/v1/ev
 import { Route as ApiPublicV1GithubWatchRunRouteImport } from './routes/api/public/v1/github-watch-run'
 import { Route as ApiPublicV1KnowledgeRouteImport } from './routes/api/public/v1/knowledge'
 import { Route as ApiPublicV1KnowledgeOutcomesRouteImport } from './routes/api/public/v1/knowledge-outcomes'
+import { Route as ApiPublicV1MessageReceiptsRouteImport } from './routes/api/public/v1/message-receipts'
+import { Route as ApiPublicV1MessagesRouteImport } from './routes/api/public/v1/messages'
 import { Route as ApiPublicV1ObservationsRouteImport } from './routes/api/public/v1/observations'
 import { Route as ApiPublicV1ProposalsRouteImport } from './routes/api/public/v1/proposals'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -999,6 +1001,17 @@ const ApiPublicV1KnowledgeOutcomesRoute =
     path: '/api/public/v1/knowledge-outcomes',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicV1MessageReceiptsRoute =
+  ApiPublicV1MessageReceiptsRouteImport.update({
+    id: '/api/public/v1/message-receipts',
+    path: '/api/public/v1/message-receipts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1MessagesRoute = ApiPublicV1MessagesRouteImport.update({
+  id: '/api/public/v1/messages',
+  path: '/api/public/v1/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1ObservationsRoute = ApiPublicV1ObservationsRouteImport.update({
   id: '/api/public/v1/observations',
   path: '/api/public/v1/observations',
@@ -1254,6 +1267,8 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
+  '/api/public/v1/message-receipts': typeof ApiPublicV1MessageReceiptsRoute
+  '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1427,6 +1442,8 @@ export interface FileRoutesByTo {
   '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
+  '/api/public/v1/message-receipts': typeof ApiPublicV1MessageReceiptsRoute
+  '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1606,6 +1623,8 @@ export interface FileRoutesById {
   '/api/public/v1/github-watch-run': typeof ApiPublicV1GithubWatchRunRoute
   '/api/public/v1/knowledge': typeof ApiPublicV1KnowledgeRoute
   '/api/public/v1/knowledge-outcomes': typeof ApiPublicV1KnowledgeOutcomesRoute
+  '/api/public/v1/message-receipts': typeof ApiPublicV1MessageReceiptsRoute
+  '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/observations': typeof ApiPublicV1ObservationsRoute
   '/api/public/v1/proposals': typeof ApiPublicV1ProposalsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1785,6 +1804,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
+    | '/api/public/v1/message-receipts'
+    | '/api/public/v1/messages'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/lovable/email/auth/preview'
@@ -1958,6 +1979,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
+    | '/api/public/v1/message-receipts'
+    | '/api/public/v1/messages'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/lovable/email/auth/preview'
@@ -2136,6 +2159,8 @@ export interface FileRouteTypes {
     | '/api/public/v1/github-watch-run'
     | '/api/public/v1/knowledge'
     | '/api/public/v1/knowledge-outcomes'
+    | '/api/public/v1/message-receipts'
+    | '/api/public/v1/messages'
     | '/api/public/v1/observations'
     | '/api/public/v1/proposals'
     | '/lovable/email/auth/preview'
@@ -2204,6 +2229,8 @@ export interface RootRouteChildren {
   ApiPublicV1GithubWatchRunRoute: typeof ApiPublicV1GithubWatchRunRoute
   ApiPublicV1KnowledgeRoute: typeof ApiPublicV1KnowledgeRoute
   ApiPublicV1KnowledgeOutcomesRoute: typeof ApiPublicV1KnowledgeOutcomesRoute
+  ApiPublicV1MessageReceiptsRoute: typeof ApiPublicV1MessageReceiptsRoute
+  ApiPublicV1MessagesRoute: typeof ApiPublicV1MessagesRoute
   ApiPublicV1ObservationsRoute: typeof ApiPublicV1ObservationsRoute
   ApiPublicV1ProposalsRoute: typeof ApiPublicV1ProposalsRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -3307,6 +3334,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1KnowledgeOutcomesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/message-receipts': {
+      id: '/api/public/v1/message-receipts'
+      path: '/api/public/v1/message-receipts'
+      fullPath: '/api/public/v1/message-receipts'
+      preLoaderRoute: typeof ApiPublicV1MessageReceiptsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/messages': {
+      id: '/api/public/v1/messages'
+      path: '/api/public/v1/messages'
+      fullPath: '/api/public/v1/messages'
+      preLoaderRoute: typeof ApiPublicV1MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/observations': {
       id: '/api/public/v1/observations'
       path: '/api/public/v1/observations'
@@ -3804,6 +3845,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1GithubWatchRunRoute: ApiPublicV1GithubWatchRunRoute,
   ApiPublicV1KnowledgeRoute: ApiPublicV1KnowledgeRoute,
   ApiPublicV1KnowledgeOutcomesRoute: ApiPublicV1KnowledgeOutcomesRoute,
+  ApiPublicV1MessageReceiptsRoute: ApiPublicV1MessageReceiptsRoute,
+  ApiPublicV1MessagesRoute: ApiPublicV1MessagesRoute,
   ApiPublicV1ObservationsRoute: ApiPublicV1ObservationsRoute,
   ApiPublicV1ProposalsRoute: ApiPublicV1ProposalsRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

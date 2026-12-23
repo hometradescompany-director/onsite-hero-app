@@ -126,6 +126,38 @@ export const Route = createFileRoute("/api/chat")({
         }
         const uiMessages: UIMessage[] = [...stored, ...fresh];
 
+        // Every new turn crosses the canonical message envelope before any model
+        // sees it. A turn that is not admitted is not delivered.
+        const {
+          admitCompanionMessage,
+          attestCompanionAccepted,
+          attestCompanionOutcome,
+        } = await import("@/modules/companions/chat/envelope.server");
+        const { loadSpineMessageStore } = await import("@/modules/gateway/lib/message-ledger.server");
+        const messageStore = await loadSpineMessageStore(auth.userId);
+        const admitted: { envelope: import("@/contracts/message-envelope/v1").MessageEnvelopeV1; clientMessageId: string }[] = [];
+        try {
+          for (const message of fresh) {
+            const nowMs = Date.now();
+            const admission = await admitCompanionMessage({
+              store: messageStore,
+              userId: auth.userId,
+              personaSlug: persona.slug,
+              threadId,
+              clientMessageId: message.id,
+              nowMs,
+              attemptId: crypto.randomUUID(),
+            });
+            if (!admission.admitted) {
+              return new Response("This message was not admitted", { status: 403 });
+            }
+            await attestCompanionAccepted(messageStore, admission.envelope, threadId, nowMs);
+            admitted.push({ envelope: admission.envelope, clientMessageId: admission.clientMessageId });
+          }
+        } catch {
+          return new Response("Message admission is unavailable", { status: 503 });
+        }
+
         const contextBlock = renderContextBlock(atlasContext);
         const system = auth
           ? [persona.systemPrompt, renderMemoryBlock(facts), contextBlock]
@@ -163,6 +195,24 @@ export const Route = createFileRoute("/api/chat")({
             if (!auth || !threadId) return;
             const all = finalMessages as UIMessage[];
             await saveMessages(auth.supabase, auth.userId, threadId, all, workspace);
+
+            // Receipts are evidence, not a dependency of the reply: a failed
+            // attestation leaves that receipt absent rather than guessed.
+            for (const item of admitted) {
+              try {
+                await attestCompanionOutcome({
+                  store: messageStore,
+                  supabase: auth.supabase,
+                  userId: auth.userId,
+                  threadId,
+                  envelope: item.envelope,
+                  clientMessageId: item.clientMessageId,
+                  nowMs: Date.now(),
+                });
+              } catch {
+                // Absent stays absent.
+              }
+            }
 
             const lastUser = [...all].reverse().find((m) => m.role === "user");
             const lastAssistant = [...all].reverse().find((m) => m.role === "assistant");

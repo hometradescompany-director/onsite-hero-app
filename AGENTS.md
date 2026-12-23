@@ -50,3 +50,5 @@
 - Work handed to Swarm passes `parseSwarmHandoffInput` (src/modules/gateway/lib/swarm-handoff-bounds.ts): code-fixed work kinds and flat primitive parameters only, so a request never chooses what leaves Atlas. Paid lookups reachable by a portal link (Street View) go through a stored copy keyed by record id (`street-view-cache.ts`), so a link cannot repeat the charge. Diamond runs pass `refreshTarget` so permission is re-read before every probe; unknown permission halts the run.
 - Invoice price reductions and every payment-ledger write are enforced by database triggers (`guard_invoice_payment_authority`, `guard_invoice_payment_ledger`); tools add an early refusal only.
 
+
+- Messaging uses only the canonical `src/contracts/message-envelope` (promoted from Atlas unchanged) through `src/modules/gateway/lib/message-ledger.ts`; replay protection and receipts live on the event spine's unique dedup key, each receipt state is attested and stored on its own, and recipients are the code-fixed list in `message-authority.ts`, so no second protocol, inferred receipt or caller-chosen address can appear.
