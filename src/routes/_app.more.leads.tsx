@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid, LEAD_STAGES, SERVICE_CATEGORIES, type LeadStage, type ServiceCategory } from "@/lib/store";
@@ -5,7 +6,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Plus, Trash2 } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
 
-export const Route = createFileRoute("/_app/more/leads")({ component: LeadsPage });
+export const Route = createFileRoute("/_app/more/leads")({
+  head: () => pageHead("Leads", "Incoming leads and their progress toward becoming customers."), component: LeadsPage });
 
 function LeadsPage() {
   const leads = useStore((s) => s.leads);

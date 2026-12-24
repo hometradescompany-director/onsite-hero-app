@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -6,7 +7,8 @@ import { listIntakeDocs } from "@/modules/document-intake";
 import type { DocumentUploadRow } from "@/modules/document-intake";
 import { FileText, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/document-intake/")({ component: IntakePage });
+export const Route = createFileRoute("/_app/more/document-intake/")({
+  head: () => pageHead("Document intake", "Upload documents and track their extraction and review status."), component: IntakePage });
 
 const STATUS_META: Record<string, { icon: any; tone: string; label: string }> = {
   pending: { icon: Clock, tone: "text-muted-foreground", label: "Pending" },

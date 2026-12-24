@@ -34,11 +34,11 @@ export const Route = createFileRoute("/")({
         content:
           "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://endless-technologies.tech/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://endless-technologies.tech/" }],
   }),
   component: IndexPage,
 });

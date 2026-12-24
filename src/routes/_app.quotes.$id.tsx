@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid } from "@/lib/store";
@@ -12,6 +13,7 @@ import { recordEvent } from "@/modules/steward";
 import { PermissionButton } from "@/modules/permissions";
 
 export const Route = createFileRoute("/_app/quotes/$id")({
+  head: () => pageHead("Quote record", "One quote's line items, totals and status."),
   component: QuoteDetail,
   loader: ({ params }) => {
     const q = store.get().quotes.find((x) => x.id === params.id);

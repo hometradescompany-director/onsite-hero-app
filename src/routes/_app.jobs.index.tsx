@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, customerById, fmtDate, fmtTime, fmtMoney, JOB_STATUSES, store, type JobStatus } from "@/lib/store";
@@ -7,7 +8,8 @@ import { FloatingAddButton } from "@/components/FloatingAddButton";
 import { Calendar, Hammer } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/jobs/")({ component: JobsPage });
+export const Route = createFileRoute("/_app/jobs/")({
+  head: () => pageHead("Jobs", "Browse and filter jobs by status, customer and schedule in Atlas."), component: JobsPage });
 
 function JobsPage() {
   const jobs = useStore((s) => s.jobs);

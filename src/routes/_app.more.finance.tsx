@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,7 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/finance")({ component: FinanceHubPage });
+export const Route = createFileRoute("/_app/more/finance")({
+  head: () => pageHead("Finance hub", "Bank imports, payment matching, deposits and invoices in one place."), component: FinanceHubPage });
 
 type Tab = "overview" | "import" | "match" | "deposits" | "invoices" | "templates";
 

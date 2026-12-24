@@ -6,6 +6,7 @@
 // emits `entity.merged`.
 //
 // Future: property/quote merge should live alongside this page.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,6 +19,7 @@ import { toast } from "sonner";
 import { searchEntities, mergeCustomers, type MergeResult } from "@/modules/entity-core";
 
 export const Route = createFileRoute("/_app/more/merge-customers")({
+  head: () => pageHead("Merge customers", "Find duplicate customer records and merge them safely."),
   component: MergeCustomersPage,
 });
 

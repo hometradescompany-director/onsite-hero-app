@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, customerById, fmtMoney } from "@/lib/store";
@@ -5,7 +6,8 @@ import { MESSAGE_TEMPLATES, fillTemplate } from "@/lib/templates";
 import { PageHeader } from "@/components/PageHeader";
 import { Copy, MessageSquare, Phone } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/messages")({ component: MessagesPage });
+export const Route = createFileRoute("/_app/more/messages")({
+  head: () => pageHead("Messages", "Message threads grouped by customer."), component: MessagesPage });
 
 function MessagesPage() {
   const customers = useStore((s) => s.customers);

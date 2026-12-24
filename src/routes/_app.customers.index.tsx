@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, uid } from "@/lib/store";
@@ -5,7 +6,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Plus, Search, User } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
 
-export const Route = createFileRoute("/_app/customers/")({ component: CustomersPage });
+export const Route = createFileRoute("/_app/customers/")({
+  head: () => pageHead("Customers", "Search and open the customer records held in Atlas."), component: CustomersPage });
 
 function CustomersPage() {
   const customers = useStore((s) => s.customers);

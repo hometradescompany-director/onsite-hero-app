@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -7,7 +8,8 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { Plus, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/live-quotes/")({ component: LiveQuotesIndex });
+export const Route = createFileRoute("/_app/more/live-quotes/")({
+  head: () => pageHead("Live quotes", "Quotes currently shared with customers and their decision status."), component: LiveQuotesIndex });
 
 function LiveQuotesIndex() {
   const [rows, setRows] = useState<any[]>([]);

@@ -1,4 +1,5 @@
 // Registry Console — Mission Control surface for the Universal Registry Framework.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,8 @@ import {
 } from "@/modules/registry";
 import { listRecentSystemEvents } from "@/modules/steward";
 
-export const Route = createFileRoute("/_app/more/registry")({ component: RegistryConsole });
+export const Route = createFileRoute("/_app/more/registry")({
+  head: () => pageHead("Registry console", "Inspect the registries declared in Atlas and their definitions."), component: RegistryConsole });
 
 const STATUS_TONE: Record<RegistryDefinition["status"], string> = {
   live: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",

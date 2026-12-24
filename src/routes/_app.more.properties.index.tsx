@@ -1,6 +1,7 @@
 // Properties Index — Property OS front door. Premium visual + virtualized
 // so it stays smooth as the portfolio scales into thousands of sites.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, Plus, MapPin } from "lucide-react";
@@ -15,7 +16,8 @@ import { toast } from "sonner";
 import { MetricCard, ModuleCard, SearchBar, StickyActionBar } from "@/components/htc-ui";
 import { VirtualCardList } from "@/components/virtual";
 
-export const Route = createFileRoute("/_app/more/properties/")({ component: PropertiesIndex });
+export const Route = createFileRoute("/_app/more/properties/")({
+  head: () => pageHead("Properties", "Search and open the property records held in Atlas."), component: PropertiesIndex });
 
 function PropertiesIndex() {
   const [items, setItems] = useState<PropertyRow[] | null>(null);

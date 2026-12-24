@@ -63,7 +63,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: [
@@ -75,13 +74,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "Organization",
               name: "Endless Technologies",
-              url: "/",
-              logo: "/favicon.png",
+              url: "https://endless-technologies.tech/",
+              logo: "https://endless-technologies.tech/favicon.png",
             },
             {
               "@type": "WebSite",
               name: "Atlas",
-              url: "/",
+              url: "https://endless-technologies.tech/",
             },
           ],
         }),

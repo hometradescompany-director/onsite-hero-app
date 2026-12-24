@@ -3,3 +3,5 @@ Allow: /
 
 Disallow: /portal/c/
 Disallow: /api/
+
+Sitemap: https://endless-technologies.tech/sitemap.xml

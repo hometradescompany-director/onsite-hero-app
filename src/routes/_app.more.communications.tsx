@@ -1,4 +1,5 @@
 // Communication Intake — import SMS history, view threads, run linker.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -20,6 +21,7 @@ const listCustomersForComms = createServerFn({ method: "GET" })
   });
 
 export const Route = createFileRoute("/_app/more/communications")({
+  head: () => pageHead("Communications", "Import message history and link each message to the customer it belongs to."),
   component: CommsIntakePage,
 });
 

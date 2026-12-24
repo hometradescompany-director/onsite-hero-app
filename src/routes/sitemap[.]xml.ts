@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: set this to the project's public URL once the app is published
-// (e.g. "https://your-app.lovable.app"). Relative <loc> values are used until then.
-const BASE_URL = "";
+// The site's public address. Every <loc> must be a full address or crawlers ignore it.
+const BASE_URL = "https://endless-technologies.tech";
 
 interface SitemapEntry {
   path: string;

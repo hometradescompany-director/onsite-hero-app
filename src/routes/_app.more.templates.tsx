@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PRICING_TEMPLATES } from "@/lib/templates";
@@ -5,7 +6,8 @@ import { SERVICE_CATEGORIES, fmtMoney, type ServiceCategory } from "@/lib/store"
 import { PageHeader } from "@/components/PageHeader";
 import { Check, ShieldCheck, ScrollText } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/templates")({ component: TemplatesPage });
+export const Route = createFileRoute("/_app/more/templates")({
+  head: () => pageHead("Templates", "Service templates grouped by category."), component: TemplatesPage });
 
 function TemplatesPage() {
   const [cat, setCat] = useState<ServiceCategory>("Roofing");

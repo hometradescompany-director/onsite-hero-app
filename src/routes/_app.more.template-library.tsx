@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -13,7 +14,8 @@ import { AddTemplateDialog } from "@/components/AddTemplateDialog";
 import { Search, Copy, FileText, MessageSquare, Wrench, ClipboardCheck, Banknote, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/template-library")({ component: TemplateLibraryPage });
+export const Route = createFileRoute("/_app/more/template-library")({
+  head: () => pageHead("Template library", "Templates for quotes, follow-ups, variations, inspections and deposits."), component: TemplateLibraryPage });
 
 type Tab = "quotes" | "followups" | "variations" | "inspections" | "deposits";
 

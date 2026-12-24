@@ -1,4 +1,5 @@
 // Steward Research Console — mission list and workspace entry point.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { listMissions, createMission } from "@/modules/steward-research";
 import { MissionWorkspace } from "@/components/steward-research/MissionWorkspace";
 
 export const Route = createFileRoute("/_app/more/steward-research")({
+  head: () => pageHead("Steward research", "Research console that retrieves from an approved list of sources."),
   component: StewardResearchConsole,
 });
 

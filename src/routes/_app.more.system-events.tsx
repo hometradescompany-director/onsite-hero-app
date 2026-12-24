@@ -1,6 +1,7 @@
 // System Events Viewer — virtualized timeline of the Steward `system_events` spine.
 // Uses the reusable listRecentSystemEvents server function.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import { VirtualTimeline } from "@/components/virtual";
 import { Activity, Radio, Bell } from "lucide-react";
 import { MessageReceiptsPanel } from "@/components/htc/MessageReceiptsPanel";
 
-export const Route = createFileRoute("/_app/more/system-events")({ component: EventsPage });
+export const Route = createFileRoute("/_app/more/system-events")({
+  head: () => pageHead("System events", "The event spine: recorded events and message receipts."), component: EventsPage });
 
 const PILLAR_TONE: Record<string, "info" | "success" | "warning" | "danger" | "default"> = {
   operations: "info",

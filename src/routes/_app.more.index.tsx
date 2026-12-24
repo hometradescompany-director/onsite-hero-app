@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -26,7 +27,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/")({ component: MorePage });
+export const Route = createFileRoute("/_app/more/")({
+  head: () => pageHead("More", "All Atlas consoles, registries and tools in one menu."), component: MorePage });
 
 type Item = {
   to: string;

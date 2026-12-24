@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,6 +13,7 @@ import {
 import { ArrowLeft, Search } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/services")({
+  head: () => pageHead("Services", "The services offered and how each is described and priced."),
   component: ServicesPage,
 });
 

@@ -2,6 +2,7 @@
 // Reusable priced bundles that compose into full quotes.
 // Read-only browse surface; composition/edit lives in existing quote builder.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -23,7 +24,8 @@ import {
 import { VirtualCardList } from "@/components/virtual";
 import { Package, AlertCircle, ShieldCheck, TrendingUp } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/quote-modules")({ component: QuoteModulesPage });
+export const Route = createFileRoute("/_app/more/quote-modules")({
+  head: () => pageHead("Quote modules", "Priced building blocks that are combined into quotes."), component: QuoteModulesPage });
 
 function fmt(n: number | null | undefined): string {
   if (n == null) return "—";

@@ -3,6 +3,7 @@
 // warnings → warning, failures → danger). Useful as an ops dashboard and as
 // a source for future AI summarisation.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +18,8 @@ import {
 import { VirtualTimeline } from "@/components/virtual";
 import { Activity, CheckCircle2, AlertTriangle, Zap } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/job-timeline")({ component: JobTimelinePage });
+export const Route = createFileRoute("/_app/more/job-timeline")({
+  head: () => pageHead("Job timeline", "Timeline of job events across a chosen date range."), component: JobTimelinePage });
 
 const RANGE_OPTIONS = [
   { value: "7", label: "7d" },

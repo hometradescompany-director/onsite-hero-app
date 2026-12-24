@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid } from "@/lib/store";
@@ -7,7 +8,8 @@ import { Plus } from "lucide-react";
 import { recordEvent } from "@/modules/steward";
 import { PermissionButton } from "@/modules/permissions";
 
-export const Route = createFileRoute("/_app/more/invoices")({ component: InvoicesPage });
+export const Route = createFileRoute("/_app/more/invoices")({
+  head: () => pageHead("Invoices", "List of invoices with their status, amounts and due dates."), component: InvoicesPage });
 
 function InvoicesPage() {
   const invoices = useStore((s) => s.invoices);

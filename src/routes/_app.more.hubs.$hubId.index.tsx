@@ -1,4 +1,5 @@
 // Atlas — single industry hub overview: spine, consoles, registries, lexicon.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight, Languages, ShieldAlert, Waypoints } from "lucide-react";
@@ -10,6 +11,7 @@ import { getHub } from "@/atlas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/hubs/$hubId/")({
+  head: () => pageHead("Hub overview", "Overview of one hub and the consoles it contains."),
   component: HubOverview,
 });
 

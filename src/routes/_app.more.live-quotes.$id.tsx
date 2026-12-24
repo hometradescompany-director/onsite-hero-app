@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { publishQuoteToPortal } from "@/modules/customer-portal/lib/quote-portal.functions";
@@ -15,7 +16,8 @@ import {
 import { Plus, Trash2, Save, Eye, Send, History, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/live-quotes/$id")({ component: StaffQuoteEditor });
+export const Route = createFileRoute("/_app/more/live-quotes/$id")({
+  head: () => pageHead("Quote editor", "Edit one live quote's line items, pricing and customer-facing wording."), component: StaffQuoteEditor });
 
 function StaffQuoteEditor() {
   const { id } = Route.useParams();

@@ -2,6 +2,7 @@
 // Filter by from_kind / to_kind / relation. Complements System Map (structural)
 // with an operational, browsable edge list.
 
+import { pageHead } from "@/lib/site";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createFileRoute } from "@tanstack/react-router";
@@ -54,7 +55,8 @@ export const listGraphEdges = createServerFn({ method: "GET" })
     return { edges: (rows ?? []) as EdgeRow[] };
   });
 
-export const Route = createFileRoute("/_app/more/knowledge-graph")({ component: GraphPage });
+export const Route = createFileRoute("/_app/more/knowledge-graph")({
+  head: () => pageHead("Knowledge graph", "Explore the recorded relationships between entities as a graph."), component: GraphPage });
 
 function GraphPage() {
   const fetchEdges = useServerFn(listGraphEdges);

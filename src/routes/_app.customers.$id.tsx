@@ -4,6 +4,7 @@
 //   `customers` table. Universal panels (notes/attachments/relationships)
 //   only appear once the user explicitly imports the record via the
 //   ImportLegacyCustomerDialog — no silent bridging.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useStore, store, fmtMoney, fmtDate } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
@@ -16,6 +17,7 @@ import { ImportLegacyCustomerDialog } from "@/modules/customers/components/Impor
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_app/customers/$id")({
+  head: () => pageHead("Customer record", "One customer's contact details, properties, jobs, quotes and history in Atlas."),
   component: CustomerDetail,
   loader: ({ params }) => {
     const c = store.get().customers.find((x) => x.id === params.id);

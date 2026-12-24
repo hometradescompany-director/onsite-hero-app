@@ -1,6 +1,7 @@
 // Materials Library — premium visual + virtualized (thousands of rows).
 // Live-priced from current_costs; falls back to material_catalog.unit_cost.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +14,8 @@ import {
 import { VirtualCardList } from "@/components/virtual";
 import { Package, TrendingUp, AlertCircle, Building2 } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/materials")({ component: MaterialsPage });
+export const Route = createFileRoute("/_app/more/materials")({
+  head: () => pageHead("Materials", "Material catalogue with units, suppliers and current costs."), component: MaterialsPage });
 
 function fmt(n: number | null | undefined): string {
   if (n == null) return "—";

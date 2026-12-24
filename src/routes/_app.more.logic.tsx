@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -22,7 +23,8 @@ import {
   Users, Briefcase, Percent, Truck, FileText,
 } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/logic")({ component: LogicLayerPage });
+export const Route = createFileRoute("/_app/more/logic")({
+  head: () => pageHead("Logic layer", "Rules, pricing logic, categories and statuses that drive Atlas behaviour."), component: LogicLayerPage });
 
 type Tab = "rules" | "pricing" | "categories" | "statuses" | "intents" | "assistant";
 
