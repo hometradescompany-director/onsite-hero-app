@@ -13,11 +13,14 @@ import {
   MAX_IMPORT,
   MAX_REVIEW,
   isGmailId,
+  isPageToken,
   leadFields,
+  messageReceipt,
   reviewQuery,
   sameMailbox,
   sourceReceipt,
   toCandidate,
+  type EngineeringSignal,
   type EnquiryCandidate,
   type IntakeBlock,
 } from "./policy";
@@ -39,6 +42,10 @@ export interface IntakeDeps {
   userId: unknown;
   gmail: () => GmailReader;
   emit?: (e: { leadId: string; receipt: string; occurredAt: string | null }) => Promise<void>;
+  /** Which of these engineering receipts are already on the event spine. */
+  recorded?: (receipts: string[]) => Promise<string[]>;
+  /** Appends one engineering report to the event spine; throws when it could not be saved. */
+  record?: (e: { receipt: string; signal: EngineeringSignal; occurredAt: string | null }) => Promise<"created" | "duplicate">;
 }
 
 export type Blocked = { ok: false; block: IntakeBlock; title: string; steps: string[] };
@@ -75,17 +82,27 @@ function asBlocked(e: unknown): Blocked {
 }
 
 async function candidates(reader: GmailReader, ids: string[], labelId: string | null) {
-  const metas = await reader.metadata(ids);
+  const metas = (await reader.metadata(ids)).filter((m) => ids.includes(m.id));
   const seen = new Set<string>();
   const rows: { c: Omit<EnquiryCandidate, "alreadyImported">; receipt: string }[] = [];
   for (const m of metas) {
-    if (!ids.includes(m.id) || seen.has(m.threadId)) continue; // one row per conversation
-    const c = toCandidate(m, HOME_TRADES_MAILBOX, labelId);
-    if (!c) continue;
-    seen.add(m.threadId);
-    rows.push({ c, receipt: await sourceReceipt(HOME_TRADES_MAILBOX, m.threadId) });
+    try {
+      const c = toCandidate(m, HOME_TRADES_MAILBOX, labelId);
+      if (!c) continue;
+      // Enquiries: one row per conversation. Engineering reports: one row per message.
+      const key = c.lane === "engineering" ? `m:${m.id}` : `t:${m.threadId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const receipt =
+        c.lane === "engineering"
+          ? await messageReceipt(HOME_TRADES_MAILBOX, m.id)
+          : await sourceReceipt(HOME_TRADES_MAILBOX, m.threadId);
+      rows.push({ c, receipt });
+    } catch {
+      // One unreadable message never hides the rest.
+    }
   }
-  return rows;
+  return { rows, unreadable: new Set(ids).size - metas.length };
 }
 
 export type ReviewResult =
@@ -96,23 +113,33 @@ export type ReviewResult =
       labelId: string | null;
       labels: { id: string; name: string }[];
       candidates: EnquiryCandidate[];
+      /** Messages the mailbox listed but would not hand over this time. */
+      unreadable: number;
+      nextPageToken: string | null;
     };
 
-export async function reviewEnquiries(d: IntakeDeps, labelIdIn: unknown): Promise<ReviewResult> {
+export async function reviewEnquiries(d: IntakeDeps, labelIdIn: unknown, pageTokenIn?: unknown): Promise<ReviewResult> {
   const auth = await authorize(d);
   if ("ok" in auth) return auth;
   const labelId = isGmailId(labelIdIn) ? labelIdIn : null;
+  const pageToken = isPageToken(pageTokenIn) ? pageTokenIn : null;
   try {
     const reader = await verifiedReader(d);
     const labels = await reader.userLabels();
     if (labelId && !labels.some((l) => l.id === labelId)) return blocked("provider_error");
-    const ids = await reader.listMessageIds(reviewQuery(labelId), labelId, MAX_REVIEW);
-    const rows = await candidates(reader, ids, labelId);
-    let imported = new Set<string>();
-    if (rows.length) {
-      const existing = await d.db.from("leads").select("source_receipt").in("source_receipt", rows.map((r) => r.receipt));
+    const page = await reader.listPage(reviewQuery(labelId), labelId, MAX_REVIEW, pageToken);
+    const { rows, unreadable } = await candidates(reader, page.ids, labelId);
+    const imported = new Set<string>();
+    const leads = rows.filter((r) => r.c.lane === "enquiry").map((r) => r.receipt);
+    if (leads.length) {
+      const existing = await d.db.from("leads").select("source_receipt").in("source_receipt", leads);
       if (existing.error) return blocked("provider_error");
-      imported = new Set(((existing.data as { source_receipt: string | null }[] | null) ?? []).map((r) => r.source_receipt ?? ""));
+      for (const r of (existing.data as { source_receipt: string | null }[] | null) ?? []) imported.add(r.source_receipt ?? "");
+    }
+    const signals = rows.filter((r) => r.c.lane === "engineering").map((r) => r.receipt);
+    if (signals.length && d.recorded) {
+      // Unknown history shows a report as new; recording it twice is refused by the spine anyway.
+      for (const k of await d.recorded(signals).catch(() => [])) imported.add(k);
     }
     return {
       ok: true,
@@ -120,6 +147,8 @@ export async function reviewEnquiries(d: IntakeDeps, labelIdIn: unknown): Promis
       labelId,
       labels,
       candidates: rows.map((r) => ({ ...r.c, alreadyImported: imported.has(r.receipt) })),
+      unreadable,
+      nextPageToken: page.next,
     };
   } catch (e) {
     return asBlocked(e);
@@ -128,40 +157,57 @@ export async function reviewEnquiries(d: IntakeDeps, labelIdIn: unknown): Promis
 
 export type ImportResult =
   | Blocked
-  | { ok: true; created: number; duplicates: number; refused: number; failed: number };
+  | { ok: true; created: number; evidence: number; duplicates: number; refused: number; failed: number };
 
 export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: unknown): Promise<ImportResult> {
   const auth = await authorize(d);
   if ("ok" in auth) return auth;
   const requested = Array.isArray(idsIn) ? [...new Set(idsIn.filter(isGmailId))].slice(0, MAX_IMPORT) : [];
   const labelId = isGmailId(labelIdIn) ? labelIdIn : null;
-  if (!requested.length) return { ok: true, created: 0, duplicates: 0, refused: 0, failed: 0 };
+  if (!requested.length) return { ok: true, created: 0, evidence: 0, duplicates: 0, refused: 0, failed: 0 };
   try {
     const reader = await verifiedReader(d);
     // Re-read from the mailbox: the browser's copy of a row is never what gets stored.
-    const rows = await candidates(reader, requested, labelId);
+    const { rows } = await candidates(reader, requested, labelId);
     let created = 0;
+    let evidence = 0;
     let duplicates = 0;
     let failed = 0;
     for (const r of rows) {
-      const res = await d.db
-        .from("leads")
-        .insert({ ...leadFields(r.c), organisation_id: auth.orgId, source_receipt: r.receipt })
-        .select("id")
-        .single();
-      if (res.error) {
-        // 23505: the database already holds this conversation (re-import or a concurrent import).
-        if (res.error.code === "23505") duplicates += 1;
-        else failed += 1;
-        continue;
-      }
-      created += 1;
-      const id = (res.data as { id?: unknown } | null)?.id;
-      if (typeof id === "string" && d.emit) {
-        await d.emit({ leadId: id, receipt: r.receipt, occurredAt: r.c.receivedAt }).catch(() => undefined);
+      // Each message stands alone: one that cannot be saved is counted and the rest continue.
+      try {
+        if (r.c.lane === "engineering") {
+          // An engineering report is evidence, never a lead.
+          if (!d.record || !r.c.signal) {
+            failed += 1;
+            continue;
+          }
+          const out = await d.record({ receipt: r.receipt, signal: r.c.signal, occurredAt: r.c.receivedAt });
+          if (out === "created") evidence += 1;
+          else duplicates += 1;
+          continue;
+        }
+        const res = await d.db
+          .from("leads")
+          .insert({ ...leadFields(r.c), organisation_id: auth.orgId, source_receipt: r.receipt })
+          .select("id")
+          .single();
+        if (res.error) {
+          // 23505: the database already holds this conversation (re-import or a concurrent import).
+          if (res.error.code === "23505") duplicates += 1;
+          else failed += 1;
+          continue;
+        }
+        created += 1;
+        const id = (res.data as { id?: unknown } | null)?.id;
+        if (typeof id === "string" && d.emit) {
+          await d.emit({ leadId: id, receipt: r.receipt, occurredAt: r.c.receivedAt }).catch(() => undefined);
+        }
+      } catch {
+        failed += 1;
       }
     }
-    return { ok: true, created, duplicates, refused: requested.length - rows.length, failed };
+    return { ok: true, created, evidence, duplicates, refused: requested.length - rows.length, failed };
   } catch (e) {
     return asBlocked(e);
   }

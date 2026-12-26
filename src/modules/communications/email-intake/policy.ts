@@ -9,8 +9,41 @@ export const HOME_TRADES_MAILBOX = "hometradescompany@gmail.com";
 
 export const EMAIL_LEAD_SOURCE = "email";
 export const EMAIL_INTAKE_EVENT = "communication.email.received";
-export const MAX_REVIEW = 25;
-export const MAX_IMPORT = 25;
+export const ENGINEERING_EVENT = "engineering.signal.received";
+export const MAX_REVIEW = 50;
+export const MAX_IMPORT = 50;
+
+const PAGE_TOKEN = /^[A-Za-z0-9_-]{1,512}$/;
+export const isPageToken = (v: unknown): v is string => typeof v === "string" && PAGE_TOKEN.test(v);
+
+/** Which lane a message belongs to. Decided on the server from the sender; no request picks it. */
+export type Lane = "enquiry" | "engineering";
+
+/** Senders whose mail is an engineering report, never an enquiry. Code-fixed. */
+export const ENGINEERING_SENDERS = ["notifications@github.com", "noreply@github.com"] as const;
+
+/** Structured facts only: no subject line, body or sender text is kept. */
+export interface EngineeringSignal {
+  kind: "ci" | "dependabot" | "github";
+  repository: string | null;
+  reference: number | null;
+  outcome: "failed" | "cancelled" | "succeeded" | null;
+}
+
+export function engineeringSignal(fromEmail: string, fromName: string, subject: string): EngineeringSignal | null {
+  if (!(ENGINEERING_SENDERS as readonly string[]).includes(fromEmail)) return null;
+  const repo = /^(?:re:\s*)?\[([A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100})\]/i.exec(subject)?.[1] ?? null;
+  const ref = /\(#(\d{1,7})\)|\b(?:PR|Issue) #(\d{1,7})\b/i.exec(subject);
+  const run = /\bRun (failed|cancelled|succeeded)\b/i.exec(subject)?.[1]?.toLowerCase();
+  const kind = run ? "ci" : /dependabot/i.test(`${fromName} ${subject}`) ? "dependabot" : "github";
+  const n = Number(ref?.[1] ?? ref?.[2]);
+  return {
+    kind,
+    repository: repo,
+    reference: Number.isInteger(n) && n > 0 ? n : null,
+    outcome: run === "failed" || run === "cancelled" || run === "succeeded" ? run : null,
+  };
+}
 
 /** Gmail system labels that are never enquiries. */
 export const EXCLUDED_LABELS = ["SENT", "TRASH", "SPAM", "DRAFT", "CHAT"] as const;
@@ -63,6 +96,8 @@ export interface EnquiryCandidate {
   fromEmail: string;
   subject: string;
   receivedAt: string | null;
+  lane: Lane;
+  signal: EngineeringSignal | null;
   alreadyImported: boolean;
 }
 
@@ -77,12 +112,16 @@ export function toCandidate(
   const from = m.from ? parseFrom(m.from) : null;
   if (!from || sameMailbox(from.email, mailbox)) return null; // our own mail is never an enquiry
   const ms = m.internalDate && /^\d{1,16}$/.test(m.internalDate) ? Number(m.internalDate) : NaN;
+  const subject = clean(m.subject ?? "", 160) || "(no subject)";
+  const signal = engineeringSignal(from.email, from.name, subject);
   return {
     messageId: m.id,
     fromName: from.name,
     fromEmail: from.email,
-    subject: clean(m.subject ?? "", 160) || "(no subject)",
+    subject,
     receivedAt: Number.isFinite(ms) ? new Date(ms).toISOString() : null,
+    lane: signal ? "engineering" : "enquiry",
+    signal,
   };
 }
 
@@ -97,13 +136,18 @@ export function leadFields(c: Omit<EnquiryCandidate, "alreadyImported">) {
   };
 }
 
-/** Opaque one-way receipt of mailbox + thread. Stable across re-imports and replies. */
-export async function sourceReceipt(mailbox: string, threadId: string): Promise<string> {
-  const bytes = new TextEncoder().encode(`gmail-thread\n${mailbox.trim().toLowerCase()}\n${threadId}`);
+async function receipt(scope: "thread" | "message", mailbox: string, id: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`gmail-${scope}\n${mailbox.trim().toLowerCase()}\n${id}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-  return `gmail-thread:v1:${hex}`;
+  return `gmail-${scope}:v1:${hex}`;
 }
+
+/** Opaque one-way receipt of mailbox + thread. Stable across re-imports and replies. */
+export const sourceReceipt = (mailbox: string, threadId: string) => receipt("thread", mailbox, threadId);
+
+/** Opaque one-way receipt of mailbox + single message: each engineering report is its own evidence. */
+export const messageReceipt = (mailbox: string, messageId: string) => receipt("message", mailbox, messageId);
 
 export type IntakeBlock =
   | "forbidden"

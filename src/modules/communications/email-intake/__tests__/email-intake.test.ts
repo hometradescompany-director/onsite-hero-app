@@ -22,6 +22,7 @@ function reader(messages: GmailMessageMeta[], email: string | null = HOME_TRADES
     profileEmail: async () => { calls.push("profile"); return email; },
     userLabels: async () => { calls.push("labels"); return [{ id: "Label_7", name: "Leads" }]; },
     listMessageIds: async () => { calls.push("list"); return messages.map((m) => m.id); },
+    listPage: async () => { calls.push("list"); return { ids: messages.map((m) => m.id), next: null }; },
     metadata: async (ids) => { calls.push("metadata"); return messages.filter((m) => ids.includes(m.id)); },
   };
   return { r, calls };
@@ -212,7 +213,7 @@ describe("review and import", () => {
     const d = db();
     const emit = vi.fn(async () => undefined);
     const r = await importEnquiries({ ...deps(d, () => reader(inbox).r), emit }, ["b"], null);
-    expect(r).toEqual({ ok: true, created: 1, duplicates: 0, refused: 0, failed: 0 });
+    expect(r).toEqual({ ok: true, created: 1, evidence: 0, duplicates: 0, refused: 0, failed: 0 });
     expect(d.rows).toHaveLength(1);
     expect(Object.keys(d.rows[0]!).sort()).toEqual(["id", "notes", "organisation_id", "source", "source_receipt", "title"]);
     expect(d.rows[0]).toMatchObject({ organisation_id: "org-a", source: "email", title: "Quote for deck b" });
@@ -222,7 +223,7 @@ describe("review and import", () => {
   it("refuses selected mail that is sent, spam, binned, unknown or not a valid id", async () => {
     const d = db();
     const r = await importEnquiries(deps(d, () => reader(inbox).r), ["sent", "spam", "bin", "ghost", "../x"], null);
-    expect(r).toEqual({ ok: true, created: 0, duplicates: 0, refused: 4, failed: 0 });
+    expect(r).toEqual({ ok: true, created: 0, evidence: 0, duplicates: 0, refused: 4, failed: 0 });
     expect(d.rows).toHaveLength(0);
   });
 

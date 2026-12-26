@@ -24,7 +24,8 @@ function EmailIntakePage() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
 
   const reviewMut = useMutation({
-    mutationFn: (label: string | null) => review({ data: { labelId: label } }),
+    mutationFn: (v: { label: string | null; pageToken: string | null }) =>
+      review({ data: { labelId: v.label, pageToken: v.pageToken } }),
     onSuccess: () => setPicked(new Set()),
     onError: () => toast.error("The mailbox could not be checked. Nothing was read."),
   });
@@ -32,9 +33,11 @@ function EmailIntakePage() {
     mutationFn: () => runImport({ data: { messageIds: [...picked], labelId } }),
     onSuccess: (r) => {
       if (!r.ok) return;
-      toast.success(`${r.created} added to the pipeline · ${r.duplicates} already there · ${r.refused + r.failed} not imported`);
+      toast.success(
+        `${r.created} added to the pipeline · ${r.evidence} recorded as engineering evidence · ${r.duplicates} already there · ${r.refused + r.failed} not saved`,
+      );
       void qc.invalidateQueries({ queryKey: SAVED_LEADS_KEY });
-      reviewMut.mutate(labelId);
+      reviewMut.mutate({ label: labelId, pageToken: null });
     },
     onError: () => toast.error("Import failed. Nothing was added."),
   });
@@ -42,7 +45,11 @@ function EmailIntakePage() {
   const data = reviewMut.data;
   const block = data && !data.ok ? data : importMut.data && !importMut.data.ok ? importMut.data : null;
   const list = data?.ok ? data : null;
-  const load = (label: string | null) => { setLabelId(label); reviewMut.mutate(label); };
+  const load = (label: string | null, pageToken: string | null = null) => {
+    setLabelId(label);
+    reviewMut.mutate({ label, pageToken });
+  };
+  const engineering = list?.candidates.filter((c) => c.lane === "engineering" && !c.alreadyImported) ?? [];
   const toggle = (id: string) =>
     setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -55,6 +62,8 @@ function EmailIntakePage() {
           <p className="text-xs text-muted-foreground">
             Read-only. Nothing is sent, moved or marked in the mailbox. Sent mail, spam and bin are never shown.
             Only the enquiries you tick become leads; the sender, subject and date are kept, not the email itself.
+            GitHub, Dependabot and build reports are never leads: ticked ones are recorded as engineering evidence
+            (repository, number and result only).
           </p>
           <button
             onClick={() => load(labelId)}
@@ -91,7 +100,21 @@ function EmailIntakePage() {
 
         {list ? (
           <div className="surface rounded-2xl p-4 border border-border shadow-card space-y-2">
-            <div className="text-sm font-semibold">{list.candidates.length} conversations to review</div>
+            <div className="text-sm font-semibold">{list.candidates.length} to review</div>
+            {list.unreadable ? (
+              <p role="status" data-testid="email-intake-unreadable" className="text-xs text-muted-foreground">
+                {list.unreadable} message{list.unreadable === 1 ? "" : "s"} could not be read this time and {list.unreadable === 1 ? "is" : "are"} not shown. Check the mailbox again to retry.
+              </p>
+            ) : null}
+            {engineering.length ? (
+              <button
+                type="button"
+                onClick={() => setPicked((p) => new Set([...p, ...engineering.map((c) => c.messageId)]))}
+                className="text-xs text-primary underline underline-offset-2"
+              >
+                Tick all {engineering.length} engineering reports
+              </button>
+            ) : null}
             {list.candidates.map((c) => (
               <label key={c.messageId} className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border p-3 text-sm ${c.alreadyImported ? "opacity-60" : ""}`}>
                 <input
@@ -107,7 +130,19 @@ function EmailIntakePage() {
                     {c.fromName ? `${c.fromName} · ` : ""}{c.fromEmail}
                     {c.receivedAt ? ` · ${new Date(c.receivedAt).toLocaleDateString()}` : ""}
                   </span>
-                  {c.alreadyImported ? <span className="text-[11px] text-primary">Already in the pipeline</span> : null}
+                  {c.lane === "engineering" && c.signal ? (
+                    <span className="block text-[11px] text-muted-foreground truncate">
+                      Engineering report · {c.signal.kind === "ci" ? "build run" : c.signal.kind}
+                      {c.signal.repository ? ` · ${c.signal.repository}` : ""}
+                      {c.signal.reference ? ` #${c.signal.reference}` : ""}
+                      {c.signal.outcome ? ` · ${c.signal.outcome}` : ""}
+                    </span>
+                  ) : null}
+                  {c.alreadyImported ? (
+                    <span className="text-[11px] text-primary">
+                      {c.lane === "engineering" ? "Already recorded as evidence" : "Already in the pipeline"}
+                    </span>
+                  ) : null}
                 </span>
               </label>
             ))}
@@ -117,8 +152,17 @@ function EmailIntakePage() {
               onClick={() => importMut.mutate()}
               className="w-full py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
             >
-              {importMut.isPending ? "Adding…" : `Add ${picked.size} selected to the pipeline`}
+              {importMut.isPending ? "Saving…" : `Save ${picked.size} selected`}
             </button>
+            {list.nextPageToken ? (
+              <button
+                disabled={reviewMut.isPending}
+                onClick={() => load(labelId, list.nextPageToken)}
+                className="w-full py-2.5 rounded-xl border border-border text-sm font-semibold disabled:opacity-50"
+              >
+                Show older messages
+              </button>
+            ) : null}
           </div>
         ) : null}
 

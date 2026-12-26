@@ -11,19 +11,27 @@ const gmailId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
 export const reviewEmailEnquiries = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ labelId: gmailId.nullable() }).parse(d))
+  .inputValidator((d) =>
+    z.object({ labelId: gmailId.nullable(), pageToken: z.string().regex(/^[A-Za-z0-9_-]{1,512}$/).nullable().optional() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     return reviewEnquiries(
-      { db: context.supabase as unknown as IntakeDb, userId: context.userId, gmail: () => gmailReader() },
+      {
+        db: context.supabase as unknown as IntakeDb,
+        userId: context.userId,
+        gmail: () => gmailReader(),
+        recorded: async (receipts) => (await import("./evidence.server")).recordedSignals(receipts),
+      },
       data.labelId,
+      data.pageToken ?? null,
     );
   });
 
 export const importEmailEnquiries = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ messageIds: z.array(gmailId).min(1).max(25), labelId: gmailId.nullable() }).parse(d),
+    z.object({ messageIds: z.array(gmailId).min(1).max(50), labelId: gmailId.nullable() }).parse(d),
   )
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
@@ -33,6 +41,7 @@ export const importEmailEnquiries = createServerFn({ method: "POST" })
         db: context.supabase as unknown as IntakeDb,
         userId,
         gmail: () => gmailReader(),
+        record: async (e) => (await import("./evidence.server")).recordSignal(e, userId),
         emit: async ({ leadId, receipt, occurredAt }) => {
           const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");
           await adminEmitEvents(
