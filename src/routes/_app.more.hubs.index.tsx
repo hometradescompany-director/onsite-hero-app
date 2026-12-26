@@ -1,4 +1,4 @@
-// Atlas — Industry Hub Registry. Three industries, one substrate.
+// Atlas — Hub Registry. Industry projections and software navigation peers.
 import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import {
   sharedRegistryKinds, useActiveHub,
 } from "@/atlas";
 import type { ComponentTier } from "@/atlas";
+import { HUB_DIRECTORY } from "@/atlas/hub-directory";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/hubs/")({
@@ -39,28 +40,23 @@ function HubRegistryPage() {
   return (
     <div className="pb-8">
       <PageHeader
-        title="Industry Hubs"
-        subtitle="Sibling industries as architectural test instruments"
+        title="Hub Registry"
+        subtitle="One substrate · industry and software environments"
         back="/more"
         right={<HubSwitcher compact />}
       />
 
       <div className="px-4 pt-4 space-y-6">
         <div className="grid grid-cols-2 gap-3">
-          <MetricCard label="Industries" value={INDUSTRY_HUBS.length} icon={Boxes} hint="One substrate" />
-          <MetricCard label="Declared registries" value={registryCount} icon={Layers} tone="info" hint={`${shared.length} shared kinds`} />
+          <MetricCard label="Hubs" value={HUB_DIRECTORY.length} icon={Boxes} hint={`${INDUSTRY_HUBS.length} industry projections`} />
+          <MetricCard label="Industry registries" value={registryCount} icon={Layers} tone="info" hint={`${shared.length} shared kinds`} />
         </div>
 
         <section>
-          <SectionHeader eyebrow="Projections" title="Industry hubs" />
+          <SectionHeader eyebrow="Projections" title="Hubs" />
           <div className="space-y-2.5">
-            {INDUSTRY_HUBS.map((h) => (
-              <Link
-                key={h.id}
-                to="/more/hubs/$hubId"
-                params={{ hubId: h.id }}
-                className="block"
-              >
+            {HUB_DIRECTORY.map((h) => {
+              const card = (
                 <HtcCard variant="glass" interactive className="p-4">
                   <div className="flex items-start gap-3">
                     <span className={cn("grid place-items-center h-11 w-11 rounded-xl border shrink-0", hubAccentClass(h.accent))}>
@@ -69,7 +65,7 @@ function HubRegistryPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-[15px] truncate">{h.name}</p>
-                        {h.id === hubId && (
+                        {h.kind === "industry" && h.id === hubId && (
                           <span className="text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
                             active
                           </span>
@@ -80,17 +76,32 @@ function HubRegistryPage() {
                         <span className="text-foreground/80 font-medium">Pressure:</span> {h.pressureAxis}
                       </p>
                       <div className="flex flex-wrap gap-1.5 mt-2.5">
-                        <Chip>{h.spine.length} spine stages</Chip>
-                        <Chip>{h.registries.length} registries</Chip>
-                        <Chip>{h.consoles.length} consoles</Chip>
-                        <Chip>{h.status}</Chip>
+                        {h.kind === "industry" ? (
+                          <>
+                            <Chip>{h.spine.length} spine stages</Chip>
+                            <Chip>{h.registries.length} registries</Chip>
+                            <Chip>{h.consoles.length} consoles</Chip>
+                            <Chip>{h.status}</Chip>
+                          </>
+                        ) : (
+                          <Chip>{h.lensCount} navigation lenses</Chip>
+                        )}
                       </div>
                     </div>
                     <ArrowUpRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   </div>
                 </HtcCard>
-              </Link>
-            ))}
+              );
+              return h.kind === "industry" ? (
+                <Link key={h.id} to="/more/hubs/$hubId" params={{ hubId: h.id }} className="block">
+                  {card}
+                </Link>
+              ) : (
+                <Link key={h.id} to={h.to} className="block">
+                  {card}
+                </Link>
+              );
+            })}
           </div>
         </section>
 
