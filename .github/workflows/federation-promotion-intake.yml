@@ -22,21 +22,15 @@ jobs:
     if: github.event.pull_request.merged == true && !startsWith(github.event.pull_request.head.ref, 'federation/promotion/')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - run: node --test scripts/federation-intake-ledger.test.mjs
       - name: Record a bounded promotion review
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$PR" =~ ^[0-9]+$ && "$MERGE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          marker="Federation intake: PR #$PR ($MERGE_SHA)"
-          titles=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" --jq '.[] | select(.pull_request == null) | .title')
-          if grep -Fxq -- "$marker" <<< "$titles"; then exit 0; fi
-          body=$(printf '%s\n' "Source: $REPO PR #$PR" "Merge commit: $MERGE_SHA" "" "Release Witness run: https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID" "" "Review compatible, independently testable changes against current destination main. See docs/federation-continuity.md. Record no-op when nothing qualifies. Never mirror entire trees or bypass destination review.")
-          gh issue create --repo "$REPO" --title "$marker" --body "$body"
+        run: node scripts/federation-intake-ledger.mjs
 
   witness:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.pull_request.merged == true && !startsWith(github.event.pull_request.head.ref, 'federation/promotion/'))
