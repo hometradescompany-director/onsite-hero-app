@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { summonWiringViolations } from "./summon-wiring";
 import {
   HOLON_STAGES,
   HOLON_TEMPLATES,
@@ -90,9 +91,8 @@ describe("broadened permissions never widen template standing", () => {
   it("routes template selection to the inspector, never to the chat surface", () => {
     expect(ROUTE).toMatch(/onSelect=\{setInspected\}/);
     expect(ROUTE).toMatch(/persona=\{summoned\}/);
-    // `summoned` is only ever produced by the evidence-bearing hall.
-    const summonAssignments = ROUTE.match(/setSummoned\(/g) ?? [];
-    expect(summonAssignments.length).toBeLessThanOrEqual(1);
-    expect(ROUTE).toMatch(/onSummon=\{setSummoned\}/);
+    // Only the fixed conversation-only Alice entry, registered portraits and
+    // closing the chat may touch the setter; template selection stays inert.
+    expect(summonWiringViolations(ROUTE)).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { summonWiringViolations } from "./summon-wiring";
 import {
   HOLON_STAGES,
   HOLON_TEMPLATES,
@@ -28,13 +29,29 @@ describe("template cards never gain advisory capability", () => {
     expect(CARD).not.toMatch(/onSummon/);
   });
 
-  it("summons PersonaChat only from evidence-bearing register records", () => {
-    // PersonaChat is fed by `summoned`, and `summoned` is only ever set by the
-    // register-backed PortraitFrame — never by a template card.
-    expect(ROUTE).toMatch(/onSummon=\{setSummoned\}/);
-    expect(ROUTE).not.toMatch(/HolonTemplateCard[\s\S]{0,400}setSummoned/);
-    const summonAssignments = ROUTE.match(/setSummoned\(/g) ?? [];
-    expect(summonAssignments.length).toBeLessThanOrEqual(1);
+  it("routes chat only from active register records or the fixed non-authoritative Alice entry", () => {
+    expect(summonWiringViolations(ROUTE)).toEqual([]);
+    expect(ROUTE).toMatch(/getActiveEntityPage/);
+    expect(ROUTE).toMatch(/p\.rows\.map\(toPersona\)/);
+    expect(ROUTE).toMatch(/companions\.map\(\(persona, index\)/);
+    expect(ROUTE).toMatch(/matchesTalkToAlice\(query\)/);
+    expect(ROUTE).toMatch(/<PersonaChat persona=\{summoned\}/);
+    const aliceEntry = readFileSync("src/modules/companions/components/TalkToAliceEntry.tsx", "utf8");
+    const alice = readFileSync("src/modules/companions/registry/alice.ts", "utf8");
+    expect(aliceEntry).toMatch(/onTalk\(ALICE_PERSONA\)/);
+    expect(alice).toContain("no professional standing");
+    expect(alice).toContain("no delegated authority");
+  });
+
+  it.each([
+    ["template callback", "onSelect={setInspected}", "onSelect={setSummoned}"],
+    ["arbitrary persona", "setSummoned(ALICE_PERSONA)", "setSummoned(template)"],
+    ["setter alias", "const closeChat = () => {", "const bypass = setSummoned;\n  const closeChat = () => {"],
+    ["non-Alice reset", "setSummoned(null)", "setSummoned(template)"],
+  ])("rejects an unexpected %s in the route", (_label, before, after) => {
+    const mutated = ROUTE.replace(before, after);
+    expect(mutated).not.toBe(ROUTE);
+    expect(summonWiringViolations(mutated).length).toBeGreaterThan(0);
   });
 
   it("cannot be talked into authority by broadened permissions", () => {
