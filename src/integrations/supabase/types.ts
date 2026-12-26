@@ -17,13 +17,17 @@ export type Database = {
       approval_requests: {
         Row: {
           approver_id: string | null
+          consumed_at: string | null
+          consumed_by: string | null
           decided_at: string | null
           decision_reason: string | null
           entity_id: string | null
           entity_type: string | null
+          expires_at: string | null
           id: string
           payload: NonNullable<Json>
           permission_key: string
+          plan_digest: string | null
           request_reason: string | null
           requested_at: string
           requested_by: string
@@ -32,13 +36,17 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approver_id?: string | null
+          consumed_at?: string | null
+          consumed_by?: string | null
           decided_at?: string | null
           decision_reason?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          expires_at?: string | null
           id?: string
           payload?: NonNullable<Json>
           permission_key: string
+          plan_digest?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by: string
@@ -46,13 +54,17 @@ export type Database = {
         }
         Update: {
           approver_id?: string | null
+          consumed_at?: string | null
+          consumed_by?: string | null
           decided_at?: string | null
           decision_reason?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          expires_at?: string | null
           id?: string
           payload?: NonNullable<Json>
           permission_key?: string
+          plan_digest?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by?: string
@@ -183,6 +195,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      atlas_access_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          spam_suspected: boolean
+          team: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          spam_suspected?: boolean
+          team: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          spam_suspected?: boolean
+          team?: string
+        }
+        Relationships: []
       }
       cloud_budget_settings: {
         Row: {
@@ -7538,6 +7581,10 @@ export type Database = {
         Args: { _communication_id: string }
         Returns: boolean
       }
+      consume_github_pr_approval: {
+        Args: { _plan_digest: string; _request_id: string }
+        Returns: Json
+      }
       customer_in_active_org: {
         Args: { _customer_id: string }
         Returns: boolean
@@ -7612,21 +7659,33 @@ export type Database = {
         Args: { _token: string }
         Returns: undefined
       }
-      portal_customer_rotate_token: {
-        Args: { _customer_id: string }
-        Returns: string
-      }
-      portal_decline_quote: {
-        Args: {
-          _email: string
-          _ip: string
-          _name: string
-          _reason: string
-          _token: string
-          _ua: string
-        }
-        Returns: Json
-      }
+      portal_customer_rotate_token:
+        | { Args: { _customer_id: string }; Returns: string }
+        | { Args: { _actor: string; _customer_id: string }; Returns: string }
+      portal_decline_quote:
+        | {
+            Args: {
+              _email: string
+              _ip: string
+              _name: string
+              _reason: string
+              _token: string
+              _ua: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _email: string
+              _ip: string
+              _name: string
+              _otp: string
+              _reason: string
+              _token: string
+              _ua: string
+            }
+            Returns: Json
+          }
       portal_get_quote: { Args: { _token: string }; Returns: Json }
       portal_issue_otp: {
         Args: { _email: string; _token: string }
@@ -7706,6 +7765,19 @@ export type Database = {
       resolve_or_create_property_ex: {
         Args: {
           _address_line1: string
+          _postcode?: string
+          _state?: string
+          _suburb?: string
+        }
+        Returns: {
+          created: boolean
+          property_id: string
+        }[]
+      }
+      resolve_or_create_property_in_org: {
+        Args: {
+          _address_line1: string
+          _org_id: string
           _postcode?: string
           _state?: string
           _suburb?: string
