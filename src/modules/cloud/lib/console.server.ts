@@ -229,8 +229,10 @@ export interface UsageRecord {
 }
 
 /** Doctrine: no spend without an event. Every billable action lands here. */
-export async function recordUsage(supabase: Sb, u: UsageRecord): Promise<void> {
-  await supabase.from("cloud_usage_events").insert({
+export async function recordUsage(_supabase: Sb, u: UsageRecord): Promise<void> {
+  // The usage ledger gates spending, so the server writes it, never the caller's session.
+  const ledger = await evidenceWriter();
+  await ledger.from("cloud_usage_events").insert({
     service_key: u.service_key,
     provider: "google_cloud",
     purpose: u.purpose,

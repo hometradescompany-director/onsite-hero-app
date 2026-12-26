@@ -71,4 +71,35 @@ describe("selected findings, 26 December 2026", () => {
     expect(fn).toMatch(/staff !== true/);
     expect(fn).not.toMatch(/^import .*subsystem-map"/m);
   });
+
+  describe("second set", () => {
+    const sql2 = readFileSync("drizzle/migrations/0023_selected_security_findings_authorship_usage.sql", "utf8");
+
+    it("never lets recorded cloud spend go down", () => {
+      expect(sql2).toMatch(/CHECK \(estimated_cost_aud >= 0\)/);
+      expect(sql2).toMatch(/CHECK \(bytes_processed >= 0\)/);
+      expect(sql2).toMatch(/REVOKE UPDATE, DELETE, TRUNCATE ON public\.cloud_usage_events FROM authenticated, anon/);
+      expect(sql2).not.toMatch(/CREATE POLICY[^;]*ON public\.cloud_usage_events\s+FOR (ALL|UPDATE|DELETE)/);
+    });
+
+    it("writes the usage ledger from the server, not the caller's session", () => {
+      const src = read("src/modules/cloud/lib/console.server.ts");
+      const fn = src.slice(src.indexOf("export async function recordUsage"));
+      const body = fn.slice(0, fn.indexOf("\n}\n"));
+      expect(body).toMatch(/await evidenceWriter\(\)/);
+      expect(body).not.toMatch(/supabase\.from\(/);
+    });
+
+    it("pins who uploaded an attachment and who created a message", () => {
+      expect(sql2).toMatch(/IF TG_OP = 'INSERT' THEN NEW\.uploaded_by := auth\.uid\(\); ELSE NEW\.uploaded_by := OLD\.uploaded_by/);
+      expect(sql2).toMatch(/NEW\.created_by := auth\.uid\(\)/);
+      expect(sql2).toMatch(/NEW\.created_by := OLD\.created_by/);
+    });
+
+    it("opens a customer-property link at creation and closes it once", () => {
+      expect(sql2).toMatch(/NEW\.valid_from := OLD\.valid_from/);
+      expect(sql2).toMatch(/IF OLD\.valid_to IS NOT NULL THEN\s+NEW\.valid_to := OLD\.valid_to/);
+      expect(sql2).toMatch(/CREATE TRIGGER customer_properties_guard_window BEFORE INSERT OR UPDATE/);
+    });
+  });
 });

@@ -15,6 +15,16 @@ vi.mock("@/modules/steward/lib/admin-emit", () => ({
   adminEmitEvents: (events: unknown, options: unknown) => emitSpy(events, options),
 }));
 
+// The usage ledger is written by the server's own client; point it at the fake.
+const ledgerRef = vi.hoisted(() => ({
+  from: (_table: string): unknown => {
+    throw new Error("no fake ledger registered");
+  },
+}));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from: (t: string) => ledgerRef.from(t) },
+}));
+
 vi.mock("../providers/google/auth.server", () => ({
   accessToken: vi.fn(async () => "test-token"),
   projectId: () => "atlas-test",
@@ -87,6 +97,7 @@ function makeSupabase(state: FakeState) {
     return b;
   }
 
+  ledgerRef.from = builder;
   return {
     supabase: { from: (t: string) => builder(t), rpc: async () => ({ data: true }) } as never,
     inserted,

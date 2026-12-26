@@ -162,6 +162,13 @@
       "when": 1798253827330,
       "tag": "0022_selected_security_findings_2026_12_26",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798288393597,
+      "tag": "0023_selected_security_findings_authorship_usage",
+      "breakpoints": true
     }
   ]
 }
