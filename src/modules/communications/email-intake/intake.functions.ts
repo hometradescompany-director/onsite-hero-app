@@ -62,3 +62,13 @@ export const importEmailEnquiries = createServerFn({ method: "POST" })
       data.labelId,
     );
   });
+
+/** Recorded engineering reports, read with the caller's own access after a staff check. */
+export const listRecordedEngineeringReports = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ offset: z.number().int().min(0).max(100_000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { listRecorded } = await import("./evidence.server");
+    return listRecorded(context.supabase as unknown as Parameters<typeof listRecorded>[0], context.userId, data.offset);
+  });
