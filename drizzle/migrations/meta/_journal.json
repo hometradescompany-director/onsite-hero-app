@@ -169,6 +169,13 @@
       "when": 1798288393597,
       "tag": "0023_selected_security_findings_authorship_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798291958699,
+      "tag": "0024_lead_source_receipt",
+      "breakpoints": true
     }
   ]
 }

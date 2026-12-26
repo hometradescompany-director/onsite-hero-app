@@ -49,6 +49,7 @@ import { Route as AppMoreCropzeroRouteImport } from './routes/_app.more.cropzero
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreDiamondRouteImport } from './routes/_app.more.diamond'
+import { Route as AppMoreEmailIntakeRouteImport } from './routes/_app.more.email-intake'
 import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more.epistemic-maturity'
 import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
@@ -386,6 +387,11 @@ const AppMoreDevicesRoute = AppMoreDevicesRouteImport.update({
 const AppMoreDiamondRoute = AppMoreDiamondRouteImport.update({
   id: '/more/diamond',
   path: '/more/diamond',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreEmailIntakeRoute = AppMoreEmailIntakeRouteImport.update({
+  id: '/more/email-intake',
+  path: '/more/email-intake',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreEpistemicMaturityRoute =
@@ -1156,6 +1162,7 @@ export interface FileRoutesByFullPath {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/diamond': typeof AppMoreDiamondRouteWithChildren
+  '/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -1333,6 +1340,7 @@ export interface FileRoutesByTo {
   '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
+  '/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -1512,6 +1520,7 @@ export interface FileRoutesById {
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/diamond': typeof AppMoreDiamondRouteWithChildren
+  '/_app/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/_app/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/_app/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
@@ -1693,6 +1702,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/diamond'
+    | '/more/email-intake'
     | '/more/epistemic-maturity'
     | '/more/eyes-hud'
     | '/more/finance'
@@ -1870,6 +1880,7 @@ export interface FileRouteTypes {
     | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
+    | '/more/email-intake'
     | '/more/epistemic-maturity'
     | '/more/eyes-hud'
     | '/more/finance'
@@ -2048,6 +2059,7 @@ export interface FileRouteTypes {
     | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/diamond'
+    | '/_app/more/email-intake'
     | '/_app/more/epistemic-maturity'
     | '/_app/more/eyes-hud'
     | '/_app/more/finance'
@@ -2520,6 +2532,13 @@ declare module '@tanstack/react-router' {
       path: '/more/diamond'
       fullPath: '/more/diamond'
       preLoaderRoute: typeof AppMoreDiamondRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/email-intake': {
+      id: '/_app/more/email-intake'
+      path: '/more/email-intake'
+      fullPath: '/more/email-intake'
+      preLoaderRoute: typeof AppMoreEmailIntakeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/epistemic-maturity': {
@@ -3599,6 +3618,7 @@ interface AppRouteChildren {
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreDiamondRoute: typeof AppMoreDiamondRouteWithChildren
+  AppMoreEmailIntakeRoute: typeof AppMoreEmailIntakeRoute
   AppMoreEpistemicMaturityRoute: typeof AppMoreEpistemicMaturityRoute
   AppMoreEyesHudRoute: typeof AppMoreEyesHudRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
@@ -3686,6 +3706,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreDiamondRoute: AppMoreDiamondRouteWithChildren,
+  AppMoreEmailIntakeRoute: AppMoreEmailIntakeRoute,
   AppMoreEpistemicMaturityRoute: AppMoreEpistemicMaturityRoute,
   AppMoreEyesHudRoute: AppMoreEyesHudRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,

@@ -56,3 +56,5 @@
 - Check history, permission history and connection test results are written only by server code after it verifies the caller; "added on" dates and attribute windows are pinned by database triggers for signed-in writers, because RLS admits the role but cannot vouch for the values.
 
 - Atlas Home declarations and its builder remain server-only, read after explicit, error-free caller-scoped checks that the caller is staff or a verified researcher (either check erroring denies); browser projection helpers accept an authorized model only, so client role state cannot expose the overview.
+
+- Email enquiries reach the pipeline only through `src/modules/communications/email-intake`: read-only Gmail via the connector gateway, mailbox identity proven against the code-fixed address before any message read, operator-selected ids re-read on the server, and leads written with the caller's access carrying an opaque `source_receipt` (unique per organisation in the database) — so no request picks the mailbox, no email content is stored, and a re-import or race cannot duplicate a lead.
