@@ -26,6 +26,7 @@ import { Cloud, Users } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
+import { HUB_DIRECTORY_PATH, SOFTWARE_HUB_ENTRY } from "@/atlas/hub-directory";
 
 export const Route = createFileRoute("/_app/more/")({
   head: () => pageHead("More", "All Atlas consoles, registries and tools in one menu."), component: MorePage });
@@ -107,7 +108,7 @@ const PILLARS: Pillar[] = [
     name: "Steward",
     tagline: "Rules · architecture · system events",
     items: [
-      { to: "/more/software", label: "Software Hub", desc: "Products · repositories · decisions · constraints · unknowns", icon: Layers },
+      { to: SOFTWARE_HUB_ENTRY.to, label: SOFTWARE_HUB_ENTRY.name, desc: SOFTWARE_HUB_ENTRY.tagline, icon: Layers },
       { to: "/more/architecture/reconciliation", label: "Architecture Reconciliation", desc: "Observed holon & capability graph · ledger · contradiction queue · inspection only", icon: Network },
       { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
       { to: "/more/cosmos", label: "Cosmos", desc: "Spatial projection · galaxies, systems, planets, moons", icon: Network },
@@ -125,7 +126,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/codex-corpus", label: "Codex Corpus", desc: "Search and browse every Codex document", icon: BookOpen },
       { to: "/more/codex-glossary", label: "Codex Glossary", desc: "Spine references · provenance · epistemic standings", icon: BookOpen },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
-      { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
+      { to: HUB_DIRECTORY_PATH, label: "Hub Registry", desc: "Industry hubs · Software Hub · Genesis · comparison", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
       { to: "/more/hall", label: "Hall Manager", desc: "Companion register · continuity numbers · held identities · culture waves", icon: Users },
       { to: "/more/steward-research", label: "Steward Research", desc: "Missions · boundaries · evidence · promotion candidates", icon: Network },

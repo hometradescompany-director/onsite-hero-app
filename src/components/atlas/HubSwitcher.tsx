@@ -1,10 +1,10 @@
 // Atlas — Industry Hub Switcher.
 // Changes which industry projection the shell speaks in. Never the substrate.
 import { Link } from "@tanstack/react-router";
-import { Check, Hammer, HeartPulse, Building2, Leaf, ChevronDown } from "lucide-react";
+import { Check, Hammer, HeartPulse, Building2, Leaf, ChevronDown, Code2 } from "lucide-react";
 import { useState, type ComponentType } from "react";
-import { INDUSTRY_HUBS, useActiveHub } from "@/atlas";
-import type { HubId } from "@/atlas";
+import { useActiveHub } from "@/atlas";
+import { HUB_DIRECTORY, HUB_DIRECTORY_PATH } from "@/atlas/hub-directory";
 import { cn } from "@/lib/utils";
 
 const HUB_ICON: Record<string, ComponentType<{ className?: string }>> = {
@@ -12,6 +12,7 @@ const HUB_ICON: Record<string, ComponentType<{ className?: string }>> = {
   healthcare: HeartPulse,
   "property-stewardship": Building2,
   ecology: Leaf,
+  software: Code2,
 };
 
 const ACCENT: Record<string, string> = {
@@ -63,15 +64,36 @@ export function HubSwitcher({ compact = false }: { compact?: boolean }) {
           />
           <div className="absolute left-0 top-10 z-50 w-[268px] glass-strong rounded-2xl border border-border/60 p-1.5 shadow-elev">
             <p className="px-2.5 pt-1.5 pb-2 text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
-              One substrate · four industries
+              One substrate · {HUB_DIRECTORY.length} hubs
             </p>
-            {INDUSTRY_HUBS.map((h) => {
+            {HUB_DIRECTORY.map((h) => {
+              // Software opens its existing route; only an industry can change the active projection.
+              if (h.kind === "software") {
+                return (
+                  <Link
+                    key={h.id}
+                    to={h.to}
+                    onClick={() => setOpen(false)}
+                    className="w-full flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-muted/50"
+                  >
+                    <span className={cn("grid place-items-center h-8 w-8 rounded-lg border shrink-0", hubAccentClass(h.accent))}>
+                      <HubIcon hubId={h.id} className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="text-[13px] font-semibold">{h.name}</span>
+                      <span className="block text-[10.5px] text-muted-foreground leading-snug">
+                        {h.tagline}
+                      </span>
+                    </span>
+                  </Link>
+                );
+              }
               const active = h.id === hubId;
               return (
                 <button
                   key={h.id}
                   onClick={() => {
-                    select(h.id as HubId);
+                    select(h.id);
                     setOpen(false);
                   }}
                   className={cn(
@@ -100,7 +122,7 @@ export function HubSwitcher({ compact = false }: { compact?: boolean }) {
               );
             })}
             <Link
-              to="/more/hubs"
+              to={HUB_DIRECTORY_PATH}
               onClick={() => setOpen(false)}
               className="block mt-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-primary hover:bg-muted/50"
             >

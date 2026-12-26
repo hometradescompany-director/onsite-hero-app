@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard } from "@/components/htc";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SOFTWARE_HUB_LENSES } from "@/modules/software/navigation";
 
 export const Route = createFileRoute("/_app/more/software")({
   head: () => pageHead("Software Hub", "Software Hub: products, repositories, deployments and their evidence."),
@@ -45,33 +46,6 @@ function SoftwareRouteError({ error, reset }: { error: Error; reset: () => void 
   );
 }
 
-const LENSES: { to: string; label: string; exact?: boolean }[] = [
-  { to: "/more/software", label: "Overview", exact: true },
-  { to: "/more/software/map", label: "Map" },
-  { to: "/more/software/federation", label: "Federation" },
-  { to: "/more/software/delivery", label: "Delivery" },
-  { to: "/more/software/receipts", label: "Receipts" },
-  { to: "/more/software/products", label: "Products" },
-  { to: "/more/software/repositories", label: "Repositories" },
-  { to: "/more/software/modules", label: "Modules" },
-  { to: "/more/software/library", label: "Library" },
-  { to: "/more/software/changes", label: "Changes" },
-  { to: "/more/software/deployments", label: "Deployments" },
-  { to: "/more/software/dependencies", label: "Dependencies" },
-  { to: "/more/software/decisions", label: "Decisions" },
-  { to: "/more/software/constraints", label: "Constraints" },
-  { to: "/more/software/events", label: "Events" },
-  { to: "/more/software/observations", label: "Observations" },
-  { to: "/more/software/agents", label: "Agents" },
-  { to: "/more/software/causality", label: "Causality" },
-  { to: "/more/software/bundles", label: "Bundles" },
-  { to: "/more/software/provenance", label: "Provenance" },
-  { to: "/more/software/doc-provenance", label: "Doc provenance" },
-  { to: "/more/software/questions", label: "Questions" },
-  { to: "/more/software/contradictions", label: "Contradictions" },
-  { to: "/more/software/github", label: "GitHub" },
-] as const;
-
 function SoftwareLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -84,7 +58,7 @@ function SoftwareLayout() {
       />
       <nav className="sticky top-[60px] z-20 bg-background/85 backdrop-blur-xl border-b border-border/60">
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-2">
-          {LENSES.map((l) => {
+          {SOFTWARE_HUB_LENSES.map((l) => {
             const active = l.exact ? path === l.to || path === `${l.to}/` : path.startsWith(l.to);
             return (
               <Link
