@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { appendReceipt, gh } from './federation-intake-ledger.mjs';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -26,8 +26,6 @@ export function pushReceipt(repo, event, prs) {
   };
 }
 
-const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-
 function main() {
   const repo = process.env.GITHUB_REPOSITORY;
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
@@ -46,11 +44,7 @@ function main() {
   const matches = JSON.parse(gh('api', '--paginate', '--slurp', 'repos/' + repo + '/commits/' + event.after + '/pulls?per_page=100')).flat();
   const receipt = pushReceipt(repo, event, matches);
   if (!receipt) return;
-  const issues = gh('api', '--paginate', 'repos/' + repo + '/issues?state=all&per_page=100',
-    '--jq', '.[] | select(.pull_request == null) | .title').split('\n');
-  if (!issues.includes(receipt.title)) {
-    process.stdout.write(gh('issue', 'create', '--repo', repo, '--title', receipt.title, '--body', receipt.body));
-  }
+  process.stdout.write(appendReceipt(repo, receipt) + '\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
