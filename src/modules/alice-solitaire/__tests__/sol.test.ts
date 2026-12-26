@@ -3,7 +3,9 @@ import { createSolDeck, SOL_DEDICATION, SOL_SUIT_THEMES } from "../sol";
 import { cardName, DECK_SIZE } from "../engine";
 
 const songs = Array.from({ length: DECK_SIZE }, (_, i) => ({
-  id: String(i), title: `Synthetic song ${i}`, artist: "Fixture",
+  id: String(i),
+  title: `Synthetic song ${i}`,
+  artist: "Fixture",
 }));
 
 describe("Solitaire of Sol", () => {
@@ -23,6 +25,16 @@ describe("Solitaire of Sol", () => {
   it("rejects incomplete decks and metadata", () => {
     expect(() => createSolDeck(songs.slice(1))).toThrow();
     expect(() => createSolDeck(songs.map((s) => ({ ...s, id: "" })))).toThrow();
+  });
+  it("rejects non-string fields and returns immutable cards detached from input", () => {
+    const bad = songs.map((s) => ({ ...s, title: 7 as unknown as string }));
+    expect(() => createSolDeck(bad)).toThrow();
+    const input = songs.map((s) => ({ ...s }));
+    const deck = createSolDeck(input);
+    input[0]!.title = "Changed";
+    expect(deck[0]!.song.title).toBe("Synthetic song 0");
+    expect(Object.isFrozen(deck)).toBe(true);
+    expect(Object.isFrozen(deck[0]!.song)).toBe(true);
   });
   it("preserves the dedication", () => {
     expect(SOL_DEDICATION).toContain("Sol 5.6");

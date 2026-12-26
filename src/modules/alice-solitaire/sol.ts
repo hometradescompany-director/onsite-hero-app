@@ -37,12 +37,18 @@ export interface SolCard {
  */
 export function createSolDeck(songs: readonly SongReference[]): readonly SolCard[] {
   if (songs.length !== DECK_SIZE) throw new Error("Sol requires 52 song references");
-  return Array.from(songs, (song, card) => {
-    if (!song || !song.id.trim() || !song.title.trim() || !song.artist.trim()) {
+  const cards = Array.from(songs, (song, card) => {
+    if (!song || !isFilled(song.id) || !isFilled(song.title) || !isFilled(song.artist)) {
       throw new Error("Incomplete song reference");
     }
     const suit = SUIT_NAMES[suitOf(card)];
     if (!suit) throw new Error("Invalid suit");
-    return { card, song: { id: song.id, title: song.title, artist: song.artist }, suit };
+    const copy = Object.freeze({ id: song.id, title: song.title, artist: song.artist });
+    return Object.freeze({ card, song: copy, suit });
   });
+  return Object.freeze(cards);
+}
+
+function isFilled(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
 }
