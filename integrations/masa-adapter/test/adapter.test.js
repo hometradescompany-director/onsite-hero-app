@@ -102,6 +102,28 @@ test("authority and transport declarations are immutable snapshots", async () =>
   assert.equal(calls, 0);
 });
 
+test("authority validation uses the stored snapshot", async () => {
+  let reads = 0;
+  const policy = {
+    ...authority(),
+    get maxRequests() {
+      reads += 1;
+      return reads <= 3 ? 1 : Infinity;
+    }
+  };
+  const client = new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), policy);
+  assert.equal(reads, 1);
+  await client.execute(request());
+  await assert.rejects(
+    client.execute(request({ id: "request-2" })),
+    (error) => error instanceof AdapterError && error.code === "request_limit_exceeded"
+  );
+  assert.throws(
+    () => new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), authority({ maxRequests: Infinity })),
+    (error) => error instanceof AdapterError && error.code === "authority_denied"
+  );
+});
+
 test("unsupported capabilities are rejected before transport execution", async () => {
   let called = false;
   const transport = liveTransport(async () => {
@@ -254,6 +276,29 @@ test("request count and payload size are bounded", async () => {
     smallResponseClient.execute(request()),
     (error) => error instanceof AdapterError && error.code === "transport_error"
   );
+});
+
+test("array request and result envelopes are rejected", async () => {
+  let calls = 0;
+  const transport = {
+    ...liveTransport(async () => {
+      calls += 1;
+      return Object.assign([], { data: "x".repeat(2048), attribution: [] });
+    }),
+    kind: "mock"
+  };
+  const client = new ProviderClient(transport, authority({ maxRequestBytes: 512, maxResponseBytes: 64 }));
+  const arrayRequest = Object.assign([], request({ input: "x".repeat(2048) }));
+  await assert.rejects(
+    client.execute(arrayRequest),
+    (error) => error instanceof AdapterError && error.code === "invalid_request"
+  );
+  assert.equal(calls, 0);
+  await assert.rejects(
+    client.execute(request()),
+    (error) => error instanceof AdapterError && error.code === "transport_error"
+  );
+  assert.equal(calls, 1);
 });
 
 test("transport errors are structured and do not expose raw details", async () => {
@@ -489,6 +534,23 @@ test("tampering with a receipt is detected", async () => {
     await verifyExecutionReceipt({ ...payload, receiptHash: await hashJson(payload) }, input, noId.result),
     false
   );
+});
+
+test("execution receipt verification rejects array envelopes", async () => {
+  const client = new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), authority());
+  const input = request();
+  const { receipt, result } = await client.execute(input);
+  const arrayResult = Object.assign([], { data: "unbound", attribution: result.attribution, providerRequestId: result.providerRequestId });
+  const { receiptHash: _oldHash, ...payload } = { ...receipt, resultHash: await hashJson(arrayResult) };
+  const legacyReceipt = { ...payload, receiptHash: await hashJson(payload) };
+  assert.equal(await verifyReceipt(legacyReceipt), true);
+  assert.equal(await verifyExecutionReceipt(legacyReceipt, input, arrayResult), false);
+
+  const arrayRequest = Object.assign([], input);
+  const { receiptHash: _otherHash, ...requestPayload } = { ...receipt, requestHash: await hashJson(arrayRequest) };
+  const legacyRequestReceipt = { ...requestPayload, receiptHash: await hashJson(requestPayload) };
+  assert.equal(await verifyReceipt(legacyRequestReceipt), true);
+  assert.equal(await verifyExecutionReceipt(legacyRequestReceipt, arrayRequest, result), false);
 });
 
 test("the request is snapshotted before asynchronous transport execution", async () => {

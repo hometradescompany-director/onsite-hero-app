@@ -27,29 +27,35 @@ export class ProviderClient {
   #requests = 0;
 
   constructor(transport: ProviderTransport, authority: Authority) {
+    let safeAuthority: Authority;
+    try {
+      safeAuthority = immutableClone(authority);
+    } catch {
+      throw new AdapterError("authority_denied");
+    }
     if (
-      authority === undefined ||
-      authority === null ||
-      typeof authority !== "object" ||
-      !Array.isArray(authority.capabilities) ||
-      authority.capabilities.length === 0 ||
-      authority.capabilities.some((capability) => !CAPABILITIES.includes(capability)) ||
-      !Number.isInteger(authority.maxRequests) ||
-      authority.maxRequests < 1 ||
-      authority.maxRequests > MAX_REQUESTS ||
-      !Number.isInteger(authority.maxTimeoutMs) ||
-      authority.maxTimeoutMs < 1 ||
-      authority.maxTimeoutMs > MAX_TIMEOUT_MS ||
-      !Number.isInteger(authority.maxRequestBytes) ||
-      authority.maxRequestBytes < 1 ||
-      authority.maxRequestBytes > MAX_REQUEST_BYTES ||
-      !Number.isInteger(authority.maxResponseBytes) ||
-      authority.maxResponseBytes < 1 ||
-      authority.maxResponseBytes > MAX_REQUEST_BYTES ||
-      (authority.allowLive !== undefined && typeof authority.allowLive !== "boolean") ||
-      (authority.allowedDestinations !== undefined &&
-        (!Array.isArray(authority.allowedDestinations) ||
-          authority.allowedDestinations.some((destination) => typeof destination !== "string")))
+      safeAuthority === undefined ||
+      safeAuthority === null ||
+      typeof safeAuthority !== "object" ||
+      !Array.isArray(safeAuthority.capabilities) ||
+      safeAuthority.capabilities.length === 0 ||
+      safeAuthority.capabilities.some((capability) => !CAPABILITIES.includes(capability)) ||
+      !Number.isInteger(safeAuthority.maxRequests) ||
+      safeAuthority.maxRequests < 1 ||
+      safeAuthority.maxRequests > MAX_REQUESTS ||
+      !Number.isInteger(safeAuthority.maxTimeoutMs) ||
+      safeAuthority.maxTimeoutMs < 1 ||
+      safeAuthority.maxTimeoutMs > MAX_TIMEOUT_MS ||
+      !Number.isInteger(safeAuthority.maxRequestBytes) ||
+      safeAuthority.maxRequestBytes < 1 ||
+      safeAuthority.maxRequestBytes > MAX_REQUEST_BYTES ||
+      !Number.isInteger(safeAuthority.maxResponseBytes) ||
+      safeAuthority.maxResponseBytes < 1 ||
+      safeAuthority.maxResponseBytes > MAX_REQUEST_BYTES ||
+      (safeAuthority.allowLive !== undefined && typeof safeAuthority.allowLive !== "boolean") ||
+      (safeAuthority.allowedDestinations !== undefined &&
+        (!Array.isArray(safeAuthority.allowedDestinations) ||
+          safeAuthority.allowedDestinations.some((destination) => typeof destination !== "string")))
     ) {
       throw new AdapterError("authority_denied");
     }
@@ -80,7 +86,7 @@ export class ProviderClient {
         capabilities: immutableClone(transport.capabilities),
         execute
       });
-      this.#authority = immutableClone(authority);
+      this.#authority = safeAuthority;
     } catch {
       throw new AdapterError("authority_denied");
     }
@@ -179,6 +185,7 @@ export class ProviderClient {
     if (
       request === null ||
       typeof request !== "object" ||
+      Array.isArray(request) ||
       typeof request.id !== "string" ||
       request.id.trim() === "" ||
       !Object.hasOwn(request, "input") ||
@@ -251,6 +258,9 @@ export class ProviderClient {
   }
 
   async #createExecution(request: ProviderRequest, result: ProviderResult): Promise<Execution> {
+    if (Array.isArray(result)) {
+      throw new AdapterError("transport_error", { requestId: request.id });
+    }
     if (serializedJsonByteLength(result, this.#authority.maxResponseBytes) > this.#authority.maxResponseBytes) {
       throw new AdapterError("transport_error", { requestId: request.id });
     }
@@ -258,6 +268,7 @@ export class ProviderClient {
     if (
       safeResult === null ||
       typeof safeResult !== "object" ||
+      Array.isArray(safeResult) ||
       !Object.hasOwn(safeResult, "data") ||
       safeResult.data === undefined ||
       (safeResult.providerRequestId !== undefined && typeof safeResult.providerRequestId !== "string") ||

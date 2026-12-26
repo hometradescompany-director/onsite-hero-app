@@ -162,6 +162,10 @@ export async function verifyExecutionReceipt(
   result: ProviderResult
 ): Promise<boolean> {
   try {
+    if (request === null || typeof request !== "object" || Array.isArray(request) ||
+        result === null || typeof result !== "object" || Array.isArray(result)) {
+      return false;
+    }
     if (!(await verifyReceipt(receipt))) {
       return false;
     }
