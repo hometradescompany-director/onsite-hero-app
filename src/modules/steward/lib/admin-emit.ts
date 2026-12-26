@@ -54,11 +54,12 @@ export async function adminEmitEvents(
 
   for (const e of list) {
     if (!e?.name || !e?.pillar) {
-      console.warn("[steward.admin] skipping malformed event", e);
+      console.warn("[steward.admin] skipping malformed event");
       return 0;
     }
     if (!isKnownEventName(e.name)) {
-      console.warn(`[steward.admin] unknown event '${e.name}' (pillar=${e.pillar})`);
+      // Caller-supplied text never reaches the logs: an event name can carry private data.
+      console.warn("[steward.admin] unknown event name (not in the registry)");
     }
   }
 
