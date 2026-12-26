@@ -150,7 +150,13 @@ export class ProviderClient {
           throw new AdapterError("transport_error", { requestId: safeRequest.id, retryable: true });
         }
       })();
-      const execution = transportResult.then((result) => this.#createExecution(safeRequest, result));
+      const execution = transportResult.then(async (result) => {
+        try {
+          return await this.#createExecution(safeRequest, result);
+        } catch {
+          throw new AdapterError("transport_error", { requestId: safeRequest.id });
+        }
+      });
       return await Promise.race([
         execution,
         timeout,
@@ -245,19 +251,23 @@ export class ProviderClient {
   }
 
   async #createExecution(request: ProviderRequest, result: ProviderResult): Promise<Execution> {
+    if (serializedJsonByteLength(result, this.#authority.maxResponseBytes) > this.#authority.maxResponseBytes) {
+      throw new AdapterError("transport_error", { requestId: request.id });
+    }
+    const safeResult = immutableClone(result);
     if (
-      result === null ||
-      typeof result !== "object" ||
-      !Object.hasOwn(result, "data") ||
-      result.data === undefined ||
-      (result.providerRequestId !== undefined && typeof result.providerRequestId !== "string") ||
-      !Array.isArray(result.attribution) ||
+      safeResult === null ||
+      typeof safeResult !== "object" ||
+      !Object.hasOwn(safeResult, "data") ||
+      safeResult.data === undefined ||
+      (safeResult.providerRequestId !== undefined && typeof safeResult.providerRequestId !== "string") ||
+      !Array.isArray(safeResult.attribution) ||
       (() => {
-        for (let index = 0; index < result.attribution.length; index += 1) {
-          if (!Object.hasOwn(result.attribution, index)) {
+        for (let index = 0; index < safeResult.attribution.length; index += 1) {
+          if (!Object.hasOwn(safeResult.attribution, index)) {
             return true;
           }
-          const item = result.attribution[index];
+          const item = safeResult.attribution[index];
           if (
             item === null ||
             typeof item !== "object" ||
@@ -276,14 +286,13 @@ export class ProviderClient {
     }
     let responseBytes: number;
     try {
-      responseBytes = serializedJsonByteLength(result, this.#authority.maxResponseBytes);
+      responseBytes = serializedJsonByteLength(safeResult, this.#authority.maxResponseBytes);
     } catch {
       throw new AdapterError("transport_error", { requestId: request.id });
     }
     if (responseBytes > this.#authority.maxResponseBytes) {
       throw new AdapterError("transport_error", { requestId: request.id });
     }
-    const safeResult = immutableClone(result);
     const requestHash = await hashJson(request);
     const resultHash = await hashJson(safeResult);
     const receiptPayload = {

@@ -396,6 +396,61 @@ test("sparse attribution arrays are rejected as transport errors", async () => {
   );
 });
 
+test("cloned results are validated and bounded after getters change", async () => {
+  for (const makeResult of [
+    () => {
+      let reads = 0;
+      return {
+        get data() {
+          reads += 1;
+          return reads === 1 ? null : "x".repeat(2048);
+        },
+        attribution: []
+      };
+    },
+    () => {
+      let reads = 0;
+      return {
+        data: null,
+        get attribution() {
+          reads += 1;
+          return reads === 1 ? [] : [null];
+        }
+      };
+    }
+  ]) {
+    const client = new ProviderClient(
+      { ...liveTransport(async () => makeResult()), kind: "mock" },
+      authority()
+    );
+    await assert.rejects(
+      client.execute(request()),
+      (error) => error instanceof AdapterError && error.code === "transport_error"
+    );
+  }
+});
+
+test("result processing errors do not expose provider details", async () => {
+  const client = new ProviderClient({
+    ...liveTransport(async () => ({
+      get data() {
+        const error = new AdapterError("cancelled", { requestId: "provider-private-id" });
+        error.message = "provider-private-message";
+        throw error;
+      },
+      attribution: []
+    })),
+    kind: "mock"
+  }, authority());
+  await assert.rejects(client.execute(request()), (error) => {
+    assert.ok(error instanceof AdapterError);
+    assert.equal(error.code, "transport_error");
+    assert.equal(error.requestId, "request-1");
+    assert.equal(JSON.stringify(error).includes("provider-private"), false);
+    return true;
+  });
+});
+
 test("tampering with a receipt is detected", async () => {
   const client = new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), authority());
   const input = request();
