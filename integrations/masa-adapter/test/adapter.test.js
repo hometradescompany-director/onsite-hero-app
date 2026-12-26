@@ -357,6 +357,32 @@ test("snapshot clone failures are invalid requests and do not consume quota", as
   assert.equal(calls, 1);
 });
 
+test("cloned requests are revalidated after enumerable getters", async () => {
+  let capabilityReads = 0;
+  let calls = 0;
+  const base = request();
+  const changing = {
+    ...base,
+    get capability() {
+      capabilityReads += 1;
+      return capabilityReads >= 3 ? "web.fetch.read" : capability;
+    }
+  };
+  const client = new ProviderClient(
+    { ...liveTransport(async () => {
+        calls += 1;
+        return fixture;
+      }), kind: "mock" },
+    authority({ capabilities: [capability] })
+  );
+
+  await assert.rejects(
+    client.execute(changing),
+    (error) => error instanceof AdapterError && error.code === "authority_denied"
+  );
+  assert.equal(calls, 0);
+});
+
 test("sparse attribution arrays are rejected as transport errors", async () => {
   const sparse = new Array(1);
   const client = new ProviderClient(

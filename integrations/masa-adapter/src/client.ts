@@ -114,6 +114,7 @@ export class ProviderClient {
     } catch {
       throw new AdapterError("invalid_request", { requestId: request.id });
     }
+    this.#validateRequest(safeRequest, options.timeoutMs);
     this.#requests += 1;
 
     const controller = new AbortController();
