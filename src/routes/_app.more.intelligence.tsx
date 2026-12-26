@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,6 +14,7 @@ import { Activity, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/more/intelligence")({
+  head: () => pageHead("Intelligence", "Read-side summaries and signals drawn from recorded Atlas events."),
   component: IntelligencePage,
 });
 

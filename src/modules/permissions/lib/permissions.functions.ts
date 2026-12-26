@@ -50,7 +50,10 @@ export const can = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const d = await checkDecision(context.supabase, context.userId, data.permission_key);
     if (data.audit) {
-      await context.supabase.from("permission_checks").insert({
+      // The decision was computed above on the server; signed-in callers cannot
+      // write permission history themselves, so the record is stored by the server.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("permission_checks").insert({
         actor_id: context.userId, actor_type: "user",
         permission_key: data.permission_key,
         entity_type: data.entity_type, entity_id: data.entity_id,
@@ -134,8 +137,10 @@ async function decideRequest(
 ) {
   const { data: row, error } = await supabase.from("approval_requests")
     .update({ status, decision_reason: reason, approver_id: userId, decided_at: new Date().toISOString() })
-    .eq("id", request_id).select("*").single();
+    .eq("id", request_id).eq("status", "pending").select("*").maybeSingle();
   if (error) throw new Error(error.message);
+  // A request is decided once: nothing is recorded or announced a second time.
+  if (!row) throw new Error("This request has already been decided or does not exist.");
   await adminEmitEvents([{
     name: status === "approved" ? "approval.approved" : "approval.rejected",
     pillar: "steward",
@@ -263,6 +268,14 @@ export const assignUserRole = createServerFn({ method: "POST" })
     scope_id: i.scope_id ?? null,
   }))
   .handler(async ({ data, context }) => {
+    // Only an existing owner may grant the owner role; the database enforces
+    // the same rule, this gives a clear refusal. Errors deny.
+    if (data.role === "owner") {
+      const { data: isOwner, error: ownerError } = await context.supabase.rpc("has_role", {
+        _user_id: context.userId, _role: "owner",
+      });
+      if (ownerError || isOwner !== true) throw new Error("Only an existing owner can grant the owner role");
+    }
     const { error } = await context.supabase.from("user_roles").insert({
       user_id: data.user_id, role: data.role,
       scope_type: data.scope_type, scope_id: data.scope_id,

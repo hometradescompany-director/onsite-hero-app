@@ -2,6 +2,7 @@
 // Tabs: Roles · Matrix · Assignments · Approvals · Audit · AI Settings.
 // All writes go through the permissions service; nothing edits DB tables directly.
 // Future: command palette + AI assistant will consume the same functions.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,7 +22,8 @@ import {
 } from "@/modules/permissions";
 import { ALL_ROLES, type AppRole, type PermissionRow, type RolePermissionRow } from "@/modules/permissions/types";
 
-export const Route = createFileRoute("/_app/more/permissions")({ component: PermissionsHub });
+export const Route = createFileRoute("/_app/more/permissions")({
+  head: () => pageHead("Permissions", "Roles, capabilities and who holds them in Atlas."), component: PermissionsHub });
 
 function PermissionsHub() {
   return (

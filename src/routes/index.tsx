@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AtlasPublicHero } from "@/components/atlas-public/AtlasPublicHero";
+import { AtlasAccessRequestForm } from "@/components/atlas-public/AtlasAccessRequestForm";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,11 +34,11 @@ export const Route = createFileRoute("/")({
         content:
           "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://endless-technologies.tech/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://endless-technologies.tech/" }],
   }),
   component: IndexPage,
 });
@@ -190,6 +191,10 @@ function IndexPage() {
         ? { to: "/portal" as const, label: "Open your portal" }
         : { to: "/login" as const, label: "Sign in" };
 
+  // Staff go straight to the chat; signed-out visitors sign in first and land on it.
+  // Signed-in people without staff access cannot open Holons, so they are not offered it.
+  const alice = isStaff ? "chat" : user ? "hidden" : "sign-in";
+
   return (
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="safe-top relative z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl">
@@ -227,6 +232,9 @@ function IndexPage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <a href="#request-access">Request access</a>
+            </Button>
             <Link
               to="/more/software"
               className="hidden items-center gap-1.5 px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
@@ -242,7 +250,9 @@ function IndexPage() {
       </header>
 
       <main>
-        <AtlasPublicHero primary={primary} loading={loading} />
+        <AtlasPublicHero primary={primary} loading={loading} alice={alice} />
+
+        <AtlasAccessRequestForm />
 
         <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">

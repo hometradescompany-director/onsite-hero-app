@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { fail, ok, requireStaff, supabaseForUser, unauthenticated } from "./job-write-helpers";
+import { PAYMENT_PERMISSION_KEY, paymentDecisionAllows } from "@/modules/document-intake/lib/payment-authority";
 
 const PAYMENT_METHODS = [
   "bank_transfer",
@@ -72,7 +73,7 @@ export default defineTool({
   description:
     "Record a customer payment against an invoice, reverse a previously recorded payment, or list an invoice's " +
     "payment ledger. Recording or reversing recalculates the invoice's deposit, balance due and status " +
-    "(sent / deposit_paid / paid) from the surviving payments. Staff only for writes.",
+    "(sent / deposit_paid / paid) from the surviving payments. Writes need the invoice payment permission.",
   inputSchema: {
     invoice_id: z.string().uuid().describe("The invoice the payment belongs to."),
     action: z
@@ -129,6 +130,17 @@ export default defineTool({
 
     const denial = await requireStaff(supabase, userId);
     if (denial) return fail(denial);
+
+    // Being staff is not enough to change the ledger: the payment permission
+    // must be granted outright. The database enforces the same rule.
+    const { data: decision, error: decisionError } = await supabase.rpc("has_permission", {
+      _user_id: userId as string,
+      _permission_key: PAYMENT_PERMISSION_KEY,
+    });
+    const decisionRow = Array.isArray(decision) ? decision[0] : decision;
+    if (decisionError || !paymentDecisionAllows(decisionRow)) {
+      return fail("You don't have permission to record or reverse invoice payments.");
+    }
 
     if (action === "record") {
       if (amount === undefined) return fail("amount is required when recording a payment.");

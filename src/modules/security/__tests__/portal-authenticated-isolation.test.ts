@@ -83,6 +83,7 @@ describe("authenticated server functions verify role under RLS before privileged
     expect(scopedRpc).toHaveBeenCalledWith("is_staff", { _user_id: SESSION_USER });
     expect(adminRpc).toHaveBeenCalledWith("portal_customer_rotate_token", {
       _customer_id: CUSTOMER_OWNED,
+      _actor: SESSION_USER,
     });
     expect(scopedRpc.mock.invocationCallOrder[0]!).toBeLessThan(adminRpc.mock.invocationCallOrder[0]!);
   });
@@ -112,6 +113,8 @@ describe("authenticated server functions verify role under RLS before privileged
   it.each([
     ["a non-staff caller", { data: false, error: null }],
     ["an unverifiable role", { data: null, error: { message: "role lookup failed" } }],
+    ["a true result with an error", { data: true, error: { message: "role lookup failed" } }],
+    ["a malformed role", { data: "true", error: null }],
   ])("refuses %s before reaching the privileged RPC", async (_label, answer) => {
     staffAnswer = answer as { data: unknown; error: unknown };
     await expect(

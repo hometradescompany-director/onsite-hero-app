@@ -9,6 +9,6 @@ export {
   listGatewayClients, registerGatewayClient, setGatewayClientStatus,
   grantGatewayCapability, revokeGatewayCapability,
   issueGatewayToken, revokeGatewayToken,
-  listGatewayTraffic, listGatewayProposals, reviewGatewayProposal,
+  listGatewayTraffic, listGatewayProposals, listComponentReceipts, reviewGatewayProposal,
 } from "./lib/admin.functions";
 export { REGISTRY } from "./registry";

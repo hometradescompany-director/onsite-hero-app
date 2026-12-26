@@ -3,6 +3,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parseAtlasOwnOrigin } from "./atlas-hosts";
 
 export const listDiamondState = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -87,12 +88,7 @@ export const runDiamondAssessment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { targetId: string; origin: string; reason: string; probeIds?: string[] }) => {
     if (!i?.targetId) throw new Error("targetId is required");
-    let origin: string;
-    try {
-      origin = new URL(i.origin).origin;
-    } catch {
-      throw new Error("origin must be an absolute URL such as https://example.com");
-    }
+    const origin = parseAtlasOwnOrigin(i.origin);
     return { targetId: i.targetId, origin, reason: (i.reason ?? "").trim(), probeIds: i.probeIds as never };
   })
   .handler(async ({ data, context }) => {
@@ -229,15 +225,7 @@ export const recordDiamondRemediationFix = createServerFn({ method: "POST" })
 
 export const assessAtlasPrePublication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { origin: string }) => {
-    let origin: string;
-    try {
-      origin = new URL(i.origin).origin;
-    } catch {
-      throw new Error("origin must be an absolute URL such as https://example.com");
-    }
-    return { origin };
-  })
+  .inputValidator((i: { origin: string }) => ({ origin: parseAtlasOwnOrigin(i?.origin) }))
   .handler(async ({ data, context }) => {
     const mod = await import("./diamond.server");
     const roles = await mod.assertStaff(context.supabase, context.userId);

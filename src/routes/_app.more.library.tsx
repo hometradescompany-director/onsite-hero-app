@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,7 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/library")({ component: SmartLibraryPage });
+export const Route = createFileRoute("/_app/more/library")({
+  head: () => pageHead("Smart library", "Library of reusable templates for quotes and job documents."), component: SmartLibraryPage });
 
 function SmartLibraryPage() {
   const templates = useStore((s) => s.libraryTemplates);

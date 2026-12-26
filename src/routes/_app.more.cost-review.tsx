@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ import { MetricCard, StatusPill, StickyActionBar, FilterBar } from "@/components
 import { VirtualTable, type VirtualTableColumn } from "@/components/virtual";
 
 export const Route = createFileRoute("/_app/more/cost-review")({
+  head: () => pageHead("Cost review", "Review recorded job costs against quoted amounts and flag differences."),
   component: CostReviewPage,
 });
 

@@ -2,6 +2,7 @@
 // Live-priced from current_costs; falls back to assemblies.default_price.
 // Read-only surface; edits happen in existing library / cost-review flows.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -23,7 +24,8 @@ import {
 import { VirtualCardList } from "@/components/virtual";
 import { Layers, AlertCircle, ShieldCheck, TrendingUp } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/assemblies")({ component: AssembliesPage });
+export const Route = createFileRoute("/_app/more/assemblies")({
+  head: () => pageHead("Assemblies", "Reusable assemblies of materials and labour used to price work in Atlas."), component: AssembliesPage });
 
 function fmt(n: number | null | undefined): string {
   if (n == null) return "—";

@@ -1,4 +1,5 @@
 // Atlas — Industry Hub Registry. Three industries, one substrate.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, GitCompare, Layers, Boxes, ShieldAlert, Sprout } from "lucide-react";
@@ -13,6 +14,7 @@ import type { ComponentTier } from "@/atlas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/hubs/")({
+  head: () => pageHead("Hub registry", "The registry of hubs declared in Atlas and their current status."),
   component: HubRegistryPage,
 });
 

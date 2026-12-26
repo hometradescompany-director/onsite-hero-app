@@ -412,6 +412,8 @@ export async function runPassiveAssessment(input: {
       probeIds,
       envelope,
       emergencyStop,
+      // A revoked or expired permission must stop the very next request.
+      refreshTarget: () => loadTarget(target.id),
     },
     undefined,
     {

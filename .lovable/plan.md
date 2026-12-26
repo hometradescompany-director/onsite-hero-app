@@ -1,47 +1,103 @@
-# Iris Attractor Current — Phase Zero findings (read-only, 2026-12-07)
+# Atlas Living Field Interface: next Android slice (plan only)
 
-## 1. Pinned heads
-| Source | Commit | Root tree | Files |
-|---|---|---|---|
-| Editor (branch edit/ast-KMYIFTH3, 0 dirty files) | 01f0c31920c78da5fa074ee9168c8865666435c3 | aa84a8387b089a59e70e9212b18553ff3c7b8759 | 1806 |
-| onsite-hero-app/main (linked sync target) | 01f0c31920c78da5fa074ee9168c8865666435c3 | aa84a8387b089a59e70e9212b18553ff3c7b8759 | 1806 |
-| atlas/main (canonical) | 0eb4818fc90882ef74ea210bb73626ef4adbcba1 | f7b9c48dfa3ba42f68dac0e4a74c1bc01638e9a3 | 1747 |
+Nothing here is built. Each slice below needs Jarrod's explicit approval before it starts. Everything stays in the existing phone app folder inside this project; no second project, no Play Store, no upload, no paid service.
 
-Editor binding: Lovable Git Sync -> onsite-hero-app. Neither GitHub tree was truncated.
+## What inspection found
 
-## 2. Tree comparison (path + blob)
-- Editor vs onsite-hero-app: identical (1806 same, 0 differ).
-- Editor vs atlas: 1554 same, 123 differ, 129 editor-only, 70 atlas-only.
-- Exact-HEAD gate: FAILED (01f0c319 != 0eb4818f; trees differ).
-- Ancestry is unknown: compare across the two repos is not available.
+1. **Slice 0 is not complete.** The fourth check (recording with the screen off) is still open, and the roadmap still records it as open.
+2. **The current check is weaker than its label.** It passes as soon as any samples arrive while the app is hidden, including switching apps with the screen on. It does not prove screen-off recording.
+3. **Screen-off recording may not hold as built.** The sensor listener lives in the screen-side reader, the background session only shows the notification, and nothing asks the phone to keep its processor awake. On many phones ordinary sensors stop delivering once the screen is off. This is a likely cause, not a confirmed one: it has not been tried on the Fold.
+4. **Only one sensor can stream at a time.** Starting a sensor stops the previous one. Field mode needs four or more together, so the reader must change before any visual work.
+5. **Samples are not kept.** They pass through a 512-sample window on the screen and are dropped. Witness mode has nothing to replay yet.
+6. **"0 ms jitter" needs a second measurement.** A perfectly even hardware timestamp with a 20 ms longest gap suggests the sensor hub stamps on an ideal grid. Arrival time must be recorded beside it, so delivery delay and gaps are shown truthfully.
+7. **The Witness protocol fits, with two limits.** Its record shapes (immutable originals, separate derivatives, typed absence, hash chain) suit sensor sessions. But it has no "sensor stream" kind (only photo, audio, video, document, note), and it signs with a browser feature the phone runtime lacks. Both are solved by an adapter on the phone, without changing Atlas.
+8. **No drawing engine for the scene is installed.** The app has only a basic vector library, too slow for nested animated wireframes.
 
-Things to keep from the editor side (none exist in atlas): migrations 0000–0008 plus meta/journal (0008_durable_portal_otp_lockout.sql blob ea9e1c91), portal-otp-response.ts, portal-otp-lockout.test.ts, portal-otp-security.test.ts. Files that differ: quote-portal.functions.ts, portal.quote.$publicToken.tsx, portal-audit.ts, street-view.functions.ts, portal-server-function-isolation.test.ts.
-Atlas-only src (32): guardian-transition, triadic-registry, message-envelope v1, forge-event gateway, continuity-conformance, recovery-rehearsal, federation-directory test, security lockfile/advisory/publication-blocker tests, device-owner-guard test.
-14 workflows differ, including holons-gate, security-regression and protected-migrations.
+## Slices and gates
 
-## 3. Eight-home manifest (source only; runtime unverified everywhere)
-| Home | Evidence | Canonical vs editor | State |
-|---|---|---|---|
-| Entity Console | no route; 43 src paths match "entity" (entity-core) in each | same | implemented but not exposed |
-| Native CRUD | no route; _app.more.software.agents.tsx | same | partly implemented |
-| Reality Generator | no route, no src match | — | specification only |
-| Cloud Console | _app.more.cloud.tsx | differ (editor adds credential cards) | implemented, needs reconciling |
-| Diamond | 8 sub-routes the same; _app.more.diamond.tsx differs | mostly same | implemented under More |
-| Holonada | atlas.holons.tsx + 58 holon paths | same | implemented (lens) |
-| Skills Foundry | _app.more.skill-diagnostics.tsx; atlas has 3 extra continuity files | atlas ahead | partly implemented; standalone landing page outside this repo |
-| More | _app.more.index.tsx | differ | implemented, needs reconciling |
-Routes only in the editor: more.codex*, more.steward-pilot, proof, provenance. Also differ: __root, index, more.software.*, module-builder, document-intake.$id, api/chat, api/public/v1/events, api/public/v1/github-watch-run.
+### Slice 0b: close the screen-off gate
+- First, no build: on the installed app, start recording, turn the screen off for two minutes, return. Report what "Collected off screen" shows.
+- Then tighten the check so it counts only samples taken while the screen was actually off, measured by the reader itself.
+- If it fails: move the sensor listener into the background session, hold the processor awake only while the notification is showing, with a hard time limit, and stop cleanly on low battery.
+- **Gate:** on the Fold, two minutes screen-off yields samples at close to the requested rate, the longest gap is reported, the notification stays visible, and stopping ends everything. Only then is Slice 0 marked complete.
 
-## 4. Least-change reconciliation sequence (none run)
-1. Freeze both pins above.
-2. Dry-run three-way review of the 123 differing files: the security matrix rows first, then routes, then workflows.
-3. Bring atlas-only additions (32 src + others) into a review branch from atlas; carry editor-only work (OTP 0008 set, Codex, Steward, credentials, provenance) unchanged.
-4. Order migrations provisionally; never edit historical ones.
-5. One review PR into atlas/main; re-run the OTP 14-test suite, focused tests, build and a fresh deep scan on the combined tree.
-6. After merge, decide the Git Sync rebind (Jarrod), then confirm editor HEAD == atlas HEAD. Phase 1 unlocks only then.
+### Slice L1: one acquisition pipeline, and Instrument mode
+- One shared, timestamped pipeline feeding every mode: several sensors at once, each with its own bounded buffer, hardware time and arrival time, unit, coordinate frame, calibrated or uncalibrated label, and continuous or on-change label.
+- Each sensor is requested individually and may be refused; a refusal is shown as a typed absence, never a blank or a guess.
+- Instrument mode: raw X, Y, Z, magnitude, timestamps, units, a waveform, a frequency view limited to half the achieved rate with its resolution stated, accuracy, calibrated beside uncalibrated with the bias estimate, and gaps drawn as gaps.
+- Stale data is labelled with its age; nothing is animated to look alive.
+- **Gate:** four streams run together on the Fold for ten minutes with no buffer growth; a deliberately covered or refused sensor shows as absent; the frequency view refuses to show anything above the real limit.
 
-## 5. Ohana handoff
-- Evidence: the pins, counts and lists above (/tmp/p0 capture, session-local).
-- Next steward: Witness/Apollo review of step 2; next action is the dry-run diff matrix.
-- Doors open: Jarrod alone owns publication and enterprise engagement.
-- Phases 1+ stay parked.
+### Slice L2: Witness mode
+- Explicit "Record session" writes original samples to private storage on the phone, in bounded chunks, directly from the reader so it survives the screen sleeping.
+- Explicit "Seal" fixes the original with a fingerprint and a chained record. No edit path exists afterwards.
+- Replay plays a sealed session through the same pipeline, permanently labelled as replay, never as live.
+- Derived views (filtered, resampled, spectrum) are stored as separate records naming their original and their transform.
+- Export is a manual share of a sealed bundle. No automatic upload, no Atlas sync in this slice.
+- **Gate:** replaying a sealed session twice gives identical results; changing one byte of an original is detected; a session interrupted by the phone killing the app is kept and marked incomplete, not repaired.
+
+### Slice L3: Field mode
+- Midnight blue and gold: nested wireframe tori, a luminous core, a vertical time spine, spiral trails, golden knots, and rounded sensor pills that expand into the instrument readings.
+- Mappings, each visible in a legend: magnitude drives the core; the X, Y, Z vector orients the geometry; rotation drives the pose; change in magnitude sends ripples; hinge angle folds the form where the phone reports one; active streams orbit as nodes.
+- A missing or stale stream dims and freezes its element with a label. No invented pulse.
+- A standing line states the geometry is an illustration driven by this phone's sensors, not a reconstruction of a field in space and not a reading of a body or brain.
+- Reduced motion: a still composition with numbers, no ripples or orbiting.
+- Drawing runs at the screen's rate from the latest buffered values, independent of sensor rate, and pauses when hidden.
+- **Gate:** smooth on the Fold folded and unfolded for five minutes without the phone heating noticeably; pulling a stream freezes only its element; reduced motion honoured.
+
+The game tab is untouched in all slices and never receives sensor values.
+
+## Tests
+
+- **Known vectors:** magnitude of (3, 4, 12) is 13; a pure 5 Hz test tone sampled at 50 Hz peaks at 5 Hz and anything above 25 Hz is refused; fixed rotations give fixed poses; a field along one axis gives a fixed orientation.
+- **Deterministic replay:** the same sealed session always yields the same derived values and the same scene inputs, frame by frame.
+- **Invariants:** originals never change; a derivative always names one original; absence is always typed; replay and test tones can never be labelled live (checked by a test that fails if a screen imports a fixture).
+- **On the phone, by Jarrod:** screen-off test, simultaneous streams, a magnet brought near (interference label), fold and unfold, notification denied, app killed mid-session, restart.
+- Test tones exist only inside tests. They are not shipped in the app.
+
+## Cost-aware approach
+
+- Order is 0b, L1, L2, L3: the cheap, risky plumbing first, the expensive visuals last, so a failed gate stops spending early.
+- All calculations are plain, testable code checked here without a phone. Each slice needs exactly one new private APK and one session on the Fold.
+- I am not quoting credit figures: I have no reliable basis for them. Relative size: 0b small, L1 medium, L2 medium, L3 largest.
+- L3 adds a drawing engine, which makes every later APK build slower. That is why it comes last.
+
+## APK path
+
+Unchanged: the existing private build recipe, release variant with a generated debug key, no secrets, receipt with SHA-256, installed by sideloading. This workspace still cannot compile Android itself, so each APK comes from that recipe.
+
+## Risks and unknowns
+
+- Screen-off sensor delivery on this Samsung is unproven; some sensors may only deliver with the screen on. If so, that is reported per sensor, not hidden.
+- Which half of the Fold carries the magnetometer is unknown, so the frame may shift when folding. Shown as unknown until measured.
+- Whether the hinge angle sensor is among the 54 is not visible in the screenshots.
+- Long sessions at several streams cost battery; limits are fixed in L1 from measured drain, not assumed.
+- Signing sealed records with a key held by the phone's secure hardware is desirable but unproven here; until proven, records carry a typed "signature absent" finding rather than a weaker substitute.
+
+## Technical details
+
+**Slice 0b**
+- `expo/modules/aether-sensors/android/.../AetherSessionService.kt`: own the `SensorEventListener`; `PARTIAL_WAKE_LOCK` with timeout; battery-low stop.
+- `.../AetherSensorsModule.kt`: delegate to the service; tally samples while `PowerManager.isInteractive` is false; add arrival `elapsedRealtimeNanos`.
+- `.../AndroidManifest.xml`: add `WAKE_LOCK`.
+- `expo/lib/aether/sample-stats.ts` (+ test): gate uses `collectedWhileScreenOff`; delivery-latency stats.
+- `expo/app/(tabs)/index.tsx`, `roadmap.md`.
+
+**Slice L1**
+- Reader: multi-stream `start(streams[])` returning a per-stream outcome; per-stream ring buffers; types 1, 2, 4, 6, 9, 11, 14, 15, 16, 5 and hinge angle (36) where listed.
+- New pure modules in `expo/lib/aether/`: `stream.ts` (`SensorDescriptor/v1`, `SensorSample/v1`, frame, mode, calibration), `ring-buffer.ts`, `pipeline.ts` (one source interface: live or replay), `spectrum.ts` (windowed FFT, Nyquist guard), `gaps.ts`, `frames.ts` (device to world via rotation vector), each with tests.
+- Screens: `expo/app/(tabs)/index.tsx` becomes a three-mode shell using the existing `SegmentedControl`; `expo/components/aether/InstrumentView.tsx`, `Waveform.tsx`, `SpectrumView.tsx`, `SensorPill.tsx`, `StaleBadge.tsx`.
+
+**Slice L2**
+- Reader: chunked append-only binary writer in app-private files.
+- `expo/lib/witness-adapter/v0_1/` (`canonical.ts`, `entry.ts`, `chain.ts`, `absence.ts`, `session.ts`): reproduces the `witness/0.1` wire format; samples carried as kind `document` with a dedicated media type, so `src/witness` is unchanged. SHA-256 via `expo-crypto`.
+- Conformance test in the Atlas test suite comparing adapter output with `src/witness` on shared vectors (test-time only; no runtime import of `src/`).
+- `expo/lib/aether/replay-source.ts`, `derivatives.ts`; `expo/components/aether/WitnessView.tsx`, `SessionRow.tsx`; `expo-sharing` for manual export.
+- No Atlas table, route or event in this slice.
+
+**Slice L3**
+- `@shopify/react-native-skia` through the app's standard installer (chosen over a 3D engine: lighter, lower battery, and the projection maths stays plain testable code).
+- `expo/lib/aether/scene-model.ts` (pure: stream state to scene parameters) and `torus-projection.ts`, with tests.
+- `expo/components/aether/FieldScene.tsx`, `FieldLegend.tsx`, `TimeSpine.tsx`; colours added to `expo/global.css` and `expo/lib/theme.ts`; motion gated by `expo/lib/motion.ts`.
+
+**Project rules:** two AGENTS.md lines when built (one acquisition pipeline for all modes; the witness adapter never imports `src/`).

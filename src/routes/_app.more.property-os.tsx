@@ -4,6 +4,7 @@
 // Reads via /modules/properties/lib/property-os.functions (property_assets +
 // knowledge_graph_edges). No new tables.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,7 +23,8 @@ import {
   Camera, Briefcase, Sparkles,
 } from "lucide-react";
 
-export const Route = createFileRoute("/_app/more/property-os")({ component: PropertyOsPage });
+export const Route = createFileRoute("/_app/more/property-os")({
+  head: () => pageHead("Property OS", "Property health, upcoming maintenance and forecasts across the portfolio."), component: PropertyOsPage });
 
 function fmtDate(s: string | null): string {
   if (!s) return "—";

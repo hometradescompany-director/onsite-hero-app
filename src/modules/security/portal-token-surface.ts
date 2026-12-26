@@ -70,6 +70,7 @@ export const PORTAL_WRITE_FUNCTIONS: PortalCall[] = [
       _reason: "regression probe",
       _name: "Probe",
       _email: "probe@example.test",
+      _otp: "000000",
       _ip: "203.0.113.1",
       _ua: "regression-test",
     }),

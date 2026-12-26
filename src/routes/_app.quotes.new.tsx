@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useStore, store, uid, fmtMoney, SERVICE_CATEGORIES, type ServiceCategory, type QuoteLine } from "@/lib/store";
@@ -8,7 +9,8 @@ import { Plus, Sparkles, Trash2, Wand2, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { recordEvent } from "@/modules/steward";
 
-export const Route = createFileRoute("/_app/quotes/new")({ component: NewQuote });
+export const Route = createFileRoute("/_app/quotes/new")({
+  head: () => pageHead("New quote", "Start a new quote for a customer."), component: NewQuote });
 
 function NewQuote() {
   const router = useRouter();

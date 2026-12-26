@@ -254,5 +254,67 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       "No production gateway token or deployment pairing is asserted by repository wiring alone.",
       "Control plane: Lovable project \"Swarm Hub Control\" (intended host swarm-hub-control.lovable.app, edge state: declared) is the administrative face for Swarm registry/credential administration. It is a projection over this declaration and the Atlas Gateway — not a second registry, not a work transport, and not an issuer of Atlas gateway tokens. Atlas Gateway remains the sole issuer of the swarm-home-hub result credential. See docs/integration/atlas-swarm-handoff-v1.md.",
     ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "saas-admin-template",
+    displayName: "SaaS Admin Template (Cloudflare seed)",
+    lovableProjectId: u("never-existed", "No Lovable project identity is declared; this was built and deployed on Cloudflare, outside the Lovable workspace."),
+    classification: "prototype_lineage",
+    embodimentState: "prototype",
+    canonicalTruthOwner: "unresolved",
+    truthOwnerNote: u(
+      "not-yet-declared",
+      "What is this deployment for, and does its admin-db hold anything that another product already owns?",
+    ),
+    standalone: {
+      state: "implemented",
+      entry: k(
+        "https://github.com/hometradescompany-director/saas-admin-template (deployed to https://saas-admin-template.hometradescompany.workers.dev)",
+        observed("Cloudflare build log supplied by the steward, build started 2026-12-14T22:22:14Z"),
+      ),
+      contract: u("not-yet-declared"),
+      evidence: [
+        {
+          source:
+            "Cloudflare build log 2026-12-14T22:22:14Z–22:23:16Z (steward upload 2026-12-16): seeded from github.com/cloudflare/templates, pushed to hometradescompany-director/saas-admin-template, Astro build and deploy completed, version a2f6eb2b-80b3-46bb-9d45-2e0ff0b5fb8a",
+          kind: "doc",
+        },
+      ],
+      note: "A single dated provider log is the only evidence. It shows one successful build and deploy of an unmodified Cloudflare seed template; it is not a live health reading and the address was not contacted.",
+    },
+    atlasMount: {
+      state: "unavailable",
+      entry: u("never-existed", "No Atlas mount, transport or contract exists."),
+      contract: u("never-existed"),
+      evidence: [],
+      note: "Recorded as an observation only. Existing on the same GitHub and Cloudflare accounts is not a federation edge.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: DEFAULT_FEDERATION_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Identity, address and bindings are taken from the provider's own build log, not from repository inspection.",
+        observed("Cloudflare build log 2026-12-14"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    health: u(
+      "status-unknown",
+      "The 2026-12-14 log records a completed deploy; whether the worker is still deployed or responding has not been examined.",
+    ),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "unknown",
+    lineage: ["cloudflare/templates (saas-admin-template seed)"],
+    uncertainty: [
+      "Purpose and steward intent are not declared; the entry exists so the deployment is visible, not because it is a product.",
+      "The log shows a D1 database (admin-db) and a customer workflow binding; whether they hold any data is unknown, and nothing here authorises Atlas to read them.",
+      "The log shows the public workers.dev address and preview addresses enabled by default; whether that exposure is intended is undecided.",
+      "Repository contents, CI, authentication and current deployment state were not inspected.",
+    ],
   }
 ];

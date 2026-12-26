@@ -20,6 +20,10 @@ const moduleDirs = readdirSync("src/modules", { withFileTypes: true })
   .map((d) => d.name);
 
 describe("A/B/C/D/E subsystem classification", () => {
+  it("keeps Native CRUD in internal-only incubation without cross-boundary authority", () => {
+    expect(subsystemAt("src/modules/native-crud")).toMatchObject({ klass: "D", truthOwner: "atlas", interfaceMode: "internal_only" });
+    expect(crossesBoundary().map((s) => s.path)).not.toContain("src/modules/native-crud");
+  });
   it("classifies every module directory under src/modules", () => {
     expect(unclassifiedModules(moduleDirs)).toEqual([]);
   });

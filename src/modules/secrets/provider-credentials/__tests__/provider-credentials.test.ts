@@ -109,8 +109,13 @@ describe("saveProviderCredential", () => {
   it("surfaces the exact non-secret IAM blocker without the value", async () => {
     const { d } = deps({ write: async () => { throw Object.assign(new Error(OPENAI), { detail: { httpStatus: 403, providerMessage: "SERVICE_DISABLED" } }); } });
     const p = saveProviderCredential({ provider: "openai", purpose: "companion_chat", value: OPENAI }, d);
-    await expect(p).rejects.toThrow(/secretmanager\.googleapis\.com.*test-project/);
-    await p.catch((e: Error) => expect(e.message).not.toContain(OPENAI));
+    await expect(p).rejects.toThrow(/secretmanager\.googleapis\.com/);
+    await p.catch((e: Error) => {
+      expect(e.message).not.toContain(OPENAI);
+      // The cloud project and the secret's location stay in the server log.
+      expect(e.message).not.toContain("test-project");
+      expect(e.message).not.toContain("atlas-cred-");
+    });
     const { d: d2, calls } = deps({ write: async () => { throw Object.assign(new Error("x"), { detail: { httpStatus: 403 } }); } });
     await expect(saveProviderCredential({ provider: "openai", purpose: "companion_chat", value: OPENAI }, d2))
       .rejects.toThrow(/secretmanager\.secrets\.create.*secretmanager\.versions\.add.*secretmanager\.versions\.access/);

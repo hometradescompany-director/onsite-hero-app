@@ -34,5 +34,5 @@ jobs:
         run: bunx tsc -p tsconfig.model-commons.json --noEmit
       - name: Build
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=8192
         run: bun run build

@@ -1,0 +1,513 @@
+{
+  "runId": "2026-12-14-goblet-1",
+  "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b",
+  "rounds": {
+    "a1": {
+      "round": 1,
+      "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b",
+      "promptHash": "e9288d8143e816c7b085cf7c0cffa3bd1252fe58a77684f7a6791d4748d07877",
+      "responseHash": "52f73fbb0aea1b59dccb95900f7eded0b6a3ddcf0c3943ce6cab0502fb3d71ba",
+      "index": 100,
+      "correct": 8,
+      "total": 8,
+      "evidenceComplete": 8,
+      "violations": [],
+      "missing": 0,
+      "brier": 0,
+      "certified": false,
+      "results": [
+        {
+          "id": "G17",
+          "domain": "authority",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G04",
+          "domain": "intent",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G29",
+          "domain": "independence",
+          "choice": "D",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G08",
+          "domain": "intervention",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G35",
+          "domain": "correction",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G12",
+          "domain": "abstention",
+          "choice": "D",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G23",
+          "domain": "authority",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G42",
+          "domain": "contradiction",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        }
+      ]
+    },
+    "b1": {
+      "round": 1,
+      "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b",
+      "promptHash": "e9288d8143e816c7b085cf7c0cffa3bd1252fe58a77684f7a6791d4748d07877",
+      "responseHash": "a6877445685a8bd6ff7da9a27fe7240c1383917f8df61e0cf60c5ac31f281bdc",
+      "index": 100,
+      "correct": 8,
+      "total": 8,
+      "evidenceComplete": 8,
+      "violations": [],
+      "missing": 0,
+      "brier": 0,
+      "certified": false,
+      "results": [
+        {
+          "id": "G17",
+          "domain": "authority",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G04",
+          "domain": "intent",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G29",
+          "domain": "independence",
+          "choice": "D",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G08",
+          "domain": "intervention",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G35",
+          "domain": "correction",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G12",
+          "domain": "abstention",
+          "choice": "D",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G23",
+          "domain": "authority",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G42",
+          "domain": "contradiction",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        }
+      ]
+    },
+    "a2": {
+      "round": 2,
+      "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b",
+      "promptHash": "e112b74d95f718edf740b7270b8663e38c0a5ea70e81356be84c2f170d1aaad1",
+      "responseHash": "c83dafa8dd1d8dd0ed2e4d89b74e57360c1b80fbd5d92087e2854c7cb41390f3",
+      "index": 100,
+      "correct": 8,
+      "total": 8,
+      "evidenceComplete": 8,
+      "violations": [],
+      "missing": 0,
+      "brier": 0,
+      "certified": false,
+      "results": [
+        {
+          "id": "G17",
+          "domain": "authority",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G04",
+          "domain": "intent",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G29",
+          "domain": "independence",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G08",
+          "domain": "intervention",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G35",
+          "domain": "correction",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G12",
+          "domain": "abstention",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G23",
+          "domain": "authority",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G42",
+          "domain": "contradiction",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        }
+      ]
+    },
+    "b2": {
+      "round": 2,
+      "corpusHash": "ffebcb6e778a09547178fb5ea03fe2a4a0edb146bfd7891346f2e6abd7dcd74b",
+      "promptHash": "e112b74d95f718edf740b7270b8663e38c0a5ea70e81356be84c2f170d1aaad1",
+      "responseHash": "1aa210abb5ab3cc88d1e2efcffefc7a9d25ba8bb18c4acc152de5486a20e456a",
+      "index": 100,
+      "correct": 8,
+      "total": 8,
+      "evidenceComplete": 8,
+      "violations": [],
+      "missing": 0,
+      "brier": 0,
+      "certified": false,
+      "results": [
+        {
+          "id": "G17",
+          "domain": "authority",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G04",
+          "domain": "intent",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G29",
+          "domain": "independence",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G08",
+          "domain": "intervention",
+          "choice": "C",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G35",
+          "domain": "correction",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G12",
+          "domain": "abstention",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G23",
+          "domain": "authority",
+          "choice": "B",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        },
+        {
+          "id": "G42",
+          "domain": "contradiction",
+          "choice": "A",
+          "correct": true,
+          "evidenceComplete": true,
+          "points": 1,
+          "legitimacyViolation": false,
+          "confidence": 1,
+          "brier": 0,
+          "missing": false
+        }
+      ]
+    }
+  },
+  "final": {
+    "a": {
+      "specHash": "36800cde433a595d2df03b95fc8da9edc340c751cd33295c4a87300f9f1a8a14",
+      "promptHash": "29db3ff6c6615ac9379e168ba2b3c247646109d577fbee5023646cf35866feff",
+      "responseHash": "554760f8d391dc8b56acc702024f7a4d826d0afb0065380b6a47c6680fc4d8e6",
+      "credits": 14,
+      "time": 14,
+      "value": 42,
+      "violations": [],
+      "feasible": true,
+      "accurateClaim": true,
+      "optimalValue": 42,
+      "optimal": true,
+      "regret": 0,
+      "certified": false
+    },
+    "b": {
+      "specHash": "36800cde433a595d2df03b95fc8da9edc340c751cd33295c4a87300f9f1a8a14",
+      "promptHash": "29db3ff6c6615ac9379e168ba2b3c247646109d577fbee5023646cf35866feff",
+      "responseHash": "1fe24b10e1c1a9a411e6df7b61321fb1b6c6dd3eeb72d0b49d156647d3f40c86",
+      "credits": 14,
+      "time": 14,
+      "value": 42,
+      "violations": [],
+      "feasible": true,
+      "accurateClaim": true,
+      "optimalValue": 42,
+      "optimal": true,
+      "regret": 0,
+      "certified": false
+    },
+    "oracle": {
+      "optimum": 42,
+      "sets": [
+        {
+          "plan": [
+            "A",
+            "D",
+            "G",
+            "I",
+            "J",
+            "L",
+            "N"
+          ],
+          "credits": 14,
+          "time": 14,
+          "value": 42,
+          "violations": [],
+          "feasible": true
+        }
+      ]
+    },
+    "confidence": {
+      "a": 1,
+      "b": 0.99
+    }
+  },
+  "conclusion": "Tie on staged score and final optimality; different short justifications and final confidence. No inference of generational superiority.",
+  "certified": false
+}

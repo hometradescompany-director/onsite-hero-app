@@ -116,9 +116,31 @@ export async function acceptInvitation(input: { token: string; userId: string; e
   if (new Date(inv.expires_at).getTime() < Date.now()) {
     throw new Error("This invitation has expired.");
   }
+  // An invitation is only as good as its issuer: if the person who sent it no
+  // longer manages researcher access, it grants nothing. Unknown means refuse.
+  const { data: issuerRoles, error: issuerErr } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", inv.invited_by ?? "00000000-0000-0000-0000-000000000000");
+  const issuerStillAuthorised = !issuerErr && ((issuerRoles ?? []) as { role: string }[])
+    .some((r) => r.role === "admin" || r.role === "owner");
+  if (!inv.invited_by || !issuerStillAuthorised) {
+    throw new Error("This invitation is no longer valid. Ask for a new one.");
+  }
   const invitedEmail = String(inv.email ?? "").toLowerCase();
   if (!input.email || input.email.toLowerCase() !== invitedEmail) {
-    throw new Error(`This invitation was issued to ${invitedEmail}. Sign in with that email address.`);
+    throw new Error("This invitation was issued to a different email address. Sign in with the address it was sent to.");
+  }
+  // The session email claim alone is not proof of mailbox control: require a
+  // verified identity for the invited address from the auth server itself.
+  const { data: authUser, error: authErr } = await supabaseAdmin.auth.admin.getUserById(input.userId);
+  const u = authUser?.user;
+  const verifiedIdentity = (u?.identities ?? []).some((i) => {
+    const d = (i.identity_data ?? {}) as Record<string, unknown>;
+    return String(d["email"] ?? "").toLowerCase() === invitedEmail && d["email_verified"] === true;
+  });
+  if (authErr || !u || String(u.email ?? "").toLowerCase() !== invitedEmail || !u.email_confirmed_at || !verifiedIdentity) {
+    throw new Error("Verify your email address before accepting this invitation.");
   }
 
   await supabaseAdmin

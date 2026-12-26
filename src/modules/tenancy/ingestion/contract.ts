@@ -75,6 +75,44 @@ export const ALLOWED_PAYLOAD_COLUMNS: Record<string, ReadonlySet<string>> = {
   entity_attachments: new Set(["entity_kind", "category", "file_name", "file_type", "file_url", "caption"]),
 };
 
+/** The only relationship columns a fixture record may set, per target table. */
+export const ALLOWED_RELATIONSHIP_COLUMNS: Record<string, ReadonlySet<string>> = {
+  customer_properties: new Set(["customer_id", "property_id"]),
+  leads: new Set(["customer_id", "property_id"]),
+  quotes: new Set(["customer_id", "property_id"]),
+  jobs: new Set(["customer_id", "property_id", "quote_id"]),
+  invoices: new Set(["customer_id", "property_id", "quote_id"]),
+  invoice_payments: new Set(["invoice_id"]),
+  communications: new Set(["customer_id", "job_id"]),
+  entity_attachments: new Set(["entity_id"]),
+};
+
+/** Refuses, rather than drops, a relationship key outside the allowlist. */
+export function assertRelationshipColumns(table: string | null, relationships: Record<string, unknown>): void {
+  const allowed = table ? ALLOWED_RELATIONSHIP_COLUMNS[table] : undefined;
+  for (const key of Object.keys(relationships)) {
+    if (!allowed?.has(key)) {
+      throw new Error(`refused: relationship "${key}" is not allowed for ${table ?? "this record type"}`);
+    }
+  }
+}
+
+export function validateRecordRelationships(type: FixtureRecordType, relationships: unknown): void {
+  const allowed = Object.hasOwn(TARGET_TABLE, type)
+    ? (ALLOWED_RELATIONSHIP_COLUMNS[TARGET_TABLE[type] ?? ""] ?? new Set<string>()) : undefined;
+  if (!allowed) throw new Error(`refused: unsupported record type "${String(type)}"`);
+  if (relationships === undefined) return;
+  if (!relationships || typeof relationships !== "object" || Array.isArray(relationships)) {
+    throw new Error(`refused: invalid relationships for ${type}`);
+  }
+  for (const [column, sourceId] of Object.entries(relationships)) {
+    if (!allowed.has(column)) throw new Error(`refused: relationship "${column}" is not allowed for ${type}`);
+    if (typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new Error(`refused: invalid source ID for ${type}.${column}`);
+    }
+  }
+}
+
 export function sanitizeRecordPayload(table: string, payload: Record<string, unknown>): Record<string, unknown> {
   const allowed = ALLOWED_PAYLOAD_COLUMNS[table];
   if (!allowed) return {};

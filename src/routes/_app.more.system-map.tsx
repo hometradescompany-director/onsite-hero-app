@@ -1,9 +1,11 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { CELL_REGISTRY, CELL_FLOWS, type CellImplStatus } from "@/modules/cellular-dbms";
 import { ArrowRight, Circle } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/system-map")({
+  head: () => pageHead("System map", "Map of Atlas modules and how they connect."),
   component: SystemMapPage,
 });
 

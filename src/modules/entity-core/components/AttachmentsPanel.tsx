@@ -45,9 +45,13 @@ export function AttachmentsPanel({
   };
 
   const openSigned = async (path: string) => {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
-    if (error || !data?.signedUrl) { toast.error(error?.message ?? "Failed"); return; }
-    window.open(data.signedUrl, "_blank");
+    // Read with the signed-in session, never a shareable link: access is
+    // re-checked on every open and stops the moment the role is removed.
+    const { data, error } = await supabase.storage.from(BUCKET).download(path);
+    if (error || !data) { toast.error(error?.message ?? "Failed"); return; }
+    const localUrl = URL.createObjectURL(data);
+    window.open(localUrl, "_blank");
+    setTimeout(() => URL.revokeObjectURL(localUrl), 60_000);
   };
 
   return (

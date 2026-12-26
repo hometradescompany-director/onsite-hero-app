@@ -63,6 +63,7 @@ export const Route = createFileRoute("/api/public/v1/proposals")({
                 .from("gateway_proposals")
                 .select("id,status,risk,created_at")
                 .eq("idempotency_key", idempotencyKey)
+                .eq("client_id", ctx.client.id)
                 .maybeSingle();
               if (existing) return { ...existing, duplicate: true };
             }

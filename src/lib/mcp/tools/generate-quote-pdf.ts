@@ -26,9 +26,9 @@ export default defineTool({
       .number()
       .int()
       .min(60)
-      .max(86400)
+      .max(300)
       .optional()
-      .describe("Lifetime of the signed download URL in seconds (default 3600)."),
+      .describe("Lifetime of the signed download URL in seconds (default and max 300)."),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ quote_id, include_base64, url_ttl_seconds }, ctx) => {
@@ -115,7 +115,7 @@ export default defineTool({
       supabase,
       `quotes/${quote.id}/${quote.number}.pdf`,
       bytes,
-      url_ttl_seconds ?? 3600,
+      url_ttl_seconds ?? 300,
     );
 
     return ok({

@@ -1,4 +1,5 @@
 // Diamond — domain layout. One header, one lens rail, one Outlet.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { HtcCard } from "@/components/htc";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/diamond")({
+  head: () => pageHead("Diamond", "Diamond security console: bounded defensive test runs, reports and receipts."),
   pendingComponent: DiamondLoading,
   errorComponent: (p) => <DiamondError error={p.error as Error} reset={p.reset} />,
   component: DiamondLayout,

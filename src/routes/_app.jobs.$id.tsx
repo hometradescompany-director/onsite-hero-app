@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useStore, customerById, fmtDate, fmtTime, fmtMoney, JOB_STATUSES, store, uid, type JobStatus } from "@/lib/store";
@@ -16,6 +17,7 @@ const JOB_STATUS_EVENT: Record<string, string> = {
 };
 
 export const Route = createFileRoute("/_app/jobs/$id")({
+  head: () => pageHead("Job record", "One job's scope, schedule, photos, costs and status history in Atlas."),
   component: JobDetail,
   notFoundComponent: () => <div className="p-6 text-center text-muted-foreground">Job not found.</div>,
   loader: ({ params }) => {

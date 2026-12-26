@@ -4,6 +4,7 @@
 // visual/experiential redesign only. Every entity page in HTC Hub should
 // aspire to this register: hero identity band + vital signs + tabbed
 // depth (timeline, assets, health, people, notes, files, links, info).
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -29,6 +30,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/properties/$id")({
+  head: () => pageHead("Property record", "One property's history, condition, documents and maintenance timeline."),
   component: PropertyDigitalTwin,
   notFoundComponent: () => <div className="p-6 text-center text-muted-foreground">Property not found.</div>,
 });

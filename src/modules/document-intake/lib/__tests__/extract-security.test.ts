@@ -22,17 +22,20 @@ describe("document extraction storage-path & org hardening (lov_finding_cf7e941f
     expect(validateIntakeStoragePath("arbitrary/file.pdf", UPLOADER)).toBe(false);
   });
 
-  it("checks staff role, active org, and storage_path before any privileged download", () => {
+  it("checks staff role, active org, caller ownership and storage_path before caller-scoped download", () => {
     const src = readFileSync(
       resolve(process.cwd(), "src/modules/document-intake/lib/extract.functions.ts"),
       "utf8",
     );
-    const downloadIdx = src.indexOf("supabaseAdmin.storage");
+    const downloadIdx = src.indexOf("await supabase.storage");
+    expect(src).not.toContain("supabaseAdmin");
     expect(downloadIdx).toBeGreaterThan(0);
     expect(src.indexOf('rpc("is_staff"')).toBeGreaterThan(0);
     expect(src.indexOf('rpc("is_staff"')).toBeLessThan(downloadIdx);
     expect(src.indexOf('rpc("in_active_org"')).toBeGreaterThan(0);
     expect(src.indexOf('rpc("in_active_org"')).toBeLessThan(downloadIdx);
+    expect(src.indexOf("doc.uploaded_by !== context.userId")).toBeLessThan(downloadIdx);
+    expect(src).toContain("validateIntakeStoragePath(doc.storage_path, context.userId)");
     expect(src.indexOf("validateIntakeStoragePath(")).toBeGreaterThan(0);
     expect(src.indexOf("validateIntakeStoragePath(")).toBeLessThan(downloadIdx);
   });

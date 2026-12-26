@@ -64,6 +64,104 @@
       "when": 1796601556598,
       "tag": "0008_durable_portal_otp_lockout",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796876554391,
+      "tag": "0009_github_delegated_authorization",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796937027675,
+      "tag": "0010_atlas_gitlab_smoke_claim",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796941126994,
+      "tag": "0011_harden_scope_helpers_and_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797278109777,
+      "tag": "0012_github_pr_one_time_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797285753521,
+      "tag": "0013_org_scope_portal_and_property_rpcs",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797360206646,
+      "tag": "0014_guard_owner_role_and_invoice_payment_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797361618801,
+      "tag": "0015_guard_customer_account_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797364048953,
+      "tag": "0016_atlas_access_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797399046179,
+      "tag": "0017_verified_quote_decline_and_bound_otp_issue",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797400204953,
+      "tag": "0018_repair_portal_get_quote",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797400333003,
+      "tag": "0019_repair_portal_get_quote_option_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797400531510,
+      "tag": "0020_repair_portal_request_changes",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797670563708,
+      "tag": "0021_invoice_price_and_ledger_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798253827330,
+      "tag": "0022_selected_security_findings_2026_12_26",
+      "breakpoints": true
     }
   ]
 }

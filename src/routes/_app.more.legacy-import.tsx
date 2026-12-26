@@ -2,6 +2,7 @@
 // DOCTRINE: legacy Zustand records are read-only until explicitly imported.
 // This screen lists every mock customer and shows possible DB matches with
 // confidence scores, plus explicit Import / Link / Skip actions.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,6 +17,7 @@ import { AlertTriangle, CheckCircle2, Database, RefreshCw, SkipForward, Upload }
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/more/legacy-import")({
+  head: () => pageHead("Legacy import", "Bring records from earlier systems into Atlas after a dry run."),
   component: LegacyImport,
 });
 

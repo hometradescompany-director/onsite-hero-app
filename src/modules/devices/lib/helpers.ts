@@ -1,6 +1,7 @@
 export async function requireAdmin(supabase: any, userId: string) {
-  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (isAdmin) return;
-  const { data: isOwner } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
-  if (!isOwner) throw new Error("Forbidden: admin or owner role required");
+  const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (adminError) throw new Error("Forbidden: could not verify device approval authority");
+  if (isAdmin === true) return;
+  const { data: isOwner, error: ownerError } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
+  if (ownerError || isOwner !== true) throw new Error("Forbidden: admin or owner role required");
 }

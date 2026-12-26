@@ -1,11 +1,13 @@
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import type { UIMessage } from "ai";
+import { companionTransport } from "@/modules/companions/chat/transport";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { getGalleryMemory, getPersonaHistory } from "@/modules/companions/memory/memory.functions";
+import { describeChatFailure } from "@/modules/companions/chat/failure";
 import type { CompanionContext } from "@/modules/companions/integration";
 import type { Persona } from "@/modules/companions/registry/personas";
 
@@ -47,19 +49,18 @@ function PersonaConversation({
   const scrollRef = useRef<HTMLDivElement>(null);
   const { user, loading: authLoading } = useAuth();
   const [facts, setFacts] = useState<{ category: string; fact: string }[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
 
   const contextKey = context ? `${context.kind}:${context.id}` : "";
 
   const transport = useMemo(
     () =>
-      new DefaultChatTransport({
-        api: "/api/chat",
-        body: { personaSlug: persona.slug, context },
-        // The hall only remembers people it can recognise.
-        headers: async (): Promise<Record<string, string>> => {
+      companionTransport({
+        personaSlug: persona.slug,
+        context,
+        getToken: async () => {
           const { data } = await supabase.auth.getSession();
-          const token = data.session?.access_token;
-          return token ? { Authorization: `Bearer ${token}` } : {};
+          return data.session?.access_token;
         },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,7 +88,9 @@ function PersonaConversation({
           })),
         );
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setHistoryFailed(true);
+      });
 
     void getGalleryMemory()
       .then((memory) => {
@@ -106,11 +109,12 @@ function PersonaConversation({
   }, [messages, status]);
 
   const isBusy = status === "submitted" || status === "streaming";
+  const failure = error ? describeChatFailure(error.message) : null;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const text = input.trim();
-    if (!text || isBusy) return;
+    if (!text || isBusy || !user) return;
     setInput("");
     void sendMessage({ text });
   };
@@ -118,15 +122,17 @@ function PersonaConversation({
   return (
     <div className="flex h-[80vh] flex-col">
       <header className="flex items-center gap-4 border-b border-border/60 px-5 py-4">
-        <span className="block w-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
-          <img
-            src={persona.portrait}
-            alt={`Portrait of ${persona.name}`}
-            width={640}
-            height={800}
-            className="block aspect-[4/5] w-full object-cover"
-          />
-        </span>
+        {persona.portrait ? (
+          <span className="block w-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
+            <img
+              src={persona.portrait}
+              alt={`Portrait of ${persona.name}`}
+              width={640}
+              height={800}
+              className="block aspect-[4/5] w-full object-cover"
+            />
+          </span>
+        ) : null}
         <div>
           <DialogTitle className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
             {persona.name}
@@ -143,12 +149,19 @@ function PersonaConversation({
       </header>
 
       {!authLoading && !user ? (
-        <p className="border-b border-border/60 bg-muted/30 px-5 py-2 text-[12px] italic text-muted-foreground">
-          Nothing said here will be kept.{" "}
+        <p role="status" className="border-b border-border/60 bg-muted/30 px-5 py-2 text-[12px] text-muted-foreground">
+          You are not signed in, so messages cannot be sent.{" "}
           <a href="/login" className="text-primary underline underline-offset-4">
             Sign in
           </a>{" "}
-          and Mnemosyne writes it down for the whole hall.
+          to talk to {persona.name}.
+        </p>
+      ) : null}
+
+      {historyFailed ? (
+        <p role="alert" className="border-b border-border/60 px-5 py-2 text-[12px] text-destructive">
+          Earlier messages could not be loaded. They may still be saved; what you see below is not the whole
+          conversation.
         </p>
       ) : null}
 
@@ -196,19 +209,21 @@ function PersonaConversation({
         })}
 
         {status === "submitted" ? (
-          <p className="text-[13px] italic text-muted-foreground">
-            {persona.name} considers this…
-          </p>
+          <p className="text-[13px] italic text-muted-foreground">{persona.name} considers this…</p>
         ) : null}
 
-        {error ? (
-          <p className="text-[13px] italic text-destructive">
-            The portrait has gone quiet. Try again in a moment.
-          </p>
+        {failure ? (
+          <div role="alert" className="rounded-xl border border-destructive/50 px-3 py-2 text-[13px]">
+            <p className="font-semibold text-destructive">{failure.title}</p>
+            <p className="text-muted-foreground">{failure.detail}</p>
+          </div>
         ) : null}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-border/60 px-5 py-4">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-end gap-2 border-t border-border/60 px-5 py-4"
+      >
         <textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
@@ -220,11 +235,13 @@ function PersonaConversation({
           }}
           rows={2}
           placeholder={`Speak to ${persona.name}…`}
+          aria-label={`Message to ${persona.name}`}
+          disabled={!authLoading && !user}
           className="flex-1 resize-none rounded-xl border border-border/60 bg-background px-3 py-2 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"
-          disabled={!input.trim() || isBusy}
+          disabled={!input.trim() || isBusy || !user}
           className="h-10 rounded-xl gradient-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-glow disabled:opacity-50"
         >
           Send

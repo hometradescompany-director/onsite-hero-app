@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,6 +13,7 @@ import {
 import { Zap, Building2, ListChecks, BarChart3, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/supplier-hub")({
+  head: () => pageHead("Supplier hub", "Suppliers, their price lists and purchasing history."),
   component: SupplierHubPage,
 });
 

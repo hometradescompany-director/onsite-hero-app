@@ -1,5 +1,6 @@
 // Atlas — sibling comparison report. The five questions the siblings exist
 // to answer. Source of truth: src/atlas/comparison.ts + COMPARISON.md.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, GitBranch, XCircle, Sparkles, Hourglass } from "lucide-react";
@@ -9,6 +10,7 @@ import { COMPARISON_FINDINGS, FINDING_KIND_LABEL, getHub } from "@/atlas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/hubs/comparison")({
+  head: () => pageHead("Hub comparison", "Side-by-side comparison report of the hubs registered in Atlas."),
   component: ComparisonReport,
 });
 

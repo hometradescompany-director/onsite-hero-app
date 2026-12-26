@@ -135,7 +135,7 @@ function fakeRpc(name: string, args: Record<string, unknown>): Rpc {
     case "portal_accept_quote":
       return { data: { ok: true, status: "accepted", snapshot_id: id(who, "snap") }, error: null };
     case "portal_decline_quote":
-      return { data: { ok: true, snapshot_id: id(who, "snap") }, error: null };
+      return { data: { ok: true, status: "declined", snapshot_id: id(who, "snap") }, error: null };
     default:
       return denied(`function ${name} is not part of the portal surface`);
   }
@@ -239,7 +239,7 @@ const TOKEN_FUNCTIONS: ReadonlyArray<TokenFn> = [
   {
     name: "declinePortalQuote",
     fn: quotePortal.declinePortalQuote,
-    payload: (t) => ({ token: t, reason: "no", name: "N", email: "n@e.com" }),
+    payload: (t) => ({ token: t, reason: "no", name: "N", email: "n@e.com", otp: "123456" }),
     call(t) {
       return quotePortal.declinePortalQuote({ data: this.payload(t) as never });
     },
@@ -323,11 +323,13 @@ describe("portal server functions: cross-customer isolation", () => {
     ).rejects.toThrow(/permission denied/i);
   });
 
-  it("signs photo URLs only for paths the token's own RPC returned", async () => {
+  it("lists only the token's own photos and never issues a storage link", async () => {
+    returned.length = 0;
     await run(() => portal.getCustomerPortalPhotos({ data: { token: TOKEN_A } }));
-    const paths = createSignedUrls.mock.calls.flatMap(([p]) => p);
-    expect(paths).toEqual([DB.A.photos[0]!.storage_path]);
-    expect(paths).not.toContain(DB.B.photos[0]!.storage_path);
+    const seen = JSON.stringify(returned);
+    expect(seen).toContain(DB.A.photos[0]!.storage_path);
+    expect(seen).not.toContain(DB.B.photos[0]!.storage_path);
+    expect(createSignedUrls).not.toHaveBeenCalled();
   });
 
   it("an unknown but well-formed token reads nothing and writes nothing", async () => {

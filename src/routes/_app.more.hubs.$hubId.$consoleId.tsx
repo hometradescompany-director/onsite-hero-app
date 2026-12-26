@@ -1,6 +1,7 @@
 // Atlas — industry console surface. Answers the three Mission Control
 // questions from declarative manifest data. No runtime data yet: these
 // registries are declared, not born.
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { Activity, AlertTriangle, ArrowRight, Radio, ShieldAlert } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,6 +10,7 @@ import { getHub } from "@/atlas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/hubs/$hubId/$consoleId")({
+  head: () => pageHead("Hub console", "A single console within a hub, with its declared capabilities and state."),
   component: HubConsolePage,
 });
 

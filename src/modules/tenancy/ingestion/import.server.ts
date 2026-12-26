@@ -24,10 +24,12 @@
 
 import {
   ALLOWED_PAYLOAD_COLUMNS,
+  assertRelationshipColumns,
   planFixtureImport,
   validateAgainstManifest,
   checksumOf,
   sanitizeRecordPayload,
+  validateRecordRelationships,
   type ExistingLedgerRow,
   type FixturePayload,
   type FixturePlan,
@@ -124,6 +126,12 @@ export async function importFixture(
   }
   if (payload.synthetic !== true) {
     return { ok: false, fixture_id: payload.fixture_id, refused: "refused: only payloads explicitly marked synthetic may be imported.", ...empty };
+  }
+
+  try {
+    for (const record of payload.records) validateRecordRelationships(record.type, record.relationships);
+  } catch (error) {
+    return { ok: false, fixture_id: payload.fixture_id, refused: error instanceof Error ? error.message : "refused: invalid relationships", ...empty };
   }
 
   const validation = validateAgainstManifest(payload);
@@ -262,6 +270,8 @@ export async function importFixture(
     // Relationships resolve from source IDs already mapped (or adopted).
     let unresolved: string | null = null;
     const resolvedRefs: Record<string, string> = {};
+    // Second gate at the write itself: a column name never comes from the request.
+    assertRelationshipColumns(op.target_table, op.relationships);
     for (const [column, sourceRef] of Object.entries(op.relationships)) {
       const canonical = canonicalBySourceId.get(sourceRef);
       if (!canonical) { unresolved = `unresolved-relationship: ${column} -> ${sourceRef} is not mapped yet.`; break; }

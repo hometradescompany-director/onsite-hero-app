@@ -119,7 +119,9 @@ export const upsertObservationKind = createServerFn({ method: "POST" })
     is_active: i.is_active ?? true,
   }))
   .handler(async ({ data, context }) => {
-    await requireAdmin(context);
+    // Scoring weights decide readiness, so only the owner may change them.
+    const { data: owner, error: ownerError } = await isOwner(context);
+    if (ownerError || owner !== true) throw new Error("Owner required to change scoring rules");
     const { data: row, error } = await context.supabase
       .from("steward_observation_kinds")
       .upsert(

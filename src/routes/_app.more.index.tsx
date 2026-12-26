@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -26,7 +27,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/")({ component: MorePage });
+export const Route = createFileRoute("/_app/more/")({
+  head: () => pageHead("More", "All Atlas consoles, registries and tools in one menu."), component: MorePage });
 
 type Item = {
   to: string;
@@ -131,7 +133,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
       { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
       { to: "/more/gateway", label: "Atlas Gateway", desc: "Capability grants · tokens · context capsules · proposal queue", icon: Network },
-      { to: "/more/cloud", label: "Cloud Console", desc: "Google Cloud adapters · budgets · health · test interfaces", icon: Cloud },
+      { to: "/more/cloud", label: "Cloud & Connectors", desc: "Connector catalog · cloud adapters · budgets · health · test interfaces", icon: Cloud },
       { to: "/more/skill-diagnostics", label: "Skill Diagnostics", desc: "Which skills fire for a request · flagged invariants · ownership questions", icon: Shield },
       { to: "/more/epistemic-maturity", label: "Epistemic Maturity", desc: "Fruit maturity bands · predictions · failure modes · revisions · confidence", icon: Activity },
 
@@ -143,7 +145,7 @@ const PILLARS: Pillar[] = [
 ];
 
 function MorePage() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const nav = useNavigate();
 
   const handleSignOut = async () => {
@@ -157,6 +159,10 @@ function MorePage() {
       <PageHeader title="More" subtitle="Five Pillars · operating system for trades" />
 
       <div className="px-4 pt-4 space-y-6">
+        {isAdmin && <Link to="/more/access-requests" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
+          <Inbox className="h-5 w-5 shrink-0 text-primary" />
+          <div className="min-w-0"><p className="font-semibold">Access requests</p><p className="text-xs text-muted-foreground">Private Atlas requests · owners and admins only</p></div>
+        </Link>}
         {PILLARS.map((pillar) => (
           <section key={pillar.id}>
             <div className="px-1 mb-2 flex items-baseline justify-between">

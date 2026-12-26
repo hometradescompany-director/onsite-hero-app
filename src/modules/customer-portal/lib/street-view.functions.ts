@@ -8,8 +8,17 @@
 // Gateway-backed Google Maps Platform connector — never calls Google directly.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { addressFingerprint, heroCachePath, loadCachedHero, type HeroLookup } from "./street-view-cache";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
+const CACHE_BUCKET = "generated-documents";
+
+function toDataUrl(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  return `data:image/jpeg;base64,${btoa(binary)}`;
+}
 
 const Input = z.object({
   token: z.string().uuid(),
@@ -37,8 +46,8 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
     if (portalErr || !home) return { available: false, reason: "unavailable" };
 
     const portalHome = home as {
-      properties?: Array<{ address_line1?: string | null; suburb?: string | null; state?: string | null; postcode?: string | null; is_primary?: boolean }>;
-      customer?: { address?: string | null };
+      properties?: Array<{ id?: string | null; address_line1?: string | null; suburb?: string | null; state?: string | null; postcode?: string | null; is_primary?: boolean }>;
+      customer?: { id?: string | null; address?: string | null };
     };
     const primary = portalHome.properties?.find((p) => p.is_primary) ?? portalHome.properties?.[0];
     const derivedAddress = primary
@@ -55,40 +64,64 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
     const size = data.size === "twin" ? "640x800" : "640x400";
     const location = encodeURIComponent(derivedAddress.trim().slice(0, 300));
 
+    // One stored image per property, size and address: a portal link is not a
+    // sign-in, so repeat visits must never repeat the paid request.
+    const ownerKey = primary?.id ? `property-${primary.id}` : `customer-${portalHome.customer?.id ?? ""}`;
+    let cachePath: string;
     try {
-      // 1. Metadata probe — free, tells us whether imagery exists at all.
+      cachePath = heroCachePath(ownerKey, data.size === "twin" ? "twin" : "hero", await addressFingerprint(derivedAddress));
+    } catch {
+      return { available: false, reason: "unavailable" };
+    }
+    const bucket = supabaseAdmin.storage.from(CACHE_BUCKET);
+
+    const fetchImage = async (): Promise<HeroLookup> => {
+      // 1. Metadata probe: free, tells us whether imagery exists at all.
       const metaRes = await fetch(
         `${GATEWAY}/maps/api/streetview/metadata?size=${size}&location=${location}&source=outdoor`,
         { headers },
       );
-      const metaBody = await metaRes.text();
       if (!metaRes.ok) {
-        console.error(`[street-view] metadata failed [${metaRes.status}]: ${metaBody}`);
+        console.error(`[street-view] metadata failed [${metaRes.status}]`);
         return { available: false, reason: "unavailable" };
       }
-      const meta = JSON.parse(metaBody) as { status?: string; pano_id?: string };
+      const meta = (await metaRes.json()) as { status?: string; pano_id?: string };
       if (meta.status === "ZERO_RESULTS") return { available: false, reason: "no_imagery" };
       if (meta.status === "NOT_FOUND") return { available: false, reason: "invalid_address" };
       if (meta.status !== "OK") {
-        console.error(`[street-view] metadata status ${meta.status}: ${metaBody}`);
+        console.error(`[street-view] metadata status ${meta.status}`);
         return { available: false, reason: "unavailable" };
       }
 
-      // 2. Fetch the image itself and inline it — keeps the API key server-side.
+      // 2. Fetch the image itself: keeps the API key server-side.
       const imgRes = await fetch(
         `${GATEWAY}/maps/api/streetview?size=${size}&location=${location}&fov=80&pitch=8&source=outdoor&return_error_code=true`,
         { headers },
       );
       if (!imgRes.ok) {
-        console.error(`[street-view] image failed [${imgRes.status}]: ${await imgRes.text()}`);
+        console.error(`[street-view] image failed [${imgRes.status}]`);
         return { available: false, reason: imgRes.status === 404 ? "no_imagery" : "unavailable" };
       }
-      const buf = new Uint8Array(await imgRes.arrayBuffer());
-      if (buf.byteLength < 1024) return { available: false, reason: "no_imagery" };
-      let binary = "";
-      for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]!);
-      const b64 = btoa(binary);
-      return { available: true, dataUrl: `data:image/jpeg;base64,${b64}`, panoId: meta.pano_id ?? null };
+      const bytes = new Uint8Array(await imgRes.arrayBuffer());
+      if (bytes.byteLength < 1024) return { available: false, reason: "no_imagery" };
+      return { available: true, bytes, panoId: meta.pano_id ?? null };
+    };
+
+    try {
+      const result = await loadCachedHero(cachePath, {
+        read: async (path) => {
+          const { data: blob, error } = await bucket.download(path);
+          if (error || !blob) return null;
+          return new Uint8Array(await blob.arrayBuffer());
+        },
+        write: async (path, bytes) => {
+          const { error } = await bucket.upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+          return !error;
+        },
+        fetchImage,
+      });
+      if (!result.available) return result;
+      return { available: true, dataUrl: toDataUrl(result.bytes), panoId: result.panoId };
     } catch (e) {
       console.error("[street-view] unexpected failure", (e as Error).message);
       return { available: false, reason: "unavailable" };

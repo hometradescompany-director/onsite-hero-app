@@ -30,6 +30,8 @@ export const GATEWAY_SUBJECT_KINDS = [
   "trajectory",
   "entity_map",
   "knowledge.feng_shui",
+  "message",
+  "message_receipt",
 ] as const;
 
 export type GatewaySubjectKind = (typeof GATEWAY_SUBJECT_KINDS)[number] | string;

@@ -1,3 +1,5 @@
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+
 export const STEWARD_REFRESH_EVENT = "refresh";
 export const STEWARD_BURST_MS = 250;
 
@@ -13,7 +15,7 @@ export type FeedConnectionState =
   | "reconnecting"
   | "error";
 
-export type FeedRefreshReason = "notification" | "reconnect" | "stale" | "focus";
+export type FeedRefreshReason = "notification" | "reconnect" | "join" | "focus";
 
 export interface FeedSessionTelemetry {
   status: FeedConnectionState;
@@ -98,9 +100,18 @@ export function createFeedTelemetryStore() {
 
 export const stewardFeedTelemetry = createFeedTelemetryStore();
 
+export async function reconcileFeedQuery(
+  client: QueryClient,
+  queryKey: QueryKey,
+  isVisible: () => boolean,
+) {
+  // A read already in flight may have started before the subscription joined.
+  await client.cancelQueries({ queryKey, exact: true });
+  if (isVisible()) await client.invalidateQueries({ queryKey, exact: true });
+}
+
 export interface FeedRefreshDependencies {
   refresh: () => void;
-  isStale: () => boolean;
   isVisible: () => boolean;
   onNotification?: (coalesced: boolean) => void;
   onRefresh?: (reason: FeedRefreshReason) => void;
@@ -156,9 +167,8 @@ export function createFeedRefreshController(deps: FeedRefreshDependencies) {
       const isRecovery = subscribed || disconnectedAfterJoin;
       disconnectedAfterJoin = false;
       deps.onStatusChange?.("connected", isRecovery);
-      // Missed notifications are not replayed: always refresh on reconnect.
-      if (isRecovery) schedule("reconnect");
-      else if (deps.isStale()) schedule("stale");
+      // Events before this join (or during a disconnect) are not replayed.
+      schedule(isRecovery ? "reconnect" : "join");
       subscribed = true;
     },
     dispose() {

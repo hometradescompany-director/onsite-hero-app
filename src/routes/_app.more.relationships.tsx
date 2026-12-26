@@ -1,4 +1,5 @@
 // Customer Relationship Dashboard — first contact, LTV, health, etc.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -7,6 +8,7 @@ import { getRelationshipSummary } from "@/modules/communications/lib/list.functi
 import { Heart, Banknote, MessageCircle, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/_app/more/relationships")({
+  head: () => pageHead("Relationships", "Recorded relationships between people, properties, jobs and systems."),
   component: RelationshipsPage,
 });
 

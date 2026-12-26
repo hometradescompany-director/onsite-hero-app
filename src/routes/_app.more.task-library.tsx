@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
@@ -8,7 +9,8 @@ import { buildSeedTasks, type UnifiedTask } from "@/lib/task-library";
 import { Search, ChevronDown, ChevronRight, Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/more/task-library")({ component: TaskLibraryPage });
+export const Route = createFileRoute("/_app/more/task-library")({
+  head: () => pageHead("Task library", "Reusable tasks gathered from templates and past jobs."), component: TaskLibraryPage });
 
 function badge(source: UnifiedTask["source"]) {
   const map = {

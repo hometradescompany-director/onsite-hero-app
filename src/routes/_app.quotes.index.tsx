@@ -1,10 +1,12 @@
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStore, fmtMoney, customerById } from "@/lib/store";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FileText, Plus } from "lucide-react";
 
-export const Route = createFileRoute("/_app/quotes/")({ component: QuotesPage });
+export const Route = createFileRoute("/_app/quotes/")({
+  head: () => pageHead("Quotes", "List of quotes with their status and totals."), component: QuotesPage });
 
 function QuotesPage() {
   const quotes = useStore((s) => s.quotes);

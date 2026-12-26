@@ -28,6 +28,7 @@ export const KIND_SEARCH_LABEL: Record<CosmosKind, string> = {
   planet: "Module",
   moon: "Registry",
   belt: "Registry · unowned",
+  star: "Software identity",
 };
 
 /** Flatten the projection into an addressable index. */

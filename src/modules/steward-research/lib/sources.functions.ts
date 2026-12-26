@@ -12,6 +12,14 @@ export const registerSource = createServerFn({ method: "POST" })
     return { missionId: input.missionId, url: input.url.trim(), publisher: input.publisher?.trim() || null };
   })
   .handler(async ({ data, context }) => {
+    // Outbound retrieval is a staff/researcher capability, never any signed-in user.
+    const [staff, researcher] = await Promise.all([
+      context.supabase.rpc("is_staff", { _user_id: context.userId }),
+      context.supabase.rpc("is_researcher", { _user_id: context.userId }),
+    ]);
+    if (!((!staff.error && staff.data === true) || (!researcher.error && researcher.data === true))) {
+      throw new Error("Forbidden: staff or researcher access is required.");
+    }
     // A paused run performs no retrieval.
     const { data: run } = await context.supabase
       .from("research_runs")
@@ -20,12 +28,17 @@ export const registerSource = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
+    // The mission must be visible to the caller; no visible run means no retrieval or snapshot write.
+    if (!run) throw new Error("No visible research run exists for this mission.");
     assertRunActive(run, "Resume before retrieving sources.");
 
     const { fetchSource, extractTitle } = await import("./fetch-adapter.server");
     const { assessEligibility } = await import("./eligibility");
     const { redirectHopEvents } = await import("./redirect-audit");
-    const result = await fetchSource(data.url);
+    const { isAllowedResearchSourceHost } = await import("./source-host-allowlist");
+    // The server, not the caller, decides which hosts may be contacted; the
+    // rule applies to the address given and to every redirect it leads to.
+    const result = await fetchSource(data.url, { admitHost: isAllowedResearchSourceHost });
 
     // Every hop — followed or refused — is auditable, before any other outcome
     // is recorded.
@@ -65,14 +78,18 @@ export const registerSource = createServerFn({ method: "POST" })
       throw new Error(`Ineligible evidence. ${verdict.reason}`);
     }
 
-    const snapshotPath = `${data.missionId}/${result.hash}.txt`;
+    // Preservation storage is staff-only. The snapshot is written with the
+    // caller's own access so storage rules decide; a source registered by a
+    // non-staff researcher carries no preserved snapshot.
+    let snapshotPath: string | null = `${data.missionId}/${result.hash}.txt`;
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.storage
+      const { error: uploadError } = await context.supabase.storage
         .from("research-snapshots")
         .upload(snapshotPath, new Blob([result.text ?? ""], { type: "text/plain" }), { upsert: true });
+      if (uploadError) snapshotPath = null;
     } catch (err) {
       console.warn("[research] snapshot upload failed", err);
+      snapshotPath = null;
     }
 
     const { data: row, error } = await context.supabase

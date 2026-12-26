@@ -32,11 +32,21 @@ import {
 
 type Sb = { from: (t: string) => any; rpc: (n: string, a: unknown) => any };
 
+/**
+ * Check history and test results are evidence, so only the server writes them:
+ * the database refuses these writes from a signed-in caller. Every caller of
+ * the functions below has already passed `requireCloudAdmin`.
+ */
+async function evidenceWriter(): Promise<{ from: (t: string) => any }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as unknown as { from: (t: string) => any };
+}
+
 export async function requireCloudAdmin(supabase: Sb, userId: string): Promise<void> {
-  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (isAdmin) return;
-  const { data: isOwner } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
-  if (!isOwner) throw new Error("Forbidden: admin or owner role required for cloud integrations.");
+  const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (!adminError && isAdmin === true) return;
+  const { data: isOwner, error: ownerError } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
+  if (ownerError || isOwner !== true) throw new Error("Forbidden: admin or owner role required for cloud integrations.");
 }
 
 // ---------------------------------------------------------------- settings
@@ -65,6 +75,12 @@ export async function writeBudgetSettings(
 ): Promise<CloudBudgetSettings> {
   // Validate the EFFECTIVE settings (current row + patch), so a partial patch is
   // never judged against unrelated defaults and cross-field rules stay truthful.
+  // Only the documented budget fields may be written; everything else is dropped.
+  const allowed = new Set(Object.keys(DEFAULT_BUDGET_SETTINGS));
+  patch = Object.fromEntries(
+    Object.entries(patch ?? {}).filter(([k]) => allowed.has(k)),
+  ) as Partial<CloudBudgetSettings>;
+  if (Object.keys(patch).length === 0) throw new Error("No budget settings were supplied.");
   const current = await readBudgetSettings(supabase);
   const errors = validateBudgetSettings({ ...current, ...patch });
   if (errors.length > 0) throw new Error(errors.join(" "));
@@ -337,7 +353,8 @@ export async function runHealthCheck(
     }
   }
 
-  await supabase.from("cloud_health_checks").insert({
+  const evidence = await evidenceWriter();
+  await evidence.from("cloud_health_checks").insert({
     service_key: outcome.service_key,
     ok: outcome.ok,
     latency_ms: outcome.latencyMs,
@@ -347,7 +364,7 @@ export async function runHealthCheck(
   });
 
   const now = new Date().toISOString();
-  await supabase
+  await evidence
     .from("cloud_integrations")
     .update({
       status: outcome.ok ? "healthy" : "failing",
@@ -568,7 +585,7 @@ export async function setIntegrationEnabled(
     .maybeSingle();
   if (error) throw new Error(error.message);
 
-  await supabase.from("cloud_health_checks").insert({
+  await (await evidenceWriter()).from("cloud_health_checks").insert({
     service_key: serviceKey,
     ok: enabled,
     latency_ms: 0,

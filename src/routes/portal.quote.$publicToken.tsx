@@ -183,13 +183,13 @@ function PortalQuotePage() {
         open={acceptOpen}
         onClose={() => setAcceptOpen(false)}
         token={publicToken}
-        onDone={() => { setAcceptOpen(false); router.invalidate(); }}
+        onDone={() => { setAcceptOpen(false); void qc.invalidateQueries({ queryKey: ["portal-quote", publicToken] }); router.invalidate(); }}
       />
       <DeclineDialog
         open={declineOpen}
         onClose={() => setDeclineOpen(false)}
         token={publicToken}
-        onDone={() => { setDeclineOpen(false); router.invalidate(); }}
+        onDone={() => { setDeclineOpen(false); void qc.invalidateQueries({ queryKey: ["portal-quote", publicToken] }); router.invalidate(); }}
       />
     </div>
   );

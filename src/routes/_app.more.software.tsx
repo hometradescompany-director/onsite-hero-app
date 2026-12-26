@@ -1,4 +1,5 @@
 // Software Hub — domain layout. One header, one lens rail, one Outlet.
+import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/software")({
+  head: () => pageHead("Software Hub", "Software Hub: products, repositories, deployments and their evidence."),
   pendingComponent: SoftwareRouteLoading,
   errorComponent: (p) => <SoftwareRouteError error={p.error as Error} reset={p.reset} />,
   component: SoftwareLayout,
@@ -47,6 +49,8 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software", label: "Overview", exact: true },
   { to: "/more/software/map", label: "Map" },
   { to: "/more/software/federation", label: "Federation" },
+  { to: "/more/software/delivery", label: "Delivery" },
+  { to: "/more/software/receipts", label: "Receipts" },
   { to: "/more/software/products", label: "Products" },
   { to: "/more/software/repositories", label: "Repositories" },
   { to: "/more/software/modules", label: "Modules" },

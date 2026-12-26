@@ -12,9 +12,9 @@ export const Route = createFileRoute("/signup")({
       { name: "description", content: "Create an HTC Hub account to manage residential jobs, quotes, invoices and customers from one connected mobile workspace." },
       { property: "og:title", content: "Create your HTC Hub account" },
       { property: "og:description", content: "Sign up to run jobs, quotes, invoices and customer updates from one connected trades workspace." },
-      { property: "og:url", content: "/signup" },
+      { property: "og:url", content: "https://endless-technologies.tech/signup" },
     ],
-    links: [{ rel: "canonical", href: "/signup" }],
+    links: [{ rel: "canonical", href: "https://endless-technologies.tech/signup" }],
   }),
   component: SignupPage,
 });

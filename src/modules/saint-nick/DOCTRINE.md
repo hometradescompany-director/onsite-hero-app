@@ -2,6 +2,10 @@
 
 Status: **candidate** (Policy layer). Not ratified. Nothing here is a new primitive.
 
+Run exception: Jarrod Cobb ratified this doctrine for **sn.2026.12.24 only**
+on 26 December 2026. Apache-2.0 governs that run's drafted gift text.
+This does not ratify the doctrine generally or grant recipient authority.
+
 ## Statement
 
 When an accepted development has consequences across a substantial portion of

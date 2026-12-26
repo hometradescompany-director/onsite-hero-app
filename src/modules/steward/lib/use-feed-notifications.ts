@@ -3,6 +3,7 @@ import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   createFeedRefreshController,
+  reconcileFeedQuery,
   stewardFeedTelemetry,
   stewardFeedTopic,
   STEWARD_REFRESH_EVENT,
@@ -20,6 +21,7 @@ interface FeedNotificationOptions {
 export function useFeedNotifications({ userId, accessToken, enabled, queryKey, element }: FeedNotificationOptions) {
   const client = useQueryClient();
   const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
   const awaitingFocusRead = useRef(false);
   useEffect(() => {
     stewardFeedTelemetry.reset();
@@ -35,10 +37,11 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
     }
   }), [client, queryKey]);
   useEffect(() => {
-    let intersects = true;
+    let intersects = false;
     const update = () => {
       const isVis = intersects && document.visibilityState === "visible";
       if (document.visibilityState !== "visible") awaitingFocusRead.current = true;
+      visibleRef.current = isVis;
       setVisible(isVis);
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -49,6 +52,7 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
     document.addEventListener("visibilitychange", update);
     update();
     return () => {
+      visibleRef.current = false;
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
     };
@@ -67,12 +71,10 @@ export function useFeedNotifications({ userId, accessToken, enabled, queryKey, e
     let channel: ReturnType<typeof supabase.channel> | undefined;
     stewardFeedTelemetry.setStatus("connecting");
     const controller = createFeedRefreshController({
-      isVisible: () => !stopped && document.visibilityState === "visible",
-      isStale: () => {
-        const state = client.getQueryState(queryKey);
-        return state?.fetchStatus !== "fetching" && Date.now() - (state?.dataUpdatedAt ?? 0) > 10_000;
+      isVisible: () => !stopped && visibleRef.current && document.visibilityState === "visible",
+      refresh: () => {
+        void reconcileFeedQuery(client, queryKey, () => !stopped && visibleRef.current && document.visibilityState === "visible");
       },
-      refresh: () => { void client.invalidateQueries({ queryKey, exact: true }); },
       onNotification: (coalesced) => stewardFeedTelemetry.recordNotification(coalesced),
       onRefresh: (reason) => stewardFeedTelemetry.recordRefresh(reason),
       onStatusChange: (status, isRecovery) => {

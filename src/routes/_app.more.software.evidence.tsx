@@ -24,6 +24,7 @@ import {
   type DraftValues,
   type EvidenceGapSpec,
 } from "@/modules/software/evidence-intake";
+import { HeroReleaseEvidence } from "@/components/cloud/HeroReleaseEvidence";
 import { homeflowEvidence } from "@/modules/software/homeflow-evidence";
 
 
@@ -76,6 +77,7 @@ function EvidenceIntakePage() {
   return (
     <div className="space-y-5 pb-8">
       <SectionHeader eyebrow="Registry" title="Evidence intake" />
+      <HeroReleaseEvidence />
 
       <HtcCard variant="quiet" className="p-3">
         <div className="flex items-start gap-2">

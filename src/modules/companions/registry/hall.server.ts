@@ -4,6 +4,7 @@
 // public.entity_culture_blocks and public.entity_release_waves. Every caller
 // must have already proven staff standing.
 
+import { safeIlikePattern } from "@/lib/postgrest-filter";
 import type {
   CultureBlock,
   EntityImportRow,
@@ -80,8 +81,8 @@ export async function listHallEntities(filters: HallFilters): Promise<HallPage> 
   if (filters.culture) query = query.eq("culture", filters.culture);
   if (filters.tier) query = query.eq("tier", filters.tier);
   if (filters.status) query = query.eq("status", filters.status);
-  if (filters.search) {
-    const term = `%${filters.search.replace(/[%_]/g, "")}%`;
+  const term = safeIlikePattern(filters.search);
+  if (term) {
     query = query.or(
       `name.ilike.${term},slug.ilike.${term},epithet.ilike.${term},house.ilike.${term},entity_code.ilike.${term}`,
     );

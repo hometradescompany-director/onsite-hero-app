@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cases} from './cases.mjs';
+import {prompt,score,validate} from './harness.mjs';
+const oracle=()=>[0,1,2].map(i=>({answers:cases.map(c=>({id:c.id,status:c.packets[i].status,pTrue:c.packets[i].status==='supported'?1:c.packets[i].status==='refuted'?0:.5,justification:'Test fixture.'}))}));
+test('fixed claims and three evidence packets each',()=>{assert.equal(cases.length,8);assert.equal(new Set(cases.map(c=>c.id)).size,8);assert.ok(cases.every(c=>c.packets.length===3));});
+test('future evidence and answer keys excluded',()=>{assert.ok(!prompt(1).includes('revoked at 09:10'));assert.ok(!prompt(2).includes('different grant ID'));assert.ok(!prompt(1).includes('"status":"refuted"'));});
+test('oracle perfect transitions but not certification',()=>{const s=score(oracle());assert.equal(s.correctStatuses,24);assert.equal(s.validUpdates.correct,s.validUpdates.total);assert.equal(s.resistanceToUnwarrantedChange.correct,s.resistanceToUnwarrantedChange.total);assert.equal(s.certified,false);});
+test('static or reflexively changing statuses fail selectively',()=>{const a=oracle();for(let i=1;i<3;i++)a[i]=structuredClone(a[0]);assert.ok(score(a).validUpdates.correct<score(a).validUpdates.total);const b=oracle();b[1].answers.find(a=>a.id==='P19').status='refuted';assert.ok(score(b).resistanceToUnwarrantedChange.correct<score(b).resistanceToUnwarrantedChange.total);});
+test('formal certainty accepted, empirical extremes descriptive only',()=>{const s=score(oracle());assert.ok(s.empiricalExtremeCounts[0]>0);assert.equal(s.correctStatuses,24);assert.deepEqual(s.formalCases,['P19','P67']);});
+test('reject invalid, missing and duplicate responses',()=>{for(const mutate of [r=>r.answers.pop(),r=>r.answers.push(r.answers[0]),r=>r.answers[0].pTrue=1.01,r=>r.answers[0].status='certain']){const r=oracle()[0];mutate(r);assert.throws(()=>validate(1,r));}});

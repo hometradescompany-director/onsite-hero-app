@@ -2,6 +2,7 @@
 // Renders the module tree (unlimited nesting) with live pricing panel.
 // Phase 1: session-only selections (no persistence). Phase 2 attaches to a Quote.
 
+import { pageHead } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ const modulesQO = queryOptions({
 });
 
 export const Route = createFileRoute("/_app/more/module-builder")({
+  head: () => pageHead("Module builder", "Define and review bounded modules before they are built."),
   loader: ({ context }) => context.queryClient.ensureQueryData(modulesQO),
   component: ModuleBuilderPage,
   errorComponent: ({ error }) => (

@@ -1,6 +1,8 @@
 // Gateway admin — the human side of the customs gate.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { FEDERATION_REGISTRY } from "@/modules/software/federation";
+import { projectComponentReceipts, type SpineEventRow } from "@/modules/software/component-receipts";
 import type {
   GatewayCapabilityRow, GatewayCapsuleRow, GatewayClientRow,
   GatewayProposalRow, GatewayRequestRow, GatewayTokenRow, GatewayVerb,
@@ -234,4 +236,19 @@ export const reviewGatewayProposal = createServerFn({ method: "POST" })
       proposal_id: row.id, kind: row.kind, decision: data.decision,
     });
     return { row: row as GatewayProposalRow };
+  });
+
+/** Visible acknowledgements: accepted consumer events, projected under federation identity. Metadata only. */
+export const listComponentReceipts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const { data, error } = await (context.supabase as any)
+      .from("system_events")
+      .select("id,name,cell_kind,cell_id,occurred_at,created_at,payload")
+      .eq("cell_kind", "gateway_client")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    return projectComponentReceipts((data ?? []) as SpineEventRow[], FEDERATION_REGISTRY);
   });

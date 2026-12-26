@@ -4,11 +4,13 @@ import {
   ArrowDown,
   ArrowRight,
   Focus,
+  MessageSquare,
   Orbit,
   RotateCcw,
   Route as RouteIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TALK_TO_ALICE_PATH } from "@/modules/companions/registry/alice";
 import { AtlasChamberFallback } from "./AtlasChamberFallback";
 import {
   ATLAS_CORE,
@@ -27,6 +29,8 @@ export interface AtlasPublicHeroProps {
     label: string;
   };
   loading: boolean;
+  /** How the Talk to Alice button behaves for this visitor; "hidden" when they cannot reach it. */
+  alice: "chat" | "sign-in" | "hidden";
 }
 
 function supportsWebGL() {
@@ -47,7 +51,7 @@ function DestinationLink({ to, children }: { to: AtlasPublicDestination; childre
   return <Link to="/more/software">{children}</Link>;
 }
 
-export function AtlasPublicHero({ primary, loading }: AtlasPublicHeroProps) {
+export function AtlasPublicHero({ primary, loading, alice }: AtlasPublicHeroProps) {
   const [selectedId, setSelectedId] = useState<AtlasPublicNodeId | null>(null);
   const [traceMode, setTraceMode] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
@@ -126,6 +130,21 @@ export function AtlasPublicHero({ primary, loading }: AtlasPublicHeroProps) {
                 <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
             </Button>
+            {alice === "hidden" ? null : (
+              <Button asChild size="lg" variant="outline" data-testid="landing-talk-to-alice">
+                {alice === "chat" ? (
+                  <Link to="/atlas/holons" search={{ chat: "alice" }}>
+                    <MessageSquare aria-hidden />
+                    Talk to Alice
+                  </Link>
+                ) : (
+                  <Link to="/login" search={{ next: TALK_TO_ALICE_PATH }}>
+                    <MessageSquare aria-hidden />
+                    Talk to Alice
+                  </Link>
+                )}
+              </Button>
+            )}
             <Button size="lg" variant="outline" onClick={() => selectNode("atlas-core")}>
               Inspect Atlas core
               <Focus aria-hidden />
