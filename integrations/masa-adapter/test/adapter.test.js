@@ -176,7 +176,7 @@ test("timeout and caller cancellation abort the transport with structured errors
         const timer = setTimeout(() => resolve(fixture), 1_000);
         signal.addEventListener("abort", () => {
           clearTimeout(timer);
-          reject(new Error("transport aborted"));
+          reject(new AdapterError("cancelled", { requestId: "provider-private-id" }));
         }, { once: true });
       })
   );
@@ -193,19 +193,22 @@ test("timeout and caller cancellation abort the transport with structured errors
   );
   const requestWithConsent = request({ transmissionConsent: consent });
 
-  await assert.rejects(
-    client.execute(requestWithConsent, { timeoutMs: 10 }),
-    (error) => error instanceof AdapterError && error.code === "timeout"
+  const timed = client.execute(requestWithConsent, { timeoutMs: 10 });
+  requestWithConsent.id = "changed-after-submit";
+  await assert.rejects(timed, (error) =>
+    error instanceof AdapterError && error.code === "timeout" && error.requestId === "request-1"
   );
 
   const controller = new AbortController();
-  const pending = client.execute(request({ id: "request-2", transmissionConsent: consent }), {
+  const cancellable = request({ id: "request-2", transmissionConsent: consent });
+  const pending = client.execute(cancellable, {
     signal: controller.signal
   });
+  cancellable.id = "changed-after-submit";
   controller.abort();
   await assert.rejects(
     pending,
-    (error) => error instanceof AdapterError && error.code === "cancelled"
+    (error) => error instanceof AdapterError && error.code === "cancelled" && error.requestId === "request-2"
   );
 
   let called = false;
@@ -279,6 +282,61 @@ test("transport errors are structured and do not expose raw details", async () =
   }
 });
 
+test("transport AdapterErrors are normalized for synchronous throws and rejections", async () => {
+  for (const execute of [
+    () => {
+      const error = new AdapterError("cancelled", { requestId: "provider-private-id" });
+      error.message = "provider-private-message";
+      throw error;
+    },
+    async () => {
+      const error = new AdapterError("timeout", { requestId: "provider-private-id" });
+      error.message = "provider-private-message";
+      throw error;
+    }
+  ]) {
+    const client = new ProviderClient({ ...liveTransport(execute), kind: "mock" }, authority());
+    await assert.rejects(client.execute(request()), (error) => {
+      assert.ok(error instanceof AdapterError);
+      assert.equal(error.code, "transport_error");
+      assert.equal(error.requestId, "request-1");
+      assert.equal(error.message, "The provider transport failed.");
+      assert.equal(JSON.stringify(error).includes("provider-private"), false);
+      return true;
+    });
+  }
+});
+
+test("required input and data must be present but may be null", async () => {
+  let calls = 0;
+  const client = new ProviderClient({
+    ...liveTransport(async () => {
+      calls += 1;
+      return { data: null, attribution: [] };
+    }),
+    kind: "mock"
+  }, authority());
+  const missingInput = request();
+  delete missingInput.input;
+  for (const input of [missingInput, request({ input: undefined })]) {
+    await assert.rejects(client.execute(input), (error) => error.code === "invalid_request");
+  }
+  assert.equal(calls, 0);
+  assert.equal((await client.execute(request({ input: null }))).result.data, null);
+  assert.equal(calls, 1);
+
+  for (const result of [{ attribution: [] }, { data: undefined, attribution: [] }]) {
+    const invalidResultClient = new ProviderClient({
+      ...liveTransport(async () => result),
+      kind: "mock"
+    }, authority());
+    await assert.rejects(
+      invalidResultClient.execute(request()),
+      (error) => error instanceof AdapterError && error.code === "transport_error"
+    );
+  }
+});
+
 test("tampering with a receipt is detected", async () => {
   const client = new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), authority());
   const input = request();
@@ -288,7 +346,8 @@ test("tampering with a receipt is detected", async () => {
 
   for (const changes of [
     { provenance: { ...receipt.provenance, purpose: "forged provenance" } },
-    { attribution: [] }
+    { attribution: [] },
+    { providerRequestId: "different-provider-request" }
   ]) {
     const unsigned = { ...receipt, ...changes };
     const { receiptHash: _oldHash, ...payload } = unsigned;
@@ -296,6 +355,26 @@ test("tampering with a receipt is detected", async () => {
     assert.equal(await verifyReceipt(forged), true);
     assert.equal(await verifyExecutionReceipt(forged, input, result), false);
   }
+
+  const { receiptHash: _hash, providerRequestId: _id, ...withoutId } = receipt;
+  assert.equal(
+    await verifyExecutionReceipt({ ...withoutId, receiptHash: await hashJson(withoutId) }, input, result),
+    false
+  );
+  const noIdClient = new ProviderClient(
+    new OfflineMockTransport({ [capability]: { data: null, attribution: [] } }),
+    authority()
+  );
+  const noId = await noIdClient.execute(input);
+  assert.equal(await verifyExecutionReceipt(noId.receipt, input, noId.result), true);
+  const { receiptHash: _oldHash, ...payload } = {
+    ...noId.receipt,
+    providerRequestId: "unexpected-provider-request"
+  };
+  assert.equal(
+    await verifyExecutionReceipt({ ...payload, receiptHash: await hashJson(payload) }, input, noId.result),
+    false
+  );
 });
 
 test("the request is snapshotted before asynchronous transport execution", async () => {

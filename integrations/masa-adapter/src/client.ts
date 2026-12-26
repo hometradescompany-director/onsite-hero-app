@@ -117,7 +117,7 @@ export class ProviderClient {
     let removeAbortListener: (() => void) | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
-        reject(new AdapterError("timeout", { requestId: request.id, retryable: true }));
+        reject(new AdapterError("timeout", { requestId: safeRequest.id, retryable: true }));
         controller.abort();
       }, timeoutMs);
     });
@@ -126,7 +126,7 @@ export class ProviderClient {
         return;
       }
       const abort = (): void => {
-        reject(new AdapterError("cancelled", { requestId: request.id }));
+        reject(new AdapterError("cancelled", { requestId: safeRequest.id }));
         controller.abort();
       };
       options.signal.addEventListener("abort", abort, { once: true });
@@ -134,12 +134,17 @@ export class ProviderClient {
     });
 
     try {
-      const execution = this.#transport
-        .execute(safeRequest, {
-          signal: controller.signal,
-          maxResponseBytes: this.#authority.maxResponseBytes
-        })
-        .then((result) => this.#createExecution(safeRequest, result));
+      const transportResult = (async () => {
+        try {
+          return await this.#transport.execute(safeRequest, {
+            signal: controller.signal,
+            maxResponseBytes: this.#authority.maxResponseBytes
+          });
+        } catch {
+          throw new AdapterError("transport_error", { requestId: safeRequest.id, retryable: true });
+        }
+      })();
+      const execution = transportResult.then((result) => this.#createExecution(safeRequest, result));
       return await Promise.race([
         execution,
         timeout,
@@ -149,7 +154,7 @@ export class ProviderClient {
       if (error instanceof AdapterError) {
         throw error;
       }
-      throw new AdapterError("transport_error", { requestId: request.id, retryable: true });
+      throw new AdapterError("transport_error", { requestId: safeRequest.id, retryable: true });
     } finally {
       if (timer !== undefined) {
         clearTimeout(timer);
@@ -164,6 +169,8 @@ export class ProviderClient {
       typeof request !== "object" ||
       typeof request.id !== "string" ||
       request.id.trim() === "" ||
+      !Object.hasOwn(request, "input") ||
+      request.input === undefined ||
       typeof request.provenance?.initiator !== "string" ||
       request.provenance.initiator.trim() === "" ||
       typeof request.provenance?.purpose !== "string" ||
@@ -235,6 +242,8 @@ export class ProviderClient {
     if (
       result === null ||
       typeof result !== "object" ||
+      !Object.hasOwn(result, "data") ||
+      result.data === undefined ||
       (result.providerRequestId !== undefined && typeof result.providerRequestId !== "string") ||
       !Array.isArray(result.attribution) ||
       result.attribution.some(
