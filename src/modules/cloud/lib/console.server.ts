@@ -32,6 +32,16 @@ import {
 
 type Sb = { from: (t: string) => any; rpc: (n: string, a: unknown) => any };
 
+/**
+ * Check history and test results are evidence, so only the server writes them:
+ * the database refuses these writes from a signed-in caller. Every caller of
+ * the functions below has already passed `requireCloudAdmin`.
+ */
+async function evidenceWriter(): Promise<{ from: (t: string) => any }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as unknown as { from: (t: string) => any };
+}
+
 export async function requireCloudAdmin(supabase: Sb, userId: string): Promise<void> {
   const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (!adminError && isAdmin === true) return;
@@ -343,7 +353,8 @@ export async function runHealthCheck(
     }
   }
 
-  await supabase.from("cloud_health_checks").insert({
+  const evidence = await evidenceWriter();
+  await evidence.from("cloud_health_checks").insert({
     service_key: outcome.service_key,
     ok: outcome.ok,
     latency_ms: outcome.latencyMs,
@@ -353,7 +364,7 @@ export async function runHealthCheck(
   });
 
   const now = new Date().toISOString();
-  await supabase
+  await evidence
     .from("cloud_integrations")
     .update({
       status: outcome.ok ? "healthy" : "failing",
@@ -574,7 +585,7 @@ export async function setIntegrationEnabled(
     .maybeSingle();
   if (error) throw new Error(error.message);
 
-  await supabase.from("cloud_health_checks").insert({
+  await (await evidenceWriter()).from("cloud_health_checks").insert({
     service_key: serviceKey,
     ok: enabled,
     latency_ms: 0,

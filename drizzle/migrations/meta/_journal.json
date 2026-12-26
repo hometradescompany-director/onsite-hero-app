@@ -155,6 +155,13 @@
       "when": 1797670563708,
       "tag": "0021_invoice_price_and_ledger_authority",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798253827330,
+      "tag": "0022_selected_security_findings_2026_12_26",
+      "breakpoints": true
     }
   ]
 }
