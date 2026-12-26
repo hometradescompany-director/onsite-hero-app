@@ -55,4 +55,4 @@
 
 - Check history, permission history and connection test results are written only by server code after it verifies the caller; "added on" dates and attribute windows are pinned by database triggers for signed-in writers, because RLS admits the role but cannot vouch for the values.
 
-- Atlas Home declarations and its builder remain server-only, read after an explicit, error-free staff check; browser projection helpers accept an authorized model only, so client role state cannot expose the overview.
+- Atlas Home declarations and its builder remain server-only, read after explicit, error-free caller-scoped checks that the caller is staff or a verified researcher (either check erroring denies); browser projection helpers accept an authorized model only, so client role state cannot expose the overview.

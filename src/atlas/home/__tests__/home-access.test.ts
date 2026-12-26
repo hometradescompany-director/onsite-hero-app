@@ -31,40 +31,81 @@ beforeEach(() => {
   mocks.header.mockClear();
 });
 
-describe("Atlas overview staff-only server read", () => {
+type Result = { data: unknown; error: unknown };
+const ok = (data: unknown): Result => ({ data, error: null });
+/** Synthetic caller: what each caller-scoped role check answers. No real account is involved. */
+function caller(staff: Result | Error, researcher: Result | Error) {
+  mocks.rpc.mockImplementation((name: string, args: { _role?: string }) => {
+    const answer = name === "is_staff" ? staff : name === "has_role" && args._role === "researcher" ? researcher : new Error("unexpected role check");
+    return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
+  });
+}
+const projection = { root: { id: "atlas" }, objects: [], signals: [] };
+const REFUSED = "staff or verified researcher only";
+
+describe("Atlas overview server read: staff or verified researcher", () => {
   it("requires the verified session middleware", () => {
     expect(mocks.middleware).toHaveBeenCalledWith(["verified-session-middleware"]);
   });
-  it("refuses a missing identity before reading roles or declarations", async () => {
-    await expect(read(null)).rejects.toThrow("staff only");
+  it.each([null, undefined, "", 42, {}])("refuses missing or invalid identity %j before reading roles or declarations", async (userId) => {
+    await expect(invoke({ context: { userId: userId as string | null, supabase: { rpc: mocks.rpc } } })).rejects.toThrow(REFUSED);
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.build).not.toHaveBeenCalled();
   });
-  it.each(["customer", "researcher", "unprivileged member"])("refuses a %s", async () => {
-    mocks.rpc.mockResolvedValue({ data: false, error: null });
-    await expect(read()).rejects.toThrow("staff only");
-    expect(mocks.build).not.toHaveBeenCalled();
-  });
-  it.each([null, undefined, "true", 1, {}])("refuses malformed staff result %j", async (data) => {
-    mocks.rpc.mockResolvedValue({ data, error: null });
-    await expect(read()).rejects.toThrow("staff only");
-    expect(mocks.build).not.toHaveBeenCalled();
-  });
-  it("refuses a role lookup error even with true data", async () => {
-    mocks.rpc.mockResolvedValue({ data: true, error: { message: "lookup failed" } });
-    await expect(read()).rejects.toThrow("staff only");
-    expect(mocks.build).not.toHaveBeenCalled();
-  });
-  it("refuses a thrown role lookup without importing the builder", async () => {
-    mocks.rpc.mockRejectedValue(new Error("lookup failed"));
-    await expect(read()).rejects.toThrow("lookup failed");
-    expect(mocks.build).not.toHaveBeenCalled();
-  });
-  it("returns the declared projection only after explicit staff verification", async () => {
-    mocks.rpc.mockResolvedValue({ data: true, error: null });
-    await expect(read()).resolves.toEqual({ root: { id: "atlas" }, objects: [], signals: [] });
-    expect(mocks.rpc).toHaveBeenCalledWith("is_staff", { _user_id: "caller" });
+  it("allows staff", async () => {
+    caller(ok(true), ok(false));
+    await expect(read()).resolves.toEqual(projection);
     expect(mocks.build).toHaveBeenCalledTimes(1);
     expect(mocks.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+  });
+  it("allows a verified researcher who is not staff", async () => {
+    caller(ok(false), ok(true));
+    await expect(read()).resolves.toEqual(projection);
+    expect(mocks.build).toHaveBeenCalledTimes(1);
+    expect(mocks.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+  });
+  it("checks exactly the caller's own staff and researcher standing, no other role", async () => {
+    caller(ok(true), ok(true));
+    await read("caller-7");
+    expect(mocks.rpc.mock.calls).toEqual([
+      ["is_staff", { _user_id: "caller-7" }],
+      ["has_role", { _user_id: "caller-7", _role: "researcher" }],
+    ]);
+  });
+  it.each(["customer", "unprivileged member"])("refuses a %s (neither staff nor researcher)", async () => {
+    caller(ok(false), ok(false));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+    expect(mocks.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+  });
+  it.each([null, undefined, "true", 1, {}])("refuses malformed staff result %j even for a true researcher", async (data) => {
+    caller(ok(data), ok(true));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+  });
+  it.each([null, undefined, "true", 1, {}])("refuses malformed researcher result %j even for true staff", async (data) => {
+    caller(ok(true), ok(data));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+  });
+  it("refuses a staff lookup error even when researcher is true", async () => {
+    caller({ data: true, error: { message: "lookup failed" } }, ok(true));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+  });
+  it("refuses a researcher lookup error even when staff is true", async () => {
+    caller(ok(true), { data: true, error: { message: "lookup failed" } });
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+  });
+  it("refuses a thrown staff lookup even when researcher is true", async () => {
+    caller(new Error("network"), ok(true));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
+  });
+  it("refuses a thrown researcher lookup even when staff is true", async () => {
+    caller(ok(true), new Error("network"));
+    await expect(read()).rejects.toThrow(REFUSED);
+    expect(mocks.build).not.toHaveBeenCalled();
   });
 });

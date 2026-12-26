@@ -40,7 +40,7 @@ function dependencies(entry: string, seen = new Set<string>()): Set<string> {
 }
 
 describe("Atlas overview browser boundary", () => {
-  it.each(["src/atlas/home/live.ts", "src/components/atlas/home/AtlasHomeViews.tsx", "src/components/atlas/home/AtlasSpatialStage.tsx"])("%s cannot reach declarations or the builder", (entry) => {
+  it.each(["src/routes/atlas.index.tsx", "src/atlas/home/home-query.ts", "src/atlas/home/live.ts", "src/components/atlas/home/AtlasHomeViews.tsx", "src/components/atlas/home/AtlasSpatialStage.tsx"])("%s cannot reach declarations or the builder", (entry) => {
     const graph = [...dependencies(entry)].map(f => f.replace(resolve(".") + "/", ""));
     for (const privateFile of ["src/atlas/home/model.server.ts", "src/atlas/manifest.ts", "src/modules/consoles/manifest.ts", "src/modules/software/registry.ts"]) {
       expect(graph).not.toContain(privateFile);
@@ -50,8 +50,18 @@ describe("Atlas overview browser boundary", () => {
     const src = readFileSync("src/routes/atlas.index.tsx", "utf8");
     expect(src).toContain("useServerFn(getAtlasHome)");
     expect(src).not.toMatch(/buildAtlasHome|model\.server|INDUSTRY_HUBS|CONSOLE_MANIFEST/);
-    expect(src).toContain('queryKey: ["atlas-home", user?.id]');
-    expect(src).toContain("query.isError || !query.data");
+    expect(src).toContain("queryKey: atlasHomeQueryKey(userId)");
+    expect(src).toContain("...ATLAS_HOME_QUERY_POLICY");
+    expect(src).toContain("forgetOtherAtlasHomes(queryClient, userId)");
+    expect(src).toContain("visibleAtlasHome(userId, query)");
+    expect(src).not.toMatch(/query\.data/);
+  });
+  it("the server read imports the builder only inside the handler, after the checks", () => {
+    const src = readFileSync("src/atlas/home/home.functions.ts", "utf8");
+    expect(src).not.toMatch(/^import .*model\.server/m);
+    const lastRefusal = src.lastIndexOf("throw new Error(REFUSAL)");
+    expect(lastRefusal).toBeGreaterThan(0);
+    expect(src.indexOf('await import("./model.server")')).toBeGreaterThan(lastRefusal);
   });
   it("local observations never change the server-declared model", () => {
     const declared = buildAtlasHome();

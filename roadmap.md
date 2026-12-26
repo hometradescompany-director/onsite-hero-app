@@ -53,6 +53,6 @@
 - [ ] Rest of slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas.
 
 ## Remaining selected Atlas overview security issue
-- [x] Move the overview builder behind a fail-closed staff-only server read; preserve local observation overlays.
+- [x] Move the overview builder behind a fail-closed server read for staff or verified researchers (researcher access to /atlas kept, corrected 2026-12-26); preserve local observation overlays.
 - [x] Focused access/boundary tests (112 passed), clean build, independent review and owner/signed-out preview checks.
 - [ ] Publish the overview code fix only after owner approval; production remains unchanged.
