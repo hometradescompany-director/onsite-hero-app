@@ -1,6 +1,6 @@
 // Atlas Home — the live observation channel.
 //
-// `buildAtlasHome()` projects over declared, compile-time manifests. Those
+// The staff-checked server projects over declared, compile-time manifests. Those
 // manifests are the truth about what Atlas *declares*, and they do not move on
 // their own — so re-reading them faster does not make Atlas live.
 //

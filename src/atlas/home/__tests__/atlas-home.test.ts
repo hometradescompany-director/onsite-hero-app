@@ -5,7 +5,7 @@ import {
   isRegisteredInSoftwareRegistry,
   operationalSignals,
   spatialRings,
-} from "../model";
+} from "../model.server";
 import { INDUSTRY_HUBS } from "../../manifest";
 
 const read = (p: string) => readFileSync(p, "utf8");

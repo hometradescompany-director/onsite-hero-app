@@ -8,9 +8,11 @@ import {
   resetAtlasObservations,
   subscribeAtlasObservations,
 } from "../observation";
-import { buildAtlasHome, attentionQueue, attentionSource } from "../model";
+import { buildAtlasHome as buildDeclaredAtlasHome, applyObservations, attentionQueue, attentionSource } from "../model.server";
 import { layoutAtlasSpace } from "../spatial";
 import { projectionFingerprint } from "../live";
+
+const buildAtlasHome = () => applyObservations(buildDeclaredAtlasHome(), listAtlasObservations());
 
 afterEach(() => resetAtlasObservations());
 

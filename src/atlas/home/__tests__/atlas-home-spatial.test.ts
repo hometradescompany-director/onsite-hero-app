@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAtlasHome } from "../model";
+import { buildAtlasHome } from "../model.server";
 import {
   SPACE_CENTER,
   layoutAtlasSpace,

@@ -51,3 +51,8 @@
 - [ ] Private Android APK (approved 2026-12-18, Google Play deferred): build workflow `.github/workflows/aether-android-apk.yml` and `docs/aether/private-android-apk.md` written; Android project generation and sensor-reader linking verified here. NOT done: the Gradle compile (no Java or Android SDK in this workspace), so no APK or SHA-256 exists yet. Waits on the workflow running on GitHub, or the owner pressing Install on an Android phone.
 - [x] Text game (first part of slice 1): seeded trading game with save and replay, 8 rule tests pass, opens in Quick view. Not yet opened on a phone.
 - [ ] Rest of slice 1 (not approved yet): node identity, one consented session, sealed Witness chain, receipt to Atlas.
+
+## Remaining selected Atlas overview security issue
+- [x] Move the overview builder behind a fail-closed staff-only server read; preserve local observation overlays.
+- [x] Focused access/boundary tests (112 passed), clean build, independent review and owner/signed-out preview checks.
+- [ ] Publish the overview code fix only after owner approval; production remains unchanged.

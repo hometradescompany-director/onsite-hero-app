@@ -1,20 +1,21 @@
 // Atlas Home — live observation of the projection.
 //
-// `buildAtlasHome()` is a pure projection over declared sources. Rendering it
+// The declared model is supplied by the staff-checked server read. Rendering it
 // once at mount turns a living system into a photograph: standing, tones and
 // provenance sources taken at mount survive unchanged for the rest of the
 // session even after the underlying declarations move.
 //
 // This module re-runs the same pure projection during the mounted session and
 // swaps the model in only when the projection actually differs. It invents
-// nothing, polls no network, and never mutates the model: it merely re-reads
-// what is already declared, on a cadence and on the browser's own liveness
+// nothing, polls no network, and never mutates the model: it merely re-applies observations to
+// what the server has already declared, on a cadence and on the browser's own liveness
 // signals (tab visibility, window focus).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildAtlasHome, type AtlasHomeModel } from "./model";
+import { applyObservations, type AtlasHomeModel } from "./model";
 import {
   installAtlasObservationBridge,
+  listAtlasObservations,
   subscribeAtlasObservations,
 } from "./observation";
 import { cancelOverlayRepaint, installAtlasTelemetryBridge } from "./telemetry";
@@ -59,8 +60,11 @@ export interface LiveAtlasHome {
  * and the map's camera, selection and focus are never disturbed by a no-op
  * observation.
  */
-export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): LiveAtlasHome {
-  const initial = useMemo(() => buildAtlasHome(), []);
+export function useLiveAtlasHome(
+  declared: AtlasHomeModel,
+  intervalMs: number = OBSERVE_INTERVAL_MS,
+): LiveAtlasHome {
+  const initial = useMemo(() => applyObservations(declared, listAtlasObservations()), [declared]);
   const [model, setModel] = useState(initial);
   const [observedAt, setObservedAt] = useState<number>(() => Date.now());
   const [changedAt, setChangedAt] = useState<number | null>(null);
@@ -68,7 +72,7 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
   const fingerprint = useRef(projectionFingerprint(initial));
 
   const refresh = useCallback(() => {
-    const next = buildAtlasHome();
+    const next = applyObservations(declared, listAtlasObservations());
     const print = projectionFingerprint(next);
     const now = Date.now();
     setObservedAt(now);
@@ -81,7 +85,11 @@ export function useLiveAtlasHome(intervalMs: number = OBSERVE_INTERVAL_MS): Live
     setModel(next);
     setChangedAt(now);
     setRevision((r) => r + 1);
-  }, []);
+  }, [declared]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

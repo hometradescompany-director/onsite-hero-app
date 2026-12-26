@@ -12,7 +12,7 @@ import {
   buildAtlasHome,
   derivePreviewDeployment,
   operationalSignals,
-} from "../model";
+} from "../model.server";
 import { INDUSTRY_HUBS } from "../../manifest";
 import { PRODUCTS } from "@/modules/software/registry";
 import * as homeflowProjection from "@/modules/software/homeflow-evidence";

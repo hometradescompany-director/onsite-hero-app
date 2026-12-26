@@ -54,3 +54,5 @@
 - Messaging uses only the canonical `src/contracts/message-envelope` (promoted from Atlas unchanged) through `src/modules/gateway/lib/message-ledger.ts`; replay protection and receipts live on the event spine's unique dedup key, each receipt state is attested and stored on its own, and recipients are the code-fixed list in `message-authority.ts`, so no second protocol, inferred receipt or caller-chosen address can appear.
 
 - Check history, permission history and connection test results are written only by server code after it verifies the caller; "added on" dates and attribute windows are pinned by database triggers for signed-in writers, because RLS admits the role but cannot vouch for the values.
+
+- Atlas Home declarations and its builder remain server-only, read after an explicit, error-free staff check; browser projection helpers accept an authorized model only, so client role state cannot expose the overview.

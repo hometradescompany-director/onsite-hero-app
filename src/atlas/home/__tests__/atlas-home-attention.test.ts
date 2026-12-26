@@ -5,7 +5,7 @@ import {
   attentionSummary,
   buildAtlasHome,
   isRegisteredInSoftwareRegistry,
-} from "../model";
+} from "../model.server";
 import { resolveAtlasReturnPath } from "@/atlas/shell/return-path";
 
 describe("Software registry — Witness and CropZero identities", () => {

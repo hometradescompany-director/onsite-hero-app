@@ -5,6 +5,11 @@
 // offers two views over the same model.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { getAtlasHome } from "@/atlas/home/home.functions";
+import type { AtlasHomeModel } from "@/atlas/home/model";
 import { LayoutList, Orbit, RadioTower, RefreshCw } from "lucide-react";
 import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
 import { OVERLAY_LIVENESS } from "@/atlas/home/observation";
@@ -166,8 +171,38 @@ function ObservationPulse({
 
 
 function AtlasHome() {
+  const { user, loading } = useAuth();
+  const readHome = useServerFn(getAtlasHome);
+  const query = useQuery({
+    queryKey: ["atlas-home", user?.id],
+    queryFn: () => readHome(),
+    enabled: !loading && !!user,
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchIntervalInBackground: false,
+  });
+  if (loading || (user && query.isPending)) {
+    return <p className="px-3 py-4 text-sm text-muted-foreground" role="status">Loading Atlas overview…</p>;
+  }
+  // Refusals hide cached data too. Never retain another account's projection.
+  if (!user || query.isError || !query.data) {
+    return (
+      <div className="px-3 py-4 space-y-2" role="alert">
+        <p>The Atlas overview requires verified staff access.</p>
+        <p className="text-sm text-muted-foreground">Your session or staff access could not be verified. No overview data is shown.</p>
+        {user && <button className="text-sm underline" onClick={() => void query.refetch()}>Retry overview</button>}
+      </div>
+    );
+  }
+  return <AuthorizedAtlasHome key={user.id} declared={query.data} reload={() => void query.refetch()} />;
+}
+
+function AuthorizedAtlasHome({ declared, reload }: { declared: AtlasHomeModel; reload: () => void }) {
   const { view = "spatial" } = Route.useSearch();
-  const { model, observedAt, changedAt, revision, refresh } = useLiveAtlasHome();
+  const { model, observedAt, changedAt, revision } = useLiveAtlasHome(declared);
 
   return (
     <div className="px-3 py-4 space-y-4" data-testid="atlas-home">
@@ -180,7 +215,7 @@ function AtlasHome() {
           observedAt={observedAt}
           changedAt={changedAt}
           revision={revision}
-          onRefresh={refresh}
+          onRefresh={reload}
         />
       </header>
 
