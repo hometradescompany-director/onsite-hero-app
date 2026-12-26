@@ -56,3 +56,12 @@
 - [x] Move the overview builder behind a fail-closed server read for staff or verified researchers (researcher access to /atlas kept, corrected 2026-12-26); preserve local observation overlays.
 - [x] Focused access/boundary tests (112 passed), clean build, independent review and owner/signed-out preview checks.
 - [ ] Publish the overview code fix only after owner approval; production remains unchanged.
+
+## Holon Genome v0.1 (draft only, not published)
+- [x] Slices 1–5: doctrine, typed model, pure engine, 3,000-coordinate projection, five scenarios, read-only Genome lab tab. 30 module tests pass.
+- [ ] Committed browser spec for the lab — not written; a one-off sandbox check passed.
+- [ ] Two older Holons tests fail (`setSummoned(` appears three times in the Holons page, limit is one). Present before this work; waits on the owner's decision to fix the page or the test.
+- [ ] Wuji↔Taiji nested habitat idea — not encoded; held for the owner's separate review.
+
+## Draft sign-in
+- [x] Future drafts start with an invented demo owner/admin (`db/seed.sql`); the owner's real address is not in it.
