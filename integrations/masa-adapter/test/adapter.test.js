@@ -337,6 +337,39 @@ test("required input and data must be present but may be null", async () => {
   }
 });
 
+test("snapshot clone failures are invalid requests and do not consume quota", async () => {
+  let calls = 0;
+  const client = new ProviderClient(
+    { ...liveTransport(async () => {
+        calls += 1;
+        return fixture;
+      }), kind: "mock" },
+    authority({ maxRequests: 1 })
+  );
+  const invalidInput = Object.assign([], { extra: () => 0 });
+
+  await assert.rejects(
+    client.execute(request({ input: invalidInput })),
+    (error) => error instanceof AdapterError && error.code === "invalid_request"
+  );
+  assert.equal(calls, 0);
+  await client.execute(request());
+  assert.equal(calls, 1);
+});
+
+test("sparse attribution arrays are rejected as transport errors", async () => {
+  const sparse = new Array(1);
+  const client = new ProviderClient(
+    { ...liveTransport(async () => ({ data: null, attribution: sparse })), kind: "mock" },
+    authority()
+  );
+
+  await assert.rejects(
+    client.execute(request()),
+    (error) => error instanceof AdapterError && error.code === "transport_error"
+  );
+});
+
 test("tampering with a receipt is detected", async () => {
   const client = new ProviderClient(new OfflineMockTransport({ [capability]: fixture }), authority());
   const input = request();

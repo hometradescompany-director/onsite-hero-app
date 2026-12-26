@@ -108,8 +108,13 @@ export class ProviderClient {
     if (this.#requests >= this.#authority.maxRequests) {
       throw new AdapterError("request_limit_exceeded", { requestId: request.id });
     }
+    let safeRequest: ProviderRequest;
+    try {
+      safeRequest = immutableClone(request);
+    } catch {
+      throw new AdapterError("invalid_request", { requestId: request.id });
+    }
     this.#requests += 1;
-    const safeRequest = immutableClone(request);
 
     const controller = new AbortController();
     const timeoutMs = options.timeoutMs ?? this.#authority.maxTimeoutMs;
@@ -246,15 +251,25 @@ export class ProviderClient {
       result.data === undefined ||
       (result.providerRequestId !== undefined && typeof result.providerRequestId !== "string") ||
       !Array.isArray(result.attribution) ||
-      result.attribution.some(
-        (item) =>
-          item === null ||
-          typeof item !== "object" ||
-          typeof item.provider !== "string" ||
-          item.provider.trim() === "" ||
-          typeof item.source !== "string" ||
-          item.source.trim() === ""
-      )
+      (() => {
+        for (let index = 0; index < result.attribution.length; index += 1) {
+          if (!Object.hasOwn(result.attribution, index)) {
+            return true;
+          }
+          const item = result.attribution[index];
+          if (
+            item === null ||
+            typeof item !== "object" ||
+            typeof item.provider !== "string" ||
+            item.provider.trim() === "" ||
+            typeof item.source !== "string" ||
+            item.source.trim() === ""
+          ) {
+            return true;
+          }
+        }
+        return false;
+      })()
     ) {
       throw new AdapterError("transport_error", { requestId: request.id });
     }
