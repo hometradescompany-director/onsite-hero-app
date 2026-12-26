@@ -1,4 +1,9 @@
 # Open items (Iris / HALO)
+## Saint Nick sn.2026.12.24
+- [x] Verify run-only ratification, Apache-2.0 text and zero-write manifest.
+- [x] Post the two authorised repository gifts and record issue references without inventing recipient receipts.
+- [ ] Recipient decisions/receipts: waits on Atlas #336 and Swarm Home Hub #554; no activation or delivery inferred.
+
 - Send one real low-cost reply per model in Native CRUD while signed in as staff (not yet run; needs a staff session).
 - Confirm "GPT-5.6 Sol" and "GPT-6.1 Sol" are accepted by the owner's OpenAI account.
 - Fresh deep security scan (not run since dd168ec).

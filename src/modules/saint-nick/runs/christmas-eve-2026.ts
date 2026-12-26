@@ -7,7 +7,7 @@
 //   integration record, and three named recipients.
 //
 // INVARIANT: `RUN_RECEIPTS` holds only receipts a recipient supplied. It is
-// empty, so nothing here has been delivered, accepted or activated.
+// empty: posting evidence below is not recipient delivery, acceptance or activation.
 
 import type { DeliveryReceipt, Development, Recipient } from "../types";
 import type { SealOptions } from "../lib/package";
@@ -16,17 +16,21 @@ export const RUN_INITIATION_REF =
   "https://github.com/hometradescompany-director/onsite-hero-app/issues/30";
 
 /**
- * The doctrine this run relies on is still a candidate. The initiation record
- * asks for ratification to be resolved explicitly before live distribution, so
- * it is recorded as an open decision, never assumed.
+ * Jarrod ratified this run only in chat on 26 December 2026.
+ * The general doctrine remains candidate; recipient authority is unchanged.
  */
 export const RUN_RATIFICATION = {
   doctrine: "src/modules/saint-nick/DOCTRINE.md",
   doctrineStatus: "candidate",
-  ratified: false,
+  ratified: true,
+  scope: "sn.2026.12.24",
+  decidedAt: "2026-12-26",
   decisionOwner: "Jarrod Cobb",
-  blocksLiveDistribution: true,
+  blocksLiveDistribution: false,
 } as const;
+
+/** Governs only the drafted gift text, not the repository as a whole. */
+export const RUN_GIFT_LICENCE = "Apache-2.0" as const;
 
 const OWNS_ENVELOPE_CONTRACT = "contract-owner:message-envelope/v1";
 const NAMED_ENVELOPE_RECIPIENT = "named-recipient:message-envelope/v1";
@@ -141,13 +145,13 @@ export const RUN_SEAL_OPTIONS: SealOptions = {
   distributionId: "sn.2026.12.24",
   acceptanceAuthority: "Jarrod Cobb (owner)",
   doctrineBasis: [
-    "Saint Nick Protocol — candidate, not ratified",
+    "Saint Nick Protocol — ratified by Jarrod Cobb for sn.2026.12.24 only (26 December 2026)",
     "C19 Stewarded Contribution — contribute the learning, retain the livelihood",
   ],
   deliveryWindow: { opensAt: "2026-12-24T09:30:00.000Z", closesAt: "2027-01-06T23:59:59.000Z" },
   dependencyRequirements: [
-    "Owner ratifies the Saint Nick doctrine, or records that this run proceeds under candidate standing (onsite-hero-app#30).",
-    "Owner states which licence governs shared text: the repository carries both an Apache-2.0 LICENSE and a proprietary LICENSE.md.",
+    "Resolved: owner ratification applies to this run only (26 December 2026; onsite-hero-app#30).",
+    "Resolved: Apache-2.0 governs the drafted gift text by owner decision; no repository-wide licence change.",
   ],
   activationConditions: [
     "Recipient has inspected the gift and reported its own decision.",
@@ -163,6 +167,22 @@ export const RUN_SEAL_OPTIONS: SealOptions = {
 
 /** Receipts supplied by recipients. None have been supplied. */
 export const RUN_RECEIPTS: DeliveryReceipt[] = [];
+
+/** GitHub confirmed posting; these are NOT recipient-supplied receipts. */
+export const RUN_POSTINGS = [
+  {
+    recipientId: "upstream:hometradescompany-director/atlas",
+    issueUrl: "https://github.com/hometradescompany-director/atlas/issues/336",
+    postedAt: "2026-12-26T00:29:58Z",
+    transportStatus: "posted",
+  },
+  {
+    recipientId: "gateway-client:swarm-home-hub",
+    issueUrl: "https://github.com/hometradescompany-director/Swarm-Home-Hub/issues/554",
+    postedAt: "2026-12-26T00:29:59Z",
+    transportStatus: "posted",
+  },
+] as const;
 
 /**
  * Third-party open-source contribution candidates. Typed absence: none of the

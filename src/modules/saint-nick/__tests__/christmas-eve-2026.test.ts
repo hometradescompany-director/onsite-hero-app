@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { chimney, reconcileDelivery, sealDistribution, withheldByReason } from "..";
 import {
   MESSAGE_ENVELOPE_DEVELOPMENT,
+  RUN_GIFT_LICENCE,
+  RUN_POSTINGS,
   RUN_RATIFICATION,
   RUN_RECEIPTS,
   RUN_RECIPIENTS,
@@ -68,6 +70,15 @@ describe("Christmas Eve 2026 run", () => {
     expect(ledger.complete).toBe(false);
   });
 
+  it("records only eligible repository postings without manufacturing recipient receipts", () => {
+    expect(RUN_POSTINGS.map((posting) => posting.recipientId)).toEqual([
+      "upstream:hometradescompany-director/atlas",
+      "gateway-client:swarm-home-hub",
+    ]);
+    expect(RUN_POSTINGS.every((posting) => posting.transportStatus === "posted")).toBe(true);
+    expect(RUN_RECEIPTS).toEqual([]);
+  });
+
   it("lets a recipient decline, and records that as its own decision", () => {
     if (!sealed) throw new Error("not sealed");
     const declined = chimney.rejectWithReason("gateway-client:swarm-home-hub", "2026-12-25T00:00:00.000Z", "not ready");
@@ -76,9 +87,18 @@ describe("Christmas Eve 2026 run", () => {
     expect(ledger.accepted).toEqual([]);
   });
 
-  it("records the open ratification and the absence of third-party candidates", () => {
-    expect(RUN_RATIFICATION.ratified).toBe(false);
-    expect(RUN_RATIFICATION.blocksLiveDistribution).toBe(true);
+  it("records run-only ratification without ratifying the general doctrine", () => {
+    expect(RUN_RATIFICATION.ratified).toBe(true);
+    expect(RUN_RATIFICATION.scope).toBe(RUN_SEAL_OPTIONS.distributionId);
+    expect(RUN_RATIFICATION.doctrineStatus).toBe("candidate");
+    expect(RUN_RATIFICATION.blocksLiveDistribution).toBe(false);
+  });
+
+  it("licenses drafted gift text under Apache-2.0", () => {
+    expect(RUN_GIFT_LICENCE).toBe("Apache-2.0");
+  });
+
+  it("keeps third-party candidates absent until verified", () => {
     expect(THIRD_PARTY_UPSTREAM_CANDIDATES.candidates).toEqual([]);
   });
 });

@@ -1,7 +1,8 @@
 # Saint Nick — Christmas Eve 2026 giving run (first manifest)
 
-Status: **sealed proposal. Nothing delivered, nothing accepted, nothing activated.**
-Initiation record: onsite-hero-app#30 (24 December 2026). Doctrine standing: **candidate, not ratified.**
+Status: **two authorised gift issues posted. No recipient receipt; no delivery, acceptance or activation claimed.**
+Initiation record: onsite-hero-app#30 (24 December 2026). Doctrine standing: **ratified by Jarrod Cobb for sn.2026.12.24 only, 26 December 2026**. General doctrine remains candidate.
+Governing licence for both drafted gift texts: **Apache-2.0**, by owner decision. Repository-wide licensing is unchanged.
 
 Source: `src/modules/saint-nick/runs/christmas-eve-2026.ts`, checked by
 `src/modules/saint-nick/__tests__/christmas-eve-2026.test.ts`. No new module, table, route, event or screen.
@@ -28,9 +29,17 @@ Delivery ledger: both owed recipients outstanding.
 
 Rollback: the gifts are notes and one marker; nothing is installed. Withdraw by closing the proposal.
 
-## Gift drafts (not sent)
+## Gift texts (posted 26 December 2026)
 
-### For the canonical Atlas repository — one issue, to open only after ratification
+GitHub returned HTTP 201 for both postings through Jarrod's GitHub API (1):
+- Atlas: https://github.com/hometradescompany-director/atlas/issues/336 (00:29:58 UTC).
+- Swarm: https://github.com/hometradescompany-director/Swarm-Home-Hub/issues/554 (00:29:59 UTC).
+
+Before posting: duplicate searches returned zero matches; the zero-write manifest and all 92 Saint Nick tests passed; build OK.
+These references are transport evidence, not recipient-supplied receipts. Both remain outstanding in `RUN_RECEIPTS`.
+No Home Flow contact, runtime dispatch, grant, installation or activation occurred. No new backend function was needed for this bounded repository giving run.
+
+### For the canonical Atlas repository — one issue, authorised after run-only ratification
 
 > **Adopter report: message-envelope/v1 taken unchanged by Hero**
 > Hero took the five contract files byte-identical from `846422f3` (blob ids `16fadda3`, `ceea72a2`, `9d47c3c8`,
@@ -42,7 +51,7 @@ Rollback: the gifts are notes and one marker; nothing is installed. Withdraw by 
 > gave one winner among twelve simultaneous writers and the same refusal after restart, on disposable PostgreSQL.
 > Nothing is requested. Decline or close freely.
 
-### For Swarm Home Hub — one marker, to open only after ratification
+### For Swarm Home Hub — one marker, authorised after run-only ratification
 
 > **Marker: a receiving boundary exists for you in Hero**
 > Hero exposes a pull-only inbox (`/api/public/v1/messages`) and a receipt endpoint
@@ -59,10 +68,9 @@ defect or a written fix first; an announcement is not a contribution.
 
 ## Gaps
 
-Ratification
-1. The doctrine is a candidate. The owner must ratify it, or record that this run proceeds under candidate standing.
-2. Licence: `LICENSE` is Apache-2.0 and `LICENSE.md` is a proprietary notice in the same public repository. Which
-   governs text sent to another repository is the owner's decision under C19.
+Resolved owner decisions
+1. Run-only ratification recorded above; general doctrine remains candidate.
+2. Apache-2.0 governs the gift text only. Conflicting repository-wide notices are not changed by this decision.
 
 Runtime
 3. No receipt store is persisted; a recipient's reply has nowhere durable to land except this file.
