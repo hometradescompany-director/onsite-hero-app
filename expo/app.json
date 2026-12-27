@@ -7,11 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pd387b6209214499c9e871890a12131ad",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -31,7 +27,10 @@
       "expo-font"
     ],
     "android": {
-      "package": "app.atlasproject.bjdpjq"
+      "package": "app.atlasproject.bjdpjq",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
     }
   }
 }
