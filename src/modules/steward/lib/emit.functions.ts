@@ -15,7 +15,8 @@ function validate(input: SystemEventInput) {
   if (!input?.name) throw new Error("emit: event name is required");
   if (!input?.pillar) throw new Error("emit: pillar is required");
   if (!isKnownEventName(input.name)) {
-    console.warn(`[steward] unknown event '${input.name}' (pillar=${input.pillar})`);
+    // Caller-supplied text is never written to the server log.
+    console.warn("[steward] an unregistered event name was submitted");
   }
   return input;
 }

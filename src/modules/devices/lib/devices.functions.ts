@@ -123,9 +123,17 @@ export const revokeDevice = createServerFn({ method: "POST" })
       .from("devices")
       .update({ status: "revoked", updated_at: new Date().toISOString() })
       .eq("id", data.id)
+      .neq("status", "revoked")
       .select("*")
-      .single();
+      .maybeSingle();
     if (error) throw new Error(error.message);
+    if (!row) {
+      // Already revoked: a revocation is recorded once, so nothing is added.
+      const { data: existing, error: readError } = await (supabaseAdmin as any)
+        .from("devices").select("*").eq("id", data.id).maybeSingle();
+      if (readError || !existing) throw new Error("Device not found");
+      return { row: existing as unknown as DeviceRow };
+    }
 
     const device = row as unknown as DeviceRow;
     const { adminEmitEvents } = await import("@/modules/steward/lib/admin-emit");

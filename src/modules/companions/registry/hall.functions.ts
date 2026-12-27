@@ -219,6 +219,7 @@ export const releaseWaveNow = createServerFn({ method: "POST" })
     const wave = (await listWaves()).find((w) => w.id === data.id);
     if (!wave) throw new Error("wave not found");
     if (wave.releasedAt) throw new Error("wave already released");
+    if (wave.cancelledAt) throw new Error("wave was cancelled and cannot be released");
     const released = await applyWave(wave);
     await emit("entity.wave_released", { waveId: wave.id, label: wave.label, released }, actor);
     return { released };

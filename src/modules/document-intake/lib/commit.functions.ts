@@ -15,7 +15,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ExtractedPayload, IntakeDocKind } from "../types";
-import { CommitInputSchema, PAYMENT_PERMISSION_KEY, commitRecordsPayment, paymentDecisionAllows } from "./payment-authority";
+import {
+  CommitInputSchema, INVOICE_IMPORT_PERMISSION_KEYS, PAYMENT_PERMISSION_KEY,
+  alreadyCommitted, commitCreatesInvoice, commitRecordsPayment, paymentDecisionAllows,
+} from "./payment-authority";
 import { customerEmailTerm, customerNamePattern } from "./customer-dedup";
 
 interface CommitInput {
@@ -52,6 +55,9 @@ export const commitDocument = createServerFn({ method: "POST" })
       .eq("id", data.documentId)
       .maybeSingle();
     if (error || !doc) throw new Error("Document not found");
+    if (alreadyCommitted(doc.status)) {
+      throw new Error("This document has already been committed. Nothing was changed.");
+    }
 
     const payload: ExtractedPayload = { ...(doc.extracted as any), ...(data.overrides ?? {}) };
     const kind: IntakeDocKind = (payload.doc_kind ?? doc.kind ?? "unknown") as IntakeDocKind;
@@ -81,6 +87,35 @@ export const commitDocument = createServerFn({ method: "POST" })
         throw new Error("You don't have permission to record an invoice as paid. Ask an office or admin user to import this document.");
       }
     }
+
+    // ---- INVOICE AUTHORITY --------------------------------------------
+    // Importing an invoice creates and issues one; both permissions must be
+    // granted outright, and a failed check refuses.
+    if (commitCreatesInvoice({ kind, hasExistingInvoice: !!invoiceId })) {
+      for (const key of INVOICE_IMPORT_PERMISSION_KEYS) {
+        const { data: decision, error: decisionError } = await supabase.rpc("has_permission", {
+          _user_id: userId, _permission_key: key,
+        });
+        const row = Array.isArray(decision) ? decision[0] : decision;
+        if (decisionError || !paymentDecisionAllows(row)) {
+          throw new Error("You don't have permission to create and send invoices. Ask an office or admin user to import this document.");
+        }
+      }
+    }
+
+    // ---- ONE-TIME CLAIM -----------------------------------------------
+    // The document is claimed before anything is written, so a repeat or a
+    // second simultaneous commit cannot add its amounts again. A failure
+    // before the work is finished releases the claim.
+    const priorStatus = doc.status;
+    const { data: claimed, error: claimError } = await supabase
+      .from("document_uploads").update({ status: "committed" })
+      .eq("id", doc.id).neq("status", "committed").select("id");
+    if (claimError || !claimed?.length) {
+      throw new Error("This document has already been committed. Nothing was changed.");
+    }
+    let settled = false;
+    try {
 
     // ---- CUSTOMER ------------------------------------------------------
     if (!customerId && payload.customer_name && data.createCustomer !== false) {
@@ -373,6 +408,7 @@ export const commitDocument = createServerFn({ method: "POST" })
       supplier_id: supplierId,
       property_id: propertyId,
     }).eq("id", doc.id);
+    settled = true;
 
     // Property-level events (project the commit through the property lens)
     if (propertyId) {
@@ -410,4 +446,11 @@ export const commitDocument = createServerFn({ method: "POST" })
 
     return { ok: true, customerId, jobId, quoteId, invoiceId, supplierId, propertyId,
       events: events.map((e) => e.name) };
+
+    } catch (failure) {
+      if (!settled) {
+        await supabase.from("document_uploads").update({ status: priorStatus }).eq("id", doc.id);
+      }
+      throw failure;
+    }
   });
