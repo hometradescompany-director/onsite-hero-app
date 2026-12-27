@@ -77,11 +77,15 @@ The Sports Desk tracks the movement of the build itself:
 
 ## Event-triggered desks
 
-### Memorials / Obituaries
+### Mythic Halls — Memorials / Obituaries
 
 Recurring but non-mandatory remembrance of people, projects, eras, identities, systems, or assumptions that genuinely crossed a threshold.
 
-Do not manufacture a death because the section exists.
+**Editorial role:** preserve the event, identity, consequence, evidence standing, cultural context, and reason for remembrance. “Elysium” and “the Mythic Halls” are permitted mythic language for durable honour: an eternal Hall of Fame, not a claim about an afterlife.
+
+**Authority boundary:** publication may nominate or commemorate; it does not itself ratify a governed admission. The desk must never present remembrance as resurrection, contact with the dead, simulated continuation of a person, invented speech, supernatural judgement, or governing authority.
+
+Do not manufacture a death because the section exists. Do not manufacture consensus because an identity is honoured. Contradictions, corrections, uncertainty, and later evidence remain attached.
 
 ### Validation Tick
 
@@ -107,3 +111,6 @@ When a later event materially validates an earlier prediction, architecture choi
 6. Pair chemistry is topology: if a desk is defined as a pair, do not atomise it unless the issue explicitly calls for a solo special.
 7. The newspaper may exaggerate tone, not state.
 8. The newsroom may remember failure. Failed builds, blocked paths, empty scoreboards and corrections are printable events.
+9. Remembrance is not resurrection. A memorial preserves identity, events, evidence and consequence; it never fabricates presence, speech, consent, consciousness or contact.
+10. Mythic language may express meaning, never upgrade a cultural metaphor into an observed fact.
+11. Editorial commemoration and governed admission are separate state transitions with separate authority.
