@@ -14,9 +14,7 @@ describe("hub directory navigation projection", () => {
   });
 
   it("preserves the full industry declarations, not invented software industry contracts", () => {
-    const industries = HUB_DIRECTORY.flatMap((entry) =>
-      entry.kind === "industry" ? [entry] : [],
-    );
+    const industries = HUB_DIRECTORY.flatMap((entry) => (entry.kind === "industry" ? [entry] : []));
     expect(industries.map(({ kind: _kind, ...hub }) => hub)).toEqual(INDUSTRY_HUBS);
     expect(getHub("software")).toBeUndefined();
     expect(getHub(DEFAULT_HUB_ID)?.id).toBe("htc");
@@ -35,9 +33,15 @@ describe("hub directory navigation projection", () => {
       label: "Overview",
       exact: true,
     });
-    expect(new Set(SOFTWARE_HUB_LENSES.map((lens) => lens.to)).size).toBe(SOFTWARE_HUB_LENSES.length);
-    expect(SOFTWARE_HUB_LENSES.every((lens) => lens.to === SOFTWARE_HUB_ENTRY.to ||
-      lens.to.startsWith(SOFTWARE_HUB_ENTRY.to + "/"))).toBe(true);
+    expect(new Set(SOFTWARE_HUB_LENSES.map((lens) => lens.to)).size).toBe(
+      SOFTWARE_HUB_LENSES.length,
+    );
+    expect(
+      SOFTWARE_HUB_LENSES.every(
+        (lens) =>
+          lens.to === SOFTWARE_HUB_ENTRY.to || lens.to.startsWith(SOFTWARE_HUB_ENTRY.to + "/"),
+      ),
+    ).toBe(true);
   });
 
   it("opens software without selecting it as the active industry", () => {
@@ -66,6 +70,8 @@ describe("hub directory navigation projection", () => {
         counts.set(registry.kind, (counts.get(registry.kind) ?? 0) + 1);
       }
     }
-    expect(sharedRegistryKinds()).toEqual([...counts].filter(([, n]) => n > 1).map(([kind]) => kind));
+    expect(sharedRegistryKinds()).toEqual(
+      [...counts].filter(([, n]) => n > 1).map(([kind]) => kind),
+    );
   });
 });

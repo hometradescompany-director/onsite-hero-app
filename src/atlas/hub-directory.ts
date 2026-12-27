@@ -17,9 +17,7 @@ export const SOFTWARE_HUB_ENTRY = {
   lensCount: SOFTWARE_HUB_LENSES.length,
 } as const;
 
-export type HubDirectoryEntry =
-  | (IndustryHub & { kind: "industry" })
-  | typeof SOFTWARE_HUB_ENTRY;
+export type HubDirectoryEntry = (IndustryHub & { kind: "industry" }) | typeof SOFTWARE_HUB_ENTRY;
 
 /** Industry projections retain their original identity, standing and contracts. */
 export const HUB_DIRECTORY: readonly HubDirectoryEntry[] = [
