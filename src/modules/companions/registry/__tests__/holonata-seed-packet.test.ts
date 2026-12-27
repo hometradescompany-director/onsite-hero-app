@@ -10,9 +10,21 @@ const read = (file: string) => readFileSync(resolve(root, file));
 const hash = (file: string) => createHash("sha256").update(read(file)).digest("hex").toUpperCase();
 
 const revisions = [
-  { file: "bits-pki-debian-genome-v1.json", sha: "45E2ABABFE1E2ABD5A5FA5B657F2E3D7AB4322F36A52ABADC8F6A28D18FE2848", count: 5 },
-  { file: "bits-pki-debian-alpine-tinycore-genome-v2.json", sha: "9D0DB67BF35A6476B0AB56946BFCCF2560229CFBC0E202FEEA43D49CFC4A32CB", count: 11 },
-  { file: "bits-pki-debian-alpine-tinycore-bsd-genome-v3.json", sha: "ABC600C84DA4FB63E7E3049FD419707FAB19E0631A2F9F2FEF6E1A831A721F27", count: 15 },
+  {
+    file: "bits-pki-debian-genome-v1.json",
+    sha: "45E2ABABFE1E2ABD5A5FA5B657F2E3D7AB4322F36A52ABADC8F6A28D18FE2848",
+    count: 5,
+  },
+  {
+    file: "bits-pki-debian-alpine-tinycore-genome-v2.json",
+    sha: "9D0DB67BF35A6476B0AB56946BFCCF2560229CFBC0E202FEEA43D49CFC4A32CB",
+    count: 11,
+  },
+  {
+    file: "bits-pki-debian-alpine-tinycore-bsd-genome-v3.json",
+    sha: "ABC600C84DA4FB63E7E3049FD419707FAB19E0631A2F9F2FEF6E1A831A721F27",
+    count: 15,
+  },
 ] as const;
 
 type Genome = {

@@ -11,25 +11,12 @@
  */
 
 export type TransmissionPresence =
-  | "remote_text"
-  | "remote_voice"
-  | "remote_video"
-  | "co_present"
-  | "unknown";
+  "remote_text" | "remote_voice" | "remote_video" | "co_present" | "unknown";
 
 export type TransmissionEffect =
-  | "settled"
-  | "activated"
-  | "escalated"
-  | "unchanged"
-  | "mixed"
-  | "unknown";
+  "settled" | "activated" | "escalated" | "unchanged" | "mixed" | "unknown";
 
-export type TransmissionStanding =
-  | "observed"
-  | "asserted"
-  | "inferred"
-  | "unknown";
+export type TransmissionStanding = "observed" | "asserted" | "inferred" | "unknown";
 
 export interface ObservedTransmissionEffect {
   readonly effect: TransmissionEffect;
@@ -99,10 +86,7 @@ export interface TransmissionComparison {
    * observed. It still does not claim that any changed context dimension caused
    * the difference.
    */
-  readonly causalStanding:
-    | "not_comparable"
-    | "candidate"
-    | "observed_association";
+  readonly causalStanding: "not_comparable" | "candidate" | "observed_association";
   readonly authorityImplication: "none";
 }
 
@@ -212,23 +196,15 @@ export function compareRelationalTransmissions(
 
   const leftEffect = left.observedEffect;
   const rightEffect = right.observedEffect;
-  const effectChanged =
-    leftEffect && rightEffect
-      ? leftEffect.effect !== rightEffect.effect
-      : null;
+  const effectChanged = leftEffect && rightEffect ? leftEffect.effect !== rightEffect.effect : null;
 
-  const bothObserved =
-    leftEffect?.standing === "observed" &&
-    rightEffect?.standing === "observed";
+  const bothObserved = leftEffect?.standing === "observed" && rightEffect?.standing === "observed";
 
   return Object.freeze({
     sameContent: true,
     effectChanged,
     changedContextDimensions: Object.freeze(changed),
-    causalStanding:
-      bothObserved && effectChanged !== null
-        ? "observed_association"
-        : "candidate",
+    causalStanding: bothObserved && effectChanged !== null ? "observed_association" : "candidate",
     authorityImplication: "none",
   });
 }

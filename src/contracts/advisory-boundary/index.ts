@@ -53,9 +53,7 @@ const KIND_BY_ROLE: Readonly<Record<AdvisoryRole, AdvisoryContributionKind>> = {
   oracle: "consequence_forecast",
 };
 
-export function assessAdvisoryContribution(
-  contribution: AdvisoryContribution,
-): AdvisoryAssessment {
+export function assessAdvisoryContribution(contribution: AdvisoryContribution): AdvisoryAssessment {
   const reasons: AdvisoryRefusal[] = [];
 
   if (KIND_BY_ROLE[contribution.role] !== contribution.kind) {

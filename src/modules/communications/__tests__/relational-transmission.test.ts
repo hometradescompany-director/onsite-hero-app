@@ -118,8 +118,6 @@ describe("relational transmission context", () => {
       recipientIdentityRef: "identity:b",
     });
 
-    expect(compareRelationalTransmissions(left, right).causalStanding).toBe(
-      "not_comparable",
-    );
+    expect(compareRelationalTransmissions(left, right).causalStanding).toBe("not_comparable");
   });
 });

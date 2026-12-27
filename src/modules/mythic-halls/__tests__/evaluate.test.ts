@@ -56,9 +56,9 @@ describe("Mythic Halls projection boundary", () => {
     };
 
     expect(projectMythicHallsAdmission(candidate)).toBeNull();
-    expect(
-      evaluateMythicHallsCandidate(candidate).refusals.map(({ code }) => code),
-    ).toContain(refusal);
+    expect(evaluateMythicHallsCandidate(candidate).refusals.map(({ code }) => code)).toContain(
+      refusal,
+    );
   });
 
   it("preserves unresolved contradiction as a refusal rather than erasing it", () => {

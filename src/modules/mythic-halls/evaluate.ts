@@ -33,8 +33,7 @@ export function evaluateMythicHallsCandidate(
     "subject_identity_referenced",
   );
   requireRef(
-    candidate.sourceEventRefs.length > 0 &&
-      candidate.sourceEventRefs.every(present),
+    candidate.sourceEventRefs.length > 0 && candidate.sourceEventRefs.every(present),
     "missing_source_event",
     "At least one source event reference is required.",
     "source_events_referenced",
@@ -81,10 +80,7 @@ export function evaluateMythicHallsCandidate(
       reason: "Atlas must not invent speech, consent, memory, or endorsement.",
     });
   }
-  if (
-    claims.has("afterlife_fact") ||
-    claims.has("supernatural_authority")
-  ) {
+  if (claims.has("afterlife_fact") || claims.has("supernatural_authority")) {
     refusals.push({
       code: "metaphysical_claim",
       reason:
