@@ -169,6 +169,27 @@
       "when": 1798288393597,
       "tag": "0023_selected_security_findings_authorship_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798291958699,
+      "tag": "0024_lead_source_receipt",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798297673816,
+      "tag": "0025_selected_security_findings_authorship_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798342318114,
+      "tag": "0026_selected_security_findings_2026_12_27d",
+      "breakpoints": true
     }
   ]
 }

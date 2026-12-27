@@ -36,3 +36,15 @@ export type SwarmHandoffInput = z.infer<typeof SwarmHandoffInputSchema>;
 export function parseSwarmHandoffInput(raw: unknown): SwarmHandoffInput {
   return SwarmHandoffInputSchema.parse(raw);
 }
+
+/**
+ * A subject may leave Atlas only when it is an identity Atlas has already
+ * registered and enabled. A failed lookup is a refusal, never a pass.
+ */
+export function isRegisteredHandoffSubject(
+  rows: ReadonlyArray<{ enabled?: unknown }> | null | undefined,
+  error: unknown,
+): boolean {
+  if (error || !Array.isArray(rows)) return false;
+  return rows.some((row) => row?.enabled === true);
+}

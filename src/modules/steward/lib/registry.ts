@@ -63,6 +63,8 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "communication.call.logged",
   "communication.batch.imported",
   "communication.linked",
+  // ---- Engineering evidence (reports read from the mailbox, operator-approved)
+  "engineering.signal.received",
   // ---- Generic messaging (legacy)
   "message.sent",
   "message.received",

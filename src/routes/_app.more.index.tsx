@@ -126,6 +126,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/codex-corpus", label: "Codex Corpus", desc: "Search and browse every Codex document", icon: BookOpen },
       { to: "/more/codex-glossary", label: "Codex Glossary", desc: "Spine references · provenance · epistemic standings", icon: BookOpen },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
+      { to: "/more/solitaire", label: "Solitaire of Sol", desc: "Play Klondike · watch Alice play · bounded runs with receipts", icon: Layers },
       { to: HUB_DIRECTORY_PATH, label: "Hub Registry", desc: "Industry hubs · Software Hub · Genesis · comparison", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
       { to: "/more/hall", label: "Hall Manager", desc: "Companion register · continuity numbers · held identities · culture waves", icon: Users },

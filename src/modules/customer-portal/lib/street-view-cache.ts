@@ -17,8 +17,17 @@ export interface HeroCacheDeps {
   read: (path: string) => Promise<Uint8Array | null>;
   /** Persist the image. Returns false when it could not be stored. */
   write: (path: string, bytes: Uint8Array) => Promise<boolean>;
-  /** The paid lookup. Called only on a cache miss. */
-  fetchImage: () => Promise<HeroLookup>;
+  /**
+   * Take the one-time right to make the paid request for this path. Returns
+   * false when it was already taken (or could not be recorded), in which case
+   * the paid request must not be made.
+   */
+  claim?: (path: string) => Promise<boolean>;
+  /**
+   * The lookup. Called only on a cache miss; it must call `claimPaid` and
+   * stop when that returns false, immediately before the paid request.
+   */
+  fetchImage: (claimPaid: () => Promise<boolean>) => Promise<HeroLookup>;
 }
 
 const OWNER_KEY_PATTERN = /^(property|customer)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -36,6 +45,11 @@ export function heroCachePath(ownerKey: string, size: HeroSize, fingerprint: str
   return `street-view/${ownerKey}/${size}-${fingerprint}.jpg`;
 }
 
+/** Marker recording that the paid request for this image has been spent. */
+export function heroClaimPath(path: string): string {
+  return `${path}.claim`;
+}
+
 export async function loadCachedHero(
   path: string,
   deps: HeroCacheDeps,
@@ -44,7 +58,14 @@ export async function loadCachedHero(
   if (stored && stored.byteLength >= 1024) {
     return { available: true, bytes: stored, panoId: null, fromCache: true };
   }
-  const fresh = await deps.fetchImage();
+  const fresh = await deps.fetchImage(async () => {
+    if (!deps.claim) return true;
+    try {
+      return (await deps.claim(heroClaimPath(path))) === true;
+    } catch {
+      return false;
+    }
+  });
   if (!fresh.available) return fresh;
   const kept = await deps.write(path, fresh.bytes);
   if (!kept) console.error("[street-view] image could not be stored; the next visit will request it again");

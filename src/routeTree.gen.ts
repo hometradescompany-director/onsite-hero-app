@@ -49,6 +49,7 @@ import { Route as AppMoreCropzeroRouteImport } from './routes/_app.more.cropzero
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
 import { Route as AppMoreDiamondRouteImport } from './routes/_app.more.diamond'
+import { Route as AppMoreEmailIntakeRouteImport } from './routes/_app.more.email-intake'
 import { Route as AppMoreEpistemicMaturityRouteImport } from './routes/_app.more.epistemic-maturity'
 import { Route as AppMoreEyesHudRouteImport } from './routes/_app.more.eyes-hud'
 import { Route as AppMoreFinanceRouteImport } from './routes/_app.more.finance'
@@ -81,6 +82,7 @@ import { Route as AppMoreResearchersRouteImport } from './routes/_app.more.resea
 import { Route as AppMoreServicesRouteImport } from './routes/_app.more.services'
 import { Route as AppMoreSkillDiagnosticsRouteImport } from './routes/_app.more.skill-diagnostics'
 import { Route as AppMoreSoftwareRouteImport } from './routes/_app.more.software'
+import { Route as AppMoreSolitaireRouteImport } from './routes/_app.more.solitaire'
 import { Route as AppMoreStewardEvaluationRouteImport } from './routes/_app.more.steward-evaluation'
 import { Route as AppMoreStewardInductionRouteImport } from './routes/_app.more.steward-induction'
 import { Route as AppMoreStewardPilotRouteImport } from './routes/_app.more.steward-pilot'
@@ -388,6 +390,11 @@ const AppMoreDiamondRoute = AppMoreDiamondRouteImport.update({
   path: '/more/diamond',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreEmailIntakeRoute = AppMoreEmailIntakeRouteImport.update({
+  id: '/more/email-intake',
+  path: '/more/email-intake',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreEpistemicMaturityRoute =
   AppMoreEpistemicMaturityRouteImport.update({
     id: '/more/epistemic-maturity',
@@ -549,6 +556,11 @@ const AppMoreSkillDiagnosticsRoute = AppMoreSkillDiagnosticsRouteImport.update({
 const AppMoreSoftwareRoute = AppMoreSoftwareRouteImport.update({
   id: '/more/software',
   path: '/more/software',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreSolitaireRoute = AppMoreSolitaireRouteImport.update({
+  id: '/more/solitaire',
+  path: '/more/solitaire',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreStewardEvaluationRoute =
@@ -1156,6 +1168,7 @@ export interface FileRoutesByFullPath {
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
   '/more/diamond': typeof AppMoreDiamondRouteWithChildren
+  '/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -1188,6 +1201,7 @@ export interface FileRoutesByFullPath {
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/more/software': typeof AppMoreSoftwareRouteWithChildren
+  '/more/solitaire': typeof AppMoreSolitaireRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/more/steward-pilot': typeof AppMoreStewardPilotRoute
@@ -1333,6 +1347,7 @@ export interface FileRoutesByTo {
   '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
+  '/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/more/finance': typeof AppMoreFinanceRoute
@@ -1364,6 +1379,7 @@ export interface FileRoutesByTo {
   '/more/researchers': typeof AppMoreResearchersRoute
   '/more/services': typeof AppMoreServicesRoute
   '/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
+  '/more/solitaire': typeof AppMoreSolitaireRoute
   '/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/more/steward-pilot': typeof AppMoreStewardPilotRoute
@@ -1512,6 +1528,7 @@ export interface FileRoutesById {
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
   '/_app/more/diamond': typeof AppMoreDiamondRouteWithChildren
+  '/_app/more/email-intake': typeof AppMoreEmailIntakeRoute
   '/_app/more/epistemic-maturity': typeof AppMoreEpistemicMaturityRoute
   '/_app/more/eyes-hud': typeof AppMoreEyesHudRoute
   '/_app/more/finance': typeof AppMoreFinanceRoute
@@ -1544,6 +1561,7 @@ export interface FileRoutesById {
   '/_app/more/services': typeof AppMoreServicesRoute
   '/_app/more/skill-diagnostics': typeof AppMoreSkillDiagnosticsRoute
   '/_app/more/software': typeof AppMoreSoftwareRouteWithChildren
+  '/_app/more/solitaire': typeof AppMoreSolitaireRoute
   '/_app/more/steward-evaluation': typeof AppMoreStewardEvaluationRoute
   '/_app/more/steward-induction': typeof AppMoreStewardInductionRoute
   '/_app/more/steward-pilot': typeof AppMoreStewardPilotRoute
@@ -1693,6 +1711,7 @@ export interface FileRouteTypes {
     | '/more/device-events'
     | '/more/devices'
     | '/more/diamond'
+    | '/more/email-intake'
     | '/more/epistemic-maturity'
     | '/more/eyes-hud'
     | '/more/finance'
@@ -1725,6 +1744,7 @@ export interface FileRouteTypes {
     | '/more/services'
     | '/more/skill-diagnostics'
     | '/more/software'
+    | '/more/solitaire'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
     | '/more/steward-pilot'
@@ -1870,6 +1890,7 @@ export interface FileRouteTypes {
     | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
+    | '/more/email-intake'
     | '/more/epistemic-maturity'
     | '/more/eyes-hud'
     | '/more/finance'
@@ -1901,6 +1922,7 @@ export interface FileRouteTypes {
     | '/more/researchers'
     | '/more/services'
     | '/more/skill-diagnostics'
+    | '/more/solitaire'
     | '/more/steward-evaluation'
     | '/more/steward-induction'
     | '/more/steward-pilot'
@@ -2048,6 +2070,7 @@ export interface FileRouteTypes {
     | '/_app/more/device-events'
     | '/_app/more/devices'
     | '/_app/more/diamond'
+    | '/_app/more/email-intake'
     | '/_app/more/epistemic-maturity'
     | '/_app/more/eyes-hud'
     | '/_app/more/finance'
@@ -2080,6 +2103,7 @@ export interface FileRouteTypes {
     | '/_app/more/services'
     | '/_app/more/skill-diagnostics'
     | '/_app/more/software'
+    | '/_app/more/solitaire'
     | '/_app/more/steward-evaluation'
     | '/_app/more/steward-induction'
     | '/_app/more/steward-pilot'
@@ -2522,6 +2546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/email-intake': {
+      id: '/_app/more/email-intake'
+      path: '/more/email-intake'
+      fullPath: '/more/email-intake'
+      preLoaderRoute: typeof AppMoreEmailIntakeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/epistemic-maturity': {
       id: '/_app/more/epistemic-maturity'
       path: '/more/epistemic-maturity'
@@ -2744,6 +2775,13 @@ declare module '@tanstack/react-router' {
       path: '/more/software'
       fullPath: '/more/software'
       preLoaderRoute: typeof AppMoreSoftwareRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/solitaire': {
+      id: '/_app/more/solitaire'
+      path: '/more/solitaire'
+      fullPath: '/more/solitaire'
+      preLoaderRoute: typeof AppMoreSolitaireRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/steward-evaluation': {
@@ -3599,6 +3637,7 @@ interface AppRouteChildren {
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
   AppMoreDiamondRoute: typeof AppMoreDiamondRouteWithChildren
+  AppMoreEmailIntakeRoute: typeof AppMoreEmailIntakeRoute
   AppMoreEpistemicMaturityRoute: typeof AppMoreEpistemicMaturityRoute
   AppMoreEyesHudRoute: typeof AppMoreEyesHudRoute
   AppMoreFinanceRoute: typeof AppMoreFinanceRoute
@@ -3631,6 +3670,7 @@ interface AppRouteChildren {
   AppMoreServicesRoute: typeof AppMoreServicesRoute
   AppMoreSkillDiagnosticsRoute: typeof AppMoreSkillDiagnosticsRoute
   AppMoreSoftwareRoute: typeof AppMoreSoftwareRouteWithChildren
+  AppMoreSolitaireRoute: typeof AppMoreSolitaireRoute
   AppMoreStewardEvaluationRoute: typeof AppMoreStewardEvaluationRoute
   AppMoreStewardInductionRoute: typeof AppMoreStewardInductionRoute
   AppMoreStewardPilotRoute: typeof AppMoreStewardPilotRoute
@@ -3686,6 +3726,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
   AppMoreDiamondRoute: AppMoreDiamondRouteWithChildren,
+  AppMoreEmailIntakeRoute: AppMoreEmailIntakeRoute,
   AppMoreEpistemicMaturityRoute: AppMoreEpistemicMaturityRoute,
   AppMoreEyesHudRoute: AppMoreEyesHudRoute,
   AppMoreFinanceRoute: AppMoreFinanceRoute,
@@ -3719,6 +3760,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreServicesRoute: AppMoreServicesRoute,
   AppMoreSkillDiagnosticsRoute: AppMoreSkillDiagnosticsRoute,
   AppMoreSoftwareRoute: AppMoreSoftwareRouteWithChildren,
+  AppMoreSolitaireRoute: AppMoreSolitaireRoute,
   AppMoreStewardEvaluationRoute: AppMoreStewardEvaluationRoute,
   AppMoreStewardInductionRoute: AppMoreStewardInductionRoute,
   AppMoreStewardPilotRoute: AppMoreStewardPilotRoute,

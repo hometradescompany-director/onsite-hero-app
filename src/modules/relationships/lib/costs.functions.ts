@@ -25,7 +25,9 @@ export const recordCost = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!data.cost_type?.trim()) throw new Error("cost_type required");
     if (!Number.isFinite(data.amount)) throw new Error("amount must be a number");
-    const from = data.effective_from ?? new Date().toISOString();
+    // The database dates every entry at the moment it is written; a requested
+    // effective_from is ignored so history cannot be backdated.
+    const from = new Date().toISOString();
     await context.supabase.from("cost_history")
       .update({ effective_to: from } as never)
       .match({ entity_kind: data.entity_kind, entity_id: data.entity_id, cost_type: data.cost_type })

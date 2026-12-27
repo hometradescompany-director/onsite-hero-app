@@ -46,3 +46,16 @@ export function commitRecordsPayment(input: {
 export function paymentDecisionAllows(decision: { allowed?: unknown; requires_approval?: unknown } | null | undefined): boolean {
   return decision?.allowed === true && decision?.requires_approval === false;
 }
+
+/** Importing an invoice creates and issues one, so both permissions are needed. */
+export const INVOICE_IMPORT_PERMISSION_KEYS = ["invoice.create", "invoice.send"] as const;
+
+/** True when committing would create a new invoice record. */
+export function commitCreatesInvoice(input: { kind: string; hasExistingInvoice: boolean }): boolean {
+  return input.kind === "paid_invoice" && !input.hasExistingInvoice;
+}
+
+/** A document is committed once; a second commit would add its amounts again. */
+export function alreadyCommitted(status: unknown): boolean {
+  return status === "committed";
+}

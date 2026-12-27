@@ -12,7 +12,7 @@ import {
   WORK_REQUESTED_EVENT,
   WORK_RESULT_EVENT,
 } from "@/contracts/atlas-swarm-handoff/v1";
-import { parseSwarmHandoffInput } from "./swarm-handoff-bounds";
+import { isRegisteredHandoffSubject, parseSwarmHandoffInput } from "./swarm-handoff-bounds";
 
 async function requireAdminOrOwner(context: { supabase: any; userId: string }) {
   const [{ data: admin }, { data: owner }] = await Promise.all([
@@ -28,6 +28,17 @@ export const handWorkToSwarm = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => parseSwarmHandoffInput(i))
   .handler(async ({ data, context }) => {
     await requireAdminOrOwner(context);
+    // The subject is not the caller's to choose: it must be an identity Atlas has
+    // registered and enabled, read with the caller's own access.
+    const subject = await (context.supabase as any)
+      .from("external_entity_map")
+      .select("enabled")
+      .eq("external_type", "agent_identity")
+      .eq("external_id", data.subject_ref)
+      .limit(20);
+    if (!isRegisteredHandoffSubject(subject.data, subject.error)) {
+      throw new Error("Refused: subject_ref is not a registered, enabled Atlas identity.");
+    }
     const envelope = buildWorkRequest({
       event_id: crypto.randomUUID(),
       occurred_at: new Date().toISOString(),

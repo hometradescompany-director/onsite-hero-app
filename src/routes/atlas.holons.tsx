@@ -17,6 +17,7 @@ import type { Persona } from "@/modules/companions/registry/personas";
 import { HolonTemplateCard } from "@/modules/holons/components/HolonTemplateCard";
 import { WisdomReceiptsPanel } from "@/components/saint-nick/WisdomReceiptsPanel";
 import { ReconciliationClaimsPanel } from "@/components/holonarchy/ReconciliationClaimsPanel";
+import { GenomeLabPanel } from "@/components/holon-genome/GenomeLabPanel";
 import {
   FIRST_COMMERCIAL_COHORT_KEYS,
   HOLON_SECTORS,
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/atlas/holons")({
   component: HolonsLens,
 });
 
-type Tab = "registry" | "hall" | "receipts" | "reconciliation";
+type Tab = "registry" | "hall" | "receipts" | "reconciliation" | "genome";
 
 function HolonsLens() {
   const { selection } = useAtlasContext();
@@ -127,6 +128,7 @@ function HolonsLens() {
               ["hall", "Evidence-bearing records"],
               ["receipts", "Saint Nick receipts"],
               ["reconciliation", "Reconciliation ledger"],
+              ["genome", "Genome lab"],
             ] as [Tab, string][]
           ).map(([id, label]) => (
             <button
@@ -144,7 +146,9 @@ function HolonsLens() {
           ))}
         </div>
 
-        {tab === "reconciliation" ? (
+        {tab === "genome" ? (
+          <GenomeLabPanel />
+        ) : tab === "reconciliation" ? (
           <ReconciliationClaimsPanel />
         ) : tab === "receipts" ? (
           <WisdomReceiptsPanel />

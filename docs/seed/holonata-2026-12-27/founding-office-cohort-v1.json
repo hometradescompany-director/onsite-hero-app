@@ -1,0 +1,164 @@
+{
+  "schema": "holonata.local.founding-office.v1",
+  "date": "2026-12-27",
+  "office": "Business Administration Office",
+  "status": "local_office_prepared",
+  "founder": "Jarrod Cobb",
+  "source": {
+    "project": "Atlas Project",
+    "path": "src/modules/holons/taxonomy.ts",
+    "template_count": 187,
+    "parent_file": "bits-pki-debian-alpine-tinycore-bsd-genome-v3.json",
+    "parent_sha256": "ABC600C84DA4FB63E7E3049FD419707FAB19E0631A2F9F2FEF6E1A831A721F27"
+  },
+  "objective": "Serve the founder and find the first genuine fan or customer; avoid premature expansion.",
+  "cohort": [
+    {
+      "number": 85,
+      "key": "business-administration-officer",
+      "title": "Business Administration Officer",
+      "mandate": "Office lead: task inbox, decision register, approvals, scheduling and handoffs.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 112,
+      "key": "agent-systems-engineer",
+      "title": "Agent Systems Engineer",
+      "mandate": "Build planning, integration, tests, local reproducibility and technical handoffs.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 113,
+      "key": "cybersecurity-architect",
+      "title": "Cybersecurity Architect",
+      "mandate": "Defensive security, trust boundaries, PKI, least privilege and evidence review.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 87,
+      "key": "marketing-manager",
+      "title": "Marketing Manager",
+      "mandate": "Campaign planning, founder outreach drafts, brand and first-customer feedback.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 33,
+      "key": "plumber",
+      "title": "Plumber",
+      "mandate": "Trade-domain expertise, practical workflows and construction product feedback.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 13,
+      "key": "carpenter",
+      "title": "Carpenter",
+      "mandate": "Trade-domain expertise, construction workflows and practical design feedback.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    },
+    {
+      "number": 185,
+      "key": "artist-cultural-critic",
+      "title": "Artist / Cultural Critic",
+      "mandate": "Proposed editorial and creative lead for Funny Pages and Shitshow Productions; not a canonical publisher title.",
+      "canonical_maturity": "template",
+      "proposed_scope": "advisory",
+      "activation": "pending_registry_instantiation"
+    }
+  ],
+  "activation_order": [
+    85,
+    112,
+    113,
+    87,
+    33,
+    13,
+    185
+  ],
+  "lifecycle": [
+    "template",
+    "instantiated_identity",
+    "evidence_bearing_entity",
+    "advisory_entity",
+    "delegated_bounded_agent"
+  ],
+  "authority": {
+    "automatic_grants": false,
+    "persistent_agents_started": false,
+    "registry_modified": false,
+    "external_outreach": false,
+    "spend": false,
+    "deployment": false,
+    "production_mutation": false,
+    "requires_explicit_approval": "Delegation, external sends, paid campaigns and publication changes."
+  },
+  "queue": [
+    {
+      "owner": 85,
+      "task": "Consolidate current tasks, pending approvals and project status."
+    },
+    {
+      "owner": 85,
+      "task": "Verify requested publication commit against live deployment before recording completion."
+    },
+    {
+      "owner": 85,
+      "task": "Prepare V1-V3 witness intake for verified registry acceptance; do not claim ingestion."
+    },
+    {
+      "owner": 112,
+      "task": "Prepare bounded engineering work queue and acceptance checks."
+    },
+    {
+      "owner": 113,
+      "task": "Review existing local defensive genome and trust boundaries; preserve ancestry and deduplicate."
+    },
+    {
+      "owner": 87,
+      "task": "Draft founder outreach and a first-fan campaign backlog; do not send or spend."
+    },
+    {
+      "owner": 33,
+      "task": "Collect plumbing workflow and product feedback needs."
+    },
+    {
+      "owner": 13,
+      "task": "Collect carpentry workflow and product feedback needs."
+    },
+    {
+      "owner": 185,
+      "task": "Prepare editorial calendar and original creative briefs for Funny Pages and Shitshow Productions."
+    }
+  ],
+  "solitaire": {
+    "music_direction": "Aaron chooses the musical direction; Atlas may surface the choice",
+    "controls": [
+      "volume",
+      "mute"
+    ],
+    "implementation": "not_started",
+    "music_generated": false
+  },
+  "future_candidates": [
+    {
+      "number": 110,
+      "key": "technical-writer"
+    },
+    {
+      "number": 123,
+      "key": "provenance-and-evidence-steward"
+    }
+  ],
+  "lovable_build_requests_sent": 0
+}

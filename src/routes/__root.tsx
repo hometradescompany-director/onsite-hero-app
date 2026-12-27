@@ -49,6 +49,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0f1216" },
+      { name: "google-site-verification", content: "p2g4AwgyumRVhIIiplL6oZoau-AZwDrpcDgv554Gb8U" },
       { title: "Atlas — Continuity Infrastructure" },
       {
         name: "description",

@@ -10,6 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { auditTarget } from "./audit-target";
 import type {
   AppRole, PermissionDecision, PermissionRow, RolePermissionRow,
   ApprovalRequestRow, PermissionCheckRow,
@@ -50,20 +51,22 @@ export const can = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const d = await checkDecision(context.supabase, context.userId, data.permission_key);
     if (data.audit) {
+      // The record reference is kept only when the caller can reach that record.
+      const target = await auditTarget(context.supabase as never, data.entity_type, data.entity_id);
       // The decision was computed above on the server; signed-in callers cannot
       // write permission history themselves, so the record is stored by the server.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin.from("permission_checks").insert({
         actor_id: context.userId, actor_type: "user",
         permission_key: data.permission_key,
-        entity_type: data.entity_type, entity_id: data.entity_id,
+        entity_type: target.entity_type, entity_id: target.entity_id,
         allowed: d.allowed, reason: d.reason,
       });
       await adminEmitEvents([{
         name: d.allowed ? "permission.checked" : "permission.denied",
         pillar: "steward",
-        cellKind: data.entity_type ?? undefined,
-        cellId: data.entity_id ?? undefined,
+        cellKind: target.entity_type ?? undefined,
+        cellId: target.entity_id ?? undefined,
         payload: { key: data.permission_key, reason: d.reason, requires_approval: d.requires_approval },
       }], { actorUserId: context.userId });
     }
@@ -81,9 +84,10 @@ export const requirePermission = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const d = await checkDecision(context.supabase, context.userId, data.permission_key);
     if (!d.allowed) {
+      const target = await auditTarget(context.supabase as never, data.entity_type, data.entity_id);
       await adminEmitEvents([{
         name: "permission.denied", pillar: "steward",
-        cellKind: data.entity_type ?? undefined, cellId: data.entity_id ?? undefined,
+        cellKind: target.entity_type ?? undefined, cellId: target.entity_id ?? undefined,
         payload: { key: data.permission_key, reason: d.reason },
       }], { actorUserId: context.userId });
       throw new Error(`Denied: ${d.reason}`);
@@ -270,11 +274,16 @@ export const assignUserRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Only an existing owner may grant the owner role; the database enforces
     // the same rule, this gives a clear refusal. Errors deny.
-    if (data.role === "owner") {
+    // Granting a role to yourself is likewise reserved for an owner.
+    if (data.role === "owner" || data.user_id === context.userId) {
       const { data: isOwner, error: ownerError } = await context.supabase.rpc("has_role", {
         _user_id: context.userId, _role: "owner",
       });
-      if (ownerError || isOwner !== true) throw new Error("Only an existing owner can grant the owner role");
+      if (ownerError || isOwner !== true) {
+        throw new Error(data.role === "owner"
+          ? "Only an existing owner can grant the owner role"
+          : "You cannot grant a role to yourself");
+      }
     }
     const { error } = await context.supabase.from("user_roles").insert({
       user_id: data.user_id, role: data.role,

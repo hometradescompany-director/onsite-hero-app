@@ -153,7 +153,9 @@ export const upsertThreshold = createServerFn({ method: "POST" })
     is_active: i.is_active ?? true,
   }))
   .handler(async ({ data, context }) => {
-    await requireAdmin(context);
+    // The readiness bar decides standing, so only the owner may move it.
+    const { data: owner, error: ownerError } = await isOwner(context);
+    if (ownerError || owner !== true) throw new Error("Owner required to change readiness thresholds");
     const { data: row, error } = await context.supabase
       .from("steward_thresholds")
       .upsert(
@@ -653,6 +655,10 @@ export const submitCandidateEvidence = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
+    // Evidence about yourself must come from someone else (also enforced in the database).
+    if (data.user_id === context.userId) {
+      throw new Error("You cannot record steward evidence about yourself");
+    }
 
     const { data: kind, error: kindError } = await context.supabase
       .from("steward_observation_kinds")

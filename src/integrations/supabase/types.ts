@@ -3833,6 +3833,7 @@ export type Database = {
           organisation_id: string | null
           property_id: string | null
           source: string | null
+          source_receipt: string | null
           stage: Database["public"]["Enums"]["lead_stage"]
           title: string
           updated_at: string
@@ -3848,6 +3849,7 @@ export type Database = {
           organisation_id?: string | null
           property_id?: string | null
           source?: string | null
+          source_receipt?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
           title: string
           updated_at?: string
@@ -3862,6 +3864,7 @@ export type Database = {
           organisation_id?: string | null
           property_id?: string | null
           source?: string | null
+          source_receipt?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
           title?: string
           updated_at?: string

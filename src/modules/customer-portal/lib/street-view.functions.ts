@@ -75,7 +75,7 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
     }
     const bucket = supabaseAdmin.storage.from(CACHE_BUCKET);
 
-    const fetchImage = async (): Promise<HeroLookup> => {
+    const fetchImage = async (claimPaid: () => Promise<boolean>): Promise<HeroLookup> => {
       // 1. Metadata probe: free, tells us whether imagery exists at all.
       const metaRes = await fetch(
         `${GATEWAY}/maps/api/streetview/metadata?size=${size}&location=${location}&source=outdoor`,
@@ -92,6 +92,11 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
         console.error(`[street-view] metadata status ${meta.status}`);
         return { available: false, reason: "unavailable" };
       }
+
+      // The paid request is made at most once per property, size and address,
+      // ever: a portal link is not a sign-in, so it cannot repeat the charge
+      // even when an earlier attempt failed or two visits arrive together.
+      if (!(await claimPaid())) return { available: false, reason: "unavailable" };
 
       // 2. Fetch the image itself: keeps the API key server-side.
       const imgRes = await fetch(
@@ -116,6 +121,11 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
         },
         write: async (path, bytes) => {
           const { error } = await bucket.upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+          return !error;
+        },
+        claim: async (path) => {
+          // upsert: false makes the marker a one-time claim; an existing marker fails.
+          const { error } = await bucket.upload(path, new Uint8Array([1]), { contentType: "application/octet-stream", upsert: false });
           return !error;
         },
         fetchImage,
