@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "mappingStatus": "proposed",
+  "purpose": "Local Holonata capability genome; evidence only, no authority",
+  "subject": "BITS and PKI cross-platform classification",
+  "observations": [
+    {
+      "id": "win-notebook",
+      "platform": "Windows 11 Pro",
+      "evidence": "installed metadata",
+      "items": [
+        "BITS: Stopped, Manual",
+        "BitsTransfer 2.0.0.0",
+        "CryptSvc: Running, Automatic",
+        "PKI 1.0.0.0",
+        "Certificate provider present",
+        "Get-FileHash and Get-AuthenticodeSignature present"
+      ]
+    },
+    {
+      "id": "debian-workspace",
+      "platform": "Debian GNU/Linux 13",
+      "evidence": "local executable and documentation presence",
+      "items": [
+        "OpenSSL 3.5.10",
+        "curl 8.14.1",
+        "GNU Wget 1.25.0",
+        "GNU sha256sum 9.7",
+        "update-ca-certificates present",
+        "dpkg metadata unavailable in this workspace"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "cap.transfer.background-managed",
+      "definition": "Managed background data transfer service as a capability classification.",
+      "windows": {
+        "artifact": "BITS / BitsTransfer",
+        "relationship": "implements",
+        "evidence": "win-notebook"
+      },
+      "debian": {
+        "artifacts": [
+          "curl",
+          "Wget"
+        ],
+        "relationship": "partial-overlap",
+        "evidence": "debian-workspace",
+        "distinction": "Transfer clients are not evidence of an equivalent background job service."
+      }
+    },
+    {
+      "id": "cap.trust.certificates",
+      "definition": "Represent and maintain certificate trust material.",
+      "windows": {
+        "artifact": "PKI module / Certificate provider",
+        "relationship": "implements",
+        "evidence": "win-notebook"
+      },
+      "debian": {
+        "artifacts": [
+          "update-ca-certificates",
+          "ca-certificates documentation"
+        ],
+        "relationship": "partial-overlap",
+        "evidence": "debian-workspace",
+        "distinction": "Trust bundle maintenance and Windows certificate providers have different stores and administration semantics."
+      }
+    },
+    {
+      "id": "cap.crypto.primitives",
+      "definition": "Cryptographic primitives and certificate-related libraries.",
+      "windows": {
+        "artifact": "CryptSvc",
+        "relationship": "partial-overlap",
+        "evidence": "win-notebook"
+      },
+      "debian": {
+        "artifacts": [
+          "OpenSSL"
+        ],
+        "relationship": "partial-overlap",
+        "evidence": "debian-workspace",
+        "distinction": "Windows Cryptographic Services is a system service; OpenSSL is a library and tool suite."
+      }
+    },
+    {
+      "id": "cap.artifact.byte-identity",
+      "definition": "Compare artifact bytes through SHA-256.",
+      "windows": {
+        "artifact": "Get-FileHash",
+        "relationship": "implements",
+        "evidence": "win-notebook"
+      },
+      "debian": {
+        "artifacts": [
+          "sha256sum"
+        ],
+        "relationship": "implements",
+        "evidence": "debian-workspace",
+        "distinction": "Identical digest semantics do not imply identical provider implementation."
+      }
+    },
+    {
+      "id": "cap.artifact.signature-evidence",
+      "definition": "Represent verification evidence for an artifact signature.",
+      "windows": {
+        "artifact": "Get-AuthenticodeSignature",
+        "relationship": "implements",
+        "evidence": "win-notebook"
+      },
+      "debian": {
+        "artifacts": [],
+        "relationship": "unverified",
+        "evidence": null,
+        "distinction": "No generic Authenticode-equivalent implementation verified; package and file signature formats require distinct mappings."
+      }
+    }
+  ],
+  "invariants": [
+    "Keep canonical capability IDs distinct from artifact implementation IDs.",
+    "A partial-overlap relationship must not be promoted to equivalence.",
+    "Observed presence is not proof of configured behavior, security, or authority.",
+    "No grants, activation, certificates or transfers implied.",
+    "Preserve provenance and differing platform semantics; unobserved features stay unverified."
+  ],
+  "authority": "evidence-only"
+}

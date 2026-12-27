@@ -1,0 +1,487 @@
+{
+    "schemaVersion":  1,
+    "mappingStatus":  "proposed",
+    "purpose":  "Local Holonata capability genome; evidence only, no authority",
+    "subject":  "BITS, PKI, Debian, Alpine, Tiny Core, OpenBSD and FreeBSD cross-platform classification",
+    "observations":  [
+                         {
+                             "id":  "win-notebook",
+                             "platform":  "Windows 11 Pro",
+                             "evidence":  "installed metadata",
+                             "items":  [
+                                           "BITS: Stopped, Manual",
+                                           "BitsTransfer 2.0.0.0",
+                                           "CryptSvc: Running, Automatic",
+                                           "PKI 1.0.0.0",
+                                           "Certificate provider present",
+                                           "Get-FileHash and Get-AuthenticodeSignature present"
+                                       ]
+                         },
+                         {
+                             "id":  "debian-workspace",
+                             "platform":  "Debian GNU/Linux 13",
+                             "evidence":  "local executable and documentation presence",
+                             "items":  [
+                                           "OpenSSL 3.5.10",
+                                           "curl 8.14.1",
+                                           "GNU Wget 1.25.0",
+                                           "GNU sha256sum 9.7",
+                                           "update-ca-certificates present",
+                                           "dpkg metadata unavailable in this workspace"
+                                       ]
+                         },
+                         {
+                             "id":  "alpine-docs",
+                             "platform":  "Alpine Linux",
+                             "evidence":  "documented-current; no local runtime inspected",
+                             "items":  [
+                                           "apk package manager",
+                                           "musl libc",
+                                           "BusyBox utility suite",
+                                           "OpenRC init/service framework",
+                                           "ca-certificates package availability"
+                                       ],
+                             "sources":  [
+                                             "https://www.alpinelinux.org/about/",
+                                             "https://docs.alpinelinux.org/apk.html",
+                                             "https://pkgs.alpinelinux.org/package/v3.25/main/x86_64/ca-certificates"
+                                         ]
+                         },
+                         {
+                             "id":  "tiny-core-docs",
+                             "platform":  "Tiny Core Linux",
+                             "evidence":  "documented design; no local runtime inspected",
+                             "items":  [
+                                           "TCZ compressed application extensions",
+                                           "RAM-first base system",
+                                           "BusyBox utilities and init",
+                                           "Filetool configuration backup/restore concept"
+                                       ],
+                             "sources":  [
+                                             "https://www.tinycorelinux.net/corebook.pdf",
+                                             "https://wiki.tinycorelinux.net/doku.php?id=wiki%3Atiny_core_utilities"
+                                         ]
+                         },
+                         {
+                             "id":  "openbsd-docs",
+                             "platform":  "OpenBSD",
+                             "evidence":  "public project documentation; no local runtime inspected",
+                             "items":  [
+                                           "4.4BSD-based lineage",
+                                           "pledge and unveil process restrictions",
+                                           "signify signature verification",
+                                           "pkg_add package management",
+                                           "rc.d service lifecycle",
+                                           "PF packet filtering"
+                                       ],
+                             "sources":  [
+                                             "https://www.openbsd.org/",
+                                             "https://man.openbsd.org/pledge.2",
+                                             "https://man.openbsd.org/unveil",
+                                             "https://man.openbsd.org/man1/signify.1",
+                                             "https://man.openbsd.org/pkg_add.1",
+                                             "https://man.openbsd.org/rc.d",
+                                             "https://man.openbsd.org/pfctl.8"
+                                         ]
+                         },
+                         {
+                             "id":  "freebsd-docs",
+                             "platform":  "FreeBSD",
+                             "evidence":  "public project documentation; no local runtime inspected",
+                             "items":  [
+                                           "386BSD/4.4BSD-Lite historical lineage",
+                                           "Capsicum process confinement",
+                                           "jails OS-level isolation",
+                                           "ZFS snapshots and integrity checksums",
+                                           "pkg and Ports Collection",
+                                           "rc service model",
+                                           "PF and IPFW packet filtering"
+                                       ],
+                             "sources":  [
+                                             "https://docs.freebsd.org/en/books/handbook/introduction/",
+                                             "https://docs.freebsd.org/en/articles/explaining-bsd/",
+                                             "https://man.freebsd.org/cgi/man.cgi?query=capsicum\u0026sektion=4",
+                                             "https://docs.freebsd.org/en/books/handbook/jails/",
+                                             "https://docs.freebsd.org/en/books/handbook/zfs/",
+                                             "https://docs.freebsd.org/en/books/handbook/ports/",
+                                             "https://docs.freebsd.org/en/books/handbook/config/",
+                                             "https://docs.freebsd.org/en/articles/linux-users/"
+                                         ]
+                         }
+                     ],
+    "capabilities":  [
+                         {
+                             "id":  "cap.transfer.background-managed",
+                             "definition":  "Managed background data transfer service as a capability classification.",
+                             "windows":  {
+                                             "artifact":  "BITS / BitsTransfer",
+                                             "relationship":  "implements",
+                                             "evidence":  "win-notebook"
+                                         },
+                             "debian":  {
+                                            "artifacts":  [
+                                                              "curl",
+                                                              "Wget"
+                                                          ],
+                                            "relationship":  "partial-overlap",
+                                            "evidence":  "debian-workspace",
+                                            "distinction":  "Transfer clients are not evidence of an equivalent background job service."
+                                        }
+                         },
+                         {
+                             "id":  "cap.trust.certificates",
+                             "definition":  "Represent and maintain certificate trust material.",
+                             "windows":  {
+                                             "artifact":  "PKI module / Certificate provider",
+                                             "relationship":  "implements",
+                                             "evidence":  "win-notebook"
+                                         },
+                             "debian":  {
+                                            "artifacts":  [
+                                                              "update-ca-certificates",
+                                                              "ca-certificates documentation"
+                                                          ],
+                                            "relationship":  "partial-overlap",
+                                            "evidence":  "debian-workspace",
+                                            "distinction":  "Trust bundle maintenance and Windows certificate providers have different stores and administration semantics."
+                                        },
+                             "alpine":  {
+                                            "artifacts":  [
+                                                              "ca-certificates"
+                                                          ],
+                                            "relationship":  "partial-overlap",
+                                            "evidence":  "alpine-docs",
+                                            "distinction":  "Documented package availability; not proof of installed trust, configuration, or a Windows-compatible provider."
+                                        }
+                         },
+                         {
+                             "id":  "cap.crypto.primitives",
+                             "definition":  "Cryptographic primitives and certificate-related libraries.",
+                             "windows":  {
+                                             "artifact":  "CryptSvc",
+                                             "relationship":  "partial-overlap",
+                                             "evidence":  "win-notebook"
+                                         },
+                             "debian":  {
+                                            "artifacts":  [
+                                                              "OpenSSL"
+                                                          ],
+                                            "relationship":  "partial-overlap",
+                                            "evidence":  "debian-workspace",
+                                            "distinction":  "Windows Cryptographic Services is a system service; OpenSSL is a library and tool suite."
+                                        }
+                         },
+                         {
+                             "id":  "cap.artifact.byte-identity",
+                             "definition":  "Compare artifact bytes through SHA-256.",
+                             "windows":  {
+                                             "artifact":  "Get-FileHash",
+                                             "relationship":  "implements",
+                                             "evidence":  "win-notebook"
+                                         },
+                             "debian":  {
+                                            "artifacts":  [
+                                                              "sha256sum"
+                                                          ],
+                                            "relationship":  "implements",
+                                            "evidence":  "debian-workspace",
+                                            "distinction":  "Identical digest semantics do not imply identical provider implementation."
+                                        }
+                         },
+                         {
+                             "id":  "cap.artifact.signature-evidence",
+                             "definition":  "Represent verification evidence for an artifact signature.",
+                             "windows":  {
+                                             "artifact":  "Get-AuthenticodeSignature",
+                                             "relationship":  "implements",
+                                             "evidence":  "win-notebook"
+                                         },
+                             "debian":  {
+                                            "artifacts":  [
+
+                                                          ],
+                                            "relationship":  "unverified",
+                                            "evidence":  null,
+                                            "distinction":  "No generic Authenticode-equivalent implementation verified; package and file signature formats require distinct mappings."
+                                        },
+                             "openBSD":  {
+                                             "artifacts":  [
+                                                               "signify"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "openbsd-docs",
+                                             "distinction":  "Signature format and trust model differ from Authenticode."
+                                         }
+                         },
+                         {
+                             "id":  "cap.software.package-composition",
+                             "definition":  "Represent how software components are packaged and composed into a system.",
+                             "alpine":  {
+                                            "artifacts":  [
+                                                              "apk"
+                                                          ],
+                                            "relationship":  "implements",
+                                            "evidence":  "alpine-docs",
+                                            "distinction":  "Package-manager model."
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+                                                                "TCZ application extensions"
+                                                            ],
+                                              "relationship":  "implements",
+                                              "evidence":  "tiny-core-docs",
+                                              "distinction":  "Compressed extension model; not interchangeable with apk packages."
+                                          },
+                             "openBSD":  {
+                                             "artifacts":  [
+                                                               "pkg_add",
+                                                               "ports"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "openbsd-docs"
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "pkg",
+                                                               "Ports Collection"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "Binary packages and source-oriented ports are complementary."
+                                         }
+                         },
+                         {
+                             "id":  "cap.runtime.c-library-abi",
+                             "definition":  "Represent the C runtime and its application binary interface as an explicit compatibility boundary.",
+                             "alpine":  {
+                                            "artifacts":  [
+                                                              "musl libc"
+                                                          ],
+                                            "relationship":  "implements",
+                                            "evidence":  "alpine-docs"
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+
+                                                            ],
+                                              "relationship":  "unverified",
+                                              "evidence":  null
+                                          }
+                         },
+                         {
+                             "id":  "cap.runtime.multicall-utilities",
+                             "definition":  "Represent a shared toolbox of minimal command implementations.",
+                             "alpine":  {
+                                            "artifacts":  [
+                                                              "BusyBox"
+                                                          ],
+                                            "relationship":  "implements",
+                                            "evidence":  "alpine-docs"
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+                                                                "BusyBox"
+                                                            ],
+                                              "relationship":  "implements",
+                                              "evidence":  "tiny-core-docs"
+                                          }
+                         },
+                         {
+                             "id":  "cap.system.service-lifecycle",
+                             "definition":  "Represent init and service lifecycle orchestration without granting authority to change it.",
+                             "alpine":  {
+                                            "artifacts":  [
+                                                              "OpenRC"
+                                                          ],
+                                            "relationship":  "implements",
+                                            "evidence":  "alpine-docs"
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+                                                                "BusyBox init"
+                                                            ],
+                                              "relationship":  "partial-overlap",
+                                              "evidence":  "tiny-core-docs",
+                                              "distinction":  "Minimal init architecture; not equivalent to OpenRC service management."
+                                          },
+                             "openBSD":  {
+                                             "artifacts":  [
+                                                               "rc.d"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "openbsd-docs"
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "rc"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs"
+                                         }
+                         },
+                         {
+                             "id":  "cap.runtime.ram-materialization",
+                             "definition":  "Represent a runtime reconstructed in memory from a base artifact.",
+                             "alpine":  {
+                                            "artifacts":  [
+
+                                                          ],
+                                            "relationship":  "unverified",
+                                            "evidence":  null
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+                                                                "RAM-first base",
+                                                                "TCZ mount/copy model"
+                                                            ],
+                                              "relationship":  "implements",
+                                              "evidence":  "tiny-core-docs"
+                                          }
+                         },
+                         {
+                             "id":  "cap.state.selective-checkpoint",
+                             "definition":  "Represent explicit backup and restoration of selected configuration or user state without implying execution authority.",
+                             "alpine":  {
+                                            "artifacts":  [
+
+                                                          ],
+                                            "relationship":  "unverified",
+                                            "evidence":  null
+                                        },
+                             "tinyCore":  {
+                                              "artifacts":  [
+                                                                "Filetool"
+                                                            ],
+                                              "relationship":  "implements",
+                                              "evidence":  "tiny-core-docs"
+                                          },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "ZFS snapshots"
+                                                           ],
+                                             "relationship":  "partial-overlap",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "Dataset-level point-in-time state differs from selective file backup; not a replacement for independent backup."
+                                         }
+                         },
+                         {
+                             "id":  "cap.security.process-confinement",
+                             "definition":  "Represent bounded process access to system operations or resources, keeping OS-specific enforcement semantics explicit.",
+                             "openBSD":  {
+                                             "artifacts":  [
+                                                               "pledge",
+                                                               "unveil"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "openbsd-docs",
+                                             "distinction":  "Restricts operations and filesystem visibility."
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "Capsicum"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "Capability mode and resource rights; not interchangeable with pledge or unveil."
+                                         }
+                         },
+                         {
+                             "id":  "cap.runtime.environment-isolation",
+                             "definition":  "Represent OS-level separation of workload environments, distinct from restrictions on a single process.",
+                             "openBSD":  {
+                                             "artifacts":  [
+
+                                                           ],
+                                             "relationship":  "unverified",
+                                             "evidence":  null
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "jails"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "OS-level isolation, not a claim of hypervisor-equivalent security."
+                                         }
+                         },
+                         {
+                             "id":  "cap.storage.data-integrity",
+                             "definition":  "Represent filesystem-level mechanisms for detecting stored data corruption, distinct from explicit artifact digest comparisons.",
+                             "openBSD":  {
+                                             "artifacts":  [
+
+                                                           ],
+                                             "relationship":  "unverified",
+                                             "evidence":  null
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "ZFS checksums"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "Stored-data integrity does not establish publisher identity or authorization."
+                                         }
+                         },
+                         {
+                             "id":  "cap.network.policy-filter",
+                             "definition":  "Classify defensive packet policy filtering conceptually; no configuration or network operations.",
+                             "openBSD":  {
+                                             "artifacts":  [
+                                                               "PF"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "openbsd-docs"
+                                         },
+                             "freeBSD":  {
+                                             "artifacts":  [
+                                                               "PF",
+                                                               "IPFW"
+                                                           ],
+                                             "relationship":  "implements",
+                                             "evidence":  "freebsd-docs",
+                                             "distinction":  "Shared capability does not establish identical rulesets, behavior, or implementation."
+                                         }
+                         }
+                     ],
+    "invariants":  [
+                       "Keep canonical capability IDs distinct from artifact implementation IDs.",
+                       "A partial-overlap relationship must not be promoted to equivalence.",
+                       "Observed presence is not proof of configured behavior, security, or authority.",
+                       "No grants, activation, certificates or transfers implied.",
+                       "Preserve provenance and differing platform semantics; unobserved features stay unverified.",
+                       "Documentation availability is not installed-state or runtime evidence.",
+                       "Shared artifact implementations attach to a single capability identity; one artifact may support multiple distinct capabilities.",
+                       "Unknown platform mappings remain unverified rather than inferred.",
+                       "The classification is descriptive only and must not be translated into deployment, service activation, automatic persistence, or network operations.",
+                       "BSD family ancestry is separate from Linux distribution genealogy.",
+                       "Classify process confinement, environment isolation and storage integrity independently; do not treat a kernel mechanism as a stewardship grant.",
+                       "Documentary network policy classification does not authorize configuration, deployment, scans or traffic generation."
+                   ],
+    "authority":  "evidence-only",
+    "revision":  3,
+    "lineage":  {
+                    "parentFilename":  "bits-pki-debian-alpine-tinycore-genome-v2.json",
+                    "parentSHA256":  "9D0DB67BF35A6476B0AB56946BFCCF2560229CFBC0E202FEEA43D49CFC4A32CB",
+                    "ancestors":  [
+                                      {
+                                          "parentFilename":  "bits-pki-debian-genome-v1.json",
+                                          "parentSHA256":  "45E2ABABFE1E2ABD5A5FA5B657F2E3D7AB4322F36A52ABADC8F6A28D18FE2848"
+                                      }
+                                  ]
+                },
+    "platformLineage":  [
+                            {
+                                "platform":  "OpenBSD",
+                                "family":  "BSD",
+                                "documentedAncestry":  "4.4BSD-based",
+                                "evidence":  "openbsd-docs"
+                            },
+                            {
+                                "platform":  "FreeBSD",
+                                "family":  "BSD",
+                                "documentedAncestry":  "Evolution from 386BSD-era patchkit and 4.4BSD-Lite",
+                                "evidence":  "freebsd-docs"
+                            }
+                        ]
+}
