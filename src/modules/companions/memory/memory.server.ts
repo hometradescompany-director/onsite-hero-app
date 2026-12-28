@@ -159,7 +159,7 @@ export async function loadThreadMessages(
 
   const rows = [...(data ?? [])].reverse();
   return rows.map((row) => ({
-    id: row.client_message_id ?? row.id,
+    id: row.client_message_id || row.id,
     role: row.role === "user" ? "user" : "assistant",
     parts: (row.parts as UIMessage["parts"]) ?? [],
   })) as UIMessage[];
@@ -175,20 +175,31 @@ export async function saveMessages(
 ): Promise<void> {
   if (messages.length === 0) return;
 
-  const ids = messages.map((m) => m.id).filter(Boolean);
+  const ids = [
+    ...new Set(messages.map((m) => m.id).filter((id) => typeof id === "string" && id.trim().length > 0)),
+  ];
+  if (ids.length === 0) return;
   const { data: known, error: lookupError } = await supabase
     .from("persona_messages")
     .select("client_message_id")
     .eq("thread_id", threadId)
     .eq("user_id", userId)
-    .in("client_message_id", ids.length > 0 ? ids : ["__none__"]);
+    .in("client_message_id", ids);
 
-  if (lookupError && strict) throw new Error("Conversation could not be saved");
+  if (lookupError) {
+    if (strict) throw new Error("Conversation could not be saved");
+    console.error("[companions] saveMessages lookup", lookupError.message);
+    return;
+  }
 
   const seen = new Set((known ?? []).map((row) => row.client_message_id));
   const batchTime = Date.now();
   const rows = messages
-    .filter((m) => !seen.has(m.id))
+    .filter((m) => {
+      if (typeof m.id !== "string" || !m.id.trim() || seen.has(m.id)) return false;
+      seen.add(m.id);
+      return true;
+    })
     .map((m, index, batch) => ({
       thread_id: threadId,
       user_id: userId,

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 vi.mock("@/lib/ai-gateway.server", () => ({ createLovableAiGatewayProvider: vi.fn() }));
-import { listWorkspaceThreads, loadWorkspaceHistory, saveMessages } from "./memory.server";
+import { listWorkspaceThreads, loadThreadMessages, loadWorkspaceHistory, saveMessages } from "./memory.server";
 
 function client(results: { data: unknown; error: unknown }[]) {
   const calls: [string, unknown[]][] = [];
@@ -67,5 +67,31 @@ describe("Native CRUD canonical history", () => {
     await saveMessages(db, "owner", "thread", [{ id: "prompt", role: "user", parts: [] }, { id: "reply", role: "assistant", parts: [] }], strict);
     const rows = calls.find(([method]) => method === "insert")?.[1][0] as { created_at: string }[];
     expect(Date.parse(rows[1]!.created_at)).toBeGreaterThan(Date.parse(rows[0]!.created_at));
+  });
+  it("retains legacy empty client IDs using the stable stored row IDs", async () => {
+    const { db } = client([{
+      data: [
+        { id: "db2", client_message_id: "", role: "assistant", parts: [] },
+        { id: "db1", client_message_id: "", role: "assistant", parts: [] },
+      ],
+      error: null,
+    }]);
+    expect((await loadThreadMessages(db, "owner", "thread")).map((message) => message.id))
+      .toEqual(["db1", "db2"]);
+  });
+  it("skips empty and repeated IDs", async () => {
+    const { db, calls } = client([{ data: [], error: null }, { data: null, error: null }]);
+    await saveMessages(db, "owner", "thread", [
+      { id: "", role: "assistant", parts: [] },
+      { id: "same", role: "assistant", parts: [] },
+      { id: "same", role: "assistant", parts: [] },
+    ]);
+    const rows = calls.find(([method]) => method === "insert")?.[1][0] as { client_message_id: string }[];
+    expect(rows.map(row => row.client_message_id)).toEqual(["same"]);
+  });
+  it("does not insert after non-strict lookup failure", async () => {
+    const { db, calls } = client([{ data: null, error: { message: "denied" } }]);
+    await saveMessages(db, "owner", "thread", [{ id: "new", role: "user", parts: [] }]);
+    expect(calls.some(([method]) => method === "insert")).toBe(false);
   });
 });

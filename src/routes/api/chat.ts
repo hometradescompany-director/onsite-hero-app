@@ -120,7 +120,19 @@ export const Route = createFileRoute("/api/chat")({
         }
         const storedIds = new Set(stored.map((m) => m.id));
         const fresh = (messages as UIMessage[])
-          .filter((m) => m && typeof m === "object" && m.role === "user" && Array.isArray(m.parts) && !storedIds.has(m.id))
+          .filter((m) => {
+            if (
+              !m ||
+              typeof m !== "object" ||
+              m.role !== "user" ||
+              !Array.isArray(m.parts) ||
+              typeof m.id !== "string" ||
+              !m.id.trim() ||
+              storedIds.has(m.id)
+            ) return false;
+            storedIds.add(m.id);
+            return true;
+          })
           .slice(-4);
         if (fresh.length === 0) {
           return new Response("A new message is required", { status: 400 });
@@ -191,11 +203,20 @@ export const Route = createFileRoute("/api/chat")({
 
         return result.toUIMessageStreamResponse({
           originalMessages: uiMessages,
+          generateMessageId: () => crypto.randomUUID(),
           onError: (error) => sanitizeProviderError(error),
-          onFinish: async ({ messages: finalMessages }) => {
-            if (!auth || !threadId) return;
-            const all = finalMessages as UIMessage[];
-            await saveMessages(auth.supabase, auth.userId, threadId, all, workspace);
+          onFinish: async ({ responseMessage, isAborted }) => {
+            if (
+              !auth ||
+              !threadId ||
+              isAborted ||
+              !responseMessage ||
+              responseMessage.role !== "assistant" ||
+              typeof responseMessage.id !== "string" ||
+              !responseMessage.id.trim()
+            ) return;
+            // Persist this exchange, never replay stored history as new messages.
+            await saveMessages(auth.supabase, auth.userId, threadId, [...fresh, responseMessage], true);
 
             // Receipts are evidence, not a dependency of the reply: a failed
             // attestation leaves that receipt absent rather than guessed.
@@ -215,8 +236,8 @@ export const Route = createFileRoute("/api/chat")({
               }
             }
 
-            const lastUser = [...all].reverse().find((m) => m.role === "user");
-            const lastAssistant = [...all].reverse().find((m) => m.role === "assistant");
+            const lastUser = fresh.at(-1);
+            const lastAssistant = responseMessage;
             if (!lastUser || !lastAssistant) return;
             // Memory extraction stays on the Lovable gateway credential; never the OpenAI key.
             if (!key || !shouldExtractFacts({ signedIn: true, lovableKey: key })) return;

@@ -150,16 +150,30 @@ describe("existing chat endpoint: Native CRUD authentication before paid work", 
     expect(mocked.history).toHaveBeenCalledWith(expect.anything(), "actor", "owned-thread", true);
     expect(mocked.stream).not.toHaveBeenCalled();
   });
-  it("saves the completed streamed exchange through the verified owner's lifecycle", async () => {
+  it("saves only the completed fresh exchange through the verified owner's lifecycle", async () => {
     const client = { rpc: mocked.staff };
     mocked.auth.mockResolvedValue({ userId: "actor", supabase: client });
+    const old = { id: "legacy", role: "assistant", parts: [{ type: "text", text: "Old" }] };
+    mocked.history.mockResolvedValue([old]);
     const response = vi.fn((_options: unknown) => new Response("mock stream"));
     mocked.stream.mockReturnValue({ toUIMessageStreamResponse: response });
     await post({ request: request({ workspace: "native-crud", context: { kind: "native-crud", id: "session" } }) });
-    const callbacks = response.mock.calls[0]?.[0] as unknown as { onFinish: (result: { messages: unknown[] }) => Promise<void> };
-    const messages = [{ id: "prompt", role: "user", parts: [{ type: "text", text: "Review" }] }, { id: "reply", role: "assistant", parts: [{ type: "text", text: "Advice" }] }];
-    await callbacks.onFinish({ messages });
+    const callbacks = response.mock.calls[0]?.[0] as unknown as {
+      generateMessageId: () => string;
+      onFinish: (result: { messages: unknown[]; responseMessage: unknown; isAborted: boolean }) => Promise<void>;
+    };
+    const replyId = callbacks.generateMessageId();
+    expect(replyId).toBeTruthy();
+    expect(callbacks.generateMessageId()).not.toBe(replyId);
+    const messages = [
+      { id: "new-turn", role: "user", parts: [{ type: "text", text: "Hi" }] },
+      { id: replyId, role: "assistant", parts: [{ type: "text", text: "Advice" }] },
+    ];
+    await callbacks.onFinish({ messages: [old, ...messages], responseMessage: messages[1], isAborted: false });
     expect(mocked.save).toHaveBeenCalledWith(client, "actor", "owned-thread", messages, true);
+    mocked.save.mockClear();
+    await callbacks.onFinish({ messages: [old, ...messages], responseMessage: messages[1], isAborted: true });
+    expect(mocked.save).not.toHaveBeenCalled();
   });
   it("ignores caller-supplied assistant and system turns; history comes from storage", async () => {
     mocked.auth.mockResolvedValue({ userId: "actor", supabase: { rpc: mocked.staff } });
