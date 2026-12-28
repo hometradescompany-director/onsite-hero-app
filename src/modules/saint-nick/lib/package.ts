@@ -123,9 +123,11 @@ export function thankYouLedger(
 ): ThankYouLedger {
   const owed =
     delivery.accepted.length +
+    delivery.openedNotAccepted.length +
     delivery.declined.length +
     delivery.failed.length +
     delivery.outstanding.length;
+  const reported = owed - delivery.outstanding.length;
 
   return {
     distributionId: sealed.distributionId,
@@ -134,14 +136,16 @@ export function thankYouLedger(
     doctrineBasis: sealed.doctrineBasis,
     reconciledAt,
     delivered: delivery.accepted,
+    openedNotAccepted: delivery.openedNotAccepted,
     declined: delivery.declined,
     failed: delivery.failed,
     stillOutstanding: delivery.outstanding,
     exceptions: sealed.exceptionRegistry,
     complete: delivery.complete,
-    stage: delivery.complete ? "reconciled" : "distributed",
-    note: delivery.complete
+    decided: delivery.decided,
+    stage: delivery.decided ? "reconciled" : reported > 0 ? "distributed" : "packaged",
+    note: delivery.decided
       ? `All ${owed} owed recipients reported. ${delivery.accepted.length} accepted, ${delivery.declined.length} declined within their lawful boundary, ${delivery.failed.length} failed.`
-      : `${delivery.outstanding.length} of ${owed} recipients have not reported. The passage stays open in the record until they do.`,
+      : `${delivery.outstanding.length} of ${owed} recipients have not reported; ${delivery.openedNotAccepted.length} reported but remain undecided. The passage stays open in the record until all owed recipients decide.`,
   };
 }
