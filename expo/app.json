@@ -29,7 +29,8 @@
     "android": {
       "package": "app.atlasproject.bjdpjq",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png"
+        "foregroundImage": "./assets/adaptive-icon-foreground.png",
+        "backgroundColor": "#010C24"
       }
     }
   }
