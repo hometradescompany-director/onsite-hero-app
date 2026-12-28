@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chimney, reconcileDelivery, sealDistribution, withheldByReason } from "..";
+import { chimney, reconcileDelivery, sealDistribution, thankYouLedger, withheldByReason } from "..";
 import {
   MESSAGE_ENVELOPE_DEVELOPMENT,
   RUN_GIFT_LICENCE,
@@ -100,5 +100,70 @@ describe("Christmas Eve 2026 run", () => {
 
   it("keeps third-party candidates absent until verified", () => {
     expect(THIRD_PARTY_UPSTREAM_CANDIDATES.candidates).toEqual([]);
+  });
+});
+
+describe("Christmas Eve thank-you reconciliation", () => {
+  const atlas = "upstream:hometradescompany-director/atlas";
+  const swarm = "gateway-client:swarm-home-hub";
+  const at = "2026-12-28T00:00:00.000Z";
+  const ledger = (receipts: Parameters<typeof reconcileDelivery>[1]) => {
+    if (!sealed) throw new Error("not sealed");
+    return thankYouLedger(sealed, reconcileDelivery(sealed.recipientManifest, receipts), at);
+  };
+
+  it("leaves the posted run packaged without recipient receipts", () => {
+    expect(ledger(RUN_RECEIPTS)).toMatchObject({
+      stage: "packaged",
+      complete: false,
+      decided: false,
+      delivered: [],
+      openedNotAccepted: [],
+      stillOutstanding: [atlas, swarm],
+    });
+  });
+
+  it("records a partial acceptance as distributed, not reconciled", () => {
+    expect(ledger([{ recipientId: atlas, outcome: "accepted", at }])).toMatchObject({
+      stage: "distributed",
+      complete: false,
+      decided: false,
+    });
+  });
+
+  it("preserves undecided reports even when every recipient reported", () => {
+    const result = ledger([
+      { recipientId: atlas, outcome: "accepted", at },
+      { recipientId: swarm, outcome: "opened_later", at },
+    ]);
+    expect(result).toMatchObject({
+      stage: "distributed",
+      complete: true,
+      decided: false,
+      openedNotAccepted: [swarm],
+      delivered: [atlas],
+    });
+    expect(result.note).toMatch(/1.*undecided/);
+  });
+
+  it("counts an undecided opener when another recipient has not reported", () => {
+    const result = ledger([{ recipientId: atlas, outcome: "opened_later", at }]);
+    expect(result.note).toMatch(/1 of 2/);
+    expect(result.note).toMatch(/1.*undecided/);
+  });
+
+  it("reconciles only terminal decisions without implying acceptance by all", () => {
+    expect(
+      ledger([
+        { recipientId: atlas, outcome: "accepted", at },
+        { recipientId: swarm, outcome: "declined", at },
+      ]),
+    ).toMatchObject({
+      stage: "reconciled",
+      complete: true,
+      decided: true,
+      delivered: [atlas],
+      declined: [swarm],
+    });
   });
 });

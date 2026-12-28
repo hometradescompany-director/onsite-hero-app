@@ -272,11 +272,15 @@ export interface ThankYouLedger {
   doctrineBasis: string[];
   reconciledAt: string;
   delivered: string[];
+  /** Recipient reported opening, but has not decided or activated. */
+  openedNotAccepted: string[];
   declined: string[];
   failed: string[];
   stillOutstanding: string[];
   exceptions: ExceptionEntry[];
   complete: boolean;
+  /** All owed recipients have reached a terminal decision. */
+  decided: boolean;
   stage: PromotionStage;
   note: string;
 }
