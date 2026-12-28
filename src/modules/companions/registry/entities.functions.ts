@@ -1,4 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isExplicitStaff, STAFF_ONLY_REFUSAL } from "./staff-gate";
+
+type GateContext = {
+  userId?: unknown;
+  supabase: { rpc: (fn: "is_staff", args: { _user_id: string }) => PromiseLike<unknown> };
+};
+
+/** Signed-in staff only; a failed or unclear check refuses before any read. */
+async function requireStaffReader(context: GateContext): Promise<void> {
+  if (typeof context.userId !== "string" || context.userId.length === 0) throw new Error(STAFF_ONLY_REFUSAL);
+  let result: unknown;
+  try {
+    result = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+  } catch {
+    throw new Error(STAFF_ONLY_REFUSAL);
+  }
+  if (!isExplicitStaff(result)) throw new Error(STAFF_ONLY_REFUSAL);
+}
 
 export type RegisteredEntity = {
   entityCode: string;
@@ -16,11 +35,12 @@ export type RegisteredEntity = {
 };
 
 /**
- * The active entries of the entity register. Public by policy: the hall is
- * readable before anyone signs in.
+ * The active entries of the entity register, for signed-in staff only.
  */
-export const getActiveEntities = createServerFn({ method: "GET" }).handler(
-  async (): Promise<RegisteredEntity[]> => {
+export const getActiveEntities = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<RegisteredEntity[]> => {
+    await requireStaffReader(context as GateContext);
     const { loadActiveEntities } = await import(
       "@/modules/companions/registry/entity-register.server"
     );
@@ -39,8 +59,7 @@ export const getActiveEntities = createServerFn({ method: "GET" }).handler(
       systemPrompt: row.system_prompt,
       portraitKey: row.portrait_key ?? row.slug,
     }));
-  },
-);
+  });
 
 export type EntityPage = {
   rows: RegisteredEntity[];
@@ -50,12 +69,14 @@ export type EntityPage = {
 };
 
 /**
- * One page of the active hall. Public by policy — held and dormant identities
- * are never returned here.
+ * One page of the active hall, for signed-in staff only. Held and dormant
+ * identities are never returned here.
  */
 export const getActiveEntityPage = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { page?: number; pageSize?: number } | undefined) => data ?? {})
-  .handler(async ({ data }): Promise<EntityPage> => {
+  .handler(async ({ data, context }): Promise<EntityPage> => {
+    await requireStaffReader(context as GateContext);
     const page = Math.max(1, Number(data.page ?? 1));
     const pageSize = Math.min(60, Math.max(1, Number(data.pageSize ?? 20)));
     const { loadActiveEntityPage } = await import(

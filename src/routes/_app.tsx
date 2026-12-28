@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { LogIn, Sprout } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { isResearcherPath } from "@/modules/research-access/types";
+import { isResearcherPath, isWithinSubtree } from "@/modules/research-access/types";
 
 export const Route = createFileRoute("/_app")({
   component: StaffArea,
@@ -22,7 +22,7 @@ function StaffArea() {
   const nav = useNavigate();
   const { user, loading, isStaff, isCustomer, isResearcher } = useAuth();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isOpen = OPEN_SUBTREES.some((p) => path.startsWith(p));
+  const isOpen = OPEN_SUBTREES.some((p) => isWithinSubtree(path, p));
   // Researchers may open read-only research surfaces, nothing else.
   const researcherAllowed = isResearcher && !isStaff && isResearcherPath(path);
 

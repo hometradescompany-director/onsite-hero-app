@@ -1,16 +1,17 @@
 // Street View property hero.
 //
-// Bounded scope: given a property address, return a Street View Static image
-// (as a data URL) for use as the portal hero. Returns { available: false }
-// for missing imagery, invalid addresses, or an unavailable/unauthorised API
-// so the caller can render the branded SVG fallback.
-//
-// Gateway-backed Google Maps Platform connector — never calls Google directly.
+// Two separate doors:
+//  - The customer portal reads the stored copy only. A portal link is not a
+//    sign-in, so it never contacts the mapping service and never returns a
+//    storage link; a missing image shows the branded illustration.
+//  - Signed-in staff may create the stored copy for a property they can read,
+//    by an explicit action, at most once per property, size and address.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { addressFingerprint, heroCachePath, loadCachedHero, type HeroLookup } from "./street-view-cache";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { addressFingerprint, heroCachePath, readStoredHero } from "./street-view-cache";
+import { generateHeroForProperty, type GenerateHeroResult } from "./street-view-generate";
 
-const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 const CACHE_BUCKET = "generated-documents";
 
 function toDataUrl(bytes: Uint8Array): string {
@@ -32,108 +33,94 @@ export type PropertyHero =
 export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
   .inputValidator((raw: { token: string; size?: "hero" | "twin" }) => Input.parse(raw))
   .handler(async ({ data }): Promise<PropertyHero> => {
-    const lovableKey = process.env["LOVABLE_API_KEY"];
-    const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
-    if (!lovableKey || !mapsKey) return { available: false, reason: "unavailable" };
-
-    // Verify the customer portal token server-side and derive the address from
-    // the portal record — never accept an arbitrary address from the caller.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: home, error: portalErr } = await supabaseAdmin.rpc(
-      "portal_customer_get" as never,
-      { _token: data.token } as never,
-    );
-    if (portalErr || !home) return { available: false, reason: "unavailable" };
-
-    const portalHome = home as {
-      properties?: Array<{ id?: string | null; address_line1?: string | null; suburb?: string | null; state?: string | null; postcode?: string | null; is_primary?: boolean }>;
-      customer?: { id?: string | null; address?: string | null };
-    };
-    const primary = portalHome.properties?.find((p) => p.is_primary) ?? portalHome.properties?.[0];
-    const derivedAddress = primary
-      ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
-      : (portalHome.customer?.address ?? "");
-    if (!derivedAddress || derivedAddress.trim().length < 6) {
-      return { available: false, reason: "invalid_address" };
-    }
-
-    const headers = {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": mapsKey,
-    };
-    const size = data.size === "twin" ? "640x800" : "640x400";
-    const location = encodeURIComponent(derivedAddress.trim().slice(0, 300));
-
-    // One stored image per property, size and address: a portal link is not a
-    // sign-in, so repeat visits must never repeat the paid request.
-    const ownerKey = primary?.id ? `property-${primary.id}` : `customer-${portalHome.customer?.id ?? ""}`;
-    let cachePath: string;
     try {
-      cachePath = heroCachePath(ownerKey, data.size === "twin" ? "twin" : "hero", await addressFingerprint(derivedAddress));
-    } catch {
-      return { available: false, reason: "unavailable" };
-    }
-    const bucket = supabaseAdmin.storage.from(CACHE_BUCKET);
-
-    const fetchImage = async (claimPaid: () => Promise<boolean>): Promise<HeroLookup> => {
-      // 1. Metadata probe: free, tells us whether imagery exists at all.
-      const metaRes = await fetch(
-        `${GATEWAY}/maps/api/streetview/metadata?size=${size}&location=${location}&source=outdoor`,
-        { headers },
+      // Verify the customer portal token server-side and derive the property
+      // from the portal record — never accept an address or path from the caller.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: home, error: portalErr } = await supabaseAdmin.rpc(
+        "portal_customer_get" as never,
+        { _token: data.token } as never,
       );
-      if (!metaRes.ok) {
-        console.error(`[street-view] metadata failed [${metaRes.status}]`);
-        return { available: false, reason: "unavailable" };
-      }
-      const meta = (await metaRes.json()) as { status?: string; pano_id?: string };
-      if (meta.status === "ZERO_RESULTS") return { available: false, reason: "no_imagery" };
-      if (meta.status === "NOT_FOUND") return { available: false, reason: "invalid_address" };
-      if (meta.status !== "OK") {
-        console.error(`[street-view] metadata status ${meta.status}`);
-        return { available: false, reason: "unavailable" };
+      if (portalErr || !home) return { available: false, reason: "unavailable" };
+
+      const portalHome = home as {
+        properties?: Array<{ id?: string | null; address_line1?: string | null; suburb?: string | null; state?: string | null; postcode?: string | null; is_primary?: boolean }>;
+        customer?: { id?: string | null; address?: string | null };
+      };
+      const primary = portalHome.properties?.find((p) => p.is_primary) ?? portalHome.properties?.[0];
+      const derivedAddress = primary
+        ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
+        : (portalHome.customer?.address ?? "");
+      if (!derivedAddress || derivedAddress.trim().length < 6) {
+        return { available: false, reason: "invalid_address" };
       }
 
-      // The paid request is made at most once per property, size and address,
-      // ever: a portal link is not a sign-in, so it cannot repeat the charge
-      // even when an earlier attempt failed or two visits arrive together.
-      if (!(await claimPaid())) return { available: false, reason: "unavailable" };
-
-      // 2. Fetch the image itself: keeps the API key server-side.
-      const imgRes = await fetch(
-        `${GATEWAY}/maps/api/streetview?size=${size}&location=${location}&fov=80&pitch=8&source=outdoor&return_error_code=true`,
-        { headers },
-      );
-      if (!imgRes.ok) {
-        console.error(`[street-view] image failed [${imgRes.status}]`);
-        return { available: false, reason: imgRes.status === 404 ? "no_imagery" : "unavailable" };
-      }
-      const bytes = new Uint8Array(await imgRes.arrayBuffer());
-      if (bytes.byteLength < 1024) return { available: false, reason: "no_imagery" };
-      return { available: true, bytes, panoId: meta.pano_id ?? null };
-    };
-
-    try {
-      const result = await loadCachedHero(cachePath, {
-        read: async (path) => {
-          const { data: blob, error } = await bucket.download(path);
-          if (error || !blob) return null;
-          return new Uint8Array(await blob.arrayBuffer());
-        },
-        write: async (path, bytes) => {
-          const { error } = await bucket.upload(path, bytes, { contentType: "image/jpeg", upsert: true });
-          return !error;
-        },
-        claim: async (path) => {
-          // upsert: false makes the marker a one-time claim; an existing marker fails.
-          const { error } = await bucket.upload(path, new Uint8Array([1]), { contentType: "application/octet-stream", upsert: false });
-          return !error;
-        },
-        fetchImage,
+      // The stored image is addressed by this link's own property (or customer).
+      const ownerKey = primary?.id ? `property-${primary.id}` : `customer-${portalHome.customer?.id ?? ""}`;
+      const cachePath = heroCachePath(ownerKey, data.size === "twin" ? "twin" : "hero", await addressFingerprint(derivedAddress));
+      const bucket = supabaseAdmin.storage.from(CACHE_BUCKET);
+      const stored = await readStoredHero(cachePath, async (path) => {
+        const { data: blob, error } = await bucket.download(path);
+        if (error || !blob) return null;
+        return new Uint8Array(await blob.arrayBuffer());
       });
-      if (!result.available) return result;
-      return { available: true, dataUrl: toDataUrl(result.bytes), panoId: result.panoId };
+      if (!stored.available) return stored;
+      return { available: true, dataUrl: toDataUrl(stored.bytes), panoId: null };
     } catch (e) {
-      console.error("[street-view] unexpected failure", (e as Error).message);
+      console.error("[street-view] stored image read failed", (e as Error).message);
       return { available: false, reason: "unavailable" };
     }
   });
+
+const GenerateInput = z.object({
+  propertyId: z.string().uuid(),
+  size: z.enum(["hero", "twin"]).optional(),
+});
+
+/** Staff action: create the stored portal image for one property. */
+export const generatePropertyStreetViewHero = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: { propertyId: string; size?: "hero" | "twin" }) => GenerateInput.parse(raw))
+  .handler(async ({ data, context }): Promise<GenerateHeroResult> => {
+    const userId = context.userId;
+    if (typeof userId !== "string" || userId.length === 0) return { status: "refused", reason: "not_staff" };
+    // Storage is touched only inside the steps below, after the caller's own
+    // staff standing and their read of this property have both been confirmed.
+    const openBucket = async () => {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      return supabaseAdmin.storage.from(CACHE_BUCKET);
+    };
+    const result = await generateHeroForProperty(data.propertyId, data.size === "twin" ? "twin" : "hero", {
+      checkStaff: async () => context.supabase.rpc("is_staff", { _user_id: userId }),
+      loadProperty: async (id) =>
+        context.supabase
+          .from("properties")
+          .select("id, address_line1, suburb, state, postcode")
+          .eq("id", id)
+          .maybeSingle(),
+      read: async (path) => {
+        const { data: blob, error } = await (await openBucket()).download(path);
+        if (error || !blob) return null;
+        return new Uint8Array(await blob.arrayBuffer());
+      },
+      write: async (path, bytes) => {
+        const { error } = await (await openBucket()).upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+        return !error;
+      },
+      claim: async (path) => {
+        // upsert: false makes the marker a one-time claim; an existing marker fails.
+        const { error } = await (await openBucket()).upload(path, new Uint8Array([1]), {
+          contentType: "application/octet-stream",
+          upsert: false,
+        });
+        return !error;
+      },
+      lookup: async (address, size, claimPaid) => {
+        const { lookupStreetView } = await import("./street-view-gateway.server");
+        return lookupStreetView(address, size, claimPaid);
+      },
+    });
+    console.info(`[street-view] staff generation ${result.status} property=${data.propertyId} by=${userId}`);
+    return result;
+  });
+

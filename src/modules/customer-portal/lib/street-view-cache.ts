@@ -71,3 +71,21 @@ export async function loadCachedHero(
   if (!kept) console.error("[street-view] image could not be stored; the next visit will request it again");
   return { ...fresh, fromCache: false };
 }
+
+/**
+ * Stored copy only. Used by the customer portal, where a link is not a
+ * sign-in: a missing image, a storage error or a thrown read all answer
+ * "unavailable" and nothing else is contacted.
+ */
+export async function readStoredHero(
+  path: string,
+  read: (path: string) => Promise<Uint8Array | null>,
+): Promise<HeroLookup> {
+  try {
+    const stored = await read(path);
+    if (stored && stored.byteLength >= 1024) return { available: true, bytes: stored, panoId: null };
+  } catch {
+    // fall through to the safe answer
+  }
+  return { available: false, reason: "unavailable" };
+}

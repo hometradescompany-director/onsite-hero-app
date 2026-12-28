@@ -35,10 +35,32 @@ export const RESEARCHER_SUBTREES: string[] = [
   "/research",
 ];
 
-/** Atlas subtrees a researcher may open (spatial / system views). */
-export const RESEARCHER_ATLAS_SUBTREES: string[] = ["/atlas", "/atlas/map", "/atlas/hub"];
+/**
+ * Atlas lenses a researcher may open, with everything under them. The Atlas
+ * root is listed separately as an exact address: it must not open its
+ * neighbours (Holons, Companions or any later lens), which stay staff-only
+ * until they are named here on purpose.
+ */
+export const RESEARCHER_ATLAS_SUBTREES: string[] = ["/atlas/map", "/atlas/hub"];
+export const RESEARCHER_ATLAS_EXACT: string[] = ["/atlas"];
+
+/** The address without query, fragment or trailing slash. */
+export function normaliseRoutePath(path: string): string {
+  const bare = (path.split(/[?#]/)[0] ?? "").replace(/\/+$/, "");
+  return bare === "" ? "/" : bare;
+}
+
+/** True when `path` is `root` itself or sits below it by whole segments. */
+export function isWithinSubtree(path: string, root: string): boolean {
+  const clean = normaliseRoutePath(path);
+  // Encoded separators and dot segments never count as a match.
+  if (/%2f|%5c|\\|\/\.\.?(\/|$)|\/\//i.test(clean)) return false;
+  return clean === root || clean.startsWith(`${root}/`);
+}
 
 export function isResearcherPath(path: string, atlas = false): boolean {
-  const list = atlas ? RESEARCHER_ATLAS_SUBTREES : RESEARCHER_SUBTREES;
-  return list.some((p) => path === p || path.startsWith(`${p}/`));
+  if (!atlas) return RESEARCHER_SUBTREES.some((p) => isWithinSubtree(path, p));
+  const clean = normaliseRoutePath(path);
+  if (RESEARCHER_ATLAS_EXACT.includes(clean)) return true;
+  return RESEARCHER_ATLAS_SUBTREES.some((p) => isWithinSubtree(path, p));
 }
