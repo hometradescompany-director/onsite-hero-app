@@ -12,7 +12,7 @@
 // INVARIANT: every recipient here is a Holon TEMPLATE and stays one. Delivery
 // is not activation and grants no capability.
 
-import { HOLON_SECTORS, HOLON_TEMPLATE_BY_KEY, type HolonTemplate } from "@/modules/holons/taxonomy";
+import { HOLON_SECTORS, type HolonTemplate } from "@/modules/holons/sectors";
 import type { DeliveryReceipt, Recipient, WithheldFacet } from "../types";
 import { accept, defer, rejectWithReason } from "./chimney";
 import { reconcileDelivery } from "./distribution";
@@ -104,8 +104,32 @@ function sectorTitle(id: string): string {
   return HOLON_SECTORS.find((s) => s.id === id)?.title ?? id;
 }
 
+/**
+ * The four demonstration recipients, pinned by registry key. This file runs
+ * in the browser, so it must not load the founding registry; a test holds
+ * each entry equal to its registry record, so the two cannot drift apart.
+ */
+export const DEMONSTRATION_RECIPIENT_TEMPLATES: Readonly<Record<string, HolonTemplate>> = {
+  plumber: { number: 33, identityKey: "plumber", displayName: "Plumber", sector: "building-services", maturityState: "template" },
+  bookkeeper: { number: 77, identityKey: "bookkeeper", displayName: "Bookkeeper", sector: "trade-business-operations", maturityState: "template" },
+  "roof-plumber-guttering-specialist": {
+    number: 54,
+    identityKey: "roof-plumber-guttering-specialist",
+    displayName: "Roof Plumber / Guttering Specialist",
+    sector: "building-services",
+    maturityState: "template",
+  },
+  "painter-and-decorator": {
+    number: 23,
+    identityKey: "painter-and-decorator",
+    displayName: "Painter and Decorator",
+    sector: "construction-delivery",
+    maturityState: "template",
+  },
+};
+
 function templateOf(key: string): HolonTemplate {
-  const template = HOLON_TEMPLATE_BY_KEY[key];
+  const template = DEMONSTRATION_RECIPIENT_TEMPLATES[key];
   if (!template) throw new Error(`Unknown Holon template "${key}"`);
   return template;
 }

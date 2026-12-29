@@ -27,6 +27,7 @@ import {
   type PropertyComponentKind, type PropertyComponentCondition,
 } from "@/modules/properties/types";
 import { toast } from "sonner";
+import { StreetViewGenerateButton } from "@/modules/customer-portal/components/StreetViewGenerateButton";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/more/properties/$id")({
@@ -156,6 +157,9 @@ function PropertyDigitalTwin() {
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{primaryOwner.role}</span>
                 </div>
               )}
+              <div className="mt-3">
+                <StreetViewGenerateButton propertyId={property.id} />
+              </div>
             </div>
           </div>
         </HtcCard>

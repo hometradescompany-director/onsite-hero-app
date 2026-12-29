@@ -1,23 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isExplicitStaff, STAFF_ONLY_REFUSAL } from "./staff-gate";
-
-type GateContext = {
-  userId?: unknown;
-  supabase: { rpc: (fn: "is_staff", args: { _user_id: string }) => PromiseLike<unknown> };
-};
-
-/** Signed-in staff only; a failed or unclear check refuses before any read. */
-async function requireStaffReader(context: GateContext): Promise<void> {
-  if (typeof context.userId !== "string" || context.userId.length === 0) throw new Error(STAFF_ONLY_REFUSAL);
-  let result: unknown;
-  try {
-    result = await context.supabase.rpc("is_staff", { _user_id: context.userId });
-  } catch {
-    throw new Error(STAFF_ONLY_REFUSAL);
-  }
-  if (!isExplicitStaff(result)) throw new Error(STAFF_ONLY_REFUSAL);
-}
+import { requireStaffReader, type StaffGateContext as GateContext } from "./staff-gate";
 
 export type RegisteredEntity = {
   entityCode: string;

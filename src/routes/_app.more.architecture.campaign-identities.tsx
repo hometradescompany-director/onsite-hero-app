@@ -16,7 +16,7 @@ import {
   type CampaignMember,
 } from "@/modules/software/campaign-identity";
 import { getFederationDeclaration } from "@/modules/software/federation";
-import { ATLAS_GENOME_INVARIANTS, buildAtlasGenome } from "@/modules/software/genome";
+import { getAtlasGenomeSummary } from "@/modules/software/genome.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listCodexDocuments, type CodexDocumentRow } from "@/lib/codex.functions";
@@ -101,7 +101,10 @@ function MemberRow({ member }: { member: CampaignMember }) {
 
 function CampaignIdentitiesPage() {
   const violations = campaignLensViolations();
-  const genome = buildAtlasGenome();
+  // The genome is built on the server for signed-in staff; this screen shows its counts only.
+  const genomeFn = useServerFn(getAtlasGenomeSummary);
+  const genomeQuery = useQuery({ queryKey: ["atlas-genome-summary"], queryFn: () => genomeFn() });
+  const genome = genomeQuery.data;
   const listFn = useServerFn(listCodexDocuments);
   const codex = useQuery({ queryKey: ["codex-documents"], queryFn: () => listFn() });
   const grouped = groupCodexByCampaign(codex.data?.documents ?? []);
@@ -115,15 +118,15 @@ function CampaignIdentitiesPage() {
       />
       <div className="space-y-5 px-4 pb-8 pt-3">
         <HtcCard>
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{genome.schema}</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{genome?.schema ?? "AtlasGenomeProjection"}</p>
           <h2 className="text-base font-semibold">Atlas Genome</h2>
           <p className="mt-1 text-sm text-muted-foreground">One derived DNA view over the product federation, campaign identities and professional Holons. Canonical registries remain sovereign.</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
-              ["Products", genome.summary.products],
-              ["Campaign lenses", genome.summary.campaigns],
-              ["Holon templates", genome.summary.holonTemplates],
-              ["Typed absences", genome.summary.typedAbsences],
+              ["Products", genome?.summary.products ?? "—"],
+              ["Campaign lenses", genome?.summary.campaigns ?? "—"],
+              ["Holon templates", genome?.summary.holonTemplates ?? "—"],
+              ["Typed absences", genome?.summary.typedAbsences ?? "—"],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg border border-border/60 p-3">
                 <p className="text-xl font-semibold">{value}</p>
@@ -131,8 +134,11 @@ function CampaignIdentitiesPage() {
               </div>
             ))}
           </div>
+          {genomeQuery.isError ? (
+            <p role="alert" className="mt-3 text-xs text-destructive">The genome summary could not be read.</p>
+          ) : null}
           <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-            {ATLAS_GENOME_INVARIANTS.map((invariant) => <li key={invariant}>{invariant}</li>)}
+            {(genome?.invariants ?? []).map((invariant) => <li key={invariant}>{invariant}</li>)}
           </ul>
           <div className="mt-3 flex gap-4 text-sm">
             <Link to="/more/software/federation" className="text-primary underline">Federation evidence</Link>
