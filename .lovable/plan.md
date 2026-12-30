@@ -1,52 +1,94 @@
-# Provenance intake: feed the ChatGPT archive to the spine
-
-## What was confirmed this turn
-
-- The archive is found. Both connected Drive accounts can see it: a 7.14 GB zip uploaded 29 December, two copies owned by hometradescompany@gmail.com and one by jarrodcobb9@gmail.com. My earlier "not found" was wrong.
-- I read only its table of contents (the last 4 MB), without downloading it. It holds 2,583 files:
-  - 11 conversation files, `conversations-000.json` to `conversations-010.json`, about 89 MB of text in total
-  - 2,546 attachment files (images, audio and similar), which make up almost all of the 7 GB
-  - `export_manifest.json`, `group_chats.json`, `library_files.json`, `user.json`, `index.html` and a few small others
-- The small `conversations.json` (2 bytes) in Drive is an empty stub, not the history.
-- The intake code exists and is tested, but nothing runs it: no screen, no caller, and the spine holds one provenance record from 30 August and no chat turn.
-- The custody storage key and the receiver's secret are not set in this project, so the existing copy-to-custody step cannot run as written.
-- The public Provenance page is fixed text and does not read the spine.
+# Genome Garden
 
 ## Goal
 
-The archive's conversations become receipts on the spine, in order, with fingerprints, and the public Provenance page shows that record growing. After that, new material is fed the same way.
+Turn the existing Genome Lab into an inviting, interactive garden for exploring how a simulated form takes shape. Keep the current replay engine and its five scenarios unchanged. This is a visual upgrade inside Atlas, not a new identity system or an intake project.
 
-## Steps
+## Confirmed starting point
 
-1. Dry run (no writes). Read the 11 conversation files from Drive one at a time and produce a report: number of conversations, number of turns, date range, a fingerprint per conversation, anything unreadable. You approve this report before anything is saved. This is the dry-run gate.
-2. Save receipts to the spine, one conversation file at a time, started by you from a new staff screen. Each conversation gets one receipt: its opaque ID, first and last turn time, turn count, and a fingerprint built from its turns. Re-running a file adds nothing twice.
-3. Staff screen "Provenance intake" under More: shows the archive, the dry-run report, progress per file, receipts saved, and failures by name. Staff can open one conversation; the text is read from the Drive archive at that moment and is not copied anywhere.
-4. Public Provenance page gets a live section: how many conversations and turns are on record, the date range covered, the archive's fingerprint, and when the record last grew. No words from the conversations.
-5. Attachments (the other 7 GB) are listed by name, size and fingerprint only in a later pass. Not part of this build.
+- This project's current HEAD matches Hero main at `162a6d77d1e9c41155133e21704d9be1656307dc`; canonical Atlas main was separately checked at `bd4ad62ac2f528ee04369e95529a9d7a7ea28db0` earlier in this conversation. Recheck both before implementation.
+- `GenomeLabPanel` is mounted in the Genome lab tab at `/atlas/holons`.
+- It already has five synthetic scenarios, forward/back/reset controls, snapshot details, naming comparisons and the Ichinen Sanzen reading.
+- The deterministic engine supplies orientations, focus, encounters, typed relationships, names, return records and event ancestry. It does not supply a horticultural maturity ladder.
+- Cosmos already has SVG-based pan, wheel zoom and two-pointer pinch patterns to consult without changing Cosmos.
+- Existing genome tests cover the engine and interpretive projection. This turn has inspected them by path, not run them.
 
-## Choices I made, change any of them
+## Visual direction
 
-- Public shows receipts only. You closed that question without answering, so I took the option that cannot leak anyone's private details. Approved excerpts can be added later as a separate step.
-- The Drive archive stays the single stored copy. Atlas keeps fingerprints and pointers, not a second copy of the text. This needs no new storage and no spending.
-- One receipt per conversation rather than one per turn, so the spine does not take on a very large number of rows in one go. Turn-level detail stays provable through the fingerprint.
-- The hometradescompany@gmail.com copy is the source; the other two are recorded as identical copies if their fingerprints match.
+**A dark botanical observatory:** a quiet, spacious field with luminous seed forms, curved relationship traces and a clear chronological trail. Use Atlas's existing background, surface, primary, success, info, border and typography tokens; Inter throughout. Beauty comes from composition, light and movement, not new illustrations or a heavy 3D engine.
 
-## One thing for you to do
+- Heading: **Genome Garden**. Keep “Genome lab” as a small context label so the existing destination remains recognizable.
+- Compact standing strip: **Synthetic scenarios · Read-only replay · Local session**.
+- A large garden occupies the main area, with scenario choices above and replay controls immediately below.
+- On desktop, a readable inspector sits beside the garden. On phones, it sits below it without hiding the controls.
+- A selected form gets an obvious outline and a matching inspector heading; color is never the only signal.
 
-One Drive item in your screenshot is set to "Anyone with the link can comment". If that is the archive, switch it to Restricted. Atlas reads it through your connected account and does not need the link.
+## What the garden represents
+
+Use only the current scenario's snapshot:
+
+- Seed/origin: the existing genome identity and field.
+- Possibility buds: Attend, Make and Rest from the scenario's declared field, with focus visibly distinguished.
+- Orientation traces: inherited attractors, with source references inspectable.
+- Encounter forms: the references actually present in that snapshot; no invented companions or extra population.
+- Relationship arcs: preserve the stored relationship type and standing.
+- Name petals: show proposed, held, accepted, revised and other dispositions as recorded—not as a promotion score.
+- Return: a visibly returning trace with its cause and inheritance, not death or a claim of subsequent rebirth. Do not alter the engine's current transition behavior.
+
+Garden geometry is an illustration of these records, not a biological equivalence or measured growth. Do not turn replay steps into Spark/Seed/Sapling ranks, map the 183-rung concept onto event counts, or treat the 187 occupational templates or 3,000 interpretive coordinates as a garden population.
+
+## Interaction
+
+1. Choose one of the existing five scenarios; reset to its seed as today.
+2. Step forward/back, reset, or choose a recorded moment from the chronological trail. All controls select an existing snapshot; none create an event.
+3. Tap/click a form or relationship to inspect its exact reference, standing and relevant event.
+4. Pan on the garden background; wheel/trackpad or two-finger pinch zooms around the pointer/fingers. Include zoom in/out and Fit garden buttons.
+5. Preserve camera position while stepping through one scenario. Fit intentionally when changing scenarios or pressing Fit garden.
+6. Provide a keyboard-operable record list as an equivalent to selecting garden forms. A pan must not activate a form accidentally.
+7. Short transitions between recorded states are optional visual effects, disabled for reduced motion. No autoplay, idle animation loop or automatic replay.
+
+## Preserve and clarify
+
+- Keep all existing snapshot details, before/after naming comparison, return record and source references accessible in the inspector or expandable sections.
+- Keep the Ichinen Sanzen reading as an optional interpretive lens. Display its existing factor/realm emphasis; do not assign worlds, score worth, or render 3,000 tiny unreadable objects.
+- Label the current digest a **non-cryptographic replay fingerprint**, not a Witness SHA-256 attestation. No digest migration in this visual slice.
+- Keep simulation limits local to this lab. They do not establish permanent limits on Atlas's independently authorized stewards.
+- Keep Talk to Alice, other Holons tabs, access checks, neighboring routes and CRM behavior unchanged.
+
+## Architecture boundary
+
+- **Owns:** transient selection and camera state only; no canonical records.
+- **Knows:** the existing authorized lab's scenario runs and selected snapshot.
+- **Emits:** no spine events, external requests or messages.
+- **Relationships:** renders existing references; creates none.
 
 ## Technical details
 
-- Reads: Google Drive connector gateway, GET only, with `Range` requests against the zip. Parse the zip64 central directory, then fetch each member's compressed bytes and inflate in a stream. Verified this turn that ranged reads return 206 through the gateway.
-- Source is code-fixed: the archive's Drive file ID and its expected size, checked before any read; no request chooses a file.
-- New lane inside `src/modules/provenance-intake` (archive reader, conversation normaliser, receipt builder), pure parts separate from `*.server.ts`. Reuse `digestBytes` from the Witness hash and `adminEmitEvents` with a unique dedup key per conversation. No new table, no migration.
-- New event name alongside `self_provenance.chat_turn_captured`, for example `self_provenance.conversation_archived`, payload: opaque conversation ref, turn count, first/last time, turn-digest root, archive file ID, member name, archive member fingerprint, `interpretation: null`. No titles, no text.
-- Server functions: dry run, save one file, list receipts, read one conversation. All require explicit, error-free owner/admin check; the public projection is a separate function returning aggregates only.
-- Step 1 also measures whether the largest file (15 MB) fits the server's memory and time limits; if not, each file is processed in smaller slices by byte range.
-- Tests: zip directory parsing on a synthetic zip64 fixture, normaliser on synthetic conversations, dedup on re-run, refusal for non-owner, public projection contains no text fields.
-- Module inventory regenerated after adding files; holonarchy contradiction `cq.intake-absence-typed` updated to reflect that the archive lane no longer waits on custody credentials.
+- Keep work in `src/components/holon-genome/`; retain `GenomeLabPanel` as the mounted entry. Add small presentation helpers for garden layout, SVG scene and inspector as needed.
+- Derive stable visual IDs and deterministic positions from existing record IDs; do not introduce a second graph store or mutate snapshots.
+- Consult Cosmos gesture math, but do not refactor or change Cosmos, introduce a new top-level module, or add dependencies.
+- Use magnitude-based wheel zoom with a native non-passive listener; handle two-pointer pinch and tap/drag separation. Camera helpers stay local and independently testable.
+- Keep the current `/atlas/holons` destination and access boundaries. Updating its Genome tab label does not broaden who can open it.
+- No new tables, migrations, server functions, credentials or external assets.
 
-## Not included
+## Implementation order
 
-- No copy to cloud storage, no paid services, no publishing without your say-so.
-- No interpretation, naming or attribution mining of the conversations yet. That is the next pass, once receipts exist to cite.
+1. Recheck repository heads and read current access/design constraints; stop if unrelated local changes overlap this work.
+2. Add the deterministic visual adapter and narrow tests for stable identity, snapshot preservation, recorded relationship rendering and camera anchor math.
+3. Replace the lab's presentation with the Garden, inspector and manual replay trail; retain its existing information and controls.
+4. Check focused genome and presentation tests with bounded workers, then read the platform's fresh typecheck result. Avoid a full-suite or high-memory build unless a specific failure requires it.
+5. Browser-check desktop and phone layouts: scenario changes, manual replay, selection, keyboard access, background pan, wheel zoom, pointer pinch and Fit garden. Also check Alice entry and other Holons tabs remain present.
+6. Report verified interactions and remaining gaps. Browser-emulated touch is not proof on a physical phone. Keep the result in preview; publishing is separate approval.
+
+## Acceptance
+
+- Every visible form and arc corresponds to data in the selected synthetic snapshot.
+- Same scenario and step retain the engine's original values and fingerprints.
+- Selection is immediate; drag does not select, pinch does not zoom the whole page, and controls remain reachable on a narrow phone.
+- An accessible record list provides the same inspection as the visual garden.
+- No maturity promotion, new authority, agent activity, storage or paid call occurs.
+- Existing Holons access, Alice entry and adjacent tabs remain unchanged.
+
+## Out of scope
+
+Archive intake stays paused. No Mythic Halls implementation, new lifecycle rules, fusion/fission engine, population generation, AI models, 3D runtime, infrastructure or deployment. Any need for these stops this slice rather than silently expanding it.
