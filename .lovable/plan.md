@@ -1,58 +1,52 @@
-# Atlas overview behind a server-side staff check
+# Provenance intake: feed the ChatGPT archive to the spine
+
+## What was confirmed this turn
+
+- The archive is found. Both connected Drive accounts can see it: a 7.14 GB zip uploaded 29 December, two copies owned by hometradescompany@gmail.com and one by jarrodcobb9@gmail.com. My earlier "not found" was wrong.
+- I read only its table of contents (the last 4 MB), without downloading it. It holds 2,583 files:
+  - 11 conversation files, `conversations-000.json` to `conversations-010.json`, about 89 MB of text in total
+  - 2,546 attachment files (images, audio and similar), which make up almost all of the 7 GB
+  - `export_manifest.json`, `group_chats.json`, `library_files.json`, `user.json`, `index.html` and a few small others
+- The small `conversations.json` (2 bytes) in Drive is an empty stub, not the history.
+- The intake code exists and is tested, but nothing runs it: no screen, no caller, and the spine holds one provenance record from 30 August and no chat turn.
+- The custody storage key and the receiver's secret are not set in this project, so the existing copy-to-custody step cannot run as written.
+- The public Provenance page is fixed text and does not read the spine.
 
 ## Goal
 
-Close the remaining critical issue "Anyone can read the restricted Atlas overview" (`lov_finding_144ba369eb19788f`) and nothing else. No other finding is fixed, ignored or re-rated.
-
-## What is true today (confirmed by reading the code)
-
-- `src/routes/atlas.tsx` decides who may enter Atlas from sign-in state held in the browser only.
-- `src/routes/atlas.index.tsx` calls `useLiveAtlasHome()` (`src/atlas/home/live.ts`), which runs `buildAtlasHome()` (`src/atlas/home/model.ts`) in the browser.
-- `model.ts` holds its own list of buildings with source paths and reads four declared lists: industry hubs, consoles, registries and the software registry.
-- `AtlasHomeViews.tsx` and `AtlasSpatialStage.tsx` import helper values from `model.ts`, so the whole builder ships to every visitor.
-- Researchers are deliberately allowed on Atlas Home (`RESEARCHER_ATLAS_SUBTREES` includes `/atlas`).
-- A working pattern already exists: `src/atlas/subsystem-map.functions.ts` (sign-in required, explicit `is_staff` check, declarations loaded inside the handler).
+The archive's conversations become receipts on the spine, in order, with fingerprints, and the public Provenance page shows that record growing. After that, new material is fed the same way.
 
 ## Steps
 
-1. Split `src/atlas/home/model.ts`
-   - New `src/atlas/home/projection.ts`: the types, `STANDING_LABEL`, `spatialRings`, `operationalSignals`, the attention helpers and `applyObservations`. It imports no declared list.
-   - `model.ts` keeps `buildAtlasHome()` and the building list, and re-exports the projection so existing tests keep working. `buildAtlasHome()` returns the declared model only; live observations are applied by the caller.
+1. Dry run (no writes). Read the 11 conversation files from Drive one at a time and produce a report: number of conversations, number of turns, date range, a fingerprint per conversation, anything unreadable. You approve this report before anything is saved. This is the dry-run gate.
+2. Save receipts to the spine, one conversation file at a time, started by you from a new staff screen. Each conversation gets one receipt: its opaque ID, first and last turn time, turn count, and a fingerprint built from its turns. Re-running a file adds nothing twice.
+3. Staff screen "Provenance intake" under More: shows the archive, the dry-run report, progress per file, receipts saved, and failures by name. Staff can open one conversation; the text is read from the Drive archive at that moment and is not copied anywhere.
+4. Public Provenance page gets a live section: how many conversations and turns are on record, the date range covered, the archive's fingerprint, and when the record last grew. No words from the conversations.
+5. Attachments (the other 7 GB) are listed by name, size and fingerprint only in a later pass. Not part of this build.
 
-2. New `src/atlas/home/home.functions.ts` — `getAtlasHome`
-   - Requires sign-in, then an explicit, error-free check: staff, or researcher (unchanged access). An error or any other result refuses.
-   - Loads `model.ts` inside the handler and returns the declared model as plain data.
+## Choices I made, change any of them
 
-3. `src/atlas/home/live.ts`
-   - Fetch the declared model through `getAtlasHome` with the existing Atlas query client (no hidden-tab interval reads).
-   - Keep the live observation channel in the browser: on each observation, focus or visible tick, re-apply observations to the fetched model. The fingerprint and "changed" behaviour stay as they are.
-   - Return loading and refused states.
+- Public shows receipts only. You closed that question without answering, so I took the option that cannot leak anyone's private details. Approved excerpts can be added later as a separate step.
+- The Drive archive stays the single stored copy. Atlas keeps fingerprints and pointers, not a second copy of the text. This needs no new storage and no spending.
+- One receipt per conversation rather than one per turn, so the spine does not take on a very large number of rows in one go. Turn-level detail stays provable through the fingerprint.
+- The hometradescompany@gmail.com copy is the source; the other two are recorded as identical copies if their fingerprints match.
 
-4. `src/routes/atlas.index.tsx` and the two view components
-   - Import only from `projection.ts`.
-   - Show a short loading state, and a plain "You don't have access to the Atlas overview" message when the server refuses. No visual redesign.
+## One thing for you to do
 
-5. Tests
-   - Update `live.test.ts` and `atlas-home*.test.ts` for the split (declared model plus applied observations gives the same result as before).
-   - New boundary test: no file under `src/routes` or `src/components` imports `@/atlas/home/model`, and `projection.ts` imports none of the declared lists.
-   - New test for the access rule: signed out refused, customer refused, role-check error refused, staff allowed, researcher allowed.
-
-6. Verify and close
-   - Build, the Atlas Home tests, and a browser check: signed out sees no overview data in the page or its network responses; the signed-in view cannot be browser-checked by me without your account.
-   - Search the built browser files for a building source path from `model.ts` to confirm the builder no longer ships.
-   - Mark only this finding fixed, then commit. No publish unless you ask.
-
-## Limit you should know before approving
-
-The four declared lists are also read in the browser by other screens: Search everything, the hub switcher, More, and Software Hub, which is open to the public by design. This plan removes the assembled overview and its building list from the browser, which is what the finding describes. It does not remove those source lists from the browser; doing that means moving navigation and Software Hub to the server across roughly 60 files. If the next scan still flags the lists themselves, that is a separate, larger decision.
+One Drive item in your screenshot is set to "Anyone with the link can comment". If that is the archive, switch it to Restricted. Atlas reads it through your connected account and does not need the link.
 
 ## Technical details
 
-- Researcher check: `has_role(_user_id, 'researcher')` alongside `is_staff`, both through the caller's own client; no privileged client.
-- The server function is called directly in the query function with the session bearer token, following the subsystem map route.
-- No database change, no new table, event or registry; no change to `atlas.tsx` navigation rules.
+- Reads: Google Drive connector gateway, GET only, with `Range` requests against the zip. Parse the zip64 central directory, then fetch each member's compressed bytes and inflate in a stream. Verified this turn that ranged reads return 206 through the gateway.
+- Source is code-fixed: the archive's Drive file ID and its expected size, checked before any read; no request chooses a file.
+- New lane inside `src/modules/provenance-intake` (archive reader, conversation normaliser, receipt builder), pure parts separate from `*.server.ts`. Reuse `digestBytes` from the Witness hash and `adminEmitEvents` with a unique dedup key per conversation. No new table, no migration.
+- New event name alongside `self_provenance.chat_turn_captured`, for example `self_provenance.conversation_archived`, payload: opaque conversation ref, turn count, first/last time, turn-digest root, archive file ID, member name, archive member fingerprint, `interpretation: null`. No titles, no text.
+- Server functions: dry run, save one file, list receipts, read one conversation. All require explicit, error-free owner/admin check; the public projection is a separate function returning aggregates only.
+- Step 1 also measures whether the largest file (15 MB) fits the server's memory and time limits; if not, each file is processed in smaller slices by byte range.
+- Tests: zip directory parsing on a synthetic zip64 fixture, normaliser on synthetic conversations, dedup on re-run, refusal for non-owner, public projection contains no text fields.
+- Module inventory regenerated after adding files; holonarchy contradiction `cq.intake-absence-typed` updated to reflect that the archive lane no longer waits on custody credentials.
 
-## Optional ideas
+## Not included
 
-- Restrict the overview to staff only, removing researcher access.
-- Plan the larger move of the declared lists to the server.
+- No copy to cloud storage, no paid services, no publishing without your say-so.
+- No interpretation, naming or attribution mining of the conversations yet. That is the next pass, once receipts exist to cite.
