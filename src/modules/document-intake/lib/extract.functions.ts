@@ -5,10 +5,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { ExtractedPayload } from "../types";
+import type { Json } from "@/integrations/supabase/types";
 import { isCommitRecovery } from "./commit-recovery";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SAFE_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]{1,12}$/i;
+const SAFE_FILE_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]{1,12}$/i;
 
 /**
  * Validates that a document_uploads.storage_path matches the canonical
@@ -64,120 +66,161 @@ Rules:
 export const extractDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ documentId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }): Promise<{ ok: true; payload: ExtractedPayload } | { ok: false; error: string }> => {
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) return { ok: false, error: "LOVABLE_API_KEY missing" };
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ ok: true; payload: ExtractedPayload } | { ok: false; error: string }> => {
+      const apiKey = process.env.LOVABLE_API_KEY;
+      if (!apiKey) return { ok: false, error: "LOVABLE_API_KEY missing" };
 
-    const { supabase } = context;
+      const { supabase } = context;
 
-    const { data: isStaff, error: staffErr } = await supabase.rpc("is_staff", {
-      _user_id: context.userId,
-    });
-    if (staffErr || isStaff !== true) {
-      return { ok: false, error: "Forbidden — staff role required" };
-    }
+      const { data: isStaff, error: staffErr } = await supabase.rpc("is_staff", {
+        _user_id: context.userId,
+      });
+      if (staffErr || isStaff !== true) {
+        return { ok: false, error: "Forbidden — staff role required" };
+      }
 
-    const { data: doc, error: docErr } = await supabase
-      .from("document_uploads")
-      .select("id,storage_path,mime_type,uploaded_by,organisation_id,status,review_notes,updated_at")
-      .eq("id", data.documentId)
-      .maybeSingle();
-    if (docErr || !doc) return { ok: false, error: "Document not found" };
+      const { data: doc, error: docErr } = await supabase
+        .from("document_uploads")
+        .select(
+          "id,storage_path,mime_type,uploaded_by,organisation_id,status,review_notes,updated_at",
+        )
+        .eq("id", data.documentId)
+        .maybeSingle();
+      if (docErr || !doc) return { ok: false, error: "Document not found" };
 
-    if (!doc.organisation_id) {
-      return { ok: false, error: "Forbidden — document has no organisation scope" };
-    }
-    const { data: inOrg, error: orgErr } = await supabase.rpc("in_active_org", {
-      _org_id: doc.organisation_id,
-    });
-    if (orgErr || inOrg !== true) {
-      return { ok: false, error: "Forbidden — document is outside active organisation" };
-    }
+      if (!doc.organisation_id) {
+        return { ok: false, error: "Forbidden — document has no organisation scope" };
+      }
+      const { data: inOrg, error: orgErr } = await supabase.rpc("in_active_org", {
+        _org_id: doc.organisation_id,
+      });
+      if (orgErr || inOrg !== true) {
+        return { ok: false, error: "Forbidden — document is outside active organisation" };
+      }
 
-    // The row can be inserted by staff: uploaded_by is not proof of authority.
-    // Pin both the row and the file namespace to the verified caller.
-    if (doc.uploaded_by !== context.userId) {
-      return { ok: false, error: "Forbidden — only the uploader may extract this document" };
-    }
-    if (!validateIntakeStoragePath(doc.storage_path, context.userId)) {
-      return { ok: false, error: "Forbidden — invalid document storage path" };
-    }
+      // The row can be inserted by staff: uploaded_by is not proof of authority.
+      // Pin both the row and the file namespace to the verified caller.
+      if (doc.uploaded_by !== context.userId) {
+        return { ok: false, error: "Forbidden — only the uploader may extract this document" };
+      }
+      if (!validateIntakeStoragePath(doc.storage_path, context.userId)) {
+        return { ok: false, error: "Forbidden — invalid document storage path" };
+      }
 
-    if (isCommitRecovery(doc.review_notes) || !["pending", "failed", "review"].includes(doc.status)) {
-      return { ok: false, error: "Document cannot be extracted in its current state; reconcile unfinished commits first." };
-    }
-    const { data: claim, error: claimError } = await supabase.from("document_uploads")
-      .update({ status: "extracting" }).eq("id", doc.id).eq("status", doc.status)
-      .eq("updated_at", doc.updated_at).select("updated_at").single();
-    if (claimError || !claim) return { ok: false, error: "Extraction claim not confirmed" };
+      if (
+        isCommitRecovery(doc.review_notes) ||
+        !["pending", "failed", "review"].includes(doc.status)
+      ) {
+        return {
+          ok: false,
+          error:
+            "Document cannot be extracted in its current state; reconcile unfinished commits first.",
+        };
+      }
+      const { data: claim, error: claimError } = await supabase
+        .from("document_uploads")
+        .update({ status: "extracting" })
+        .eq("id", doc.id)
+        .eq("status", doc.status)
+        .eq("updated_at", doc.updated_at)
+        .select("updated_at")
+        .single();
+      if (claimError || !claim) return { ok: false, error: "Extraction claim not confirmed" };
 
-    // Keep storage authorization as the caller; never bypass storage RLS.
-    const { data: file, error: dlErr } = await supabase.storage
-      .from("document-intake")
-      .download(doc.storage_path);
-    if (dlErr || !file) {
-      await supabase.from("document_uploads").update({ status: "failed" }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
-      return { ok: false, error: "Could not download file" };
-    }
+      // A delayed failure must never release a newer worker's claim.
+      const fail = async (error: string) => {
+        const { data: failed, error: updateError } = await supabase
+          .from("document_uploads")
+          .update({ status: "failed", review_notes: doc.review_notes ?? error })
+          .eq("id", doc.id)
+          .eq("status", "extracting")
+          .eq("updated_at", claim.updated_at)
+          .select("id")
+          .single();
+        return {
+          ok: false as const,
+          error: updateError || !failed ? "Extraction failure not confirmed" : error,
+        };
+      };
 
-    const buf = Buffer.from(await file.arrayBuffer());
-    const b64 = buf.toString("base64");
-    const mime = doc.mime_type || "application/octet-stream";
-    const dataUrl = `data:${mime};base64,${b64}`;
+      try {
+        // Keep storage authorization as the caller; never bypass storage RLS.
+        const { data: file, error: dlErr } = await supabase.storage
+          .from("document-intake")
+          .download(doc.storage_path);
+        if (dlErr || !file) return fail("Could not download file");
 
-    const body = {
-      model: "google/gemini-2.5-flash",
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: EXTRACTION_PROMPT },
-            { type: "image_url", image_url: { url: dataUrl } },
+        const buf = Buffer.from(await file.arrayBuffer());
+        const b64 = buf.toString("base64");
+        const mime = doc.mime_type || "application/octet-stream";
+        const dataUrl = `data:${mime};base64,${b64}`;
+
+        const body = {
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: EXTRACTION_PROMPT },
+                { type: "image_url", image_url: { url: dataUrl } },
+              ],
+            },
           ],
-        },
-      ],
-      response_format: { type: "json_object" },
-    };
+          response_format: { type: "json_object" },
+        };
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(body),
-    });
+        const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(body),
+        });
 
-    if (!res.ok) {
-      const txt = await res.text();
-      await supabase.from("document_uploads").update({ status: "failed", review_notes: `AI ${res.status}: ${txt.slice(0,200)}` }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
-      if (res.status === 429) return { ok: false, error: "Rate limited — try again shortly" };
-      if (res.status === 402) return { ok: false, error: "AI credits exhausted — top up workspace" };
-      return { ok: false, error: `AI error ${res.status}` };
-    }
+        if (!res.ok) {
+          if (res.status === 429) return fail("Rate limited — try again shortly");
+          if (res.status === 402) return fail("AI credits exhausted — top up workspace");
+          return fail(`AI error ${res.status}`);
+        }
 
-    const json: any = await res.json();
-    const text: string = json?.choices?.[0]?.message?.content ?? "{}";
-    let payload: ExtractedPayload;
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      await supabase.from("document_uploads").update({ status: "failed", review_notes: "AI returned non-JSON" }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
-      return { ok: false, error: "AI returned malformed JSON" };
-    }
+        const json = await res.json();
+        const text = json?.choices?.[0]?.message?.content;
+        if (typeof text !== "string") return fail("AI returned no extraction content");
+        const payload: ExtractedPayload & Json = JSON.parse(text);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          return fail("AI returned an invalid extraction");
+        }
 
-    const { data: reviewed, error: reviewError } = await supabase.from("document_uploads").update({
-      status: "review",
-      kind: payload.doc_kind ?? "unknown",
-      extracted: payload as any,
-      confidence: payload.confidence ?? null,
-      vendor_name: payload.vendor_name ?? null,
-      doc_number: payload.doc_number ?? null,
-      doc_date: payload.doc_date ?? payload.date_issued ?? payload.date_paid ?? null,
-      total_amount: payload.total_amount ?? null,
-      gst_amount: payload.gst_amount ?? null,
-    }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at).select("id").single();
-    if (reviewError || !reviewed) return { ok: false, error: "Extraction result not confirmed" };
+        const { data: reviewed, error: reviewError } = await supabase
+          .from("document_uploads")
+          .update({
+            status: "review",
+            kind: payload.doc_kind ?? "unknown",
+            extracted: payload,
+            confidence: payload.confidence ?? null,
+            vendor_name: payload.vendor_name ?? null,
+            doc_number: payload.doc_number ?? null,
+            doc_date: payload.doc_date ?? payload.date_issued ?? payload.date_paid ?? null,
+            total_amount: payload.total_amount ?? null,
+            gst_amount: payload.gst_amount ?? null,
+          })
+          .eq("id", doc.id)
+          .eq("status", "extracting")
+          .eq("updated_at", claim.updated_at)
+          .select("id")
+          .single();
+        if (reviewError || !reviewed) return fail("Extraction result not confirmed");
 
-    return { ok: true, payload };
-  });
+        return { ok: true, payload };
+      } catch (error) {
+        return fail(
+          error instanceof SyntaxError ? "AI returned malformed JSON" : "Extraction interrupted",
+        );
+      }
+    },
+  );
