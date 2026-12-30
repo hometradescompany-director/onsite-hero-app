@@ -1,5 +1,6 @@
 import { test, expect } from "./harness";
-import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
+import { signInForHolons } from "./fixtures/holons";
+import { gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 // The Holons lens replaced the published "Companions" surface. These tests
 // guard the three externally visible promises of that succession: the
@@ -8,7 +9,7 @@ import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 test.describe("Holons lens", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, ["admin"]);
+    await signInForHolons(page);
   });
 
   test("/atlas/holons renders the founding registry", async ({ page }) => {
