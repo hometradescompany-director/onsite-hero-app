@@ -37,6 +37,10 @@ Use only the current scenario's snapshot:
 
 Garden geometry is an illustration of these records, not a biological equivalence or measured growth. Do not turn replay steps into Spark/Seed/Sapling ranks, map the 183-rung concept onto event counts, or treat the 187 occupational templates or 3,000 interpretive coordinates as a garden population.
 
+### Nebula imagery
+
+Jarrod describes ten projects connected through DNS in a concentric nebula and draws a symbolic parallel with the ten kings of Atlantis. Use concentric light, translucent layers and nested context as visual inspiration. The ten-project DNS topology is user-reported, not verified by this Garden review; do not render ten live project nodes or claim their connections work. The literary parallel does not introduce king ranks, a privileged center or authority by position. Keep the Garden's actual forms tied to the selected scenario, while allowing its atmosphere to evoke the wider nebula.
+
 ## Interaction
 
 1. Choose one of the existing five scenarios; reset to its seed as today.
