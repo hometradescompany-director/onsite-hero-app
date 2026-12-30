@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "./harness";
-import { signInAs, gotoSettled, isErrorSurface } from "./fixtures/auth";
+import { signInForHolons } from "./fixtures/holons";
+import { gotoSettled, isErrorSurface } from "./fixtures/auth";
 
 // One-handed Android portrait is the primary field posture for this lens, so
 // the accessibility budget is asserted at a real phone viewport rather than the
@@ -28,7 +29,7 @@ test.describe("Holons mobile accessibility", () => {
   test.use({ viewport: PHONE });
 
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, ["admin"]);
+    await signInForHolons(page);
     await gotoSettled(page, "/atlas/holons");
   });
 

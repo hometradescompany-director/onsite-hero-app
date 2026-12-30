@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "./harness";
-import { signInAs, gotoSettled } from "./fixtures/auth";
+import { signInForHolons } from "./fixtures/holons";
+import { gotoSettled } from "./fixtures/auth";
 import {
   FIRST_COMMERCIAL_COHORT_KEYS,
   HOLON_SECTORS,
@@ -24,7 +25,7 @@ async function expectNoPersonaChat(page: Page) {
 
 test.describe("Holons filters produce exact counts", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, ["admin"]);
+    await signInForHolons(page);
     await gotoSettled(page, "/atlas/holons");
   });
 
