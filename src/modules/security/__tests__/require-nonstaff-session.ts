@@ -5,6 +5,8 @@ export async function requireNonstaffSession(response: Response): Promise<void> 
   }
   const rows: unknown = await response.json();
   if (!Array.isArray(rows) || !rows.every((row) => row?.role === "user")) {
-    throw new Error("Expected a role-less or user-only session. Check the test account and role response.");
+    throw new Error(
+      "Expected a role-less or user-only session. Check the test account and role response.",
+    );
   }
 }
