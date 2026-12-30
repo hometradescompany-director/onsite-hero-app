@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { ExtractedPayload } from "../types";
+import { isCommitRecovery } from "./commit-recovery";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SAFE_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]{1,12}$/i;
@@ -78,7 +79,7 @@ export const extractDocument = createServerFn({ method: "POST" })
 
     const { data: doc, error: docErr } = await supabase
       .from("document_uploads")
-      .select("id,storage_path,mime_type,uploaded_by,organisation_id")
+      .select("id,storage_path,mime_type,uploaded_by,organisation_id,status,review_notes,updated_at")
       .eq("id", data.documentId)
       .maybeSingle();
     if (docErr || !doc) return { ok: false, error: "Document not found" };
@@ -102,14 +103,20 @@ export const extractDocument = createServerFn({ method: "POST" })
       return { ok: false, error: "Forbidden — invalid document storage path" };
     }
 
-    await supabase.from("document_uploads").update({ status: "extracting" }).eq("id", doc.id);
+    if (isCommitRecovery(doc.review_notes) || !["pending", "failed", "review"].includes(doc.status)) {
+      return { ok: false, error: "Document cannot be extracted in its current state; reconcile unfinished commits first." };
+    }
+    const { data: claim, error: claimError } = await supabase.from("document_uploads")
+      .update({ status: "extracting" }).eq("id", doc.id).eq("status", doc.status)
+      .eq("updated_at", doc.updated_at).select("updated_at").single();
+    if (claimError || !claim) return { ok: false, error: "Extraction claim not confirmed" };
 
     // Keep storage authorization as the caller; never bypass storage RLS.
     const { data: file, error: dlErr } = await supabase.storage
       .from("document-intake")
       .download(doc.storage_path);
     if (dlErr || !file) {
-      await supabase.from("document_uploads").update({ status: "failed" }).eq("id", doc.id);
+      await supabase.from("document_uploads").update({ status: "failed" }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
       return { ok: false, error: "Could not download file" };
     }
 
@@ -143,7 +150,7 @@ export const extractDocument = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const txt = await res.text();
-      await supabase.from("document_uploads").update({ status: "failed", review_notes: `AI ${res.status}: ${txt.slice(0,200)}` }).eq("id", doc.id);
+      await supabase.from("document_uploads").update({ status: "failed", review_notes: `AI ${res.status}: ${txt.slice(0,200)}` }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
       if (res.status === 429) return { ok: false, error: "Rate limited — try again shortly" };
       if (res.status === 402) return { ok: false, error: "AI credits exhausted — top up workspace" };
       return { ok: false, error: `AI error ${res.status}` };
@@ -155,11 +162,11 @@ export const extractDocument = createServerFn({ method: "POST" })
     try {
       payload = JSON.parse(text);
     } catch {
-      await supabase.from("document_uploads").update({ status: "failed", review_notes: "AI returned non-JSON" }).eq("id", doc.id);
+      await supabase.from("document_uploads").update({ status: "failed", review_notes: "AI returned non-JSON" }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at);
       return { ok: false, error: "AI returned malformed JSON" };
     }
 
-    await supabase.from("document_uploads").update({
+    const { data: reviewed, error: reviewError } = await supabase.from("document_uploads").update({
       status: "review",
       kind: payload.doc_kind ?? "unknown",
       extracted: payload as any,
@@ -169,7 +176,8 @@ export const extractDocument = createServerFn({ method: "POST" })
       doc_date: payload.doc_date ?? payload.date_issued ?? payload.date_paid ?? null,
       total_amount: payload.total_amount ?? null,
       gst_amount: payload.gst_amount ?? null,
-    }).eq("id", doc.id);
+    }).eq("id", doc.id).eq("status", "extracting").eq("updated_at", claim.updated_at).select("id").single();
+    if (reviewError || !reviewed) return { ok: false, error: "Extraction result not confirmed" };
 
     return { ok: true, payload };
   });
