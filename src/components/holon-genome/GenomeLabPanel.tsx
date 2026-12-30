@@ -4,6 +4,8 @@
 //       `@/modules/holon-genome` in memory. No storage, no network, no events,
 //       no authority, no agents. Step position is local view state only.
 import { useMemo, useState } from "react";
+import { Sprout, ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { GenomeGarden } from "./GenomeGarden";
 import { HtcCard } from "@/components/htc";
 import { Chip } from "@/components/software/primitives";
 import {
@@ -12,8 +14,6 @@ import {
   replayScenario,
   type HolonGenomeSnapshot,
 } from "@/modules/holon-genome";
-
-const BADGES = ["Projection", "Simulated", "No authority", "Sameness unknown"] as const;
 
 function focusText(s: HolonGenomeSnapshot): string {
   const label = (id: string) => s.field.possibilities.find((p) => p.id === id)?.label ?? id;
@@ -81,24 +81,13 @@ export function GenomeLabPanel() {
 
   return (
     <section aria-labelledby="genome-lab-heading" className="min-w-0 space-y-4">
-      <HtcCard className="space-y-3 p-4">
-        <h2 id="genome-lab-heading" className="text-sm font-semibold text-foreground">
-          Genome lab
-        </h2>
-        <p className="text-[12px] leading-relaxed text-muted-foreground">
-          A worked model of how a Holon could take shape: orientation, focus, encounter, naming and
-          return. These are five fixed, invented scenarios replayed on this screen. Nothing here is
-          an agent, nothing is saved, and nothing here is aware of anything. “Genome” is an
-          engineering metaphor for a generative pattern.
-        </p>
-        <ul aria-label="Standing of this lab" className="flex flex-wrap gap-1.5">
-          {BADGES.map((b) => (
-            <li key={b}>
-              <Chip>{b}</Chip>
-            </li>
-          ))}
-        </ul>
-      </HtcCard>
+      <header className="relative overflow-hidden rounded-2xl border border-border bg-linear-to-br from-primary/10 via-surface to-success/10 p-5 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-success"><Sprout className="size-4" /> Genome lab · a botanical observatory</div>
+        <h2 id="genome-lab-heading" className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Genome Garden</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Follow a form through orientation, encounter, naming and return. Every moment is a window into the same recorded scenario.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground"><Chip>Synthetic scenarios</Chip><Chip>Read-only replay</Chip><Chip>Local session</Chip></div>
+        <details className="mt-4 text-xs text-muted-foreground"><summary className="cursor-pointer">About this garden</summary><p className="mt-2 max-w-2xl leading-relaxed">Five fixed, invented scenarios. Nothing is saved and no agent acts here. Garden geometry is an engineering illustration, not biological growth or a claim about consciousness. This lab grants no authority; it does not constrain separately authorized Atlas stewards.</p></details>
+      </header>
 
       <HtcCard className="space-y-3 p-4">
         <label htmlFor="genome-scenario" className="block text-[11px] font-semibold text-foreground">
@@ -121,25 +110,22 @@ export function GenomeLabPanel() {
         </select>
         <p className="text-[12px] leading-snug text-muted-foreground">{scenario.summary}</p>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={button} disabled={at === 0} onClick={() => setStep(at - 1)}>
-            Step back
-          </button>
-          <button
-            type="button"
-            className={button}
-            disabled={at === lastStep}
-            onClick={() => setStep(at + 1)}
-          >
-            Step forward
-          </button>
-          <button type="button" className={button} disabled={at === 0} onClick={() => setStep(0)}>
-            Reset
-          </button>
+      </HtcCard>
+
+      <GenomeGarden key={scenario.id} snapshot={snapshot} scenarioId={scenario.id} />
+
+      <HtcCard className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-sm font-semibold text-foreground">Step {at} of {lastStep}: {stepLabel}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={button} disabled={at === 0} onClick={() => setStep(at - 1)}><ArrowLeft className="mr-1 inline size-3" /> Step back</button>
+            <button type="button" className={button} disabled={at === lastStep} onClick={() => setStep(at + 1)}>Step forward <ArrowRight className="ml-1 inline size-3" /></button>
+            <button type="button" className={button} disabled={at === 0} onClick={() => setStep(0)}><RotateCcw className="mr-1 inline size-3" /> Reset</button>
+          </div>
         </div>
-        <p aria-live="polite" className="text-[12px] font-semibold text-foreground">
-          Step {at} of {lastStep}: {stepLabel}
-        </p>
+        <nav aria-label="Recorded moments" className="flex gap-2 overflow-x-auto pb-2">
+          {run.snapshots.map((s, i) => <button key={s.headDigest} type="button" aria-current={at === i ? "step" : undefined} onClick={() => setStep(i)} className={`${button} shrink-0 text-left ${at === i ? "border-primary bg-primary/10" : ""}`} aria-label={`Go to recorded step ${i}`}><span className="block text-xs text-muted-foreground">{i === 0 ? "Origin" : `Moment ${i}`}</span><span className="block">{i === 0 ? "Seed" : scenario.steps[i - 1]?.op ?? "Recorded"}</span></button>)}
+        </nav>
       </HtcCard>
 
       <HtcCard className="space-y-3 p-4">
@@ -147,7 +133,7 @@ export function GenomeLabPanel() {
         <Summary s={snapshot} />
         <dl className="space-y-1.5 border-t border-border/40 pt-3">
           <Row term="Latest event">{event ? event.kind : "none"}</Row>
-          <Row term="Fingerprint">
+          <Row term="Replay fingerprint">
             <code className="break-all text-[11px]">{snapshot.headDigest}</code>
           </Row>
           <Row term="Follows">
@@ -155,6 +141,7 @@ export function GenomeLabPanel() {
           </Row>
           <Row term="Authority">None. This model cannot hold or grant any.</Row>
         </dl>
+        <p className="text-xs text-muted-foreground">Non-cryptographic replay fingerprint · not a Witness SHA-256 attestation.</p>
         {snapshot.returnRecord ? (
           <dl className="space-y-1.5 border-t border-border/40 pt-3">
             <Row term="Returned">

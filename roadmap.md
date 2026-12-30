@@ -65,3 +65,9 @@
 
 ## Draft sign-in
 - [x] Future drafts start with an invented demo owner/admin (`db/seed.sql`); the owner's real address is not in it.
+
+## Genome Garden — approved visual slice
+- [x] Build garden, inspector and manual replay trail over the existing five scenarios.
+- [x] 50 focused tests passed; desktop/phone replay, selection, keyboard, pan, wheel and emulated touch pinch verified; preview only.
+- Physical-phone gestures remain unverified; existing root theme hydration warning observed, outside this visual slice.
+- Intake remains paused; nebula imagery is visual inspiration, not a verified ten-project map.
