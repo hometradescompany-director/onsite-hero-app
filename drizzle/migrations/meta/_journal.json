@@ -190,6 +190,13 @@
       "when": 1798342318114,
       "tag": "0026_selected_security_findings_2026_12_27d",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798606425511,
+      "tag": "0027_document_intake_durable_recovery",
+      "breakpoints": true
     }
   ]
 }

@@ -38,10 +38,18 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("LOVABLE_API_KEY", "synthetic-test-only");
   vi.stubGlobal("fetch", mocks.fetch);
-  doc = { id: ID, uploaded_by: OWNER, organisation_id: ID, storage_path: `${OWNER}/${ID}.pdf`, mime_type: "application/pdf" };
+  doc = { id: ID, uploaded_by: OWNER, organisation_id: ID, storage_path: `${OWNER}/${ID}.pdf`, mime_type: "application/pdf", status: "pending", review_notes: null, updated_at: "2026-12-30T00:00:00Z" };
   docError = null;
   mocks.rpc.mockResolvedValue({ data: true, error: null });
-  updates = vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) }));
+  updates = vi.fn(() => {
+    const chain = {
+      eq: vi.fn(() => chain),
+      select: vi.fn(() => chain),
+      single: vi.fn().mockResolvedValue({ data: { id: ID, updated_at: "2026-12-30T00:00:01Z" }, error: null }),
+      then: (resolve: (value: { error: null }) => unknown) => Promise.resolve({ error: null }).then(resolve),
+    };
+    return chain;
+  });
   mocks.from.mockImplementation(() => ({
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: doc, error: docError }) }) }),
     update: updates,
@@ -68,6 +76,8 @@ describe("document extraction authority before storage or provider work", () => 
     ["own uploader with foreign path", () => { doc!.storage_path = `${OTHER}/${ID}.pdf`; }],
     ["missing uploader", () => { doc!.uploaded_by = null; }],
     ["path traversal", () => { doc!.storage_path = `${OWNER}/../${OTHER}/${ID}.pdf`; }],
+    ["committed document", () => { doc!.status = "committed"; }],
+    ["concurrent extraction", () => { doc!.status = "extracting"; }],
   ] as const)("refuses %s before any download, status write, or AI request", async (_name, setup) => {
     setup();
     expect(await execute()).toMatchObject({ ok: false });
