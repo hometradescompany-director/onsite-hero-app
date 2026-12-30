@@ -6,7 +6,10 @@ export function commitRecoveryNote(attemptId: string, previous: string | null): 
 export function isCommitRecovery(note: unknown): boolean {
   return typeof note === "string" && note.startsWith(PREFIX);
 }
-export function requireIntakeWrite<T>(result: {data: T | null; error: unknown}, operation: string): T {
+export function requireIntakeWrite<T>(
+  result: { data: T | null; error: unknown },
+  operation: string,
+): T {
   if (result.error || result.data == null) throw new Error(operation + " not confirmed");
   return result.data;
 }
