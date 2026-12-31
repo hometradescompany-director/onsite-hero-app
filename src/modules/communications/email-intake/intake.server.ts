@@ -13,6 +13,9 @@ import {
   MAX_IMPORT,
   MAX_REVIEW,
   isGmailId,
+  isLeadClassification,
+  isCommercialClassification,
+  type LeadClassification,
   isPageToken,
   leadFields,
   messageReceipt,
@@ -41,7 +44,7 @@ export interface IntakeDeps {
   db: IntakeDb;
   userId: unknown;
   gmail: () => GmailReader;
-  emit?: (e: { leadId: string; receipt: string; occurredAt: string | null }) => Promise<void>;
+  emit?: (e: { leadId: string; receipt: string; occurredAt: string | null; classification?: LeadClassification }) => Promise<void>;
   /** Which of these engineering receipts are already on the event spine. */
   recorded?: (receipts: string[]) => Promise<string[]>;
   /** Appends one engineering report to the event spine; throws when it could not be saved. */
@@ -52,7 +55,7 @@ export type Blocked = { ok: false; block: IntakeBlock; title: string; steps: str
 const blocked = (block: IntakeBlock): Blocked => ({ ok: false, block, ...BLOCK_MESSAGES[block] });
 
 /** Staff (owners included) with an active organisation; any error or odd result refuses. */
-async function authorize(d: IntakeDeps): Promise<{ orgId: string } | Blocked> {
+export async function authorize(d: IntakeDeps): Promise<{ orgId: string } | Blocked> {
   if (typeof d.userId !== "string" || !d.userId) return blocked("forbidden");
   try {
     const staff = await d.db.rpc("is_staff", { _user_id: d.userId });
@@ -67,7 +70,7 @@ async function authorize(d: IntakeDeps): Promise<{ orgId: string } | Blocked> {
 }
 
 /** Proves the connected account is the Home Trades mailbox before any message read. */
-async function verifiedReader(d: IntakeDeps): Promise<GmailReader> {
+export async function verifiedReader(d: IntakeDeps): Promise<GmailReader> {
   const reader = d.gmail();
   const email = await reader.profileEmail();
   if (!email) throw new GmailBlocked("identity_unproven");
@@ -159,7 +162,7 @@ export type ImportResult =
   | Blocked
   | { ok: true; created: number; evidence: number; duplicates: number; refused: number; failed: number };
 
-export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: unknown): Promise<ImportResult> {
+export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: unknown, classifications?: Record<string, LeadClassification>): Promise<ImportResult> {
   const auth = await authorize(d);
   if ("ok" in auth) return auth;
   const requested = Array.isArray(idsIn) ? [...new Set(idsIn.filter(isGmailId))].slice(0, MAX_IMPORT) : [];
@@ -173,6 +176,7 @@ export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: 
     let evidence = 0;
     let duplicates = 0;
     let failed = 0;
+    let notRouted = 0;
     for (const r of rows) {
       // Each message stands alone: one that cannot be saved is counted and the rest continue.
       try {
@@ -187,9 +191,13 @@ export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: 
           else duplicates += 1;
           continue;
         }
+        const classification = classifications?.[r.c.messageId];
+        if (classifications && (!isLeadClassification(classification) || !isCommercialClassification(classification))) { notRouted += 1; continue; }
+        const fields = leadFields(r.c);
+        if (classification) fields.notes += ` · Classification: ${classification}`;
         const res = await d.db
           .from("leads")
-          .insert({ ...leadFields(r.c), organisation_id: auth.orgId, source_receipt: r.receipt })
+          .insert({ ...fields, organisation_id: auth.orgId, source_receipt: r.receipt })
           .select("id")
           .single();
         if (res.error) {
@@ -201,13 +209,13 @@ export async function importEnquiries(d: IntakeDeps, idsIn: unknown, labelIdIn: 
         created += 1;
         const id = (res.data as { id?: unknown } | null)?.id;
         if (typeof id === "string" && d.emit) {
-          await d.emit({ leadId: id, receipt: r.receipt, occurredAt: r.c.receivedAt }).catch(() => undefined);
+          await d.emit({ leadId: id, receipt: r.receipt, occurredAt: r.c.receivedAt, ...(classification ? { classification } : {}) }).catch(() => undefined);
         }
       } catch {
         failed += 1;
       }
     }
-    return { ok: true, created, evidence, duplicates, refused: requested.length - rows.length, failed };
+    return { ok: true, created, evidence, duplicates, refused: requested.length - rows.length + notRouted, failed };
   } catch (e) {
     return asBlocked(e);
   }
