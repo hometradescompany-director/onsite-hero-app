@@ -7,8 +7,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { FileCheck, Mail, ShieldAlert, TrendingUp } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { importEmailEnquiries, listRecordedEngineeringReports, reviewEmailEnquiries } from "@/modules/communications/email-intake/intake.functions";
-import { HOME_TRADES_MAILBOX } from "@/modules/communications/email-intake/policy";
+import { importEmailEnquiries, listRecordedEngineeringReports, reviewEmailEnquiries, openEmailMessage, prepareEmailReply, sendEmailReply } from "@/modules/communications/email-intake/intake.functions";
+import { HOME_TRADES_MAILBOX, LEAD_CLASSIFICATIONS, isCommercialClassification, type LeadClassification } from "@/modules/communications/email-intake/policy";
 import { RECORDED_REPORTS_KEY } from "@/modules/communications/email-intake/recorded";
 import { SAVED_LEADS_KEY } from "@/modules/communications/email-intake/pipeline";
 
@@ -25,6 +25,18 @@ function EmailIntakePage() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [showRecorded, setShowRecorded] = useState(false);
+  const [categories, setCategories] = useState<Record<string, LeadClassification>>({});
+  const [opened, setOpened] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
+  const [sendAttempted, setSendAttempted] = useState(false);
+  const openFn = useServerFn(openEmailMessage);
+  const prepareFn = useServerFn(prepareEmailReply);
+  const sendFn = useServerFn(sendEmailReply);
+  const detail = useMutation({ mutationFn: (messageId: string) => openFn({ data: { messageId, labelId } }), onError: () => toast.error("Message could not be opened.") });
+  const draft = useMutation({ mutationFn: () => prepareFn({ data: { messageId: opened!, labelId, body: reply } }), onError: () => toast.error("Draft could not be verified. Check Gmail drafts before retrying.") });
+  const send = useMutation({ mutationFn: (token: string) => sendFn({ data: { token } }), onSuccess: (r) => toast[r.status === "sent" ? "success" : "error"](r.status === "sent" ? (r.receiptPersisted ? "Reply sent; receipt saved." : "Reply sent; receipt not confirmed.") : "Send outcome unknown. Check Gmail sent mail."), onError: () => toast.error("Reply not confirmed. Check Gmail drafts and sent mail.") });
+  const open = (id: string) => { setOpened(id); setReply(""); setSendAttempted(false); draft.reset(); send.reset(); detail.reset(); detail.mutate(id); };
+  const closeDetail = () => { setOpened(null); setReply(""); draft.reset(); send.reset(); detail.reset(); };
   const listRecorded = useServerFn(listRecordedEngineeringReports);
   // Read only when asked for, and never on a timer.
   const recorded = useInfiniteQuery({
@@ -40,11 +52,11 @@ function EmailIntakePage() {
   const reviewMut = useMutation({
     mutationFn: (v: { label: string | null; pageToken: string | null }) =>
       review({ data: { labelId: v.label, pageToken: v.pageToken } }),
-    onSuccess: () => { setPicked(new Set()); setConfirming(false); },
+    onSuccess: () => { setPicked(new Set()); setConfirming(false); setCategories({}); closeDetail(); },
     onError: () => toast.error("The mailbox could not be checked. Nothing was read."),
   });
   const importMut = useMutation({
-    mutationFn: () => runImport({ data: { messageIds: [...picked], labelId } }),
+    mutationFn: () => runImport({ data: { messageIds: [...picked], labelId, classifications: [...picked].filter(id => categories[id]).map(messageId => ({ messageId, category: categories[messageId]! })) } }),
     onSettled: () => setConfirming(false),
     onSuccess: (r) => {
       if (!r.ok) return;
@@ -62,13 +74,15 @@ function EmailIntakePage() {
   const block = data && !data.ok ? data : importMut.data && !importMut.data.ok ? importMut.data : null;
   const list = data?.ok ? data : null;
   const load = (label: string | null, pageToken: string | null = null) => {
+    closeDetail();
     setLabelId(label);
     reviewMut.mutate({ label, pageToken });
   };
   const engineering = list?.candidates.filter((c) => c.lane === "engineering" && !c.alreadyImported) ?? [];
   const pickedRows = list?.candidates.filter((c) => picked.has(c.messageId)) ?? [];
   const pickedReports = pickedRows.filter((c) => c.lane === "engineering").length;
-  const pickedLeads = pickedRows.length - pickedReports;
+  const pickedLeads = pickedRows.filter(c => c.lane === "enquiry" && categories[c.messageId] && isCommercialClassification(categories[c.messageId]!)).length;
+  const needsClassification = pickedRows.some(c => c.lane === "enquiry" && (!categories[c.messageId] || !isCommercialClassification(categories[c.messageId]!)));
   const saved = importMut.data?.ok ? importMut.data : null;
   const recordedPages = recorded.data?.pages ?? [];
   const recordedBlock = recordedPages.find((p) => !p.ok);
@@ -87,8 +101,8 @@ function EmailIntakePage() {
         <div className="surface rounded-2xl p-4 border border-border shadow-card space-y-3">
           <div className="text-sm font-semibold flex items-center gap-2"><Mail className="size-4" /> Review inbound enquiries</div>
           <p className="text-xs text-muted-foreground">
-            Read-only. Nothing is sent, moved or marked in the mailbox. Sent mail, spam and bin are never shown.
-            Only the enquiries you tick become leads; the sender, subject and date are kept, not the email itself.
+            Open messages on demand. Nothing is sent without explicit reply confirmation. Sent mail, spam and bin are excluded from intake.
+            Only classified, selected commercial enquiries become leads; the sender, subject and date are kept, not the email itself.
             GitHub, Dependabot and build reports are never leads: ticked ones are recorded as engineering evidence
             (repository, number and result only).
           </p>
@@ -143,9 +157,10 @@ function EmailIntakePage() {
               </button>
             ) : null}
             {list.candidates.map((c) => (
-              <label key={c.messageId} className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border p-3 text-sm ${c.alreadyImported ? "opacity-60" : ""}`}>
+              <div key={c.messageId} className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border p-3 text-sm ${c.alreadyImported ? "opacity-60" : ""}`}>
                 <input
                   type="checkbox"
+                  aria-label={`Select ${c.subject}`}
                   className="mt-1"
                   disabled={c.alreadyImported}
                   checked={picked.has(c.messageId)}
@@ -171,9 +186,36 @@ function EmailIntakePage() {
                     </span>
                   ) : null}
                 </span>
-              </label>
+                <div className="col-span-2 flex flex-wrap items-center gap-2">
+                  <button type="button" className="rounded-lg border border-border px-3 py-2 text-xs" disabled={detail.isPending || draft.isPending || send.isPending} onClick={() => open(c.messageId)}>Open email</button>
+                  {c.lane === "enquiry" && !c.alreadyImported ? <select aria-label="Classify enquiry" value={categories[c.messageId] ?? "unclassified"} onChange={e => setCategories(p => ({ ...p, [c.messageId]: e.target.value as LeadClassification }))} className="min-w-0 rounded-lg border border-border bg-background px-2 py-2 text-xs">
+                    {LEAD_CLASSIFICATIONS.map(k => <option key={k} value={k}>{k.replaceAll("_", " ")}</option>)}
+                  </select> : null}
+                </div>
+              </div>
             ))}
             {!list.candidates.length ? <p className="text-xs text-muted-foreground">Nothing to review here.</p> : null}
+            {needsClassification ? <p role="status" className="text-xs text-muted-foreground">Select a commercial classification for each lead. Non-commercial messages remain in the mailbox for review.</p> : null}
+            {opened ? <section aria-label="Opened email" className="rounded-xl border border-border p-3 space-y-3">
+              <button type="button" disabled={draft.isPending || send.isPending} onClick={closeDetail} className="text-xs underline">Close email</button>
+              {detail.isPending ? <p>Opening…</p> : detail.isError ? <p role="alert">Could not open email.</p> : detail.data?.id === opened ? <>
+                <div className="font-medium break-words">{detail.data.subject}</div>
+                <div className="text-xs break-all">{detail.data.from}</div>
+                <pre className="whitespace-pre-wrap break-words font-sans text-sm max-h-96 overflow-auto">{detail.data.body || (detail.data.htmlOnly ? "No readable text was extracted from HTML." : "No plain-text body available.")}</pre>
+                {detail.data.htmlOnly ? <p className="text-xs">Text derived from HTML; formatting, images and active content are omitted.</p> : null}
+                {detail.data.truncated ? <p className="text-xs">Body truncated to safe display limit.</p> : null}
+                {detail.data.attachments.map((a, i) => <div key={i} className="text-xs break-all">Attachment: {a.name} ({a.mime})</div>)}
+                {detail.data.replyAllowed ? <>
+                  <label className="block text-xs">Reply to {detail.data.from}<textarea value={reply} onChange={e => setReply(e.target.value)} maxLength={20000} disabled={draft.isPending || !!draft.data || sendAttempted} className="block w-full min-h-24 rounded-lg border border-border bg-background p-2"/></label>
+                  {!draft.data ? <button type="button" disabled={!reply.trim() || draft.isPending || draft.isError || sendAttempted} onClick={() => draft.mutate()} className="rounded-lg border border-border px-3 py-2 text-sm">Prepare Gmail reply draft</button> : <>
+                    <p className="text-xs">Confirm recipient: {draft.data.recipient}. The draft is stored in Gmail; confirmation expires after five minutes.</p>
+                    <p className="whitespace-pre-wrap break-words text-sm">{draft.data.body}</p>
+                    <button type="button" disabled={sendAttempted || send.isPending} onClick={() => { setSendAttempted(true); send.mutate(draft.data.token); }} className="rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm">Confirm and send reply</button>
+                  </>}
+                  {send.data ? <p role="status" className="text-xs">{send.data.status === "sent" ? (send.data.receiptPersisted ? "Sent; receipt persisted." : "Sent; evidence receipt not confirmed.") : "Unknown send outcome. Inspect Gmail before another attempt."}</p> : null}
+                </> : <p className="text-xs text-muted-foreground">Reply is not commissioned or this message cannot be threaded safely.</p>}
+              </> : null}
+            </section> : null}
             {confirming && pickedRows.length ? (
               <div role="alertdialog" aria-label="Confirm save" data-testid="email-intake-confirm" className="rounded-xl border border-primary/40 p-3 space-y-2">
                 <div className="text-sm font-semibold">Save these {pickedRows.length}?</div>
@@ -208,7 +250,7 @@ function EmailIntakePage() {
               </div>
             ) : (
               <button
-                disabled={!picked.size || importMut.isPending}
+                disabled={!picked.size || needsClassification || importMut.isPending}
                 onClick={() => setConfirming(true)}
                 className="w-full py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
               >

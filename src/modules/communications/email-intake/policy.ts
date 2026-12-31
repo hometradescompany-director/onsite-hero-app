@@ -196,3 +196,15 @@ export const BLOCK_MESSAGES: Record<IntakeBlock, { title: string; steps: string[
     steps: ["Try again in a minute. If it keeps failing, reconnect Gmail in Connectors."],
   },
 };
+
+export const LEAD_CLASSIFICATIONS = [
+  "trade_plumbing", "trade_building", "trade_electrical", "trade_other",
+  "software_security", "software_cloud", "software_ai", "software_platform", "software_other",
+  "real_estate", "healthcare", "ecology", "government", "partnership", "grant",
+  "customer_support", "administration", "engineering_review", "unclassified",
+] as const;
+export type LeadClassification = typeof LEAD_CLASSIFICATIONS[number];
+export const isLeadClassification = (v: unknown): v is LeadClassification =>
+  typeof v === "string" && (LEAD_CLASSIFICATIONS as readonly string[]).includes(v);
+export const isCommercialClassification = (v: LeadClassification): boolean =>
+  !["customer_support", "administration", "engineering_review", "unclassified"].includes(v);
