@@ -1,11 +1,34 @@
 import { describe, expect, it } from "vitest";
 import {
-  cancelRsvp, checkIn, convertToLead, createEvent, emptyState, eventCounts, exampleState, parseSaved,
-  removeLead, serialise, setFollowUpOptIn, setRsvp, storageKey, undoCheckIn, validateEventInput,
-  type CommunityState, type Result,
+  cancelRsvp,
+  checkIn,
+  convertToLead,
+  createEvent,
+  editEvent,
+  deleteEvent,
+  emptyState,
+  eventCounts,
+  exampleState,
+  parseSaved,
+  removeLead,
+  serialise,
+  setFollowUpOptIn,
+  setRsvp,
+  storageKey,
+  undoCheckIn,
+  validateEventInput,
+  type CommunityState,
+  type Result,
 } from "../store";
 
-const input = { title: "Shed night", hub: "htc", venue: "Bay 3", startsAt: "2027-03-01T18:00", endsAt: "2027-03-01T20:00", capacity: "2" };
+const input = {
+  title: "Shed night",
+  hub: "htc",
+  venue: "Bay 3",
+  startsAt: "2027-03-01T18:00",
+  endsAt: "2027-03-01T20:00",
+  capacity: "2",
+};
 const ok = (r: Result): CommunityState => {
   if (!r.ok) throw new Error(r.error);
   return r.state;
@@ -74,21 +97,28 @@ describe("community events — check-in", () => {
 });
 
 describe("community events — leads", () => {
-  const attended = () => ok(checkIn(ok(setRsvp(withEvent(), "e1", "p-01", "going")), "e1", "p-01", "t1"));
+  const attended = () =>
+    ok(checkIn(ok(setRsvp(withEvent(), "e1", "p-01", "going")), "e1", "p-01", "t1"));
   it("needs attendance and explicit opt-in", () => {
     expect(convertToLead(attended(), "e1", "p-01", "t2").ok).toBe(false);
-    const notAttended = ok(setFollowUpOptIn(ok(setRsvp(withEvent(), "e1", "p-01", "going")), "e1", "p-01", true));
+    const notAttended = ok(
+      setFollowUpOptIn(ok(setRsvp(withEvent(), "e1", "p-01", "going")), "e1", "p-01", true),
+    );
     expect(convertToLead(notAttended, "e1", "p-01", "t2").ok).toBe(false);
   });
   it("links the lead to its event and person, and a retry adds nothing", () => {
     let s = ok(setFollowUpOptIn(attended(), "e1", "p-01", true));
     s = ok(convertToLead(s, "e1", "p-01", "t2"));
     s = ok(convertToLead(s, "e1", "p-01", "t3"));
-    expect(s.leads).toEqual([{ id: "lead:e1:p-01", eventId: "e1", personId: "p-01", createdAt: "t2", synthetic: true }]);
+    expect(s.leads).toEqual([
+      { id: "lead:e1:p-01", eventId: "e1", personId: "p-01", createdAt: "t2", synthetic: true },
+    ]);
     expect(eventCounts(s, "e1")).toMatchObject({ going: 1, checkedIn: 1, leads: 1 });
   });
   it("protects a lead's source until the lead is removed", () => {
-    let s = ok(convertToLead(ok(setFollowUpOptIn(attended(), "e1", "p-01", true)), "e1", "p-01", "t2"));
+    let s = ok(
+      convertToLead(ok(setFollowUpOptIn(attended(), "e1", "p-01", true)), "e1", "p-01", "t2"),
+    );
     expect(undoCheckIn(s, "e1", "p-01").ok).toBe(false);
     expect(setFollowUpOptIn(s, "e1", "p-01", false).ok).toBe(false);
     s = ok(removeLead(s, "lead:e1:p-01"));
@@ -108,9 +138,51 @@ describe("community events — saved copy", () => {
     expect(first.status).toBe("first_open");
     expect(first.state.events.every((e) => e.demo)).toBe(true);
     expect(parseSaved("{not json").status).toBe("unreadable");
-    expect(parseSaved(JSON.stringify({ version: 1, events: [{ id: 1 }] })).status).toBe("unreadable");
+    expect(parseSaved(JSON.stringify({ version: 1, events: [{ id: 1 }] })).status).toBe(
+      "unreadable",
+    );
   });
   it("example counts are consistent", () => {
-    expect(eventCounts(exampleState(), "demo-open-shed")).toEqual({ going: 2, maybe: 1, declined: 0, checkedIn: 0, leads: 0, spotsLeft: 4 });
+    expect(eventCounts(exampleState(), "demo-open-shed")).toEqual({
+      going: 2,
+      maybe: 1,
+      declined: 0,
+      checkedIn: 0,
+      leads: 0,
+      spotsLeft: 4,
+    });
+  });
+});
+
+describe("community events — individual changes", () => {
+  const linked = () => {
+    let s = ok(createEvent(exampleState(), input, "new"));
+    s = ok(setRsvp(s, "new", "p-01", "going"));
+    s = ok(setRsvp(s, "new", "p-02", "going"));
+    s = ok(checkIn(s, "new", "p-01", input.startsAt));
+    s = ok(setFollowUpOptIn(s, "new", "p-01", true));
+    return ok(convertToLead(s, "new", "p-01", input.startsAt));
+  };
+
+  it("preserves identity, attendance, attribution and capacity on edit", () => {
+    const s = linked();
+    const next = ok(editEvent(s, "new", { ...input, title: "Revised", capacity: "2" }));
+    expect(next.events.find((e) => e.id === "new")?.title).toBe("Revised");
+    expect(next.rsvps).toEqual(s.rsvps);
+    expect(next.leads).toEqual(s.leads);
+    expect(eventCounts(next, "new")).toMatchObject({ going: 2, checkedIn: 1, leads: 1 });
+  });
+
+  it("rejects invalid edits and capacity below confirmed attendance", () => {
+    const s = linked();
+    for (const change of [{ title: "" }, { capacity: 1 }, { endsAt: input.startsAt }])
+      expect(editEvent(s, "new", { ...input, ...change }).ok).toBe(false);
+    expect(editEvent(s, "absent", input).ok).toBe(false);
+  });
+
+  it("removes only the selected event and its dependants, even after a retry", () => {
+    const next = ok(deleteEvent(linked(), "new"));
+    expect(next).toEqual(exampleState());
+    expect(deleteEvent(next, "new").ok).toBe(false);
   });
 });
