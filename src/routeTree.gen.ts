@@ -42,6 +42,7 @@ import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCodexRouteImport } from './routes/_app.more.codex'
 import { Route as AppMoreCodexGlossaryRouteImport } from './routes/_app.more.codex-glossary'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
+import { Route as AppMoreConstitutionRouteImport } from './routes/_app.more.constitution'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
 import { Route as AppMoreCouncilRouteImport } from './routes/_app.more.council'
@@ -59,6 +60,8 @@ import { Route as AppMoreHallRouteImport } from './routes/_app.more.hall'
 import { Route as AppMoreHomeflowIntegrationRouteImport } from './routes/_app.more.homeflow-integration'
 import { Route as AppMoreHomeflowIntegrationRegistryRouteImport } from './routes/_app.more.homeflow-integration-registry'
 import { Route as AppMoreHomeflowSyncRouteImport } from './routes/_app.more.homeflow-sync'
+import { Route as AppMoreIdentityCoherenceRouteImport } from './routes/_app.more.identity-coherence'
+import { Route as AppMoreIncubationRouteImport } from './routes/_app.more.incubation'
 import { Route as AppMoreIntelligenceRouteImport } from './routes/_app.more.intelligence'
 import { Route as AppMoreInvoicesRouteImport } from './routes/_app.more.invoices'
 import { Route as AppMoreIpArchiveRouteImport } from './routes/_app.more.ip-archive'
@@ -72,6 +75,7 @@ import { Route as AppMoreMaterialsRouteImport } from './routes/_app.more.materia
 import { Route as AppMoreMergeCustomersRouteImport } from './routes/_app.more.merge-customers'
 import { Route as AppMoreMessagesRouteImport } from './routes/_app.more.messages'
 import { Route as AppMoreModuleBuilderRouteImport } from './routes/_app.more.module-builder'
+import { Route as AppMoreMythicHallsRouteImport } from './routes/_app.more.mythic-halls'
 import { Route as AppMoreNativeCrudRouteImport } from './routes/_app.more.native-crud'
 import { Route as AppMorePermissionsRouteImport } from './routes/_app.more.permissions'
 import { Route as AppMorePropertyOsRouteImport } from './routes/_app.more.property-os'
@@ -355,6 +359,11 @@ const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
   path: '/more/communications',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreConstitutionRoute = AppMoreConstitutionRouteImport.update({
+  id: '/more/constitution',
+  path: '/more/constitution',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreCosmosRoute = AppMoreCosmosRouteImport.update({
   id: '/more/cosmos',
   path: '/more/cosmos',
@@ -443,6 +452,17 @@ const AppMoreHomeflowSyncRoute = AppMoreHomeflowSyncRouteImport.update({
   path: '/more/homeflow-sync',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreIdentityCoherenceRoute =
+  AppMoreIdentityCoherenceRouteImport.update({
+    id: '/more/identity-coherence',
+    path: '/more/identity-coherence',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMoreIncubationRoute = AppMoreIncubationRouteImport.update({
+  id: '/more/incubation',
+  path: '/more/incubation',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMoreIntelligenceRoute = AppMoreIntelligenceRouteImport.update({
   id: '/more/intelligence',
   path: '/more/intelligence',
@@ -506,6 +526,11 @@ const AppMoreMessagesRoute = AppMoreMessagesRouteImport.update({
 const AppMoreModuleBuilderRoute = AppMoreModuleBuilderRouteImport.update({
   id: '/more/module-builder',
   path: '/more/module-builder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreMythicHallsRoute = AppMoreMythicHallsRouteImport.update({
+  id: '/more/mythic-halls',
+  path: '/more/mythic-halls',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreNativeCrudRoute = AppMoreNativeCrudRouteImport.update({
@@ -1161,6 +1186,7 @@ export interface FileRoutesByFullPath {
   '/more/codex': typeof AppMoreCodexRoute
   '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/constitution': typeof AppMoreConstitutionRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/council': typeof AppMoreCouncilRoute
@@ -1178,6 +1204,8 @@ export interface FileRoutesByFullPath {
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
+  '/more/identity-coherence': typeof AppMoreIdentityCoherenceRoute
+  '/more/incubation': typeof AppMoreIncubationRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1191,6 +1219,7 @@ export interface FileRoutesByFullPath {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/mythic-halls': typeof AppMoreMythicHallsRoute
   '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
@@ -1341,6 +1370,7 @@ export interface FileRoutesByTo {
   '/more/codex': typeof AppMoreCodexRoute
   '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/constitution': typeof AppMoreConstitutionRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
   '/more/council': typeof AppMoreCouncilRoute
@@ -1357,6 +1387,8 @@ export interface FileRoutesByTo {
   '/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
+  '/more/identity-coherence': typeof AppMoreIdentityCoherenceRoute
+  '/more/incubation': typeof AppMoreIncubationRoute
   '/more/intelligence': typeof AppMoreIntelligenceRoute
   '/more/invoices': typeof AppMoreInvoicesRoute
   '/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1370,6 +1402,7 @@ export interface FileRoutesByTo {
   '/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/more/messages': typeof AppMoreMessagesRoute
   '/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/more/mythic-halls': typeof AppMoreMythicHallsRoute
   '/more/native-crud': typeof AppMoreNativeCrudRoute
   '/more/permissions': typeof AppMorePermissionsRoute
   '/more/property-os': typeof AppMorePropertyOsRoute
@@ -1521,6 +1554,7 @@ export interface FileRoutesById {
   '/_app/more/codex': typeof AppMoreCodexRoute
   '/_app/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
+  '/_app/more/constitution': typeof AppMoreConstitutionRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
   '/_app/more/council': typeof AppMoreCouncilRoute
@@ -1538,6 +1572,8 @@ export interface FileRoutesById {
   '/_app/more/homeflow-integration': typeof AppMoreHomeflowIntegrationRoute
   '/_app/more/homeflow-integration-registry': typeof AppMoreHomeflowIntegrationRegistryRoute
   '/_app/more/homeflow-sync': typeof AppMoreHomeflowSyncRoute
+  '/_app/more/identity-coherence': typeof AppMoreIdentityCoherenceRoute
+  '/_app/more/incubation': typeof AppMoreIncubationRoute
   '/_app/more/intelligence': typeof AppMoreIntelligenceRoute
   '/_app/more/invoices': typeof AppMoreInvoicesRoute
   '/_app/more/ip-archive': typeof AppMoreIpArchiveRoute
@@ -1551,6 +1587,7 @@ export interface FileRoutesById {
   '/_app/more/merge-customers': typeof AppMoreMergeCustomersRoute
   '/_app/more/messages': typeof AppMoreMessagesRoute
   '/_app/more/module-builder': typeof AppMoreModuleBuilderRoute
+  '/_app/more/mythic-halls': typeof AppMoreMythicHallsRoute
   '/_app/more/native-crud': typeof AppMoreNativeCrudRoute
   '/_app/more/permissions': typeof AppMorePermissionsRoute
   '/_app/more/property-os': typeof AppMorePropertyOsRoute
@@ -1704,6 +1741,7 @@ export interface FileRouteTypes {
     | '/more/codex'
     | '/more/codex-glossary'
     | '/more/communications'
+    | '/more/constitution'
     | '/more/cosmos'
     | '/more/cost-review'
     | '/more/council'
@@ -1721,6 +1759,8 @@ export interface FileRouteTypes {
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
     | '/more/homeflow-sync'
+    | '/more/identity-coherence'
+    | '/more/incubation'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -1734,6 +1774,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/mythic-halls'
     | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
@@ -1884,6 +1925,7 @@ export interface FileRouteTypes {
     | '/more/codex'
     | '/more/codex-glossary'
     | '/more/communications'
+    | '/more/constitution'
     | '/more/cosmos'
     | '/more/cost-review'
     | '/more/council'
@@ -1900,6 +1942,8 @@ export interface FileRouteTypes {
     | '/more/homeflow-integration'
     | '/more/homeflow-integration-registry'
     | '/more/homeflow-sync'
+    | '/more/identity-coherence'
+    | '/more/incubation'
     | '/more/intelligence'
     | '/more/invoices'
     | '/more/ip-archive'
@@ -1913,6 +1957,7 @@ export interface FileRouteTypes {
     | '/more/merge-customers'
     | '/more/messages'
     | '/more/module-builder'
+    | '/more/mythic-halls'
     | '/more/native-crud'
     | '/more/permissions'
     | '/more/property-os'
@@ -2063,6 +2108,7 @@ export interface FileRouteTypes {
     | '/_app/more/codex'
     | '/_app/more/codex-glossary'
     | '/_app/more/communications'
+    | '/_app/more/constitution'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
     | '/_app/more/council'
@@ -2080,6 +2126,8 @@ export interface FileRouteTypes {
     | '/_app/more/homeflow-integration'
     | '/_app/more/homeflow-integration-registry'
     | '/_app/more/homeflow-sync'
+    | '/_app/more/identity-coherence'
+    | '/_app/more/incubation'
     | '/_app/more/intelligence'
     | '/_app/more/invoices'
     | '/_app/more/ip-archive'
@@ -2093,6 +2141,7 @@ export interface FileRouteTypes {
     | '/_app/more/merge-customers'
     | '/_app/more/messages'
     | '/_app/more/module-builder'
+    | '/_app/more/mythic-halls'
     | '/_app/more/native-crud'
     | '/_app/more/permissions'
     | '/_app/more/property-os'
@@ -2497,6 +2546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreCommunicationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/constitution': {
+      id: '/_app/more/constitution'
+      path: '/more/constitution'
+      fullPath: '/more/constitution'
+      preLoaderRoute: typeof AppMoreConstitutionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/cosmos': {
       id: '/_app/more/cosmos'
       path: '/more/cosmos'
@@ -2616,6 +2672,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreHomeflowSyncRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/identity-coherence': {
+      id: '/_app/more/identity-coherence'
+      path: '/more/identity-coherence'
+      fullPath: '/more/identity-coherence'
+      preLoaderRoute: typeof AppMoreIdentityCoherenceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/incubation': {
+      id: '/_app/more/incubation'
+      path: '/more/incubation'
+      fullPath: '/more/incubation'
+      preLoaderRoute: typeof AppMoreIncubationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/intelligence': {
       id: '/_app/more/intelligence'
       path: '/more/intelligence'
@@ -2705,6 +2775,13 @@ declare module '@tanstack/react-router' {
       path: '/more/module-builder'
       fullPath: '/more/module-builder'
       preLoaderRoute: typeof AppMoreModuleBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/mythic-halls': {
+      id: '/_app/more/mythic-halls'
+      path: '/more/mythic-halls'
+      fullPath: '/more/mythic-halls'
+      preLoaderRoute: typeof AppMoreMythicHallsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/native-crud': {
@@ -3630,6 +3707,7 @@ interface AppRouteChildren {
   AppMoreCodexRoute: typeof AppMoreCodexRoute
   AppMoreCodexGlossaryRoute: typeof AppMoreCodexGlossaryRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
+  AppMoreConstitutionRoute: typeof AppMoreConstitutionRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
   AppMoreCouncilRoute: typeof AppMoreCouncilRoute
@@ -3647,6 +3725,8 @@ interface AppRouteChildren {
   AppMoreHomeflowIntegrationRoute: typeof AppMoreHomeflowIntegrationRoute
   AppMoreHomeflowIntegrationRegistryRoute: typeof AppMoreHomeflowIntegrationRegistryRoute
   AppMoreHomeflowSyncRoute: typeof AppMoreHomeflowSyncRoute
+  AppMoreIdentityCoherenceRoute: typeof AppMoreIdentityCoherenceRoute
+  AppMoreIncubationRoute: typeof AppMoreIncubationRoute
   AppMoreIntelligenceRoute: typeof AppMoreIntelligenceRoute
   AppMoreInvoicesRoute: typeof AppMoreInvoicesRoute
   AppMoreIpArchiveRoute: typeof AppMoreIpArchiveRoute
@@ -3660,6 +3740,7 @@ interface AppRouteChildren {
   AppMoreMergeCustomersRoute: typeof AppMoreMergeCustomersRoute
   AppMoreMessagesRoute: typeof AppMoreMessagesRoute
   AppMoreModuleBuilderRoute: typeof AppMoreModuleBuilderRoute
+  AppMoreMythicHallsRoute: typeof AppMoreMythicHallsRoute
   AppMoreNativeCrudRoute: typeof AppMoreNativeCrudRoute
   AppMorePermissionsRoute: typeof AppMorePermissionsRoute
   AppMorePropertyOsRoute: typeof AppMorePropertyOsRoute
@@ -3719,6 +3800,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCodexRoute: AppMoreCodexRoute,
   AppMoreCodexGlossaryRoute: AppMoreCodexGlossaryRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
+  AppMoreConstitutionRoute: AppMoreConstitutionRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
   AppMoreCouncilRoute: AppMoreCouncilRoute,
@@ -3737,6 +3819,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreHomeflowIntegrationRegistryRoute:
     AppMoreHomeflowIntegrationRegistryRoute,
   AppMoreHomeflowSyncRoute: AppMoreHomeflowSyncRoute,
+  AppMoreIdentityCoherenceRoute: AppMoreIdentityCoherenceRoute,
+  AppMoreIncubationRoute: AppMoreIncubationRoute,
   AppMoreIntelligenceRoute: AppMoreIntelligenceRoute,
   AppMoreInvoicesRoute: AppMoreInvoicesRoute,
   AppMoreIpArchiveRoute: AppMoreIpArchiveRoute,
@@ -3750,6 +3834,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreMergeCustomersRoute: AppMoreMergeCustomersRoute,
   AppMoreMessagesRoute: AppMoreMessagesRoute,
   AppMoreModuleBuilderRoute: AppMoreModuleBuilderRoute,
+  AppMoreMythicHallsRoute: AppMoreMythicHallsRoute,
   AppMoreNativeCrudRoute: AppMoreNativeCrudRoute,
   AppMorePermissionsRoute: AppMorePermissionsRoute,
   AppMorePropertyOsRoute: AppMorePropertyOsRoute,

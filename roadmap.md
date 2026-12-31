@@ -75,4 +75,7 @@
 ## Atlas Home — modules on the map
 - [x] Every module observed on disk appears on Atlas Home, grouped by pillar, with its screen taken from the generated inventory; preview only.
 - [ ] 13 modules have no owner pillar set (shown as "Pillar not yet set") — waits on the owner's classification.
-- [ ] 23 modules have no directly openable screen observed (e.g. Mythic Halls, provenance intake, knowledge, relationships) — each needs a screen built or an owner decision that it stays internal.
+- [x] Screens built and linked from the map: Incubation, Constitution, Identity Coherence, Mythic Halls (rehearsal only; nothing stored). Not yet in Search everything.
+- [ ] Next screens, each needing one owner decision first: Knowledge (only feng shui claims are stored today — which knowledge should staff search?), Provenance intake and Self-provenance (intake is paused by the owner), Auditability (look up one record's history), Tenancy, Trade assistant, HALO (simulation; mounting needs separate approval per project rule), Relationship engine (/more/relationships is the customer view, not the engine).
+- [ ] Customers, Quotes and Finance already have working screens that do not use their module folder, so the map shows them without a link — waits on deciding whether to connect them.
+- Not screens: cat-jazza (alias of HALO), cohesion (tests only), library, shared, settings (stub), security and secure-display (internal policy), customer-portal (opened by customer link only).
