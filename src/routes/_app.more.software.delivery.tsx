@@ -8,6 +8,7 @@ import { Chip, KV } from "@/components/software/primitives";
 import { loadDeliveryView } from "@/modules/software/delivery-observation";
 import type { DeliveryStanding } from "@/modules/software/delivery-checkpoint";
 import { cn } from "@/lib/utils";
+import { EngineeringWorkdesk } from "@/components/software/EngineeringWorkdesk";
 
 export const Route = createFileRoute("/_app/more/software/delivery")({
   head: () => ({
@@ -36,15 +37,17 @@ function DeliveryPage() {
   const view = useMemo(() => loadDeliveryView(new Date().toISOString()), []);
   if (!view.ok) {
     return (
+      <div className="space-y-4"><EngineeringWorkdesk />
       <HtcCard variant="glass" className="p-4 text-sm" role="alert">
         <AlertTriangle className="mb-2 h-4 w-4 text-destructive" />
         Delivery checkpoint unavailable (fail closed): {view.reason}
-      </HtcCard>
+      </HtcCard></div>
     );
   }
   const p = view.projection;
   return (
     <div className="space-y-6 pb-6">
+      <EngineeringWorkdesk />
       <SectionHeader eyebrow="Delivery" title="Production queue" />
       <HtcCard variant="glass" className="space-y-2 p-4">
         <p className="text-[12px] text-muted-foreground">

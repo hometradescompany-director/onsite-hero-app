@@ -274,6 +274,7 @@ function GithubInspectorPage() {
 
   return (
     <div className="space-y-6 pb-6">
+      <HtcCard variant="glass" className="p-4"><a href="/more/software/delivery" className="text-sm font-medium text-primary underline">Engineering workdesk · live PR backlog and next actions</a></HtcCard>
       {diagnostics && <DiagnosticsPanel summary={diagnostics} />}
 
       <GithubWatchPanel focusAccount={focusAccount} />
