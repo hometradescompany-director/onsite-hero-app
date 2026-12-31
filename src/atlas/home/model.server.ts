@@ -19,6 +19,8 @@ import { ALL_NODES, MODULES, PRODUCTS, REPOSITORIES } from "@/modules/software/r
 import { homeflowEvidence } from "@/modules/software/homeflow-evidence";
 import { gapById } from "@/modules/software/evidence-intake";
 import type { AbsenceKind } from "@/modules/software/types";
+import { SUBSYSTEM_MAP, UNRESOLVED } from "../subsystem-map";
+import { INVENTORY_SURFACES } from "../generated/module-inventory";
 import type { AtlasHomeModel, AtlasHomeObject, AtlasSignal, AtlasStanding } from "./model";
 export * from "./model";
 
@@ -78,6 +80,76 @@ const CODE_BUILDINGS: { id: string; name: string; blurb: string; path: string; t
     to: "/more/witness",
   },
 ];
+
+/** "holon-genome" → "Holon genome". Used only when no name is declared. */
+function nameFromPath(path: string): string {
+  const leaf = (path.split("/").pop() ?? path).replace(/-/g, " ");
+  return leaf.charAt(0).toUpperCase() + leaf.slice(1);
+}
+
+/**
+ * Every module observed on disk, as a body on the map.
+ *
+ * Nothing is declared here: identity and file counts come from the generated
+ * inventory, class and pillar from the subsystem map, and the destination from
+ * the page routes observed importing the module. A mounted screen means the
+ * screen exists — it is never a reading of health.
+ */
+export function moduleObjects(): AtlasHomeObject[] {
+  const carried = new Set(CODE_BUILDINGS.map((b) => b.path));
+  const surfaces = new Map(INVENTORY_SURFACES.map((s) => [s.path, s]));
+  const out: AtlasHomeObject[] = [];
+
+  for (const m of SUBSYSTEM_MAP) {
+    // The host itself is the root; code buildings already carry their module.
+    if (m.path === "src/atlas" || carried.has(m.path)) continue;
+    const seen = surfaces.get(m.path);
+    const to = seen?.surface ?? undefined;
+    const screens = seen?.screens ?? 0;
+    const classified = m.klass !== UNRESOLVED;
+    const incubating = m.klass === "D";
+    const historical = m.klass === "E";
+
+    let standing: AtlasStanding;
+    let absence: AbsenceKind | undefined;
+    if (!classified) {
+      standing = "known-not-registered";
+      absence = "not-yet-declared";
+    } else if (historical) {
+      standing = "projected-or-derived";
+      absence = "superseded";
+    } else if (incubating || !to) {
+      standing = "projected-or-derived";
+      absence = "not-yet-declared";
+    } else {
+      standing = "live-registered";
+    }
+
+    const facts = [
+      classified ? `class ${m.klass}` : "unclassified",
+      `${m.fileCount} file${m.fileCount === 1 ? "" : "s"}`,
+      screens > 0
+        ? `reached by ${screens} screen${screens === 1 ? "" : "s"}`
+        : "no screen observed importing it",
+      incubating ? "incubating" : null,
+    ].filter(Boolean);
+
+    out.push({
+      id: `module:${m.path}`,
+      kind: "module",
+      label: m.name === UNRESOLVED ? nameFromPath(m.path) : m.name,
+      blurb: m.rationale === UNRESOLVED ? "Purpose not yet declared." : m.rationale,
+      standing,
+      ...(absence ? { absence } : {}),
+      source: `${m.path} · ${facts.join(" · ")}`,
+      ...(to ? { to } : {}),
+      parentId: "atlas",
+      pillar: m.spineLayer,
+      mass: 0.08 + (Math.min(m.fileCount, 50) / 50) * 0.3,
+    });
+  }
+  return out;
+}
 
 /** True when the software registry actually declares a node with this name. */
 export function isRegisteredInSoftwareRegistry(name: string): boolean {
@@ -413,6 +485,9 @@ export function buildAtlasHome(): AtlasHomeModel {
       });
     }
   }
+
+  // ── Modules (generated inventory × subsystem map) ──────────────────────
+  objects.push(...moduleObjects());
 
   return { root, objects, signals };
 }

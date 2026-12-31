@@ -12,6 +12,8 @@ import {
   attentionSummary,
   operationalSignals,
   spatialRings,
+  PILLAR_LABEL,
+  PILLAR_ORDER,
   type AtlasHomeModel,
   type AtlasHomeObject,
   type AtlasStanding,
@@ -134,7 +136,7 @@ function Ring({
 }
 
 export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
-  const { hubs, domains, buildings } = spatialRings(model);
+  const { hubs, domains, buildings, modules } = spatialRings(model);
   return (
     <div className="space-y-5" data-atlas-view="spatial">
       <AtlasSpatialStage model={model} />
@@ -159,6 +161,20 @@ export function AtlasSpatialView({ model }: { model: AtlasHomeModel }) {
         objects={buildings}
         view="spatial"
       />
+      {PILLAR_ORDER.map((pillar) => (
+        <Ring
+          key={pillar}
+          title={`Modules · ${PILLAR_LABEL[pillar]}`}
+          hint={
+            pillar === "unresolved"
+              ? "Built and observed on disk, but no owner pillar has been set for them yet."
+              : "Read from the repository itself. A mounted screen means it exists, not that it is healthy."
+          }
+          icon={Boxes}
+          objects={modules.filter((o) => (o.pillar ?? "unresolved") === pillar)}
+          view="spatial"
+        />
+      ))}
     </div>
   );
 }

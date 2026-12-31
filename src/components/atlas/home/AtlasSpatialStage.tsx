@@ -49,7 +49,7 @@ import { completeOverlayRepaint } from "@/atlas/home/telemetry";
 import { reducePan, type DragState } from "@/atlas/home/pan";
 import { AtlasMotionField } from "./AtlasMotionField";
 
-import type { AtlasHomeModel, AttentionSource, SignalTone } from "@/atlas/home/model";
+import type { AtlasHomeModel, AtlasPillar, AttentionSource, SignalTone } from "@/atlas/home/model";
 import type { AbsenceKind } from "@/modules/software/types";
 
 import { STANDING_LABEL } from "@/atlas/home/model";
@@ -81,7 +81,29 @@ const KIND_FILL: Record<string, string> = {
   hub: "fill-primary",
   domain: "fill-info",
   building: "fill-accent",
+  module: "fill-muted-foreground",
 };
+
+/** Module colour follows its pillar; a pillar that is not set stays neutral. */
+const PILLAR_FILL: Record<AtlasPillar, string> = {
+  operations: "fill-primary",
+  intelligence: "fill-info",
+  communication: "fill-accent",
+  strategy: "fill-warning",
+  steward: "fill-success",
+  unresolved: "fill-muted-foreground",
+};
+const PILLAR_TEXT: Record<AtlasPillar, string> = {
+  operations: "text-primary",
+  intelligence: "text-info",
+  communication: "text-accent",
+  strategy: "text-warning",
+  steward: "text-success",
+  unresolved: "text-muted-foreground",
+};
+
+/** Module names appear once the map is close enough to read them. */
+const MODULE_LABEL_ZOOM = 1.7;
 
 const TONE_STROKE: Record<SignalTone, string> = {
   attention: "stroke-warning",
@@ -494,13 +516,31 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   x={SPACE_CENTER - ring.radius + 6}
                   y={SPACE_CENTER - 8}
                   textAnchor="start"
-                  className="fill-muted-foreground text-[10px] uppercase"
-                  letterSpacing="2"
+                  className="fill-muted-foreground text-[8px] uppercase"
+                  letterSpacing="1"
                   opacity={0.6}
                 >
                   {ring.label}
                 </text>
               </g>
+            ))}
+
+            {/* pillars — the arcs of the module band */}
+            {space.sectors.map((s) => (
+              <text
+                key={s.pillar}
+                aria-hidden="true"
+                data-atlas-sector={s.pillar}
+                x={s.x}
+                y={s.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className={cn("fill-current text-[9.5px] font-semibold uppercase", PILLAR_TEXT[s.pillar])}
+                letterSpacing="1.5"
+                opacity={0.85}
+              >
+                {s.label} · {s.count}
+              </text>
             ))}
 
             {/* containment — status is carried on the edge, not only the node */}
@@ -509,6 +549,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               if (!b) return null;
               const dim = spotlight ? spotlight.object.id !== b.object.id : false;
               const lum = effectiveLuminosity(b, layers);
+              const faint = b.object.kind === "module" && !e.strained;
               return (
                 <line
                   key={e.id}
@@ -520,8 +561,8 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                   x2={b.x}
                   y2={b.y}
                   className={cn(e.strained ? "stroke-warning" : "stroke-primary")}
-                  strokeWidth={dim ? 0.5 : e.strained ? 1.8 : 1.2}
-                  strokeOpacity={dim ? 0.08 : e.strained ? 0.5 : 0.3}
+                  strokeWidth={dim || faint ? 0.5 : e.strained ? 1.8 : 1.2}
+                  strokeOpacity={dim ? 0.08 : faint ? 0.12 : e.strained ? 0.5 : 0.3}
                   strokeDasharray={lum === "dim" || lum === "dark" ? "4 6" : undefined}
                 >
                   {e.strained && !dim && !reducedMotion && (
@@ -559,9 +600,14 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
               const lum = effectiveLuminosity(b, layers);
               const op = LIGHT_OPACITY[lum] * (dim ? 0.35 : 1);
               const sources = bodySources(b);
+              const isModule = b.object.kind === "module";
+              const pillar = b.object.pillar ?? "unresolved";
+              const showLabel =
+                !isModule || zoom >= MODULE_LABEL_ZOOM || isSelected || isHover || isFocus;
               return (
                 <g
                   key={b.object.id}
+                  data-pillar={isModule ? pillar : undefined}
                   id={`atlas-body-${b.object.id.replace(/[^\w-]/g, "-")}`}
                   className="cursor-pointer outline-none"
                   data-atlas-body={b.object.id}
@@ -588,13 +634,15 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     r={b.r * 2.6}
                     fill="url(#atlas-body-glow)"
                     className={cn(
-                      b.object.kind === "hub"
+                      isModule
+                        ? PILLAR_TEXT[pillar]
+                        : b.object.kind === "hub"
                         ? "text-primary"
                         : b.object.kind === "domain"
                           ? "text-info"
                           : "text-accent",
                     )}
-                    opacity={isSelected ? 0.6 : dim ? 0.05 : 0.22}
+                    opacity={isSelected ? 0.6 : dim ? 0.05 : isModule ? 0.14 : 0.22}
                   />
 
                   {/* status overlay — declared tone, drawn on the node itself */}
@@ -646,7 +694,9 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     cx={b.x}
                     cy={b.y}
                     r={isSelected ? b.r + 3 : b.r}
-                    className={cn(KIND_FILL[b.object.kind] ?? "fill-muted-foreground")}
+                    className={cn(
+                      isModule ? PILLAR_FILL[pillar] : (KIND_FILL[b.object.kind] ?? "fill-muted-foreground"),
+                    )}
                     opacity={op}
                     strokeWidth={isSelected ? 2 : 0}
                     stroke={isSelected ? "currentColor" : undefined}
@@ -665,15 +715,20 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
                     />
                   )}
 
-                  <text
-                    x={b.x}
-                    y={b.y + b.r + 15}
-                    textAnchor="middle"
-                    className="fill-foreground text-[11px] font-medium"
-                    opacity={dim ? 0.3 : 0.95}
-                  >
-                    {b.object.label.length > 20 ? `${b.object.label.slice(0, 19)}…` : b.object.label}
-                  </text>
+                  {showLabel && (
+                    <text
+                      x={b.x}
+                      y={b.y + b.r + (isModule ? 11 : 15)}
+                      textAnchor="middle"
+                      className={cn(
+                        "fill-foreground font-medium",
+                        isModule ? "text-[8px]" : "text-[11px]",
+                      )}
+                      opacity={dim ? 0.3 : 0.95}
+                    >
+                      {b.object.label.length > 20 ? `${b.object.label.slice(0, 19)}…` : b.object.label}
+                    </text>
+                  )}
                 </g>
               );
             })}

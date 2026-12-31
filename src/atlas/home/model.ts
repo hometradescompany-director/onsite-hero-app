@@ -17,7 +17,29 @@ export const STANDING_LABEL: Record<AtlasStanding, string> = {
   unknown: "Unknown",
 };
 
-export type AtlasObjectKind = "atlas" | "hub" | "domain" | "building";
+export type AtlasObjectKind = "atlas" | "hub" | "domain" | "building" | "module";
+
+/** The five permanent pillars, plus a typed absence when none is established. */
+export type AtlasPillar =
+  "operations" | "intelligence" | "communication" | "strategy" | "steward" | "unresolved";
+
+export const PILLAR_ORDER: readonly AtlasPillar[] = [
+  "operations",
+  "intelligence",
+  "communication",
+  "strategy",
+  "steward",
+  "unresolved",
+];
+
+export const PILLAR_LABEL: Record<AtlasPillar, string> = {
+  operations: "Operations",
+  intelligence: "Intelligence",
+  communication: "Communication",
+  strategy: "Strategy",
+  steward: "Steward",
+  unresolved: "Pillar not yet set",
+};
 
 export type SignalTone = "attention" | "building" | "steady" | "unresolved";
 
@@ -53,6 +75,8 @@ export interface AtlasHomeObject {
   /** Typed absence whenever standing is not live-registered. */
   absence?: AbsenceKind;
   parentId?: string;
+  /** Owner pillar, for modules only. Read from the subsystem map, never guessed. */
+  pillar?: AtlasPillar;
   /** Relative weight for spatial layout only. Carries no authority. */
   mass: number;
 }
@@ -113,6 +137,7 @@ export function spatialRings(model: AtlasHomeModel) {
     hubs: model.objects.filter((o) => o.kind === "hub"),
     domains: model.objects.filter((o) => o.kind === "domain"),
     buildings: model.objects.filter((o) => o.kind === "building"),
+    modules: model.objects.filter((o) => o.kind === "module"),
   };
 }
 

@@ -15,3 +15,12 @@ export interface InventoryEdge {
   /** Distinct source files in `from` that import from `to`. */
   occurrences: number;
 }
+
+/** Which page routes reach a node through imports. Observed, never a health claim. */
+export interface InventorySurface {
+  path: string;
+  /** Param-free page address chosen for descent, or null when none was observed. */
+  surface: string | null;
+  /** How many page route files reach this node through imports. */
+  screens: number;
+}

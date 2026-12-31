@@ -71,3 +71,8 @@
 - [x] 50 focused tests passed; desktop/phone replay, selection, keyboard, pan, wheel and emulated touch pinch verified; preview only.
 - Physical-phone gestures remain unverified; existing root theme hydration warning observed, outside this visual slice.
 - Intake remains paused; nebula imagery is visual inspiration, not a verified ten-project map.
+
+## Atlas Home — modules on the map
+- [x] Every module observed on disk appears on Atlas Home, grouped by pillar, with its screen taken from the generated inventory; preview only.
+- [ ] 13 modules have no owner pillar set (shown as "Pillar not yet set") — waits on the owner's classification.
+- [ ] 23 modules have no directly openable screen observed (e.g. Mythic Halls, provenance intake, knowledge, relationships) — each needs a screen built or an owner decision that it stays internal.

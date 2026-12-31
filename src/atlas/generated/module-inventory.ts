@@ -2,14 +2,15 @@
 //
 // Produced by `bun scripts/architecture/generate-module-inventory.mts` from the
 // real source tree: every first-level architectural unit that exists on disk and
-// every `@/`-aliased import edge between those units. Deterministic and
+// every `@/`-aliased import edge between those units, plus which page routes
+// reach each unit through imports. Deterministic and
 // timestamp-free so regeneration can be compared in a test.
 //
 // Provenance: directly observed from the repository working tree at generation
 // time. It is an inspection projection. It classifies nothing, owns no canonical
 // architectural truth and grants no authority.
 
-import type { InventoryEdge, InventoryNode } from "../inventory-types";
+import type { InventoryEdge, InventoryNode, InventorySurface } from "../inventory-types";
 
 export const GENERATOR = "scripts/architecture/generate-module-inventory.mts";
 
@@ -222,4 +223,80 @@ export const INVENTORY_EDGES: readonly InventoryEdge[] = [
   { from: "src/modules/trade-assistant", to: "src/modules/registry", occurrences: 1 },
   { from: "src/shared", to: "src/modules/business-rules", occurrences: 1 },
   { from: "src/shared", to: "src/modules/pricing", occurrences: 1 },
+] as const;
+
+export const INVENTORY_SURFACES: readonly InventorySurface[] = [
+  { path: "src/atlas", surface: "/atlas", screens: 12 },
+  { path: "src/contracts", surface: "/more/codex", screens: 7 },
+  { path: "src/cropzero", surface: "/more/cropzero", screens: 1 },
+  { path: "src/library", surface: null, screens: 0 },
+  { path: "src/modules/alice-solitaire", surface: "/more/solitaire", screens: 1 },
+  { path: "src/modules/assemblies", surface: "/more/assemblies", screens: 1 },
+  { path: "src/modules/auditability", surface: null, screens: 0 },
+  { path: "src/modules/business-rules", surface: "/more/logic", screens: 1 },
+  { path: "src/modules/cat-jazza", surface: null, screens: 0 },
+  { path: "src/modules/cellular-dbms", surface: "/more/system-map", screens: 1 },
+  { path: "src/modules/cloud", surface: "/more/cloud", screens: 1 },
+  { path: "src/modules/cohesion", surface: null, screens: 0 },
+  { path: "src/modules/communications", surface: "/more/communications", screens: 4 },
+  { path: "src/modules/companions", surface: "/more/hall", screens: 2 },
+  { path: "src/modules/consoles", surface: "/more/consoles", screens: 2 },
+  { path: "src/modules/constitution", surface: null, screens: 0 },
+  { path: "src/modules/construction-modules", surface: "/more/module-builder", screens: 1 },
+  { path: "src/modules/cosmos", surface: "/atlas/map", screens: 1 },
+  { path: "src/modules/cost-review", surface: "/more/cost-review", screens: 1 },
+  { path: "src/modules/council", surface: "/more/council", screens: 1 },
+  { path: "src/modules/customer-portal", surface: null, screens: 10 },
+  { path: "src/modules/customers", surface: null, screens: 1 },
+  { path: "src/modules/dashboard", surface: "/atlas/hub", screens: 1 },
+  { path: "src/modules/devices", surface: "/more/devices", screens: 2 },
+  { path: "src/modules/diamond", surface: "/more/diamond", screens: 8 },
+  { path: "src/modules/document-intake", surface: "/more/document-intake", screens: 2 },
+  { path: "src/modules/entity-core", surface: "/more/legacy-import", screens: 4 },
+  { path: "src/modules/epistemic-middleware", surface: "/more/epistemic-maturity", screens: 1 },
+  { path: "src/modules/eyes", surface: "/more/eyes-hud", screens: 1 },
+  { path: "src/modules/finance", surface: null, screens: 0 },
+  { path: "src/modules/gateway", surface: "/more/gateway", screens: 4 },
+  { path: "src/modules/halo", surface: null, screens: 0 },
+  { path: "src/modules/holon-genome", surface: "/atlas/holons", screens: 1 },
+  { path: "src/modules/holonarchy", surface: "/more/eyes-hud", screens: 3 },
+  { path: "src/modules/holons", surface: "/atlas/holons", screens: 1 },
+  { path: "src/modules/homeflow-sync", surface: "/more/homeflow-sync", screens: 1 },
+  { path: "src/modules/identity-coherence", surface: null, screens: 0 },
+  { path: "src/modules/incubation", surface: null, screens: 1 },
+  { path: "src/modules/integration", surface: "/more/homeflow-integration", screens: 2 },
+  { path: "src/modules/intelligence", surface: "/more/intelligence", screens: 1 },
+  { path: "src/modules/ip-archive", surface: "/more/ip-archive", screens: 1 },
+  { path: "src/modules/jobs", surface: "/more/job-timeline", screens: 1 },
+  { path: "src/modules/knowledge", surface: null, screens: 0 },
+  { path: "src/modules/materials", surface: "/more/materials", screens: 1 },
+  { path: "src/modules/mythic-halls", surface: null, screens: 0 },
+  { path: "src/modules/native-crud", surface: "/more/native-crud", screens: 1 },
+  { path: "src/modules/permissions", surface: "/more/permissions", screens: 4 },
+  { path: "src/modules/pricing", surface: "/more/logic", screens: 1 },
+  { path: "src/modules/properties", surface: "/more/properties", screens: 3 },
+  { path: "src/modules/provenance-docs", surface: "/more/software/doc-provenance", screens: 1 },
+  { path: "src/modules/provenance-intake", surface: null, screens: 0 },
+  { path: "src/modules/quote-modules", surface: "/more/quote-modules", screens: 1 },
+  { path: "src/modules/quotes", surface: null, screens: 0 },
+  { path: "src/modules/registry", surface: "/more/registry", screens: 1 },
+  { path: "src/modules/relationships", surface: null, screens: 0 },
+  { path: "src/modules/research-access", surface: "/more/researchers", screens: 2 },
+  { path: "src/modules/saint-nick", surface: "/atlas/holons", screens: 1 },
+  { path: "src/modules/secrets", surface: "/more/cloud", screens: 1 },
+  { path: "src/modules/secure-display", surface: null, screens: 0 },
+  { path: "src/modules/security", surface: null, screens: 0 },
+  { path: "src/modules/self-provenance", surface: null, screens: 0 },
+  { path: "src/modules/services", surface: "/more/services", screens: 2 },
+  { path: "src/modules/settings", surface: null, screens: 0 },
+  { path: "src/modules/skill-diagnostics", surface: "/more/skill-diagnostics", screens: 1 },
+  { path: "src/modules/software", surface: "/more/software", screens: 35 },
+  { path: "src/modules/steward", surface: "/more/steward-pilot", screens: 76 },
+  { path: "src/modules/steward-induction", surface: "/more/steward-induction", screens: 2 },
+  { path: "src/modules/steward-research", surface: "/more/steward-research", screens: 1 },
+  { path: "src/modules/supplier-hub", surface: "/more/supplier-hub", screens: 1 },
+  { path: "src/modules/tenancy", surface: null, screens: 0 },
+  { path: "src/modules/trade-assistant", surface: null, screens: 1 },
+  { path: "src/shared", surface: null, screens: 0 },
+  { path: "src/witness", surface: "/more/witness", screens: 1 },
 ] as const;

@@ -7,10 +7,12 @@
 // Determinism is a requirement, not a nicety: the same model must always
 // produce the same map, so nothing here uses Math.random or Date.
 
+import { PILLAR_LABEL, PILLAR_ORDER } from "./model";
 import type {
   AtlasHomeModel,
   AtlasHomeObject,
   AtlasObjectKind,
+  AtlasPillar,
   AtlasSignal,
   AtlasStanding,
   SignalTone,
@@ -79,8 +81,20 @@ export interface SpatialStar {
   layer: number;
 }
 
+/** One pillar's arc of the module band. Geometry only. */
+export interface SpatialSector {
+  pillar: AtlasPillar;
+  label: string;
+  count: number;
+  /** Mid-angle of the arc, for the label. */
+  angle: number;
+  x: number;
+  y: number;
+}
+
 export interface AtlasSpace {
   bodies: SpatialBody[];
+  sectors: SpatialSector[];
   edges: SpatialEdge[];
   rings: SpatialRing[];
   stars: SpatialStar[];
@@ -88,10 +102,17 @@ export interface AtlasSpace {
 }
 
 const RING_ORDER: { kind: AtlasObjectKind; label: string; radius: number; depth: number }[] = [
-  { kind: "hub", label: "Hubs", radius: 210, depth: 1 },
-  { kind: "domain", label: "Domains", radius: 330, depth: 1.12 },
-  { kind: "building", label: "Buildings", radius: 440, depth: 1.24 },
+  { kind: "hub", label: "Hubs", radius: 140, depth: 1 },
+  { kind: "domain", label: "Domains", radius: 225, depth: 1.12 },
+  { kind: "building", label: "Buildings", radius: 285, depth: 1.24 },
 ];
+
+/** Modules sit in a band of staggered rows beyond the buildings. */
+const MODULE_RING = { kind: "module" as const, label: "Modules", radius: 437, depth: 1.36 };
+const MODULE_ROWS = [400, 437, 474] as const;
+/** Empty slots left between two pillars so the arcs read as separate. */
+const SECTOR_GAP = 1.5;
+const SECTOR_LABEL_RADIUS = 370;
 
 const TONE_RANK: Record<SignalTone, number> = {
   attention: 0,
@@ -142,38 +163,75 @@ export function layoutAtlasSpace(model: AtlasHomeModel): AtlasSpace {
   const rings: SpatialRing[] = RING_ORDER.map((r) => {
     const count = model.objects.filter((o) => o.kind === r.kind).length;
     // Crowded rings push outward rather than overlapping.
-    return { ...r, radius: r.radius + Math.max(0, count - 8) * 7 };
+    return { ...r, radius: r.radius + Math.max(0, count - 8) * 4 };
   });
+
+  const push = (object: AtlasHomeObject, ring: SpatialRing, angle: number) => {
+    const signals = signalsFor(model, object.id);
+    const tone = signals[0]?.tone ?? null;
+    bodies.push({
+      object,
+      angle,
+      x: SPACE_CENTER + Math.cos(angle) * ring.radius,
+      y: SPACE_CENTER + Math.sin(angle) * ring.radius * 0.74,
+      r: 11 + object.mass * 13,
+      ring,
+      luminosity: STANDING_LIGHT[object.standing],
+      signals,
+      tone,
+    });
+    edges.push({
+      id: `edge:${object.parentId ?? "atlas"}->${object.id}`,
+      fromId: object.parentId ?? "atlas",
+      toId: object.id,
+      kind: "contains",
+      strained: tone === "attention" || tone === "unresolved",
+    });
+  };
 
   for (const ring of rings) {
     const members = model.objects.filter((o) => o.kind === ring.kind);
     members.forEach((object, i) => {
-      const angle = (i / Math.max(1, members.length)) * Math.PI * 2 - Math.PI / 2;
-      const signals = signalsFor(model, object.id);
-      const tone = signals.length > 0 ? signals[0].tone : null;
-      bodies.push({
-        object,
-        angle,
-        x: SPACE_CENTER + Math.cos(angle) * ring.radius,
-        y: SPACE_CENTER + Math.sin(angle) * ring.radius * 0.74,
-        r: 11 + object.mass * 13,
-        ring,
-        luminosity: STANDING_LIGHT[object.standing],
-        signals,
-        tone,
-      });
-
-      edges.push({
-        id: `edge:${object.parentId ?? "atlas"}->${object.id}`,
-        fromId: object.parentId ?? "atlas",
-        toId: object.id,
-        kind: "contains",
-        strained: tone === "attention" || tone === "unresolved",
-      });
+      push(object, ring, (i / Math.max(1, members.length)) * Math.PI * 2 - Math.PI / 2);
     });
   }
 
-  return { bodies, edges, rings, stars: starfield(), root: model.root };
+  // Modules: one arc per pillar, in pillar order, staggered across rows so a
+  // crowded band stays legible. Order inside an arc is the model order.
+  const sectors: SpatialSector[] = [];
+  const modules = model.objects.filter((o) => o.kind === "module");
+  if (modules.length > 0) {
+    const groups = PILLAR_ORDER.map((pillar) => ({
+      pillar,
+      members: modules.filter((o) => (o.pillar ?? "unresolved") === pillar),
+    })).filter((g) => g.members.length > 0);
+    const slots = modules.length + groups.length * SECTOR_GAP;
+    const step = (Math.PI * 2) / slots;
+    let slot = SECTOR_GAP / 2;
+    let placed = 0;
+    for (const g of groups) {
+      const start = slot;
+      for (const object of g.members) {
+        const radius = MODULE_ROWS[placed % MODULE_ROWS.length] ?? MODULE_RING.radius;
+        push(object, { ...MODULE_RING, radius }, slot * step - Math.PI / 2);
+        slot += 1;
+        placed += 1;
+      }
+      const angle = ((start + slot - 1) / 2) * step - Math.PI / 2;
+      sectors.push({
+        pillar: g.pillar,
+        label: PILLAR_LABEL[g.pillar],
+        count: g.members.length,
+        angle,
+        x: SPACE_CENTER + Math.cos(angle) * SECTOR_LABEL_RADIUS,
+        y: SPACE_CENTER + Math.sin(angle) * SECTOR_LABEL_RADIUS * 0.74,
+      });
+      slot += SECTOR_GAP;
+    }
+    rings.push({ ...MODULE_RING });
+  }
+
+  return { bodies, edges, rings, sectors, stars: starfield(), root: model.root };
 }
 
 /** Ring-relative neighbours, for keyboard traversal. */
