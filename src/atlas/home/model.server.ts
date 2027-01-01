@@ -32,7 +32,7 @@ export * from "./model";
 const CODE_BUILDINGS: { id: string; name: string; blurb: string; path: string; to: string }[] = [
   {
     id: "building.software",
-    name: "Software Hub",
+    name: "Software Constellation",
     blurb: "Software as a living system: products, repositories, causality, stewardship.",
     path: "src/modules/software",
     to: "/more/software",

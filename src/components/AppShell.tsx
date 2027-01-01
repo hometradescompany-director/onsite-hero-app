@@ -4,6 +4,7 @@ import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
+import { GITHUB_DEVELOPMENT_DESK } from "@/atlas/hub-directory";
 import { OrganisationSwitcher } from "@/modules/tenancy/components/OrganisationSwitcher";
 import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
 import { ResearcherModeBanner } from "@/modules/research-access/components/ResearcherModeBanner";
@@ -57,9 +58,9 @@ export function AppShell() {
             size="icon"
             className="h-9 w-9 shrink-0 rounded-xl glass text-muted-foreground hover:text-foreground"
           >
-            <Link to="/more/software" aria-label="Open Software Hub" title="Software Hub">
+            <a href={GITHUB_DEVELOPMENT_DESK.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${GITHUB_DEVELOPMENT_DESK.name}`} title={GITHUB_DEVELOPMENT_DESK.name}>
               <Boxes className="h-4 w-4" />
-            </Link>
+            </a>
           </Button>
           <button
             onClick={openPalette}

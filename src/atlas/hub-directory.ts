@@ -5,22 +5,31 @@ import { SOFTWARE_HUB_LENSES } from "../modules/software/navigation";
 
 export const HUB_DIRECTORY_PATH = "/more/hubs" as const;
 
-export const SOFTWARE_HUB_ENTRY = {
-  kind: "software",
-  id: "software",
-  name: "Software Hub",
-  shortName: "Software",
-  tagline: "Products · repositories · decisions · constraints · unknowns",
-  pressureAxis: "Software as a living system — and a pressure test of the Atlas ontology.",
-  accent: "info",
+// Internal Atlas topology lens; never a customer hub or active industry.
+export const SOFTWARE_CONSTELLATION = {
+  name: "Software Constellation",
+  tagline: "Atlas topology · products · repositories · relationships · evidence",
   to: "/more/software",
   lensCount: SOFTWARE_HUB_LENSES.length,
 } as const;
 
-export type HubDirectoryEntry = (IndustryHub & { kind: "industry" }) | typeof SOFTWARE_HUB_ENTRY;
+// Existing federated customer project. Its GitHub authority is independent of navigation.
+export const GITHUB_DEVELOPMENT_DESK = {
+  kind: "external-product",
+  id: "github-development-desk",
+  name: "Atlas GitHub Development Desk",
+  shortName: "Development Desk",
+  tagline: "Repositories · pull requests · engineering evidence",
+  pressureAxis: "Live GitHub connection requires commissioning; the current project is a snapshot.",
+  accent: "info",
+  href: "https://engineering-evidence-atlas.lovable.app",
+} as const;
+
+export type HubDirectoryEntry =
+  (IndustryHub & { kind: "industry" }) | typeof GITHUB_DEVELOPMENT_DESK;
 
 /** Industry projections retain their original identity, standing and contracts. */
 export const HUB_DIRECTORY: readonly HubDirectoryEntry[] = [
   ...INDUSTRY_HUBS.map((hub) => ({ ...hub, kind: "industry" as const })),
-  SOFTWARE_HUB_ENTRY,
+  GITHUB_DEVELOPMENT_DESK,
 ];

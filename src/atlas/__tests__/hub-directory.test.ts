@@ -1,14 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HUB_DIRECTORY, HUB_DIRECTORY_PATH, SOFTWARE_HUB_ENTRY } from "../hub-directory";
+import {
+  HUB_DIRECTORY,
+  HUB_DIRECTORY_PATH,
+  SOFTWARE_CONSTELLATION,
+  GITHUB_DEVELOPMENT_DESK,
+} from "../hub-directory";
 import { DEFAULT_HUB_ID, INDUSTRY_HUBS, getHub, sharedRegistryKinds } from "../manifest";
 import { SOFTWARE_HUB_LENSES } from "../../modules/software/navigation";
 
 describe("hub directory navigation projection", () => {
-  it("lists every industry in its original order, then the existing Software Hub once", () => {
+  it("lists every industry in its original order, then the federated Development Desk once, not the constellation", () => {
     expect(HUB_DIRECTORY.map((entry) => entry.id)).toEqual([
       ...INDUSTRY_HUBS.map((hub) => hub.id),
-      "software",
+      "github-development-desk",
     ]);
     expect(new Set(HUB_DIRECTORY.map((entry) => entry.id)).size).toBe(HUB_DIRECTORY.length);
   });
@@ -17,17 +22,20 @@ describe("hub directory navigation projection", () => {
     const industries = HUB_DIRECTORY.flatMap((entry) => (entry.kind === "industry" ? [entry] : []));
     expect(industries.map(({ kind: _kind, ...hub }) => hub)).toEqual(INDUSTRY_HUBS);
     expect(getHub("software")).toBeUndefined();
+    expect(getHub(GITHUB_DEVELOPMENT_DESK.id)).toBeUndefined();
+    expect(HUB_DIRECTORY).not.toContain(SOFTWARE_CONSTELLATION);
+    expect(GITHUB_DEVELOPMENT_DESK.href).toBe("https://engineering-evidence-atlas.lovable.app");
     expect(getHub(DEFAULT_HUB_ID)?.id).toBe("htc");
-    expect(SOFTWARE_HUB_ENTRY).not.toHaveProperty("spine");
-    expect(SOFTWARE_HUB_ENTRY).not.toHaveProperty("registries");
-    expect(SOFTWARE_HUB_ENTRY).not.toHaveProperty("consoles");
-    expect(SOFTWARE_HUB_ENTRY).not.toHaveProperty("status");
+    expect(SOFTWARE_CONSTELLATION).not.toHaveProperty("spine");
+    expect(SOFTWARE_CONSTELLATION).not.toHaveProperty("registries");
+    expect(SOFTWARE_CONSTELLATION).not.toHaveProperty("consoles");
+    expect(SOFTWARE_CONSTELLATION).not.toHaveProperty("status");
   });
 
   it("keeps established directory and software paths and derives the count from the existing rail", () => {
     expect(HUB_DIRECTORY_PATH).toBe("/more/hubs");
-    expect(SOFTWARE_HUB_ENTRY.to).toBe("/more/software");
-    expect(SOFTWARE_HUB_ENTRY.lensCount).toBe(SOFTWARE_HUB_LENSES.length);
+    expect(SOFTWARE_CONSTELLATION.to).toBe("/more/software");
+    expect(SOFTWARE_CONSTELLATION.lensCount).toBe(SOFTWARE_HUB_LENSES.length);
     expect(SOFTWARE_HUB_LENSES[0]).toEqual({
       to: "/more/software",
       label: "Overview",
@@ -39,18 +47,19 @@ describe("hub directory navigation projection", () => {
     expect(
       SOFTWARE_HUB_LENSES.every(
         (lens) =>
-          lens.to === SOFTWARE_HUB_ENTRY.to || lens.to.startsWith(SOFTWARE_HUB_ENTRY.to + "/"),
+          lens.to === SOFTWARE_CONSTELLATION.to ||
+          lens.to.startsWith(SOFTWARE_CONSTELLATION.to + "/"),
       ),
     ).toBe(true);
   });
 
-  it("opens software without selecting it as the active industry", () => {
+  it("opens the Development Desk without selecting it as the active industry", () => {
     const source = readFileSync("src/components/atlas/HubSwitcher.tsx", "utf8");
     const softwareBranch = source.slice(
-      source.indexOf('if (h.kind === "software")'),
+      source.indexOf('if (h.kind === "external-product")'),
       source.indexOf("const active = h.id === hubId"),
     );
-    expect(softwareBranch).toContain("to={h.to}");
+    expect(softwareBranch).toContain("href={h.href}");
     expect(softwareBranch).not.toMatch(/select\(/);
     expect(source).toContain("select(h.id)");
   });
@@ -58,9 +67,18 @@ describe("hub directory navigation projection", () => {
   it("keeps both existing hub routes and Genesis and comparison navigation", () => {
     const source = readFileSync("src/routes/_app.more.hubs.index.tsx", "utf8");
     expect(source).toContain('to="/more/hubs/$hubId"');
-    expect(source).toContain("to={h.to}");
+    expect(source).toContain("href={h.href}");
     expect(source).toContain('to="/more/hubs/genesis"');
     expect(source).toContain('to="/more/hubs/comparison"');
+  });
+
+  it("keeps the constellation in Atlas Home rather than the global customer shortcut", () => {
+    const home = readFileSync("src/atlas/home/model.server.ts", "utf8");
+    const shell = readFileSync("src/components/AppShell.tsx", "utf8");
+    expect(home).toContain('name: "Software Constellation"');
+    expect(home).toContain('to: "/more/software"');
+    expect(shell).toContain("href={GITHUB_DEVELOPMENT_DESK.href}");
+    expect(shell).not.toContain('aria-label="Open Software Hub"');
   });
 
   it("does not change the shared registry-kind calculation", () => {

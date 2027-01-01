@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AtlasPublicHero } from "@/components/atlas-public/AtlasPublicHero";
 import { AtlasAccessRequestForm } from "@/components/atlas-public/AtlasAccessRequestForm";
+import { GITHUB_DEVELOPMENT_DESK } from "@/atlas/hub-directory";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -235,13 +236,15 @@ function IndexPage() {
             <Button asChild variant="outline" size="sm">
               <a href="#request-access">Request access</a>
             </Button>
-            <Link
-              to="/more/software"
+            <a
+              href={GITHUB_DEVELOPMENT_DESK.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden items-center gap-1.5 px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             >
               <Boxes className="h-3.5 w-3.5" aria-hidden />
-              Software Hub
-            </Link>
+              Development Desk
+            </a>
             <Button asChild size="sm">
               <Link to={primary.to}>{loading ? "Loading…" : primary.label}</Link>
             </Button>

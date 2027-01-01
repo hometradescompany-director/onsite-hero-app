@@ -1,4 +1,4 @@
-// Atlas — Hub Registry. Industry projections and software navigation peers.
+// Atlas — Hub Registry. Industry projections and federated customer products.
 import { pageHead } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -41,7 +41,7 @@ function HubRegistryPage() {
     <div className="pb-8">
       <PageHeader
         title="Hub Registry"
-        subtitle="One substrate · industry and software environments"
+        subtitle="One substrate · industry and customer environments"
         back="/more"
         right={<HubSwitcher compact />}
       />
@@ -84,7 +84,7 @@ function HubRegistryPage() {
                             <Chip>{h.status}</Chip>
                           </>
                         ) : (
-                          <Chip>{h.lensCount} navigation lenses</Chip>
+                          <Chip>Snapshot · live commissioning pending</Chip>
                         )}
                       </div>
                     </div>
@@ -97,9 +97,9 @@ function HubRegistryPage() {
                   {card}
                 </Link>
               ) : (
-                <Link key={h.id} to={h.to} className="block">
+                <a key={h.id} href={h.href} target="_blank" rel="noopener noreferrer" className="block">
                   {card}
-                </Link>
+                </a>
               );
             })}
           </div>
