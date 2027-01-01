@@ -7,15 +7,22 @@ import { PageHeader } from "@/components/PageHeader";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
 import { HubIcon, HubSwitcher, hubAccentClass } from "@/components/atlas/HubSwitcher";
 import {
-  INDUSTRY_HUBS, CLASSIFICATION, TIER_LABEL, TIER_ORDER, byTier,
-  sharedRegistryKinds, useActiveHub,
+  INDUSTRY_HUBS,
+  CLASSIFICATION,
+  TIER_LABEL,
+  TIER_ORDER,
+  byTier,
+  sharedRegistryKinds,
+  useActiveHub,
 } from "@/atlas";
 import type { ComponentTier } from "@/atlas";
 import { HUB_DIRECTORY } from "@/atlas/hub-directory";
 import { cn } from "@/lib/utils";
+import { CommercialHubDirectory } from "@/components/atlas-public/CommercialHubDirectory";
 
 export const Route = createFileRoute("/_app/more/hubs/")({
-  head: () => pageHead("Hub registry", "The registry of hubs declared in Atlas and their current status."),
+  head: () =>
+    pageHead("Hub registry", "The registry of hubs declared in Atlas and their current status."),
   component: HubRegistryPage,
 });
 
@@ -48,9 +55,22 @@ function HubRegistryPage() {
 
       <div className="px-4 pt-4 space-y-6">
         <div className="grid grid-cols-2 gap-3">
-          <MetricCard label="Hubs" value={HUB_DIRECTORY.length} icon={Boxes} hint={`${INDUSTRY_HUBS.length} industry projections`} />
-          <MetricCard label="Industry registries" value={registryCount} icon={Layers} tone="info" hint={`${shared.length} shared kinds`} />
+          <MetricCard
+            label="Hubs"
+            value={HUB_DIRECTORY.length}
+            icon={Boxes}
+            hint={`${INDUSTRY_HUBS.length} industry projections`}
+          />
+          <MetricCard
+            label="Industry registries"
+            value={registryCount}
+            icon={Layers}
+            tone="info"
+            hint={`${shared.length} shared kinds`}
+          />
         </div>
+
+        <CommercialHubDirectory />
 
         <section>
           <SectionHeader eyebrow="Projections" title="Hubs" />
@@ -59,7 +79,12 @@ function HubRegistryPage() {
               const card = (
                 <HtcCard variant="glass" interactive className="p-4">
                   <div className="flex items-start gap-3">
-                    <span className={cn("grid place-items-center h-11 w-11 rounded-xl border shrink-0", hubAccentClass(h.accent))}>
+                    <span
+                      className={cn(
+                        "grid place-items-center h-11 w-11 rounded-xl border shrink-0",
+                        hubAccentClass(h.accent),
+                      )}
+                    >
                       <HubIcon hubId={h.id} className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -73,7 +98,8 @@ function HubRegistryPage() {
                       </div>
                       <p className="text-[11.5px] text-muted-foreground">{h.tagline}</p>
                       <p className="text-[11px] text-muted-foreground/80 mt-2 leading-snug">
-                        <span className="text-foreground/80 font-medium">Pressure:</span> {h.pressureAxis}
+                        <span className="text-foreground/80 font-medium">Pressure:</span>{" "}
+                        {h.pressureAxis}
                       </p>
                       <div className="flex flex-wrap gap-1.5 mt-2.5">
                         {h.kind === "industry" ? (
@@ -121,7 +147,6 @@ function HubRegistryPage() {
         </Link>
 
         <Link to="/more/hubs/comparison" className="block">
-
           <HtcCard variant="elevated" interactive className="p-4 flex items-center gap-3">
             <span className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow shrink-0">
               <GitCompare className="h-5 w-5" />
@@ -158,7 +183,9 @@ function HubRegistryPage() {
                     : "border-border/60 text-muted-foreground hover:text-foreground",
                 )}
               >
-                {t === "all" ? `All ${CLASSIFICATION.length}` : `${TIER_LABEL[t]} ${byTier(t).length}`}
+                {t === "all"
+                  ? `All ${CLASSIFICATION.length}`
+                  : `${TIER_LABEL[t]} ${byTier(t).length}`}
               </button>
             ))}
           </div>
@@ -168,13 +195,22 @@ function HubRegistryPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold leading-tight">{c.name}</p>
-                    <p className="num text-[10px] font-mono text-muted-foreground truncate">{c.path}</p>
+                    <p className="num text-[10px] font-mono text-muted-foreground truncate">
+                      {c.path}
+                    </p>
                   </div>
-                  <span className={cn("shrink-0 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded border", POSTURE_TONE[c.posture])}>
+                  <span
+                    className={cn(
+                      "shrink-0 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded border",
+                      POSTURE_TONE[c.posture],
+                    )}
+                  >
                     {c.posture}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">{c.rationale}</p>
+                <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">
+                  {c.rationale}
+                </p>
                 <p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70 mt-2">
                   {TIER_LABEL[c.tier]}
                 </p>
