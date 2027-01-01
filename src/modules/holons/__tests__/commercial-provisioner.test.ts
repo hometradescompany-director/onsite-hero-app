@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { saveAccessRequest } from "../../../lib/atlas-access-request";
-import { FIRST_COMMERCIAL_COHORT_KEYS } from "../../holons/founding";
-import { HOLON_TEMPLATES } from "../../holons/taxonomy";
+import { FIRST_COMMERCIAL_COHORT_KEYS } from "../founding";
+import { HOLON_TEMPLATES } from "../taxonomy";
 import {
   buildCommercialHubProfiles,
   COMMERCIAL_SHARED_SERVICES,
   findCommercialHubOffer,
   listCommercialHubOffers,
-} from "../provisioner.server";
+} from "../commercial-provisioner.server";
 
 const profiles = buildCommercialHubProfiles();
 const input = {

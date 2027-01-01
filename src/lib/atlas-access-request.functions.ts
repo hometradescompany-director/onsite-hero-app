@@ -14,7 +14,7 @@ export const submitAtlasAccessRequest = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { notifyOwner } = await import("@lovable.dev/email-js");
     const resolveCommercialHub = data.commercialHubKey
-      ? (await import("../modules/commercial-hubs/provisioner.server")).findCommercialHubOffer
+      ? (await import("../modules/holons/commercial-provisioner.server")).findCommercialHubOffer
       : undefined;
     return saveAccessRequest(data, {
       resolveCommercialHub,

@@ -37,7 +37,7 @@ and storage-before-email behavior are preserved.
 Run:
 
 ```sh
-bunx vitest run src/modules/commercial-hubs/__tests__/provisioner.test.ts src/lib/__tests__/atlas-access-request.test.ts
+bunx vitest run src/modules/holons/__tests__/commercial-provisioner.test.ts src/lib/__tests__/atlas-access-request.test.ts
 ```
 
 The suite simulates all 100 requests; it performs no real database writes,

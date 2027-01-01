@@ -1,7 +1,7 @@
 // Read-only onboarding projection of the founding Holon identities.
 // Never creates tenants, grants permissions, promotes templates or dispatches work.
-import { FIRST_COMMERCIAL_COHORT_KEYS } from "../holons/founding";
-import { HOLON_TEMPLATES, type HolonTemplate, type HolonSectorId } from "../holons/taxonomy";
+import { FIRST_COMMERCIAL_COHORT_KEYS } from "./founding";
+import { HOLON_TEMPLATES, type HolonTemplate, type HolonSectorId } from "./taxonomy";
 
 export const COMMERCIAL_SHARED_SERVICES = {
   intake: "/#request-access",
