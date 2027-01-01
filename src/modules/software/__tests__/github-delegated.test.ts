@@ -52,6 +52,54 @@ describe('GitHub App configuration and encryption', () => {
     const { d, secrets } = fixture(); secrets.clear(); const r = await saveAppSetup({ clientId: config.clientId, clientSecret: config.clientSecret, dryRun: false, confirmed: true }, d);
     expect(r.saved).toBe(true); expect(secrets.has(APP_CONFIG_SECRET)).toBe(true); expect(secrets.has(APP_CREDENTIAL_SECRET)).toBe(false); expect(JSON.stringify(r)).not.toContain(config.clientSecret);
   });
+  const saveInput = { clientId: config.clientId, clientSecret: config.clientSecret, dryRun: false, confirmed: true };
+  it('does not report a saved app if the acknowledged write cannot be read back', async () => {
+    const { d, secrets } = fixture(); secrets.clear();
+    d.write = vi.fn(async () => {});
+    const r = await saveAppSetup(saveInput, d);
+    expect(r).toMatchObject({ saved: false, dryRun: false, outcome: 'write_unverified', auditRecorded: false });
+    expect(d.write).toHaveBeenCalledTimes(1); expect(d.audit).not.toHaveBeenCalled(); expect(d.release).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(r)).not.toContain(config.clientSecret);
+  });
+  it('recovers a committed config after a lost write acknowledgement with readback only', async () => {
+    const { d, secrets } = fixture(); secrets.clear();
+    d.write = vi.fn(async (n, bytes) => { secrets.set(n, bytes); throw new Error('lost acknowledgement'); });
+    const r = await saveAppSetup(saveInput, d);
+    expect(r).toMatchObject({ saved: true, outcome: 'saved', auditRecorded: true });
+    expect(d.write).toHaveBeenCalledTimes(1); expect(d.audit).toHaveBeenCalledTimes(1);
+  });
+  it('does not audit or overwrite mismatching configuration readback', async () => {
+    const { d, secrets } = fixture(); secrets.clear();
+    d.write = vi.fn(async (n) => { secrets.set(n, enc({ ...config, clientId: 'different-client' })); });
+    const r = await saveAppSetup(saveInput, d);
+    expect(r).toMatchObject({ saved: false, outcome: 'write_unverified', auditRecorded: false });
+    expect(d.write).toHaveBeenCalledTimes(1); expect(d.audit).not.toHaveBeenCalled();
+    expect(JSON.stringify(r)).not.toContain('different-client');
+  });
+  it('does not claim a committed save after readback transport error', async () => {
+    const { d, secrets } = fixture(); secrets.clear();
+    d.read = vi.fn(async () => null).mockRejectedValueOnce(new Error('initial read refused'));
+    await expect(saveAppSetup(saveInput, d)).rejects.toThrow();
+    expect(d.write).not.toHaveBeenCalled();
+    d.read = vi.fn(async () => { throw new Error('readback unavailable'); }).mockResolvedValueOnce(null);
+    const r = await saveAppSetup(saveInput, d);
+    expect(r).toMatchObject({ saved: false, outcome: 'write_unverified', auditRecorded: false });
+    expect(d.write).toHaveBeenCalledTimes(1); expect(d.audit).not.toHaveBeenCalled();
+  });
+  it('rejects an invalid config even when an apparent credential exists', async () => {
+    const { d, secrets } = fixture(); secrets.set(APP_CONFIG_SECRET, enc({ malformed: true }));
+    secrets.set(APP_CREDENTIAL_SECRET, enc(credential()));
+    expect(await delegatedStatus(d)).toMatchObject({ configured: false, configState: 'invalid', state: 'not_connected' });
+    expect(d.fetch).not.toHaveBeenCalled();
+  });
+  it('preserves a verified config if the Witness acknowledgement is lost', async () => {
+    const { d, secrets } = fixture(); secrets.clear(); d.audit = vi.fn(async () => { throw new Error('audit'); });
+    const r = await saveAppSetup(saveInput, d);
+    expect(r).toMatchObject({ saved: true, outcome: 'saved', auditRecorded: false });
+    expect(d.write).toHaveBeenCalledTimes(1);
+    await expect(saveAppSetup(saveInput, d)).rejects.toThrow('already exists');
+    expect(d.write).toHaveBeenCalledTimes(1);
+  });
   it('encrypts exchange material with context binding', async () => {
     const encrypted = await seal('SYNTHETIC_CODE', config, 'attempt:code'); expect(encrypted).not.toContain('SYNTHETIC_CODE');
     expect(await unseal(encrypted, config, 'attempt:code')).toBe('SYNTHETIC_CODE'); await expect(unseal(encrypted, config, 'other:code')).rejects.toThrow();

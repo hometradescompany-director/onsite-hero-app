@@ -10,18 +10,22 @@ export const saveAtlasGitHubApp = createServerFn({ method: 'POST' }).middleware(
     setResponseHeader('Cache-Control', 'no-store');
     const { delegatedDeps } = await import('@/modules/software/github-delegated-store.server');
     const { saveAppSetup } = await import('@/modules/software/github-delegated.server');
+    let phase: 'authorize' | 'root' | 'preview' | 'setup' = 'authorize';
     try {
       const deps = delegatedDeps(context.supabase, context.userId);
       await deps.authorize();
+      phase = 'root';
       const { resolveRoot } = await import('@/modules/secrets/root.server');
       const { setupPreviewProof, verifySetupPreview } = await import('@/modules/software/github-setup-proof.server');
       const root = await resolveRoot({ allowMint: false });
       if (!root.bytes) throw new Error('Atlas root unavailable.');
+      phase = 'preview';
       if (!data.dryRun) {
         const proof = getCookie('atlas-github-setup-preview') ?? '';
         deleteCookie('atlas-github-setup-preview', { path: '/' });
         if (!await verifySetupPreview(proof, data, context.userId, root.bytes)) throw new Error('Preview this exact configuration first.');
       }
+      phase = 'setup';
       const result = await saveAppSetup(data, deps);
       if (data.dryRun) {
         const local = new URL(getRequest().url).origin === 'http://localhost:8080' && process.env['NODE_ENV'] === 'development';
@@ -29,7 +33,14 @@ export const saveAtlasGitHubApp = createServerFn({ method: 'POST' }).middleware(
       }
       return result;
     }
-    catch { throw new Error('GitHub App configuration refused or unavailable. Check ownership and Secret Manager; existing configuration cannot be overwritten.'); }
+    catch {
+      // Typed, fixed guidance only; never return provider errors, proof or credentials.
+      const message = phase === 'authorize' ? 'GitHub App setup requires verified Atlas owner/admin and active-organisation stewardship.'
+        : phase === 'root' ? 'Atlas root unavailable. No GitHub App configuration write was attempted.'
+        : phase === 'preview' ? 'Exact configuration preview missing, expired or invalid. No configuration write was attempted.'
+        : 'GitHub App configuration refused or unavailable. Check delegated connection before another save; existing configuration cannot be overwritten.';
+      throw new Error(message);
+    }
   });
 export const beginAtlasGitHubAuthorization = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

@@ -26,8 +26,8 @@ export const GitHubDirectCard = forwardRef<HTMLDivElement, GitHubDirectCardProps
   const [appPreview, setAppPreview] = useState(false);
   const [appConfirmed, setAppConfirmed] = useState(false);
   const setupPlan = githubAppSetupPlan();
-  const setupMutation = useMutation({ mutationFn: (dryRun: boolean) => saveApp({ data: { clientId, clientSecret, dryRun, confirmed: !dryRun && appPreview && appConfirmed } }),
-    onSuccess: result => { setAppPreview(result.dryRun); if (result.saved) { setClientSecret(""); setAppConfirmed(false); } },
+  const setupMutation = useMutation({ retry: false, mutationFn: (dryRun: boolean) => saveApp({ data: { clientId, clientSecret, dryRun, confirmed: !dryRun && appPreview && appConfirmed } }),
+    onSuccess: result => { setAppPreview(result.dryRun); if (!result.dryRun) { setClientSecret(""); setAppConfirmed(false); } },
     onError: () => { setClientSecret(""); setAppPreview(false); setAppConfirmed(false); } });
   const beginMutation = useMutation({ mutationFn: () => begin({}), onSuccess: result => { window.location.assign(result.url); } });
   const completeMutation = useMutation({ mutationFn: () => complete({}) });
@@ -79,9 +79,9 @@ export const GitHubDirectCard = forwardRef<HTMLDivElement, GitHubDirectCardProps
         <Button type="button" variant="outline" disabled={busy} onClick={() => statusMutation.mutate()}>Check delegated connection</Button>
       </div>
       <p className="text-xs text-muted-foreground">After GitHub returns you here, choose Complete GitHub connection while signed in to the same Atlas account. Expired credentials renew only when you request inspection; no idle polling. An expired refresh token requires reconnecting.</p>
-      {setupMutation.data && <p role="status">{setupMutation.data.saved ? `App configuration saved. Audit ${setupMutation.data.auditRecorded ? "recorded" : "not acknowledged; do not repeat the save"}.` : "Zero-write preview validated; no secrets or repositories changed."}</p>}
+      {setupMutation.data && <p role="status">{setupMutation.data.outcome === "saved" ? `App configuration saved and read back. Audit ${setupMutation.data.auditRecorded ? "recorded" : "not acknowledged; do not repeat the save"}.` : setupMutation.data.outcome === "preview" ? "Zero-write preview validated; no secrets or repositories changed." : "Configuration write not verified. Do not repeat the save; check delegated connection first."}</p>}
       {completeMutation.data && <p role="status">{completeMutation.data.login} connected to {completeMutation.data.repository}. Expires {completeMutation.data.expiresAt}. Audit {completeMutation.data.auditRecorded ? "recorded" : "not acknowledged; do not repeat authorization"}.</p>}
-      {statusMutation.data && <p role="status">Path C: {statusMutation.data.state.replaceAll("_", " ")} · App {statusMutation.data.configured ? "configured" : "not configured"}. Repository writes disabled.</p>}
+      {statusMutation.data && <p role="status">Path C: {statusMutation.data.state.replaceAll("_", " ")} · App {statusMutation.data.configState === "invalid" ? "configuration invalid" : statusMutation.data.configured ? "configured" : "not configured"}. Repository writes disabled.</p>}
       {(setupMutation.error || beginMutation.error || completeMutation.error || statusMutation.error) && <p role="alert" className="text-sm text-destructive">{String((setupMutation.error || beginMutation.error || completeMutation.error || statusMutation.error)?.message)}</p>}
     </div>}
     {path === "B" && <p className="text-sm text-muted-foreground">Path B uses the separately linked workspace GitHub connector. Inspect below to verify its current access. A linked connector does not establish GitHub identity binding or exact-HEAD reconciliation. No direct-token fallback.</p>}

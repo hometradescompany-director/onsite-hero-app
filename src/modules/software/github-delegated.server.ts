@@ -79,16 +79,26 @@ async function persist(token: z.infer<typeof TokenSchema>, identity: { id: numbe
 }
 export async function saveAppSetup(input: GitHubAppSetup, deps: DelegatedDeps) {
   await deps.authorize(); const parsed = GitHubAppSetupSchema.parse(input);
-  if (parsed.dryRun) return { ...githubAppSetupPlan(), saved: false, dryRun: true, auditRecorded: false };
+  if (parsed.dryRun) return { ...githubAppSetupPlan(), saved: false, dryRun: true, outcome: 'preview' as const, auditRecorded: false };
   if (!parsed.confirmed) throw new Error('Preview and confirm this exact app configuration first.');
   const holder = crypto.randomUUID(); if (!await deps.lease(holder)) throw new Error('Another credential operation is in progress.');
   try {
     const existing = await deps.read(APP_CONFIG_SECRET);
     if (existing) throw new Error('App configuration already exists. Rotation needs a separately verified reconnect procedure.');
     const config: AppConfig = { clientId: parsed.clientId, clientSecret: parsed.clientSecret, encryptionKey: randomHex() };
-    await deps.write(APP_CONFIG_SECRET, encoder.encode(JSON.stringify(config)));
-    let auditRecorded = false; try { auditRecorded = await deps.audit('config'); } catch { /* saved */ }
-    return { ...githubAppSetupPlan(), saved: true, dryRun: false, auditRecorded };
+    const expected = encoder.encode(JSON.stringify(config));
+    // One attempted write only. An acknowledgement can be lost after the provider
+    // commits; read the exact fixed-name value instead of retrying the operation.
+    try { await deps.write(APP_CONFIG_SECRET, expected); } catch { /* Outcome is not yet known. */ }
+    let verified = false;
+    try {
+      const actual = await deps.read(APP_CONFIG_SECRET);
+      verified = !!actual && actual.length === expected.length &&
+        actual.every((byte, index) => byte === expected[index]);
+    } catch { /* A read failure is not evidence of absence or success. */ }
+    if (!verified) return { ...githubAppSetupPlan(), saved: false, dryRun: false, outcome: 'write_unverified' as const, auditRecorded: false };
+    let auditRecorded = false; try { auditRecorded = await deps.audit('config'); } catch { /* Verified save; never repeat for audit. */ }
+    return { ...githubAppSetupPlan(), saved: true, dryRun: false, outcome: 'saved' as const, auditRecorded };
   } finally { try { await deps.release(holder); } catch { /* Lease expires; never repeat a committed exchange. */ } }
 }
 export async function beginAuthorization(origin: string, deps: DelegatedDeps, now = Date.now(), local = false) {
@@ -131,9 +141,13 @@ export async function completeAuthorization(id: string, browser: string, deps: D
 }
 export async function delegatedStatus(deps: DelegatedDeps, now = Date.now()) {
   await deps.authorize();
-  const configured = !!await deps.read(APP_CONFIG_SECRET); const c = await readCredential(deps);
-  if (c && c.ownerId !== deps.ownerId) return { path: 'C', configured, state: 'other_owner', executionEnabled: false } as const;
-  return { path: 'C', configured, state: !c ? 'not_connected' : c.refreshExpiresAt <= now ? 'reauthorize' : c.expiresAt <= now + 60000 ? 'renewal_required' : 'connected', executionEnabled: false, expiresAt: c ? new Date(c.expiresAt).toISOString() : null } as const;
+  const bytes = await deps.read(APP_CONFIG_SECRET);
+  if (!bytes) return { path: 'C', configured: false, configState: 'absent', state: 'not_connected', executionEnabled: false } as const;
+  try { ConfigSchema.parse(JSON.parse(decoder.decode(bytes))); }
+  catch { return { path: 'C', configured: false, configState: 'invalid', state: 'not_connected', executionEnabled: false } as const; }
+  const c = await readCredential(deps);
+  if (c && c.ownerId !== deps.ownerId) return { path: 'C', configured: true, configState: 'verified', state: 'other_owner', executionEnabled: false } as const;
+  return { path: 'C', configured: true, configState: 'verified', state: !c ? 'not_connected' : c.refreshExpiresAt <= now ? 'reauthorize' : c.expiresAt <= now + 60000 ? 'renewal_required' : 'connected', executionEnabled: false, expiresAt: c ? new Date(c.expiresAt).toISOString() : null } as const;
 }
 export async function delegatedToken(deps: DelegatedDeps, now = Date.now()) {
   await deps.authorize();
