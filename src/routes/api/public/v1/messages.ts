@@ -3,7 +3,8 @@
 // The receiving boundary for `atlas-message-envelope/v1`. A Gateway client sees
 // only unexpired envelopes addressed to itself, and only with an explicit
 // `read:message` grant. Envelopes carry references, never message content.
-// Nothing is pushed: no transport or dispatch is wired.
+// POST admits one authenticated JSON-RPC envelope to the existing durable ledger.
+// Nothing is pushed or dispatched; the recipient still reads its own inbox.
 import { createFileRoute } from "@tanstack/react-router";
 import { GatewayRefusal, clampLimit, serveGateway } from "@/modules/gateway/lib/pipeline.server";
 import { matchCapability } from "@/modules/gateway/lib/capability";
@@ -13,10 +14,26 @@ import {
   resolveMessageRecipient,
 } from "@/modules/gateway/lib/message-authority";
 import { createSpineMessageStore } from "@/modules/gateway/lib/message-ledger.server";
+import { readMessageRpcBody, submitMessageRpc } from "@/modules/gateway/lib/message-rpc-ledger";
 
 export const Route = createFileRoute("/api/public/v1/messages")({
   server: {
     handlers: {
+      POST: async ({ request }) =>
+        serveGateway(request, { verb: "propose", subjectKind: MESSAGE_SUBJECT_KIND }, async (ctx) => {
+          let raw: string;
+          try {
+            raw = await readMessageRpcBody(request);
+          } catch {
+            throw new GatewayRefusal({ reason: "invalid or oversized RPC request", stage: "input" }, 400);
+          }
+          return submitMessageRpc(
+            raw,
+            Date.now(),
+            { kind: "gateway-client", slug: ctx.client.slug, capabilities: ctx.capabilities },
+            createSpineMessageStore(ctx.admin),
+          );
+        }),
       GET: async ({ request }) => {
         const url = new URL(request.url);
         return serveGateway(request, { verb: "read", subjectKind: MESSAGE_SUBJECT_KIND }, async (ctx) => {

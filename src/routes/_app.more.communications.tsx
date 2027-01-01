@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
+import { CommercialConnections } from "@/modules/communications/components/CommercialConnections";
 import { importCommunications } from "@/modules/communications/lib/import.functions";
 import { listCommunications } from "@/modules/communications/lib/list.functions";
 import { createServerFn } from "@tanstack/react-start";
@@ -73,10 +74,11 @@ function CommsIntakePage() {
         <Link to="/more/email-intake" data-testid="comms-email-intake-link" className="surface rounded-2xl p-4 border border-border shadow-card flex items-center gap-3">
           <Mail className="size-4 shrink-0" />
           <span className="min-w-0">
-            <span className="block text-sm font-semibold">Email enquiries</span>
-            <span className="block text-xs text-muted-foreground">Review inbound email and approve which enquiries become leads</span>
+            <span className="block text-sm font-semibold">Gmail — email enquiries</span>
+            <span className="block text-xs text-muted-foreground">Open, read and reply to inbound mail; approve which enquiries become leads</span>
           </span>
         </Link>
+        <CommercialConnections />
         <div className="surface rounded-2xl p-4 border border-border shadow-card space-y-3">
           <div className="text-sm font-semibold flex items-center gap-2">
             <Upload className="size-4" /> Import SMS history
