@@ -42,6 +42,7 @@ import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCodexRouteImport } from './routes/_app.more.codex'
 import { Route as AppMoreCodexGlossaryRouteImport } from './routes/_app.more.codex-glossary'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
+import { Route as AppMoreCommunityEventsRouteImport } from './routes/_app.more.community-events'
 import { Route as AppMoreConstitutionRouteImport } from './routes/_app.more.constitution'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
@@ -357,6 +358,11 @@ const AppMoreCodexGlossaryRoute = AppMoreCodexGlossaryRouteImport.update({
 const AppMoreCommunicationsRoute = AppMoreCommunicationsRouteImport.update({
   id: '/more/communications',
   path: '/more/communications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCommunityEventsRoute = AppMoreCommunityEventsRouteImport.update({
+  id: '/more/community-events',
+  path: '/more/community-events',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreConstitutionRoute = AppMoreConstitutionRouteImport.update({
@@ -1186,6 +1192,7 @@ export interface FileRoutesByFullPath {
   '/more/codex': typeof AppMoreCodexRoute
   '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/community-events': typeof AppMoreCommunityEventsRoute
   '/more/constitution': typeof AppMoreConstitutionRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1370,6 +1377,7 @@ export interface FileRoutesByTo {
   '/more/codex': typeof AppMoreCodexRoute
   '/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/more/communications': typeof AppMoreCommunicationsRoute
+  '/more/community-events': typeof AppMoreCommunityEventsRoute
   '/more/constitution': typeof AppMoreConstitutionRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1554,6 +1562,7 @@ export interface FileRoutesById {
   '/_app/more/codex': typeof AppMoreCodexRoute
   '/_app/more/codex-glossary': typeof AppMoreCodexGlossaryRoute
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
+  '/_app/more/community-events': typeof AppMoreCommunityEventsRoute
   '/_app/more/constitution': typeof AppMoreConstitutionRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
@@ -1741,6 +1750,7 @@ export interface FileRouteTypes {
     | '/more/codex'
     | '/more/codex-glossary'
     | '/more/communications'
+    | '/more/community-events'
     | '/more/constitution'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -1925,6 +1935,7 @@ export interface FileRouteTypes {
     | '/more/codex'
     | '/more/codex-glossary'
     | '/more/communications'
+    | '/more/community-events'
     | '/more/constitution'
     | '/more/cosmos'
     | '/more/cost-review'
@@ -2108,6 +2119,7 @@ export interface FileRouteTypes {
     | '/_app/more/codex'
     | '/_app/more/codex-glossary'
     | '/_app/more/communications'
+    | '/_app/more/community-events'
     | '/_app/more/constitution'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
@@ -2544,6 +2556,13 @@ declare module '@tanstack/react-router' {
       path: '/more/communications'
       fullPath: '/more/communications'
       preLoaderRoute: typeof AppMoreCommunicationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/community-events': {
+      id: '/_app/more/community-events'
+      path: '/more/community-events'
+      fullPath: '/more/community-events'
+      preLoaderRoute: typeof AppMoreCommunityEventsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/constitution': {
@@ -3707,6 +3726,7 @@ interface AppRouteChildren {
   AppMoreCodexRoute: typeof AppMoreCodexRoute
   AppMoreCodexGlossaryRoute: typeof AppMoreCodexGlossaryRoute
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
+  AppMoreCommunityEventsRoute: typeof AppMoreCommunityEventsRoute
   AppMoreConstitutionRoute: typeof AppMoreConstitutionRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
@@ -3800,6 +3820,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCodexRoute: AppMoreCodexRoute,
   AppMoreCodexGlossaryRoute: AppMoreCodexGlossaryRoute,
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
+  AppMoreCommunityEventsRoute: AppMoreCommunityEventsRoute,
   AppMoreConstitutionRoute: AppMoreConstitutionRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,

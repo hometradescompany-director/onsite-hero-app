@@ -58,6 +58,7 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   // ---- Communications
   "communication.sms.sent",
   "communication.sms.received",
+  "communication.email.send_requested",
   "communication.email.sent",
   "communication.email.received",
   "communication.call.logged",

@@ -130,6 +130,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/identity-coherence", label: "Identity Coherence", desc: "Take on more scope, or delegate? · advice only", icon: Activity },
       { to: "/more/mythic-halls", label: "Mythic Halls", desc: "Governed remembrance · eligibility rehearsal · nothing stored", icon: BookOpen },
       { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
+      { to: "/more/community-events", label: "Community & Events", desc: "Synthetic pilot · events, replies, check-in, example leads · this device only", icon: Users },
       { to: "/more/solitaire", label: "Solitaire of Sol", desc: "Play Klondike · watch Alice play · bounded runs with receipts", icon: Layers },
       { to: HUB_DIRECTORY_PATH, label: "Hub Registry", desc: "Industry hubs · Development Desk · Genesis · comparison", icon: Network },
       { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
