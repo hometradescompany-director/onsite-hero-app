@@ -1,6 +1,11 @@
 {
-  "platforms": ["android"],
+  "platforms": [
+    "android"
+  ],
   "android": {
-    "modules": ["expo.modules.aethersensors.AetherSensorsModule"]
+    "modules": [
+      "expo.modules.aethersensors.AetherSensorsModule",
+      "expo.modules.aethersensors.AetherLocalRuntimeModule"
+    ]
   }
 }
