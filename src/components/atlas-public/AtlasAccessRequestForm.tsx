@@ -58,7 +58,7 @@ export function AtlasAccessRequestForm() {
             className="space-y-5 rounded-xl border border-border bg-card p-6"
             onSubmit={(event) => {
               event.preventDefault();
-              if (mutation.isPending || (requestedProfile && !selectedOffer)) return;
+              if (mutation.isPending || (selectedKey && !selectedOffer)) return;
               const fields = new FormData(event.currentTarget);
               mutation.mutate({
                 data: {
@@ -125,16 +125,29 @@ export function AtlasAccessRequestForm() {
                 </p>
               )}
               {catalogue.isError && (
-                <p className="text-xs text-muted-foreground" role="alert">
-                  Profiles unavailable. You can still request general access.
-                </p>
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground" role="alert">
+                    Profiles unavailable. Retry to choose a profile or request general access.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={catalogue.isFetching}
+                    onClick={() => {
+                      void catalogue.refetch();
+                    }}
+                  >
+                    {catalogue.isFetching ? "Retrying profiles…" : "Retry loading profiles"}
+                  </Button>
+                </div>
               )}
               {catalogue.isSuccess && requestedProfile && !selectedOffer && (
                 <p className="text-xs text-muted-foreground" role="alert">
                   That profile is unavailable. Select another or request general access.
                 </p>
               )}
-              {requestedProfile && !selectedOffer && !catalogue.isLoading && (
+              {selectedKey && !selectedOffer && !catalogue.isLoading && (
                 <button
                   type="button"
                   className="text-sm text-primary underline"
@@ -160,8 +173,8 @@ export function AtlasAccessRequestForm() {
                 rows={4}
               />
               <p className="text-xs text-muted-foreground">
-                Business requirements only. Do not include patient, learner, payment or other
-                sensitive records.
+                Business requirements only. Choose profiles above rather than typing a profile
+                heading. Do not include patient, learner, payment or other sensitive records.
               </p>
             </div>
             <div hidden aria-hidden="true">
@@ -181,7 +194,7 @@ export function AtlasAccessRequestForm() {
             )}
             <Button
               type="submit"
-              disabled={mutation.isPending || Boolean(requestedProfile && !selectedOffer)}
+              disabled={mutation.isPending || Boolean(selectedKey && !selectedOffer)}
               className="w-full"
             >
               {mutation.isPending ? "Saving request…" : "Request access"}

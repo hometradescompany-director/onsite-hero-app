@@ -1,10 +1,39 @@
 import { z } from "zod";
 
+// The canonical routing line is reserved for the server. Match visual variants
+// without rewriting the visitor's actual text.
+const lineBreak = /[\r\n\v\f\u0085\u2028\u2029]/u;
+function hasReservedProfileHeading(message: string): boolean {
+  return message
+    .normalize("NFKC")
+    .replace(/\p{Cf}/gu, "")
+    .split(lineBreak)
+    .some((line) => /^\s*commercial\s+profile\s*:/iu.test(line));
+}
+
 export const accessRequestSchema = z.object({
-  name: z.string().trim().min(1).max(120),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .refine((value) => !lineBreak.test(value), "Use a single line for your name."),
   email: z.string().trim().email().max(254),
-  team: z.string().trim().min(1).max(160),
-  message: z.string().trim().min(1).max(2000),
+  team: z
+    .string()
+    .trim()
+    .min(1)
+    .max(160)
+    .refine((value) => !lineBreak.test(value), "Use a single line for your team."),
+  message: z
+    .string()
+    .trim()
+    .min(1)
+    .max(2000)
+    .refine(
+      (value) => !hasReservedProfileHeading(value),
+      "Choose a commercial profile from the catalogue instead of adding a profile heading to your message.",
+    ),
   trap: z.string().max(200).default(""),
   commercialHubKey: z
     .string()
