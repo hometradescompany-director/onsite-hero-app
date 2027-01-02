@@ -12,7 +12,7 @@ const HUB_ICON: Record<string, ComponentType<{ className?: string }>> = {
   healthcare: HeartPulse,
   "property-stewardship": Building2,
   ecology: Leaf,
-  software: Code2,
+  "github-development-desk": Code2,
 };
 
 const ACCENT: Record<string, string> = {
@@ -67,12 +67,14 @@ export function HubSwitcher({ compact = false }: { compact?: boolean }) {
               One substrate · {HUB_DIRECTORY.length} hubs
             </p>
             {HUB_DIRECTORY.map((h) => {
-              // Software opens its existing route; only an industry can change the active projection.
-              if (h.kind === "software") {
+              // The federated product does not change Atlas industry context.
+              if (h.kind === "external-product") {
                 return (
-                  <Link
+                  <a
                     key={h.id}
-                    to={h.to}
+                    href={h.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setOpen(false)}
                     className="w-full flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-muted/50"
                   >
@@ -85,7 +87,7 @@ export function HubSwitcher({ compact = false }: { compact?: boolean }) {
                         {h.tagline}
                       </span>
                     </span>
-                  </Link>
+                  </a>
                 );
               }
               const active = h.id === hubId;

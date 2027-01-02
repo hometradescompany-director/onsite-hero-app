@@ -29,10 +29,19 @@ export * from "./model";
  * Registration is *checked* against the software registry rather than
  * asserted here, so this table cannot drift into a false claim.
  */
-const CODE_BUILDINGS: { id: string; name: string; blurb: string; path: string; to: string }[] = [
+const CODE_BUILDINGS: {
+  id: string;
+  name: string;
+  blurb: string;
+  path: string;
+  to: string;
+  registryId?: string;
+}[] = [
   {
     id: "building.software",
-    name: "Software Hub",
+    name: "Software Constellation",
+    // Keep the existing registry identity and historical evidence intact across the display rename.
+    registryId: "module.software",
     blurb: "Software as a living system: products, repositories, causality, stewardship.",
     path: "src/modules/software",
     to: "/more/software",
@@ -219,7 +228,8 @@ function evidenceGapFor(
     return {
       subject: "production release version",
       evidenceNeeded: gap.missing,
-      detail: `${evidence.productionDeployment.value} (${evidence.productionDeployment.witness}). ` +
+      detail:
+        `${evidence.productionDeployment.value} (${evidence.productionDeployment.witness}). ` +
         `Workspace/editor head: ${evidence.workspaceHead.value}. ${evidence.workspaceHead.note} ${evidence.productionVersion.note} ${evidence.runtimeHealth.note}`,
       to: "/more/software/evidence",
     };
@@ -322,7 +332,9 @@ export function buildAtlasHome(): AtlasHomeModel {
 
   // ── Buildings (products / modules / code-known) ────────────────────────
   for (const b of CODE_BUILDINGS) {
-    const registered = isRegisteredInSoftwareRegistry(b.name);
+    const registered = b.registryId
+      ? ALL_NODES.some((node) => node.id === b.registryId)
+      : isRegisteredInSoftwareRegistry(b.name);
     objects.push({
       id: b.id,
       kind: "building",
@@ -386,14 +398,19 @@ export function buildAtlasHome(): AtlasHomeModel {
 
       // Resolve only the stale repository-evidence reading, not general health.
       const repositories = REPOSITORIES.filter((r) => p.repositoryIds.includes(r.id));
-      if (p.id === "product.homeflow" && dim === "provenance-confidence" &&
-          repositories.length === p.repositoryIds.length && repositories.length > 0 &&
-          repositories.every((r) => r.provider.kind === "known" && r.url.kind === "known")) {
+      if (
+        p.id === "product.homeflow" &&
+        dim === "provenance-confidence" &&
+        repositories.length === p.repositoryIds.length &&
+        repositories.length > 0 &&
+        repositories.every((r) => r.provider.kind === "known" && r.url.kind === "known")
+      ) {
         signals.push({
           id: `sig:${p.id}:${dim}`,
           objectId: targetId,
           label: `${p.name}: repository evidence observed`,
-          detail: "Provider and repository URL are witnessed on the existing repo.homeflow declaration. No deployment or runtime health is inferred.",
+          detail:
+            "Provider and repository URL are witnessed on the existing repo.homeflow declaration. No deployment or runtime health is inferred.",
           tone: "steady",
           basis: `Repository.provider + url · repo.homeflow · ${homeflowEvidence().gitRemote.at} (observed; historical health retained)`,
         });
@@ -491,4 +508,3 @@ export function buildAtlasHome(): AtlasHomeModel {
 
   return { root, objects, signals };
 }
-

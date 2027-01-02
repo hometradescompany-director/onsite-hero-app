@@ -1,4 +1,4 @@
-// Software Hub — Overview. Topology first, tables never.
+// Software Constellation — Overview. Topology first, tables never.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Boxes, GitBranch, HelpCircle, Layers, Orbit, Rocket, ShieldAlert } from "lucide-react";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
@@ -24,13 +24,13 @@ import { coreConstellationSummary } from "@/modules/software/core-constellation"
 export const Route = createFileRoute("/_app/more/software/")({
   head: () => ({
     meta: [
-      { title: "Software Hub — Atlas" },
+      { title: "Software Constellation — Atlas" },
       {
         name: "description",
         content:
           "Software as a living system: products, repositories, modules, decisions, constraints and unknowns held as identity, event, relationship and evidence.",
       },
-      { property: "og:title", content: "Software Hub — Atlas" },
+      { property: "og:title", content: "Software Constellation — Atlas" },
       {
         property: "og:description",
         content: "A topology-first view of the software ecosystem, where unknown stays visibly unknown.",
@@ -48,7 +48,7 @@ function SoftwareOverviewLoading() {
   return (
     <div className="space-y-3 pb-6">
       <HtcCard variant="glass" className="p-4">
-        <p className="text-sm font-semibold">Loading Software Hub…</p>
+        <p className="text-sm font-semibold">Loading Software Constellation…</p>
         <p className="mt-1 text-[12px] text-muted-foreground">
           Preparing the registry explorer, topology and declared system views.
         </p>
@@ -60,7 +60,7 @@ function SoftwareOverviewLoading() {
 function SoftwareOverviewError({ error }: { error: Error }) {
   return (
     <HtcCard variant="glass" className="p-5 text-center">
-      <p className="text-sm font-semibold">Software Hub data could not be shown.</p>
+      <p className="text-sm font-semibold">Software Constellation data could not be shown.</p>
       <p className="mt-1 text-[12px] text-muted-foreground">
         The route opened, but the registry projection failed while rendering: {error.message}
       </p>

@@ -1,4 +1,4 @@
-// Software Hub — domain layout. One header, one lens rail, one Outlet.
+// Software Constellation — domain layout. One header, one lens rail, one Outlet.
 import { pageHead } from "@/lib/site";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { SOFTWARE_HUB_LENSES } from "@/modules/software/navigation";
 
 export const Route = createFileRoute("/_app/more/software")({
-  head: () => pageHead("Software Hub", "Software Hub: products, repositories, deployments and their evidence."),
+  head: () => pageHead("Software Constellation", "Software Constellation: products, repositories, deployments and their evidence."),
   pendingComponent: SoftwareRouteLoading,
   errorComponent: (p) => <SoftwareRouteError error={p.error as Error} reset={p.reset} />,
   component: SoftwareLayout,
@@ -20,7 +20,7 @@ function SoftwareRouteLoading() {
     <div className="px-4 py-8">
       <HtcCard variant="glass" className="mx-auto max-w-md p-5 text-center">
         <Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" />
-        <p className="mt-3 text-sm font-semibold">Opening Software Hub…</p>
+        <p className="mt-3 text-sm font-semibold">Opening Software Constellation…</p>
         <p className="mt-1 text-[12px] text-muted-foreground">
           Loading the registry surface. If a registry projection fails, Atlas will show the error here instead of hanging.
         </p>
@@ -34,7 +34,7 @@ function SoftwareRouteError({ error, reset }: { error: Error; reset: () => void 
     <div className="px-4 py-8">
       <HtcCard variant="glass" className="mx-auto max-w-md p-5 text-center">
         <AlertTriangle className="mx-auto h-5 w-5 text-destructive" />
-        <p className="mt-3 text-sm font-semibold">Software Hub failed to render</p>
+        <p className="mt-3 text-sm font-semibold">Software Constellation failed to render</p>
         <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
           The staff gate is open for this route, but the registry projection hit an error: {error.message}
         </p>
@@ -52,9 +52,9 @@ function SoftwareLayout() {
   return (
     <div className="pb-10">
       <PageHeader
-        title="Software"
+        title="Software Constellation"
         subtitle="Software as a living system — and a pressure test of the Atlas ontology"
-        back="/more"
+        back="/atlas"
       />
       <nav className="sticky top-[60px] z-20 bg-background/85 backdrop-blur-xl border-b border-border/60">
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-2">

@@ -14,7 +14,8 @@ describe("Atlas Home — landing", () => {
   it("public landing sends authenticated staff to Atlas Home, not a hub lens", () => {
     const src = read("src/routes/index.tsx");
     expect(src).toContain(`{ to: "/atlas" as const, label: "Enter Atlas" }`);
-    expect(src).not.toContain("/atlas/hub");
+    // Check route literals, not the unrelated @/atlas/hub-directory import.
+    expect(src).not.toMatch(/["\x27]\/atlas\/hub(?:[/?#]|["\x27])/);
   });
 
   it("sign-in resolves to Atlas Home before any domain hub", () => {
@@ -27,7 +28,8 @@ describe("Atlas Home — landing", () => {
   });
 
   it("Atlas Home carries no Home Trades CRM furniture", () => {
-    const src = read("src/routes/atlas.index.tsx") + read("src/components/atlas/home/AtlasHomeViews.tsx");
+    const src =
+      read("src/routes/atlas.index.tsx") + read("src/components/atlas/home/AtlasHomeViews.tsx");
     for (const word of ["deposit", "unpaid invoice", "New quote", "New job", "New customer"]) {
       expect(src.toLowerCase()).not.toContain(word.toLowerCase());
     }
@@ -102,9 +104,13 @@ describe("Atlas Home — truthful standing", () => {
     }
   });
 
-  it("Software Hub remains reachable from Atlas Home", () => {
+  it("Software Constellation remains an internal registered building, not an industry hub", () => {
     const sw = model.objects.find((o) => o.id === "building.software")!;
     expect(sw.to).toBe("/more/software");
+    expect(sw.label).toBe("Software Constellation");
+    expect(sw.kind).toBe("building");
+    expect(sw.parentId).toBe("atlas");
+    expect(model.objects.some((o) => o.kind === "hub" && o.label === sw.label)).toBe(false);
     expect(sw.standing).toBe("live-registered");
   });
 
