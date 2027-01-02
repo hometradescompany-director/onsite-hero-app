@@ -1,6 +1,17 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes } from "lucide-react";
+import {
+  Home,
+  Users,
+  FileText,
+  Hammer,
+  Sparkles,
+  Search,
+  Bell,
+  Plus,
+  Bot,
+  Boxes,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
@@ -31,6 +42,7 @@ function openPalette() {
 
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const community = path.replace(/\/$/, "") === "/more/community-events";
   const isActive = (to: string) => path.startsWith(to);
 
   useEffect(() => {
@@ -46,8 +58,12 @@ export function AppShell() {
       <ResearcherModeBanner />
       {/* Global glass top bar — universal search, notifications, quick create */}
       <header className="safe-top sticky top-0 z-40 glass-nav border-b border-border/60">
-        <div className="max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2">
-          <div className="flex items-center gap-1.5 pr-1">
+        <div
+          className={`max-w-md mx-auto px-3 pt-2 pb-2.5 flex items-center gap-2 ${community ? "flex-wrap" : ""}`}
+        >
+          <div
+            className={`flex items-center gap-1.5 pr-1 ${community ? "basis-full min-w-0 flex-wrap" : ""}`}
+          >
             <HubSwitcher />
             <OrganisationSwitcher />
           </div>
@@ -63,15 +79,21 @@ export function AppShell() {
           </Button>
           <button
             onClick={openPalette}
-            className="flex-1 flex items-center gap-2 h-9 px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition"
+            className={`flex-1 ${community ? "min-w-0" : ""} flex items-center gap-2 h-9 px-3 rounded-xl glass text-[12px] text-muted-foreground hover:text-foreground transition`}
             aria-label="Search HTC Hub"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="flex-1 text-left truncate">Search everything…</span>
-            <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/60 border border-border/60">⌘K</kbd>
+            <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/60 border border-border/60">
+              ⌘K
+            </kbd>
           </button>
           <button
-            onClick={() => toast.info("Notifications inbox — coming next", { description: "Steward will surface priority events here." })}
+            onClick={() =>
+              toast.info("Notifications inbox — coming next", {
+                description: "Steward will surface priority events here.",
+              })
+            }
             className="relative grid place-items-center h-9 w-9 rounded-xl glass text-muted-foreground hover:text-foreground transition"
             aria-label="Notifications"
           >
@@ -105,7 +127,11 @@ export function AppShell() {
 
       {/* Aaron — the ambient AI presence. Quiet, always available. */}
       <button
-        onClick={() => toast("Aaron is warming up", { description: "Ambient AI assistant · full presence in Phase 2." })}
+        onClick={() =>
+          toast("Aaron is warming up", {
+            description: "Ambient AI assistant · full presence in Phase 2.",
+          })
+        }
         className="fixed bottom-24 right-4 z-40 h-12 w-12 rounded-full glass-strong grid place-items-center text-primary hover:text-primary-foreground hover:bg-primary/90 hover:border-primary transition-all shadow-glow active:scale-95"
         aria-label="Ask Aaron"
       >
@@ -129,7 +155,9 @@ export function AppShell() {
                 >
                   <span
                     className={`grid place-items-center h-9 w-9 rounded-xl transition-all duration-300 ${
-                      active ? "gradient-primary text-primary-foreground shadow-glow scale-105" : "bg-transparent"
+                      active
+                        ? "gradient-primary text-primary-foreground shadow-glow scale-105"
+                        : "bg-transparent"
                     }`}
                   >
                     <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />

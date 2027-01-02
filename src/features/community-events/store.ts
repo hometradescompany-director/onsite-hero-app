@@ -61,12 +61,14 @@ export type CommunityEvent = z.infer<typeof eventSchema>;
 export type Rsvp = z.infer<typeof rsvpSchema>;
 export type SyntheticLead = z.infer<typeof leadSchema>;
 export type CommunityState = z.infer<typeof stateSchema>;
-export type Result = { ok: true; state: CommunityState; note?: string } | { ok: false; error: string };
+export type Result =
+  { ok: true; state: CommunityState; note?: string } | { ok: false; error: string };
 
 export const MAX_CAPACITY = 500;
 const fail = (error: string): Result => ({ ok: false, error });
 const personName = (id: string) => ROSTER.find((p) => p.id === id)?.name;
-const sameRsvp = (r: Rsvp, eventId: string, personId: string) => r.eventId === eventId && r.personId === personId;
+const sameRsvp = (r: Rsvp, eventId: string, personId: string) =>
+  r.eventId === eventId && r.personId === personId;
 export const leadId = (eventId: string, personId: string) => `lead:${eventId}:${personId}`;
 export const findRsvp = (s: CommunityState, eventId: string, personId: string) =>
   s.rsvps.find((r) => sameRsvp(r, eventId, personId));
@@ -97,7 +99,10 @@ export function validateEventInput(input: EventInput): Partial<Record<keyof Even
   if (Number.isNaN(start)) errors.startsAt = "Choose a start date and time.";
   if (Number.isNaN(end)) errors.endsAt = "Choose an end date and time.";
   else if (!Number.isNaN(start) && end <= start) errors.endsAt = "The end must be after the start.";
-  const capacity = typeof input.capacity === "number" ? input.capacity : Number(String(input.capacity).trim() || NaN);
+  const capacity =
+    typeof input.capacity === "number"
+      ? input.capacity
+      : Number(String(input.capacity).trim() || NaN);
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_CAPACITY)
     errors.capacity = `Capacity must be a whole number from 1 to ${MAX_CAPACITY}.`;
   return errors;
@@ -108,7 +113,14 @@ export function createEvent(state: CommunityState, input: EventInput, id: string
   const first = Object.values(errors)[0];
   if (first) return fail(first);
   if (state.events.some((e) => e.id === id)) return fail("That event already exists.");
-  const event: CommunityEvent = {
+  return {
+    ok: true,
+    state: { ...state, events: [...state.events, eventFromInput(input, id, false)] },
+  };
+}
+
+function eventFromInput(input: EventInput, id: string, demo: boolean): CommunityEvent {
+  return {
     id,
     title: input.title.trim(),
     hub: input.hub as HubId,
@@ -116,9 +128,35 @@ export function createEvent(state: CommunityState, input: EventInput, id: string
     startsAt: input.startsAt,
     endsAt: input.endsAt,
     capacity: Number(input.capacity),
-    demo: false,
+    demo,
   };
-  return { ok: true, state: { ...state, events: [...state.events, event] } };
+}
+
+export function editEvent(state: CommunityState, id: string, input: EventInput): Result {
+  const current = state.events.find((e) => e.id === id);
+  if (!current) return fail("Event not found.");
+  const first = Object.values(validateEventInput(input))[0];
+  if (first) return fail(first);
+  if (Number(input.capacity) < eventCounts(state, id).going)
+    return fail("Capacity cannot be lower than the number of confirmed guests.");
+  const updated = eventFromInput(input, id, current.demo);
+  return {
+    ok: true,
+    state: { ...state, events: state.events.map((e) => (e.id === id ? updated : e)) },
+  };
+}
+
+export function deleteEvent(state: CommunityState, id: string): Result {
+  if (!state.events.some((e) => e.id === id)) return fail("Event not found.");
+  return {
+    ok: true,
+    state: {
+      ...state,
+      events: state.events.filter((e) => e.id !== id),
+      rsvps: state.rsvps.filter((r) => r.eventId !== id),
+      leads: state.leads.filter((l) => l.eventId !== id),
+    },
+  };
 }
 
 export function eventCounts(state: CommunityState, eventId: string) {
@@ -136,7 +174,12 @@ export function eventCounts(state: CommunityState, eventId: string) {
 }
 
 /** Records or changes one person's reply. One reply per person per event. */
-export function setRsvp(state: CommunityState, eventId: string, personId: string, status: RsvpStatus): Result {
+export function setRsvp(
+  state: CommunityState,
+  eventId: string,
+  personId: string,
+  status: RsvpStatus,
+): Result {
   const event = state.events.find((e) => e.id === eventId);
   if (!event) return fail("That event no longer exists.");
   if (!personName(personId)) return fail("That person is not on the roster.");
@@ -151,26 +194,44 @@ export function setRsvp(state: CommunityState, eventId: string, personId: string
     : { eventId, personId, status, checkedInAt: null, followUpOptIn: false };
   return {
     ok: true,
-    state: { ...state, rsvps: [...state.rsvps.filter((r) => !sameRsvp(r, eventId, personId)), next] },
+    state: {
+      ...state,
+      rsvps: [...state.rsvps.filter((r) => !sameRsvp(r, eventId, personId)), next],
+    },
   };
 }
 
 export function cancelRsvp(state: CommunityState, eventId: string, personId: string): Result {
   const existing = findRsvp(state, eventId, personId);
   if (!existing) return { ok: true, state, note: "No reply to cancel." };
-  if (existing.checkedInAt) return fail("This guest is checked in. Undo the check-in before cancelling.");
-  return { ok: true, state: { ...state, rsvps: state.rsvps.filter((r) => !sameRsvp(r, eventId, personId)) } };
+  if (existing.checkedInAt)
+    return fail("This guest is checked in. Undo the check-in before cancelling.");
+  return {
+    ok: true,
+    state: { ...state, rsvps: state.rsvps.filter((r) => !sameRsvp(r, eventId, personId)) },
+  };
 }
 
-const patchRsvp = (state: CommunityState, eventId: string, personId: string, patch: Partial<Rsvp>): CommunityState => ({
+const patchRsvp = (
+  state: CommunityState,
+  eventId: string,
+  personId: string,
+  patch: Partial<Rsvp>,
+): CommunityState => ({
   ...state,
   rsvps: state.rsvps.map((r) => (sameRsvp(r, eventId, personId) ? { ...r, ...patch } : r)),
 });
 
 /** A confirmed (going) guest can be checked in once. */
-export function checkIn(state: CommunityState, eventId: string, personId: string, at: string): Result {
+export function checkIn(
+  state: CommunityState,
+  eventId: string,
+  personId: string,
+  at: string,
+): Result {
   const rsvp = findRsvp(state, eventId, personId);
-  if (!rsvp || rsvp.status !== "going") return fail("Only guests marked as going can be checked in.");
+  if (!rsvp || rsvp.status !== "going")
+    return fail("Only guests marked as going can be checked in.");
   if (rsvp.checkedInAt) return fail("This guest is already checked in.");
   return { ok: true, state: patchRsvp(state, eventId, personId, { checkedInAt: at }) };
 }
@@ -179,11 +240,18 @@ export function undoCheckIn(state: CommunityState, eventId: string, personId: st
   const rsvp = findRsvp(state, eventId, personId);
   if (!rsvp?.checkedInAt) return { ok: true, state, note: "Not checked in." };
   if (hasLead(state, eventId, personId))
-    return fail("An example lead came from this attendance. Remove the lead before undoing the check-in.");
+    return fail(
+      "An example lead came from this attendance. Remove the lead before undoing the check-in.",
+    );
   return { ok: true, state: patchRsvp(state, eventId, personId, { checkedInAt: null }) };
 }
 
-export function setFollowUpOptIn(state: CommunityState, eventId: string, personId: string, optIn: boolean): Result {
+export function setFollowUpOptIn(
+  state: CommunityState,
+  eventId: string,
+  personId: string,
+  optIn: boolean,
+): Result {
   const rsvp = findRsvp(state, eventId, personId);
   if (!rsvp) return fail("Record a reply for this person first.");
   if (!optIn && hasLead(state, eventId, personId))
@@ -192,12 +260,24 @@ export function setFollowUpOptIn(state: CommunityState, eventId: string, personI
 }
 
 /** Attended + explicit opt-in → one synthetic lead. A retry never duplicates. */
-export function convertToLead(state: CommunityState, eventId: string, personId: string, at: string): Result {
+export function convertToLead(
+  state: CommunityState,
+  eventId: string,
+  personId: string,
+  at: string,
+): Result {
   const rsvp = findRsvp(state, eventId, personId);
   if (!rsvp?.checkedInAt) return fail("Only guests who were checked in can become leads.");
   if (!rsvp.followUpOptIn) return fail("This guest has not opted in to follow-up.");
-  if (hasLead(state, eventId, personId)) return { ok: true, state, note: "Already a lead — nothing added." };
-  const lead: SyntheticLead = { id: leadId(eventId, personId), eventId, personId, createdAt: at, synthetic: true };
+  if (hasLead(state, eventId, personId))
+    return { ok: true, state, note: "Already a lead — nothing added." };
+  const lead: SyntheticLead = {
+    id: leadId(eventId, personId),
+    eventId,
+    personId,
+    createdAt: at,
+    synthetic: true,
+  };
   return { ok: true, state: { ...state, leads: [...state.leads, lead] } };
 }
 
@@ -210,14 +290,45 @@ export const emptyState = (): CommunityState => ({ version: 1, events: [], rsvps
 /** Example events shown on first open. All of it is made up. */
 export function exampleState(): CommunityState {
   const rsvp = (eventId: string, personId: string, status: RsvpStatus): Rsvp => ({
-    eventId, personId, status, checkedInAt: null, followUpOptIn: false,
+    eventId,
+    personId,
+    status,
+    checkedInAt: null,
+    followUpOptIn: false,
   });
   return {
     version: 1,
     events: [
-      { id: "demo-open-shed", title: "Open Shed Night — tool care basics", hub: "htc", venue: "Example Community Shed, Bay 3", startsAt: "2027-01-14T18:00", endsAt: "2027-01-14T20:00", capacity: 6, demo: true },
-      { id: "demo-property-walk", title: "Property health walk-through", hub: "property-stewardship", venue: "Example Terrace, 12 Sample Lane", startsAt: "2027-01-23T09:30", endsAt: "2027-01-23T11:00", capacity: 4, demo: true },
-      { id: "demo-agents-meetup", title: "Agents & registries meetup", hub: "software", venue: "Example Library, Room B", startsAt: "2027-02-04T17:30", endsAt: "2027-02-04T19:30", capacity: 3, demo: true },
+      {
+        id: "demo-open-shed",
+        title: "Open Shed Night — tool care basics",
+        hub: "htc",
+        venue: "Example Community Shed, Bay 3",
+        startsAt: "2027-01-14T18:00",
+        endsAt: "2027-01-14T20:00",
+        capacity: 6,
+        demo: true,
+      },
+      {
+        id: "demo-property-walk",
+        title: "Property health walk-through",
+        hub: "property-stewardship",
+        venue: "Example Terrace, 12 Sample Lane",
+        startsAt: "2027-01-23T09:30",
+        endsAt: "2027-01-23T11:00",
+        capacity: 4,
+        demo: true,
+      },
+      {
+        id: "demo-agents-meetup",
+        title: "Agents & registries meetup",
+        hub: "software",
+        venue: "Example Library, Room B",
+        startsAt: "2027-02-04T17:30",
+        endsAt: "2027-02-04T19:30",
+        capacity: 3,
+        demo: true,
+      },
     ],
     rsvps: [
       rsvp("demo-open-shed", "p-01", "going"),
@@ -237,7 +348,10 @@ export const storageKey = (userId: string, organisationId: string) =>
 export const serialise = (state: CommunityState) => JSON.stringify(state);
 
 /** Reads a saved copy. Anything unreadable is refused rather than half-loaded. */
-export function parseSaved(raw: string | null): { state: CommunityState; status: "saved" | "first_open" | "unreadable" } {
+export function parseSaved(raw: string | null): {
+  state: CommunityState;
+  status: "saved" | "first_open" | "unreadable";
+} {
   if (raw === null) return { state: exampleState(), status: "first_open" };
   try {
     const parsed = stateSchema.safeParse(JSON.parse(raw));
