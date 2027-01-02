@@ -44,3 +44,4 @@ export {
   FORBIDDEN_DRIVE_VERB_STEMS,
 } from "./drive-readonly.contract";
 export type { DriveReadOnlyAdapter } from "./drive-readonly.contract";
+export * from "./archive-spectrum";
