@@ -14,7 +14,7 @@ export const accent = palette.dark.primary;
 // Android's selected-tab pill: the accent mixed into the card colour.
 export const accentTint = palette.dark.secondary;
 
-// Yin (the node) and Yang (the game) are the app's two halves; both layouts map over this list.
+// Both layouts map over this list: sensor node, game and local runtime.
 export const tabs: AppTab[] = [
   {
     name: "index",
@@ -29,5 +29,12 @@ export const tabs: AppTab[] = [
     sf: { default: "book", selected: "book.fill" },
     md: "menu_book",
     web: "menu_book",
+  },
+  {
+    name: "runtime",
+    title: "Runtime",
+    sf: { default: "terminal", selected: "terminal.fill" },
+    md: "terminal",
+    web: "terminal",
   },
 ];

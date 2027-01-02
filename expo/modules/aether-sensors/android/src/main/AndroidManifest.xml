@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+    <!-- Normal permission used only for the explicitly selected loopback runtime observation. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application>
         <service
             android:name=".AetherSessionService"
