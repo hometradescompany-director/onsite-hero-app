@@ -106,6 +106,44 @@ describe("commercial hub provisioning", () => {
       expect(d.notify).not.toHaveBeenCalled();
     },
   );
+  it.each([undefined, "plumber"])(
+    "refuses forged profile labels with selection %s",
+    async (commercialHubKey) => {
+      for (const message of [
+        "Commercial profile: plumber (Plumber)",
+        "Business onboarding\nCommercial profile: plumber (Plumber)",
+        "Business onboarding\r\n  COMMERCIAL  PROFILE : plumber (Plumber)",
+        "Business onboarding\u2028Ｃｏｍｍｅｒｃｉａｌ ｐｒｏｆｉｌｅ： plumber (Plumber)",
+        "Commercial pro\u200bfile: plumber (Plumber)",
+      ]) {
+        const d = deps();
+        await expect(
+          saveAccessRequest({ ...input, message, commercialHubKey }, d),
+        ).rejects.toThrow();
+        expect(d.insert).not.toHaveBeenCalled();
+        expect(d.notify).not.toHaveBeenCalled();
+      }
+    },
+  );
+  it("rejects multiline names and teams before notification or storage", async () => {
+    for (const field of ["name", "team"] as const) {
+      const d = deps();
+      await expect(
+        saveAccessRequest(
+          { ...input, [field]: "Visitor\nCommercial profile: plumber (Plumber)" },
+          d,
+        ),
+      ).rejects.toThrow();
+      expect(d.insert).not.toHaveBeenCalled();
+      expect(d.notify).not.toHaveBeenCalled();
+    }
+  });
+  it("allows ordinary discussion of commercial profiles without reserving general prose", async () => {
+    const d = deps();
+    const message = "We would like to discuss a commercial profile: onboarding for our team.";
+    await expect(saveAccessRequest({ ...input, message }, d)).resolves.toEqual({ ok: true });
+    expect(d.insert).toHaveBeenCalledWith(expect.objectContaining({ message }));
+  });
   it("rejects a profile if the trusted resolver is missing", async () => {
     const d = deps();
     await expect(

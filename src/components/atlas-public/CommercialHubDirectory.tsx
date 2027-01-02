@@ -25,9 +25,21 @@ export function CommercialHubDirectory() {
       </p>
       {catalogue.isLoading && <p role="status">Loading onboarding profiles…</p>}
       {catalogue.isError && (
-        <p role="alert">
-          The catalogue could not be loaded. General access requests remain available.
-        </p>
+        <div className="space-y-2">
+          <p role="alert">
+            The catalogue could not be loaded. General access requests remain available.
+          </p>
+          <button
+            type="button"
+            className="rounded border px-3 py-1.5 disabled:opacity-50"
+            disabled={catalogue.isFetching}
+            onClick={() => {
+              void catalogue.refetch();
+            }}
+          >
+            {catalogue.isFetching ? "Retrying profiles…" : "Retry loading profiles"}
+          </button>
+        </div>
       )}
       {catalogue.isSuccess && (
         <>
